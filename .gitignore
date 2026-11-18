@@ -1,0 +1,14 @@
+# Local credentials and configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies and temporary output
+node_modules/
+coverage/
+*.log
+.DS_Store
+.vscode/
+.idea/
