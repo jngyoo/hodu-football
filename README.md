@@ -10,16 +10,34 @@ A game for football beginners to learn through play, with Hodu as their rookie p
 
 [Open the demo](https://hodu-first-touchdown.yujin-jeong125754.chatgpt.site) · ChatGPT login and site access required.
 
-- **Watch:** A short automated run.
-- **Move:** WASD or arrow keys.
-- **Boost:** Space.
-- **Mobile:** On-screen joystick and boost button.
+- **Dialogue:** Press Enter or click/tap to continue at your own pace.
+- **Start:** Meet Hodu and select “함께 뛰기” (Run together).
+- **Move:** Keyboard arrow keys, or hold the on-screen direction buttons on mobile. Directions follow the screen; release to stop.
+- **Goal:** Pick up the ball, run into the end zone, and learn what a touchdown means.
+- **First opponent:** Attempt one starts with the first defender. There is no uncounted tackle before the four-attempt lesson.
+- **Field cues:** Blue starting line, yellow target, and a measured field segment (`10야드 ≈ 9.1m`). The first result retains the original start and actual gain; regrouping moves the start to the stopping point. The target stays fixed until it is earned.
+- **Four attempts:** Reach the yellow line in four plays. A new set is awarded after the play ends beyond the line. Exhausting all four transfers possession to the opponent.
+- **Offense practice:** Starts with four chances. Ends after the first earned target, a touchdown, or loss of possession. Successful practice leads to an explicit “Training: switch roles” transition. A turnover instead transfers the ball at its stopping point.
+- **Defense practice:** Opponents use the same four-chance/ten-yard rules. A tackle ends one play; their remaining chances and target stay visible. Practice ends when their possession ends or they score. Conceding a touchdown does not force a retry.
+- **Result pacing:** The first short result in each role waits for one click. Later short results last 1.5 seconds and resume automatically; a fresh tap can skip the result. Direction input must be released and pressed again.
+- **Restart onboarding:** Reload the page.
 
 ## Scope
 
-- **Implemented:** Movement, boost, defensive pursuit, blocking, collision detection, tackles, and touchdowns.
-- **Not yet implemented:** Passing, downs and distance, character progression, and saved progress.
-- **Next:** Test the play experience with beginners, then build the first downs-and-distance learning sequence.
+- **Current:** One greeting/start, pickup and touchdown warmup, then counted offense from the first defender and bounded defense practice. Both roles use `dist/rules.mjs`. See the [implemented storyboard](docs/product/onboarding-first-play.md).
+- **Contact:** Stop at first contact, with no pushback animation. Voluntarily running backward can lose yards. A tackle in the ball carrier's own end zone awards a safety; kick restarts are outside this prototype.
+- **Training limits:** Aim for 1–2 minutes and at most six plays per practice through tuning, not forced turnovers. Unusual routes or repeated first downs can take longer. Dialogue waits for the player.
+- **Next — first mini match:** Running only; two possessions per team, each starting at midfield. Higher score wins; a tie stays a draw. Target under five minutes. These are training-game conventions, not full regulation football.
+- **After that:** Meet 몬드 (short for 아몬드), learn to pass together, then use passing in the next match. Kicking choices and a complete game follow.
+- **Later:** Character progression and saved progress. The older boost/blocking simulation remains separate from the learning flow.
+
+## Validation
+
+- **Automated:** Shared rules in both directions, retained spots, negative yards, target renewal, scoring, possession changes, practice endings, input, and rendering-state integration.
+- **Session timing:** The latest phase, foreground time breakdown, and completed practices are saved locally at phase transitions in session storage (`hodu-onboarding-v13`). No identity or network analytics. See the storyboard for the three-minute measurement and inspection steps.
+- **Next user test:** Observe three football beginners. Record elapsed time per practice, where they leave, and whether they finish. Report exits as counts out of practice starts, alongside the small sample size.
+- **Ask before the next play:** “Who attacks next, and from where?” Also ask what the yellow line means and why it moved.
+- **Unverified:** Learning, enjoyment, 1–2 minute timing, and dropout targets need real users. Automated checks do not establish comprehension.
 
 ## Run Locally
 
@@ -39,7 +57,6 @@ Requires Node.js with the built-in test runner:
 node --test tests/*.test.mjs
 ```
 
-- Covers collision detection, scoring, game flow, replay, and pause.
 - Does not establish visual quality, enjoyment, or learning effectiveness.
 
 ## Built With

@@ -1,0 +1,227 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createOnboarding,beginOnboarding,advanceOnboarding,stepOnboarding,onboardingView,attemptNumber,canSkipResult,PRACTICE_BALL} from '../dist/onboarding.mjs';
+const advance=(o,seconds,input={x:0,z:0})=>{for(let i=0;i<Math.ceil(seconds*60);i++)stepOnboarding(o,input,1/60);};
+function practice(){const o=createOnboarding();advance(o,4);assert.equal(o.phase,'greeting');beginOnboarding(o);advance(o,2);assert.equal(o.phase,'move');return o;}
+test('one greeting button follows the establishing shot and enters practice',()=>{
+ const o=createOnboarding();assert.equal(beginOnboarding(o),false);advance(o,2);assert.equal(o.phase,'establish');
+ assert.match(onboardingView(o).line,/안녕/);advance(o,30);assert.equal(o.phase,'greeting');
+ assert.equal(onboardingView(o).button,true);assert.equal(onboardingView(o).canAdvance,false);
+ beginOnboarding(o);advance(o,2);assert.equal(o.phase,'move');
+});
+test('practice has no timer, hides the hint after sustained movement and restores it after idle',()=>{const o=practice();advance(o,.1,{x:1,z:0});assert.equal(onboardingView(o).hint,true);advance(o,1.4,{x:-1,z:-1});assert.equal(onboardingView(o).hint,false);advance(o,11);assert.equal(onboardingView(o).nudge,true);assert.equal(o.phase,'move');advance(o,.2,{x:1,z:0});assert.equal(onboardingView(o).nudge,false);});
+test('ball pickup follows actual contact, freezes controls, then reveals the destination',()=>{const o=practice();for(let i=0;i<600&&o.phase==='move';i++){const dx=PRACTICE_BALL.x-o.hero.x,dz=PRACTICE_BALL.z-o.hero.z,n=Math.hypot(dx,dz);stepOnboarding(o,{x:dx/n,z:dz/n},1/60);}assert.equal(o.phase,'pickup');assert.equal(o.hasBall,false);const pos={x:o.hero.x,z:o.hero.z};advance(o,.5,{x:1,z:-1});assert.equal(o.hasBall,true);assert.deepEqual({x:o.hero.x,z:o.hero.z},pos);assert.equal(onboardingView(o).line,'잡았다!');advance(o,1);assert.equal(o.phase,'reveal');assert.equal(onboardingView(o).controllable,false);advance(o,3);assert.equal(o.phase,'reveal');advanceOnboarding(o);assert.equal(o.phase,'ready');assert.equal(onboardingView(o).controllable,true);});
+test('new session restarts without the ball or prior input progress',()=>{const o=createOnboarding();assert.equal(o.phase,'tying');assert.equal(o.hasBall,false);assert.equal(o.movedFor,0);assert.equal(o.hero.vx,0);});
+function withBall(){const o=practice();o.hero.x=PRACTICE_BALL.x;o.hero.z=PRACTICE_BALL.z;advance(o,4.3);advanceOnboarding(o);assert.equal(o.phase,'ready');return o;}
+test('pickup flows into a single touchdown, explains six points, then offers the opponent',()=>{
+ const o=withBall();assert.equal(onboardingView(o).button,false);
+ advance(o,2,{x:0,z:-1});assert.equal(o.phase,'touchdown');assert.equal(o.scoreCount,1);
+ advance(o,2);assert.equal(o.phase,'memory');assert.match(onboardingView(o).line,/해낸 거야/);
+ advance(o,6);assert.equal(o.phase,'memory');advanceOnboarding(o);advance(o,1.3);
+ assert.equal(o.phase,'rules_intro');assert.equal(o.scoreCount,1);assert.equal(attemptNumber(o),1);
+ advanceOnboarding(o);assert.equal(o.phase,'drive');assert.equal(o.hasBall,true);
+});
+for(const fps of [15,60]){
+ test(`first opponent consumes attempt one at ${fps} FPS`,()=>{
+  const o=drive(),target=o.targetZ;
+  for(let i=0;i<fps*5&&o.phase==='drive';i++)stepOnboarding(o,{x:0,z:-1},1/fps);
+  assert.equal(o.phase,'drive_caught');assert.equal(o.chances,3);assert.equal(attemptNumber(o),1);
+  assert.equal(o.rules.history.length,1);assert.equal(o.scoreCount,0);
+  assert.ok(Math.hypot(o.hero.x-o.defender.x,o.hero.z-o.defender.z)>=1.5-1e-6);
+  const z=o.hero.z;advance(o,20,{x:0,z:-1});assert.equal(o.hero.z,z);assert.equal(o.phase,'drive_caught');
+  assert.equal(beginOnboarding(o),true);advance(o,1.1);assert.equal(o.phase,'drive');
+  assert.equal(attemptNumber(o),2);assert.equal(o.chances,3);assert.equal(o.targetZ,target);
+ });
+ test(`a wide route can score on the first attempt at ${fps} FPS`,()=>{
+  const o=drive();
+  for(let i=0;i<fps*6&&o.phase==='drive';i++)stepOnboarding(o,o.hero.x<4?{x:1,z:0}:{x:0,z:-1},1/fps);
+  assert.equal(o.phase,'touchdown');assert.equal(o.scoreCount,1);assert.equal(o.rules.history.length,1);
+  advance(o,2);assert.equal(o.phase,'complete');assert.equal(o.shortfallExplained,false);
+ });
+}
+test('touchdown requires possession and a ball crossing, not reaching midfield',()=>{
+ const o=createOnboarding();o.phase='ready';o.hero.z=-8;advance(o,.1,{x:0,z:-1});assert.equal(o.phase,'ready');
+ o.hero.z=-10.3;advance(o,.1);assert.equal(o.scoreCount,0);
+ o.hasBall=true;o.hero.facing=Math.PI;stepOnboarding(o,{x:0,z:0},1/60);assert.equal(o.scoreCount,1);
+});
+test('the first defender waits until the player starts moving',()=>{
+ const o=drive(),z=o.defender.z;advance(o,15);assert.equal(o.phase,'drive');assert.equal(o.defender.z,z);assert.equal(o.hero.z,6);
+ advance(o,.2,{x:1,z:0});assert.ok(o.defender.z>z);
+});
+
+test('movement starts, reverses and stops on the next frame with equal diagonal speed',()=>{
+ const o=practice();stepOnboarding(o,{x:1,z:0},1/60);assert.equal(o.hero.vx,6.2);
+ stepOnboarding(o,{x:-1,z:0},1/60);assert.equal(o.hero.vx,-6.2);
+ stepOnboarding(o,{x:1,z:-1},1/60);assert.ok(Math.abs(Math.hypot(o.hero.vx,o.hero.vz)-6.2)<1e-9);
+ const before={x:o.hero.x,z:o.hero.z};stepOnboarding(o,{x:0,z:0},1/60);assert.deepEqual({x:o.hero.x,z:o.hero.z},before);
+});
+
+function drive(){
+ const o=createOnboarding();o.phase='memory';advanceOnboarding(o);advance(o,1.2);
+ assert.equal(o.phase,'rules_intro');advanceOnboarding(o);return o;
+}
+function catchAt(o,z,x=0){
+ o.hero={x,z,vx:0,vz:0,facing:Math.PI};o.defender={x,z:z-1.5,vx:0,vz:0};
+ stepOnboarding(o,{x:0,z:0},1/60);
+}
+test('four chances consume once per play and keep the target and gained ball spot',()=>{
+ const o=drive(),target=o.targetZ,start=o.playStartZ;
+ catchAt(o,4);assert.equal(o.phase,'drive_caught');assert.equal(o.chances,3);assert.ok(o.gain>1.9);
+ const spot=o.spotZ;advance(o,12);assert.equal(o.chances,3);assert.equal(o.targetZ,target);
+ beginOnboarding(o);advance(o,1.1);assert.equal(o.phase,'drive');assert.equal(o.playStartZ,spot);
+ assert.ok(Math.abs(o.hero.z-.91-spot)<1e-8);assert.ok(o.playStartZ<start);assert.equal(o.targetZ,target);
+ assert.ok(Math.hypot(o.hero.x-o.defender.x,o.hero.z-o.defender.z)>4.9);
+});
+for(const fps of [15,60])test(`crossing continues the same play, refilling only after a valid stop at ${fps} FPS`,()=>{
+ const o=drive();o.chances=2;const oldTarget=o.targetZ;
+ o.hero={x:4,z:oldTarget+1.1,vx:0,vz:0,facing:Math.PI};o.defender={x:-5,z:8,vx:0,vz:0};
+ for(let i=0;i<Math.ceil(fps*.15);i++)stepOnboarding(o,{x:0,z:-1},1/fps);
+ assert.equal(o.phase,'drive');assert.equal(o.crossed,true);assert.equal(o.chances,2);assert.equal(o.targetZ,oldTarget);
+ catchAt(o,o.hero.z,4);assert.equal(o.phase,'earned');assert.equal(o.chances,4);assert.equal(o.firstDowns,1);
+ assert.equal(o.targetZ,oldTarget);const spot=o.spotZ;advance(o,2);beginOnboarding(o);assert.equal(o.phase,'measure');assert.equal(o.targetZ,oldTarget);advance(o,2.5);assert.equal(o.phase,'offense_done');
+ assert.equal(o.targetZ,Math.max(-10.2,spot-4));assert.equal(o.practiceLog[0].result,'first_down');
+ beginOnboarding(o);assert.equal(o.phase,'role_switch');advance(o,4);assert.equal(o.phase,'defense_intro');assert.equal(o.turnover,false);
+});
+test('crossing then retreating before the stop does not earn a new series',()=>{
+ const o=drive();o.crossed=true;catchAt(o,o.targetZ+2);
+ assert.equal(o.phase,'drive_caught');assert.equal(o.chances,3);assert.equal(o.firstDowns,0);
+});
+test('four unsuccessful plays transfer possession without silently refilling',()=>{
+ const o=drive();
+ for(let i=0;i<4;i++){
+  catchAt(o,o.hero.z);assert.equal(o.chances,3-i);advance(o,2);
+  if(i<3){beginOnboarding(o);advance(o,1.1);}
+ }
+ assert.equal(o.phase,'exhausted');assert.equal(onboardingView(o).buttonLabel,'공 넘기기');
+ advance(o,30,{x:0,z:-1});assert.equal(o.chances,0);assert.equal(o.phase,'exhausted');
+ const spot=o.spotZ;beginOnboarding(o);assert.equal(o.phase,'turnover');advance(o,4);assert.equal(o.phase,'defense_intro');assert.equal(o.hasBall,false);assert.equal(o.defenseStart,spot);assert.equal(o.chances,4);assert.equal(o.rules.team,'opponent');assert.equal(o.practiceLog[0].plays,4);
+});
+test('backwards progress is retained as a loss rather than rewarded',()=>{
+ const o=drive(),target=o.targetZ;catchAt(o,8);assert.ok(o.gain<0);const spot=o.spotZ;
+ advance(o,2);beginOnboarding(o);advance(o,1.1);assert.equal(o.playStartZ,spot);assert.equal(o.targetZ,target);assert.equal(o.chances,3);
+});
+test('touchdown wins before a later contact and does not consume an extra chance',()=>{
+ const o=drive();o.chances=1;o.hero={x:4,z:-9.1,vx:0,vz:0,facing:Math.PI};o.defender={x:-5,z:6,vx:0,vz:0};
+ advance(o,.3,{x:0,z:-1});assert.equal(o.phase,'touchdown');assert.equal(o.chances,1);assert.equal(o.scoreCount,1);
+ advance(o,2);assert.equal(o.phase,'complete');assert.equal(onboardingView(o).buttonLabel,'수비 연습으로');advance(o,1);beginOnboarding(o);assert.equal(o.phase,'role_switch');advance(o,4);assert.equal(o.phase,'defense_intro');
+});
+
+test('straight running earns a new series through real contact within four plays',()=>{
+ const o=drive();
+ for(let play=0;play<4&&o.firstDowns===0;play++){
+  for(let frame=0;frame<300&&o.phase==='drive';frame++)stepOnboarding(o,{x:0,z:-1},1/60);
+  if(o.phase==='earned')break;
+  assert.equal(o.phase,'drive_caught');advance(o,2);beginOnboarding(o);advance(o,1.1);
+ }
+ assert.equal(o.phase,'earned');assert.equal(o.chances,4);assert.equal(o.firstDowns,1);
+});
+
+
+function defense(){
+ const o=createOnboarding();o.phase='complete';o.round=2;o.time=2;
+ beginOnboarding(o);assert.equal(o.phase,'role_switch');advance(o,4);
+ assert.equal(o.phase,'defense_intro');assert.equal(o.chances,4);advanceOnboarding(o);return o;
+}
+function catchOpponentAt(o,spot){
+ o.defender={x:0,z:spot-.47,vx:0,vz:0,facing:0};
+ o.hero={x:0,z:spot-.47+1.49,vx:0,vz:0,facing:Math.PI};stepOnboarding(o,{x:0,z:0},1/60);
+}
+for(const fps of [15,60])test(`defensive contact preserves possession and resumes at the spot at ${fps} FPS`,()=>{
+ const o=defense(),target=o.targetZ,start=o.defender.z;advance(o,12);assert.equal(o.defender.z,start);
+ for(let i=0;i<fps*5&&o.phase==='defend';i++)stepOnboarding(o,{x:0,z:-1},1/fps);
+ assert.equal(o.phase,'defense_caught');assert.equal(o.chances,3);assert.equal(o.hasBall,false);
+ assert.ok(Math.hypot(o.hero.x-o.defender.x,o.hero.z-o.defender.z)>=1.499);
+ const spot=o.spotZ;advance(o,2);beginOnboarding(o);advance(o,1.1);
+ assert.equal(o.phase,'defend');assert.equal(o.playStartZ,spot);assert.equal(o.targetZ,target);
+ assert.ok(Math.abs(o.defender.z+.47-spot)<1e-8);assert.equal(o.hasBall,false);
+});
+test('four defensive stops return possession and finish without a forced replay',()=>{
+ const o=defense();
+ for(let play=0;play<4;play++){
+  for(let i=0;i<600&&o.phase==='defend';i++)stepOnboarding(o,{x:0,z:-1},1/60);
+  assert.equal(o.chances,3-play);advance(o,2);beginOnboarding(o);
+  if(play<3){advance(o,1.1);assert.equal(o.phase,'defend');}
+ }
+ assert.equal(o.phase,'return_ball');advance(o,2);assert.equal(o.phase,'practice_done');
+ assert.equal(o.hasBall,true);assert.equal(o.defenseResult,'turnover');assert.equal(o.practiceLog[0].plays,4);
+ advance(o,30);assert.equal(o.phase,'practice_done');
+});
+test('opponent first down refreshes four, moves the target, and keeps attacking',()=>{
+ const o=defense();catchOpponentAt(o,4.1);assert.equal(o.phase,'defense_earned');assert.equal(o.chances,4);
+ assert.equal(o.targetZ,4);advance(o,2);beginOnboarding(o);advance(o,3.6);
+ assert.equal(o.phase,'defense_new_goal');assert.ok(Math.abs(o.targetZ-8.1)<1e-8);assert.ok(Math.abs(o.playStartZ-4.1)<1e-8);
+ advanceOnboarding(o);assert.equal(o.phase,'defend');assert.equal(o.hasBall,false);
+ catchOpponentAt(o,8.2);advance(o,2);beginOnboarding(o);advance(o,3.6);
+ assert.equal(o.targetZ,10.8);assert.match(onboardingView(o).line,/끝 구역/);
+});
+test('opponent touchdown ends the practice without requiring a retry',()=>{
+ const o=defense();advance(o,1,{x:1,z:0});advance(o,6);
+ assert.equal(o.phase,'defense_missed');assert.ok(Math.abs(o.defender.z+.47-10.8)<1e-8);
+ assert.equal(o.rules.points,6);assert.equal(o.rules.scoringTeam,'opponent');assert.equal(o.hasBall,false);
+ assert.equal(onboardingView(o).buttonLabel,'연습 마치기');beginOnboarding(o);advance(o,30);
+ assert.equal(o.phase,'practice_done');assert.equal(o.practiceLog[0].result,'touchdown');
+ assert.equal(o.practiceLog[0].plays,1);
+});
+test('success and turnover both reach defense; only turnover preserves the old ball spot',()=>{
+ const success=drive();catchAt(success,success.targetZ+.8);advance(success,2);beginOnboarding(success);advance(success,2.5);
+ beginOnboarding(success);assert.equal(success.phase,'role_switch');advance(success,4);
+ assert.equal(success.phase,'defense_intro');assert.equal(success.turnover,false);assert.equal(success.defenseStart,0);
+ const failed=drive();
+ for(let i=0;i<4;i++){catchAt(failed,failed.hero.z);advance(failed,2);if(i<3){beginOnboarding(failed);advance(failed,1.1);}}
+ const spot=failed.spotZ;beginOnboarding(failed);assert.equal(failed.phase,'turnover');advance(failed,4);
+ assert.equal(failed.phase,'defense_intro');assert.equal(failed.turnover,true);assert.equal(failed.defenseStart,spot);
+});
+test('representative defensive routes finish in six plays without altering the rules',()=>{
+ for(const behavior of ['charge','avoid','wait']){
+  const o=defense();let plays=0;
+  while(!['defense_exhausted','defense_missed'].includes(o.phase)&&plays<10){
+   for(let i=0;i<1200&&o.phase==='defend';i++){
+    const input=behavior==='charge'?{x:0,z:-1}:behavior==='avoid'?{x:1,z:0}:i===0?{x:.1,z:0}:{x:0,z:0};
+    stepOnboarding(o,input,1/60);
+   }
+   plays++;if(['defense_exhausted','defense_missed'].includes(o.phase))break;
+   assert.ok(['defense_caught','defense_earned'].includes(o.phase));advance(o,2);beginOnboarding(o);
+   advance(o,3.6);if(o.phase==='defense_new_goal')advanceOnboarding(o);
+  }
+  assert.ok(plays<=6,`${behavior}: ${plays} plays`);
+  assert.ok(o.practiceLog[0].seconds<120);
+ }
+});
+test('voluntary backwards running into the home end zone is not an ordinary restart',()=>{
+ const o=drive();catchAt(o,11.8);assert.equal(o.phase,'safety');assert.equal(o.rules.points,2);
+ assert.equal(o.rules.scoringTeam,'opponent');advance(o,2);beginOnboarding(o);assert.equal(o.phase,'role_switch');
+});
+test('a goal-line defensive restart leaves space and cannot tackle before input',()=>{
+ const o=defense();catchOpponentAt(o,10.4);assert.equal(o.phase,'defense_earned');
+ advance(o,2);beginOnboarding(o);advance(o,3.6);advanceOnboarding(o);
+ const before=o.rules.history.length;advance(o,10);
+ assert.equal(o.phase,'defend');assert.equal(o.rules.history.length,before);
+ assert.ok(Math.hypot(o.hero.x-o.defender.x,o.hero.z-o.defender.z)>1.5);
+});
+
+test('only the first short result waits; later results auto-continue or accept a skip',()=>{
+ const o=drive();catchAt(o,o.hero.z);advance(o,30);
+ assert.equal(o.phase,'drive_caught');assert.equal(canSkipResult(o),false);
+ beginOnboarding(o);advance(o,1.1);catchAt(o,o.hero.z);advance(o,1.4);
+ assert.equal(o.phase,'drive_caught');assert.equal(canSkipResult(o),true);
+ assert.equal(onboardingView(o).button,false);advance(o,.2);assert.equal(o.phase,'regroup');
+ advance(o,1.1);catchAt(o,o.hero.z);assert.equal(beginOnboarding(o),true);assert.equal(o.phase,'regroup');
+});
+test('holding movement through a restart cannot start or consume the next attempt',()=>{
+ const o=drive();catchAt(o,o.hero.z);advance(o,1);beginOnboarding(o);
+ advance(o,5,{x:0,z:-1});assert.equal(o.phase,'drive');assert.equal(o.chances,3);
+ assert.equal(o.challengeStarted,false);assert.equal(o.rules.history.length,1);
+ advance(o,.1);advance(o,.1,{x:0,z:-1});assert.equal(o.challengeStarted,true);
+});
+test('timing accounts for slow frames once and marks opening-through-next-attempt',()=>{
+ const o=createOnboarding();stepOnboarding(o,{x:0,z:0},.04,2);
+ assert.equal(o.metrics.totalSeconds,2);assert.equal(o.metrics.presentationSeconds,2);
+ advance(o,4);beginOnboarding(o);advance(o,2);advanceOnboarding(o);
+ o.hero.x=PRACTICE_BALL.x;o.hero.z=PRACTICE_BALL.z;advance(o,2);advanceOnboarding(o);
+ advance(o,2,{x:0,z:-1});advance(o,2);advanceOnboarding(o);advance(o,1.2);advanceOnboarding(o);
+ for(let i=0;i<300&&o.phase==='drive';i++)stepOnboarding(o,{x:0,z:-1},1/60);
+ advance(o,2);beginOnboarding(o);advance(o,1.1);
+ assert.equal(o.phase,'drive');assert.equal(attemptNumber(o),2);
+ assert.ok(o.metrics.firstLoopSeconds>0&&o.metrics.firstLoopSeconds<180);
+ const m=o.metrics;assert.ok(Math.abs(m.totalSeconds-m.playSeconds-m.waitSeconds-m.presentationSeconds)<1e-8);
+});

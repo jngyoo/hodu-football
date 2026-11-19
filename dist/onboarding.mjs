@@ -1,0 +1,226 @@
+import { moveRunner, sweepHit } from './physics.mjs';
+import { createPossession, resolvePlay, renewTarget, resumePossession, YARD } from './rules.mjs';
+export { YARD };
+export const PRACTICE_BALL = { x:2, z:0 };
+const GOAL=-10.2, HOME_GOAL=10.8;
+const actor=(x,z,facing=Math.PI)=>({x,z,vx:0,vz:0,facing});
+const centerAt=(spot,direction)=>spot-(direction*.69-.22);
+export function createOnboarding() {
+  const o={phase:'tying',time:0,hero:actor(0,11.2),defender:actor(0,-1),
+    movedFor:0,idle:0,hasBall:false,round:0,scoreCount:0,crossed:false,firstDowns:0,
+    startLearned:false,shortfallExplained:false,defenseShortfallExplained:false,defenseLesson:false,practiceLog:[],practice:null,
+    metrics:{totalSeconds:0,playSeconds:0,waitSeconds:0,presentationSeconds:0,firstLoopSeconds:null,offenseSeconds:null},
+    rules:{chances:4,targetZ:null,playStartZ:null,spotZ:null,gain:0}};
+  // Rendering reads the same state the rule engine updates; no second down counter.
+  for(const key of ['chances','targetZ','playStartZ','spotZ','gain'])
+    Object.defineProperty(o,key,{enumerable:true,get(){return this.rules[key];},set(value){this.rules[key]=value;}});
+  return o;
+}
+function next(o,phase){o.phase=phase;o.time=0;}
+export function carriedBallZ(h){return h.z+Math.cos(h.facing??Math.PI)*.69-.22;}
+function stop(o,phase){o.hero.vx=o.hero.vz=o.defender.vx=o.defender.vz=0;next(o,phase);}
+function resetInput(o){o.challengeStarted=false;o.idle=0;o.movedFor=0;o.needsRelease=true;}
+function firstLoopComplete(o){o.metrics.firstLoopSeconds??=o.metrics.totalSeconds;}
+export function canSkipResult(o){
+  return o.phase==='drive_caught'&&o.shortfallExplained||o.phase==='defense_caught'&&o.defenseShortfallExplained;
+}
+export function attemptNumber(o){
+  const last=o.rules.history?.at(-1);
+  return o.phase!=='regroup'&&o.rules.playEnded&&last?5-last.chances:5-o.chances;
+}
+function beginPractice(o,kind){o.practice={kind,seconds:0};}
+function endPractice(o,result){
+  if(!o.practice)return;
+  o.practiceLog.push({...o.practice,result,plays:o.rules.history.length,history:o.rules.history.map(p=>({...p}))});
+  o.practice=null;
+}
+function setSeries(o){
+  o.rules=createPossession({team:'hodu',direction:-1,spotZ:o.spotZ,goalZ:GOAL,ownGoalZ:HOME_GOAL});
+  o.crossed=false;beginPractice(o,'offense');
+}
+function defenseFormation(spot,x=0){
+  const runnerZ=centerAt(spot,1),heroZ=Math.min(10.1,spot+3.8);
+  // Near the goal there is no room directly ahead. Leave a lateral gap instead
+  // of spawning overlapping bodies and awarding an automatic tackle.
+  const heroX=heroZ-runnerZ<2.4?(x<=0?Math.min(5,x+2.8):Math.max(-5,x-2.8)):x;
+  return {hero:actor(heroX,heroZ),defender:actor(x,runnerZ,0)};
+}
+function regroup(o,after){
+  o.regroupFrom={hero:{...o.hero},defender:{...o.defender}};
+  const x=o.defenseLesson?o.defender.x:o.hero.x;
+  if(o.defenseLesson){
+    o.regroupTo=defenseFormation(o.spotZ,x);
+  }else{
+    const z=centerAt(o.spotZ,-1);
+    o.regroupTo={hero:actor(x,z),defender:actor(Math.max(-4.8,Math.min(4.8,x)),Math.max(GOAL-1,z-5))};
+  }
+  o.afterRegroup=after;resetInput(o);next(o,'regroup');
+}
+function startLesson(o){
+  o.round=2;o.defenseLesson=false;o.turnover=false;o.nextTargetZ=null;
+  o.hero=actor(0,6);o.defender=actor(0,-1);o.hasBall=true;resetInput(o);
+  o.rules={chances:4,spotZ:carriedBallZ(o.hero),playStartZ:carriedBallZ(o.hero),targetZ:null,gain:0};
+  o.crossed=false;o.firstDowns=0;
+  setSeries(o);o.defender.z=2.9;
+  o.afterReset='rules_intro';next(o,'reset');
+}
+function roleSwitch(o){stop(o,'role_switch');}
+function startDefense(o,turnover){
+  const spot=turnover?o.spotZ:0;
+  o.defenseLesson=true;o.turnover=turnover;o.hasBall=false;o.round=3;
+  o.defenseStart=spot;o.nextTargetZ=null;o.firstDowns=0;o.crossed=false;
+  o.rules=createPossession({team:'opponent',direction:1,spotZ:spot,goalZ:HOME_GOAL,ownGoalZ:GOAL});
+  Object.assign(o,defenseFormation(spot));
+  resetInput(o);beginPractice(o,'defense');next(o,'defense_pan');
+}
+function measure(o){
+  o.nextTargetZ=o.rules.direction<0?Math.max(GOAL,o.spotZ-10*YARD):Math.min(HOME_GOAL,o.spotZ+10*YARD);
+  next(o,'measure');
+}
+export function beginOnboarding(o){
+  if(o.phase==='greeting'){next(o,'enter');return true;}
+  if(o.phase==='drive_caught'&&(o.time>=.6||canSkipResult(o))){o.shortfallExplained=true;o.startLearned=true;regroup(o,'drive');return true;}
+  if(['earned','defense_earned'].includes(o.phase)&&o.time>=1.2){measure(o);return true;}
+  if(o.phase==='offense_done'){roleSwitch(o);return true;}
+  if(o.phase==='complete'&&o.time>=.7){roleSwitch(o);return true;}
+  if(o.phase==='exhausted'&&o.time>=1.2){next(o,'turnover');return true;}
+  if(o.phase==='safety'&&o.time>=1.2){roleSwitch(o);return true;}
+  if(o.phase==='defense_caught'&&(o.time>=.6||canSkipResult(o))){o.defenseShortfallExplained=true;regroup(o,'defend');return true;}
+  if(o.phase==='defense_exhausted'&&o.time>=1.2){next(o,'return_ball');return true;}
+  if(o.phase==='defense_missed'&&o.time>=1.2){next(o,'practice_done');return true;}
+  if(o.phase==='practice_done'){next(o,'practice_restart');return true;}
+  return false;
+}
+export function advanceOnboarding(o){
+  const following={reveal:'ready',
+    rules_intro:'drive',defense_intro:'defend',defense_new_goal:'defend'};
+  if(o.phase==='memory'){startLesson(o);return true;}
+  if(following[o.phase]){o.idle=0;next(o,following[o.phase]);return true;}
+  if(o.phase==='pickup'&&o.hasBall){next(o,'reveal');return true;}
+  return beginOnboarding(o);
+}
+function finishPlay(o,spot=carriedBallZ(o.hero)){
+  const result=resolvePlay(o.rules,spot);
+  if(o.defenseLesson){
+    o.defenseSpot=spot;
+    if(result==='turnover'||result==='touchdown'){o.defenseResult=result;endPractice(o,result);}
+    if(result==='first_down')o.firstDowns++;
+    stop(o,{continue:'defense_caught',first_down:'defense_earned',turnover:'defense_exhausted',touchdown:'defense_missed'}[result]);
+  }else{
+    if(result!=='continue'){endPractice(o,result);firstLoopComplete(o);o.metrics.offenseSeconds??=o.metrics.totalSeconds;}
+    if(result==='first_down'){o.firstDowns++;o.seriesCameraZ=(o.playStartZ+o.spotZ)/2+1;}
+    stop(o,{continue:'drive_caught',first_down:'earned',turnover:'exhausted',safety:'safety',touchdown:'touchdown'}[result]);
+  }
+}
+function moveHero(o,input,dt){
+  const h=o.hero,old={...h};moveRunner(h,{x:input.x||0,z:input.z||0,boost:false},dt);
+  if(Math.hypot(h.vx,h.vz)>.1)h.facing=Math.atan2(h.vx,h.vz);
+  if(Math.hypot(h.x-old.x,h.z-old.z)>.005&&Math.hypot(input.x||0,input.z||0)>.05){
+    o.movedFor+=dt;o.idle=0;o.challengeStarted=true;
+  }else o.idle+=dt;
+  return old;
+}
+function interpolate(a,old,t){a.x=old.x+(a.x-old.x)*t;a.z=old.z+(a.z-old.z)*t;}
+export function stepOnboarding(o,input,dt,elapsed=dt){
+  // Foreground elapsed time is split into mutually exclusive categories.
+  // Physics may clamp a slow frame; the observation clock must not lose it.
+  const view=onboardingView(o),seconds=Math.max(0,elapsed);
+  if(o.phase!=='practice_done'){
+    o.metrics.totalSeconds+=seconds;
+    const waiting=view.button||view.canAdvance;
+    o.metrics[view.controllable?(o.challengeStarted||Math.hypot(input.x||0,input.z||0)>.05?'playSeconds':'waitSeconds'):waiting?'waitSeconds':'presentationSeconds']+=seconds;
+  }
+  if(o.needsRelease){
+    if(Math.hypot(input.x||0,input.z||0)<.05)o.needsRelease=false;
+    input={x:0,z:0};
+  }
+  dt=Math.min(Math.max(dt,0),.1);o.time+=dt;if(o.practice)o.practice.seconds+=dt;
+  if(o.phase==='tying'&&o.time>=1.1)next(o,'establish');
+  else if(o.phase==='establish'&&o.time>=2.4)next(o,'greeting');
+  else if(canSkipResult(o)&&o.time>=1.5)beginOnboarding(o);
+  else if(o.phase==='enter'){
+    const t=Math.min(1,Math.max(0,(o.time-.25)/.85));o.hero.z=11.2-3.2*t;
+    if(o.time>=1.2){o.hero.z=8;resetInput(o);next(o,'move');}
+  }else if(['move','ready','drive'].includes(o.phase)){
+    const h=o.hero,d=o.defender,old=moveHero(o,input,dt),oldD={...d};
+    if(o.phase==='move'){
+      if(sweepHit(old,h,PRACTICE_BALL,PRACTICE_BALL,.95)!==null)stop(o,'pickup');return;
+    }
+    let contact=null;
+    if(o.phase==='drive'){
+      const dx=h.x-d.x,dz=h.z-d.z,n=Math.hypot(dx,dz)||1;
+      const speed=o.challengeStarted&&o.time>=.5?2.2:0,blend=Math.min(1,dt*7);
+      d.vx+=(dx/n*speed-d.vx)*blend;d.vz+=(dz/n*speed-d.vz)*blend;d.x+=d.vx*dt;d.z+=d.vz*dt;
+      contact=sweepHit(old,h,oldD,d,1.5);
+    }
+    const before=carriedBallZ(old),after=carriedBallZ(h);
+    const goal=o.hasBall&&after<=GOAL?(before<=GOAL?0:(GOAL-before)/(after-before)):null;
+    if(goal!==null&&(contact===null||goal<=contact)){
+      interpolate(h,old,goal);o.scoreCount++;o.finishZ=h.z;
+      if(o.round>=2)finishPlay(o,GOAL);else stop(o,'touchdown');
+    }else if(contact!==null){interpolate(h,old,contact);interpolate(d,oldD,contact);finishPlay(o);}
+    else if(o.phase==='drive')o.crossed=carriedBallZ(h)<=o.targetZ;
+  }else if(o.phase==='defend'){
+    const h=o.hero,d=o.defender,old=moveHero(o,input,dt),oldD={...d};
+    // A readable straight run: stopping one play never gives Hodu the ball.
+    d.vx=0;d.vz=o.challengeStarted?2.8:0;d.z+=d.vz*dt;d.facing=0;
+    const hit=sweepHit(old,h,oldD,d,1.5),before=carriedBallZ(oldD),after=carriedBallZ(d);
+    const goal=after>=HOME_GOAL?(before>=HOME_GOAL?0:(HOME_GOAL-before)/(after-before)):null;
+    if(goal!==null&&(hit===null||goal<=hit)){
+      interpolate(d,oldD,goal);finishPlay(o,HOME_GOAL);
+    }else if(hit!==null){interpolate(h,old,hit);interpolate(d,oldD,hit);finishPlay(o,carriedBallZ(d));}
+    else o.crossed=carriedBallZ(d)>=o.targetZ;
+  }else if(o.phase==='turnover'&&o.time>=1.1)startDefense(o,true);
+  else if(o.phase==='role_switch'&&o.time>=1.6)startDefense(o,false);
+  else if(o.phase==='practice_restart'&&o.time>=1.6)startLesson(o);
+  else if(o.phase==='return_ball'&&o.time>=1.1){o.hasBall=true;next(o,'practice_done');}
+  else if(o.phase==='defense_pan'&&o.time>=2.3)next(o,'defense_intro');
+  else if(o.phase==='pickup'){if(o.time>=.35)o.hasBall=true;if(o.time>=1.3)next(o,'reveal');}
+  else if(o.phase==='touchdown'&&o.time>=1.6)next(o,o.round?'complete':'memory');
+  else if(o.phase==='reset'&&o.time>=1.1)next(o,o.afterReset||'rules_intro');
+  else if(o.phase==='measure'&&o.time>=2.4){
+    renewTarget(o.rules);
+    if(o.defenseLesson)regroup(o,'defense_new_goal');else next(o,'offense_done');
+  }else if(o.phase==='regroup'){
+    const t=Math.min(1,o.time),e=t*t*(3-2*t);
+    for(const key of ['hero','defender']){
+      const from=o.regroupFrom[key],to=o.regroupTo[key],a=o[key];
+      a.x=from.x+(to.x-from.x)*e;a.z=from.z+(to.z-from.z)*e;a.facing=to.facing;
+    }
+    if(t===1){
+      if(o.afterRegroup==='rules_intro')setSeries(o);else resumePossession(o.rules);
+      o.crossed=false;next(o,o.afterRegroup);
+      if(!o.defenseLesson&&o.afterRegroup==='drive')firstLoopComplete(o);
+    }
+  }
+}
+export function onboardingView(o){
+  let line='',button=false,buttonLabel='함께 뛰기';
+  if(o.phase==='establish'||o.phase==='greeting'){line='안녕, 난 호두야. 오늘 처음 경기에 나가. ……떨리는데, 빨리 뛰고 싶어.';button=o.phase==='greeting';}
+  if(o.phase==='pickup'&&o.hasBall)line='잡았다!';
+  if(o.phase==='reveal')line='이걸 들고 저 끝까지 가면 돼.';
+  if(o.phase==='memory')line='……나 해낸 거야?';
+  if(o.phase==='rules_intro'){button=true;buttonLabel='첫 번째 시도 시작';}
+  if(o.phase==='drive_caught'&&o.time>=.6){line=o.shortfallExplained?'다시 가보자!':'그럼 여기서 이어갈 수 있겠네!';button=!o.shortfallExplained;buttonLabel='다음 시도';}
+  if(o.phase==='earned'&&o.time>=1.2){line='해냈다! 더 갈 수 있겠어.';button=true;buttonLabel='다음 목표 보기';}
+  if(o.phase==='offense_done'){line=o.targetZ===GOAL?'다음 목표는 끝 구역이네. 이제 수비도 연습해보자!':'목표가 10야드 앞으로 갔네. 이제 수비도 연습해보자!';button=true;buttonLabel='수비 연습으로';}
+  if(o.phase==='exhausted'&&o.time>=1.2){line='네 번 안에 못 갔네. 공을 넘겨야 하는구나.';button=true;buttonLabel='공 넘기기';}
+  if(o.phase==='safety'&&o.time>=1.2){line='우리 끝 구역에서 잡히면 상대가 2점을 얻는구나.';button=true;buttonLabel='수비 연습으로';}
+  if(o.phase==='complete'){line='터치다운! 이제 수비도 연습해보자.';button=o.time>=.7;buttonLabel='수비 연습으로';}
+  if(o.phase==='defense_intro')line='이번엔 내가 수비! 상대도 네 번 안에 노란 선까지 가야 해.';
+  if(o.phase==='defense_caught'&&o.time>=.6){line=o.defenseShortfallExplained?'한 번 더 막자!':'잡았다! 다시 막아볼까?';button=!o.defenseShortfallExplained;buttonLabel='다음 시도';}
+  if(o.phase==='defense_earned'&&o.time>=1.2){line='상대가 목표까지 갔네. 상대 시도도 다시 네 번이구나.';button=true;buttonLabel='상대의 다음 목표 보기';}
+  if(o.phase==='defense_new_goal')line=o.targetZ===HOME_GOAL?'이제 우리 끝 구역을 지켜야 해!':'상대 목표가 앞으로 갔어. 다시 막아보자!';
+  if(o.phase==='defense_exhausted'&&o.time>=1.2){line='네 번 다 막았다! 이제 우리 공격이야.';button=true;buttonLabel='공 돌려받기';}
+  if(o.phase==='defense_missed'&&o.time>=1.2){line='앗, 들어갔다… 끝 구역을 지키는 건 쉽지 않네.';button=true;buttonLabel='연습 마치기';}
+  if(o.phase==='practice_done'){line=o.defenseResult==='turnover'?'공을 되찾았다! 나도 수비할 수 있네.':'이번엔 놓쳤지만, 어디를 지켜야 하는지 알겠어.';button=true;buttonLabel='공격·수비 다시 연습';}
+  const controllable=['move','ready','drive','defend'].includes(o.phase);
+  const stopped=['drive_caught','earned','exhausted','safety'].includes(o.phase);
+  const defenseStopped=['defense_caught','defense_earned','defense_exhausted'].includes(o.phase);
+  return {line,controllable,button,buttonLabel,stopped,defenseStopped,
+    canAdvance:['reveal','memory','defense_intro','defense_new_goal'].includes(o.phase)||(o.phase==='pickup'&&o.hasBall),
+    celebrating:['touchdown','memory','complete'].includes(o.phase),
+    showChances:o.round>=2&&!['touchdown','complete','reset','turnover','return_ball','role_switch','practice_restart','practice_done','defense_pan','defense_missed','safety'].includes(o.phase)&&!(o.phase==='regroup'&&o.afterRegroup==='rules_intro'),
+    showGain:(stopped||defenseStopped)&&o.time>=.15,
+    hint:controllable&&(o.movedFor<1.25||o.idle>=10),nudge:controllable&&o.idle>=10};
+}

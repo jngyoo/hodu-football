@@ -3,30 +3,59 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f1e7">
-  <title>Hodu · First Touchdown</title>
-  <meta name="description" content="Meet Hodu. A tiny, playable 15-second 3D football adventure.">
+  <title>Hodu · First Day</title>
+  <meta name="description" content="Meet Hodu. A short, playable 3D football adventure.">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <main id="app">
+  <main id="app" class="onboarding">
     <div id="world" aria-label="호두의 3D 미식축구 경기장"></div>
-    <header><a class="brand" href="./" aria-label="Tiny Touchdown 홈"><span class="ball-mark">◒</span><span>TINY<br>TOUCHDOWN<span class="brand-dot">®</span></span></a><div class="edition"><span class="live-dot"></span> HODU'S FIRST PLAY <span class="tag">STRIDE BUILD · 03</span></div><button id="sound" class="icon-button" aria-label="소리 켜기" title="소리 켜기">♪ <span>OFF</span></button></header>
+    <header><a class="brand" href="./" aria-label="Hodu 홈"><span class="ball-mark">◒</span><span>HODU</span></a><div class="edition"><span class="live-dot"></span> HODU'S FIRST PLAY <span class="tag">FIRST TOUCHDOWN · 13</span></div><button id="sound" class="icon-button" aria-label="소리 켜기" title="소리 켜기">♪ <span>OFF</span></button></header>
     <div class="stage-tag"><span>ROOKIE FIELD</span><span>작은 시작, 커다란 꿈.</span></div>
+    <div id="chapter-label"><span>01 / FIRST DAY</span><strong>경기 전, 몸풀기</strong></div>
+    <section id="chances-hud" class="hidden" aria-label="남은 시도">
+      <div class="chance-heading"><span id="chance-owner">우리 시도</span><strong id="chance-count">4번</strong></div>
+      <div class="chance-icons" aria-hidden="true"><i id="chance-0"></i><i id="chance-1"></i><i id="chance-2"></i><i id="chance-3"></i></div>
+      <p id="distance-label">노란 선까지 10야드</p>
+    </section>
+    <span id="start-label" class="field-label blue hidden">출발</span>
+    <span id="target-label" class="field-label yellow hidden">목표</span>
+    <span id="end-label" class="field-label coral hidden">끝 구역</span>
+    <span id="measure-label" class="field-label yellow hidden">10야드</span>
+    <section id="training-transition" class="hidden" role="status"><span>TRAINING</span><strong>연습: 역할 바꾸기</strong><p>이번엔 우리 끝 구역을 지켜요</p></section>
+    <div id="lesson-status" class="hidden" role="status"></div>
+    <div id="gain-note" class="hidden" role="status"></div>
+    <div id="line-feedback" class="hidden" role="status"></div>
+    <div id="touchdown-banner" class="hidden" role="status">터치다운!</div>
+    <section id="onboard-dialogue" aria-live="polite" aria-atomic="true">
+      <span class="speaker">HODU <span>13</span></span>
+      <p id="onboard-line"></p>
+      <button id="dialogue-next" class="hidden" aria-label="다음 대사로 넘기기"><span class="desktop-next">Enter ↵ 또는 클릭</span><span class="mobile-next">터치해서 계속 →</span></button>
+      <button id="begin" class="primary hidden">함께 뛰기 <span aria-hidden="true">↗</span></button>
+    </section>
+    <div id="move-hint" class="hidden" aria-label="키보드 방향키로 이동">
+      <div class="key-cluster" aria-hidden="true"><kbd>↑</kbd><div><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div></div>
+    </div>
     <section id="intro" class="panel intro">
       <div class="eyebrow">MEET YOUR LITTLE ROOKIE</div>
       <h1>Little rookie.<br><em>Big moment.</em></h1>
       <p>안녕, 난 <strong>호두</strong>야.<br>내 첫 터치다운, 같이 만들어줄래?</p>
-      <div class="actions"><button id="watch" class="primary"><span class="play-icon">▶</span> 15초 구경하기 <span class="arrow">↗</span></button><button id="play" class="secondary">직접 뛰어보기 <span>→</span></button></div>
+      <div class="actions"><button id="watch" class="primary"><span class="play-icon">▶</span> 플레이 구경하기 <span class="arrow">↗</span></button><button id="play" class="secondary">직접 뛰어보기 <span>→</span></button></div>
       <div class="intro-note"><span class="tiny-star">✦</span> 실제 3D로 움직이는 짧은 플레이 샘플</div>
     </section>
     <div id="nameplate"><span class="name-star">✦</span><div><strong>HODU</strong><small>No. 13 · 아주 작은 신입 선수</small></div><span class="level">LV. 01</span></div>
     <section id="hud" class="hidden" aria-live="polite"><div class="hud-left"><span class="eyebrow" id="mode-label">FIRST TOUCHDOWN</span><strong id="goal-label">공을 들고 끝 구역으로!</strong><div class="progress"><i id="progress-bar"></i></div></div><div class="clock"><small>남은 시간</small><strong id="timer">15.0</strong><span>SEC</span></div></section>
     <div id="cue" class="hidden" aria-live="polite"></div>
-    <div id="controls" class="hidden"><div class="keyboard"><kbd>W A S D</kbd><span>또는 방향키로 이동</span><kbd>SPACE</kbd><span>짧게 가속</span></div><div class="touch-controls"><div id="stick" aria-label="이동 조이스틱"><div id="stick-knob"></div><span>MOVE</span></div><button id="boost" aria-label="가속">⚡<small>가속</small></button></div><div id="boost-meter"><i></i></div></div>
+    <div id="controls" class="hidden"><div class="keyboard"><kbd>↑ ← ↓ →</kbd><span>방향키로 이동</span><kbd>SPACE</kbd><span>짧게 가속</span></div><div class="touch-controls"><div id="dpad" role="group" aria-label="방향키 이동">
+      <button id="dir-up" class="direction up" aria-label="앞으로 이동">↑</button>
+      <button id="dir-left" class="direction left" aria-label="왼쪽으로 이동">←</button>
+      <button id="dir-down" class="direction down" aria-label="뒤로 이동">↓</button>
+      <button id="dir-right" class="direction right" aria-label="오른쪽으로 이동">→</button>
+    </div><button id="boost" aria-label="가속">⚡<small>가속</small></button></div><div id="boost-meter"><i></i></div></div>
     <button id="back" class="back hidden">← 처음으로</button><button id="pause" class="pause hidden" aria-label="일시 정지">Ⅱ</button>
-    <section id="result" class="panel hidden" aria-live="polite"><div id="result-kicker" class="eyebrow">FIRST OF MANY</div><h2 id="result-title">Touchdown!</h2><p id="result-copy">해냈다! 호두의 첫 터치다운.</p><div id="reward"><span>✦</span><div><strong>첫걸음 배지</strong><small>오늘은 나도 미식축구 선수!</small></div><b>+6</b></div><div class="actions"><button id="again" class="primary">내가 다시 뛰어보기 <span>↗</span></button><button id="rewatch" class="secondary">15초 데모 다시 보기 <span>↻</span></button></div></section>
+    <section id="result" class="panel hidden" aria-live="polite"><div id="result-kicker" class="eyebrow">FIRST OF MANY</div><h2 id="result-title">Touchdown!</h2><p id="result-copy">해냈다! 호두의 첫 터치다운.</p><div id="reward"><span>✦</span><div><strong>첫걸음 배지</strong><small>오늘은 나도 미식축구 선수!</small></div><b>+6</b></div><div class="actions"><button id="again" class="primary">내가 다시 뛰어보기 <span>↗</span></button><button id="rewatch" class="secondary">데모 다시 보기 <span>↻</span></button></div></section>
     <footer><span>MADE FOR YOUR FIRST TOUCHDOWN.</span><span id="footer-right">RUN. DODGE. CELEBRATE. <b>✦</b></span></footer>
-    <div id="loading"><span class="loader-ball">🏈</span><strong>호두가 헬멧을 챙기고 있어요…</strong><small>잠깐만 기다려줘!</small></div>
+    <div id="loading"><span class="loader-ball">🏈</span><strong>호두가 준비하고 있어요…</strong><small>잠깐만 기다려줘!</small></div>
     <div id="error" class="hidden"><h2>경기장을 열지 못했어요.</h2><p>최신 Chrome 또는 Safari에서 다시 열어주세요.<br>브라우저의 그래픽 가속도 확인해주세요.</p><button onclick="location.reload()">다시 시도</button></div>
   </main>
   <script type="module" src="./game.js"></script>

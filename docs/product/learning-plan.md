@@ -1,6 +1,6 @@
 # Hodu — Learning and Product Development Plan
 
-**Status — Agreed product direction. First implementation slice proposed below.**
+**Status — Agreed product direction. Opening-through-next-attempt slice implemented; browser and user validation pending.**
 
 ## Product goal
 
@@ -8,7 +8,7 @@ Help football beginners enjoy playing with and developing Hodu while learning to
 
 ## Agreed principles
 
-- Give users the game's overall objective and current situation from the beginning. Revisit this context throughout play and connect the experience into a complete game later.
+- Establish context visually from the beginning: Hodu, the opponent, the field, and immediate direction. Explain the winning condition when the first mini match begins, when it becomes relevant.
 - Pair short explanations with the actions and outcomes they describe. Test the wording, timing, and visual support together.
 - Assess evidence by what participants experienced, requested, or suggested. Set development priority using learning dependencies and the product goal.
 - Teach positions through roles and contributions. Build from recognizing a good play toward understanding the abilities and consistency that make a good player.
@@ -30,38 +30,41 @@ Help football beginners enjoy playing with and developing Hodu while learning to
 
 | Stage | Learning outcome | Product experience |
 | --- | --- | --- |
-| Opening | Identify Hodu's team, the game's objective, and the current attacking team. | Introduce Hodu in a brief game context and make the ball, team identity, and direction readable. |
+| Opening | Meet Hodu and recognize the field and opponent. | One greeting, a brief field view, and one start button; introduce the immediate objective through play. |
 | First play | Follow the ball and connect the attacking objective, a single attempt, and distance. | Play in a simplified setting with clear starts, stops, field distances, and contextual explanations. |
 | Playing with teammates | Understand positions, recognize contributions, and connect each result to the next situation. | Add meaningful roles gradually. Show how individual actions help the team and later integrate them into a short fictional game. |
 | After the game | Understand the result and develop interest in player growth, teams, and leagues. | Reflect on contributions, introduce role-relevant development, and explain team and league context, including the NFL. |
 
-Game context remains visible across all stages. The opening provides an overview, and the later game experience consolidates it.
+Game context develops across all stages. The opening provides visual orientation; the later mini match introduces winning and connects plays into a whole game.
 
 ## First implementation slice — Opening through the next attempt
 
 **Purpose — Establish the big picture, then make one unit of play and its consequence understandable.**
 
-The first deliverable is a storyboard specifying each scene's learning goal, visible state, player action, and contextual line. The proposed storyboard below is the starting point for implementation.
+The implemented storyboard and test protocol are maintained in [Opening through the next attempt](onboarding-first-play.md).
 
 | Moment | What the user sees or does | Intended understanding |
 | --- | --- | --- |
-| Meet Hodu | See which team Hodu belongs to, the opposing team, and a short visual explanation of scoring and winning. | “I know who I am helping and what the team wants to achieve.” |
-| Enter practice | See the current attacking team, ball carrier, direction, and immediate target. The transition clearly identifies practice. | “I know where the ball is and what I am trying to do now.” |
-| Begin an attempt | Start from a clearly marked position and see the first-attempt indicator. | “This action begins one attempt.” |
-| Move toward the target | Follow Hodu and the ball. See a field segment with yard and metric references when distance is introduced. | “I can connect the distance label to space and movement.” |
-| Play ends | See where play stopped and what changed. A brief contextual line names the end of the attempt. | “I understand when one attempt finishes and what happened.” |
-| Continue | See the next starting position, target, and attempt state together before acting again. | “I can anticipate where and why the next play begins.” |
+| Meet Hodu | One greeting, a brief view of the opponent and both end zones, then “함께 뛰기.” | “I am helping Hodu.” |
+| Warm up | Enter the field directly, pick up the ball, and run toward the end zone. | “I can move, follow the ball, and reach a scoring area.” |
+| Meet the first defender | Blue start, yellow target, `1번째 시도 / 최대 4번`, and `10야드 ≈ 9.1m`. One rule line. | “This is my first attempt; I can see the distance.” |
+| First stop | Actual gain and remaining distance stay visible; Hodu reacts. The first short result waits for one click. | “That run was one attempt, and its progress is retained.” |
+| Next attempt | Regroup at the stopping point, preserve the target, and show the next attempt. No second start button. | “I continue from here with fewer attempts.” |
+| Later stops | Show a short result for 1.5 seconds, then regroup automatically; a fresh tap skips the wait. | “The same rule applies without repeated explanation.” |
 
 ### Behavior requirements
 
 - Keep team identity, possession, ball location, and direction understandable during movement and transitions.
 - Anchor distance feedback to the field and the actual result of the user's movement.
-- Tie attempt indicators and copy to the same game state.
+- Count the first attack against a defender as attempt one. Tie indicators and copy to the same state; use “시도” consistently. A completed attempt stays labeled as completed until the transition to the next one.
 - Show a coherent outcome for short gains, no gain, backward movement, target achievement, scoring, and exhausted attempts.
 - Explain the next situation using the outcome that actually occurred.
 - Label transitions between attack practice and defense practice clearly, and preserve the agreed bounded practice endings.
 - In the later game experience, connect possession changes to their game causes.
 - Let onboarding progress when the user succeeds immediately. Deliver relevant explanations at the next suitable event.
+- Keep rules in field markers, numbers, and short situational labels; Hodu provides emotional reactions.
+- Require fresh movement after a restart. A held key or pointer must not consume another attempt.
+- Target under three minutes from opening through the next attempt (or immediate success). Record actual foreground time and separate play, input/reading waits, and presentation time. Never force the player to finish reading.
 - Treat detailed copy, timing, camera behavior, and metric presentation as design decisions to test.
 
 ### Validation

@@ -1,0 +1,172 @@
+// Headless integration checks: real Three.js geometry + game loop, stubbed GPU/DOM.
+// This verifies runtime/state wiring, not visual quality or browser rendering.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+import * as Three from '../dist/vendor/three.module.js';
+import {createMatch,stepMatch,demoInput} from '../dist/physics.mjs';
+import {createOnboarding,beginOnboarding,advanceOnboarding,stepOnboarding,onboardingView,attemptNumber,canSkipResult,PRACTICE_BALL,YARD} from '../dist/onboarding.mjs';
+function harness(){
+ const elements=new Map(),listeners=new Map();let callback,now=0;
+ const ctx={fillRect(){},fillText(){},createRadialGradient(){return {addColorStop(){}};}};
+ const element=key=>{if(!elements.has(key)){const set=new Set(),events=new Map();elements.set(key,{events,style:{},textContent:'',classList:{add:x=>set.add(x),remove:x=>set.delete(x),toggle(x,force){if(force===undefined? !set.has(x):force)set.add(x);else set.delete(x);},contains:x=>set.has(x)},appendChild(){},setAttribute(){},setPointerCapture(){},addEventListener(name,fn){events.set(name,fn);},getContext:()=>ctx});}return elements.get(key);};
+ class Renderer{constructor(){this.shadowMap={};this.domElement={};}setPixelRatio(){}setSize(){}render(){} }
+ const sandbox={THREE:{...Three,WebGLRenderer:Renderer},createMatch,stepMatch,demoInput,createOnboarding,beginOnboarding,advanceOnboarding,stepOnboarding,onboardingView,attemptNumber,canSkipResult,PRACTICE_BALL,YARD,document:{querySelector:element,createElement:()=>({getContext:()=>ctx})},matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:1360,innerHeight:900,performance:{now:()=>now},requestAnimationFrame:fn=>callback=fn,addEventListener:(name,fn)=>listeners.set(name,fn),window:{addEventListener(){}},setTimeout:()=>{},console};
+ vm.createContext(sandbox);const code=readFileSync(new URL('../dist/game.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');vm.runInContext(code,sandbox);
+ return {read:s=>vm.runInContext(s,sandbox),run:s=>vm.runInContext(s,sandbox),click:id=>element(id).onclick(),advance(seconds){for(let i=0;i<Math.ceil(seconds*60);i++){now+=1000/60;callback(now);}},elements,listeners};
+}
+function startPractice(g){g.advance(4);g.click('#begin');g.advance(2);}
+test('demo reaches results within eight seconds and replays with real geometry',()=>{const g=harness();g.click('#watch');g.advance(8);assert.equal(g.read('state'),'result');assert.equal(g.read('won'),true);assert.equal(g.elements.get('#result-title').textContent,'Touchdown!');g.click('#rewatch');assert.equal(g.read('state'),'running');assert.equal(g.read('won'),false);assert.equal(g.read('match.outcome'),null);g.advance(8);assert.equal(g.read('won'),true);});
+test('play contact holds at the hit, shows a tackle, and restarts cleanly',()=>{const g=harness();g.click('#play');g.run("match.blocker.x=-5;match.blocker.z=9;match.defenders[0].x=5;match.defenders[0].z=-8;match.defenders[1].x=0;match.defenders[1].z=4.5;keys.add('ArrowUp');");g.advance(1.3);assert.equal(g.read('state'),'tackled');const z=g.read('match.hero.z');g.advance(2);assert.equal(g.read('state'),'result');assert.equal(g.read('won'),false);assert.equal(g.read('match.hero.z'),z);g.click('#again');assert.equal(g.read('state'),'running');assert.equal(g.read('hodu.body.rotation.x'),0);assert.equal(g.read('match.outcome'),null);});
+test('pause freezes the match and touch input is cleared on restart',()=>{const g=harness();g.click('#play');g.advance(1);g.click('#pause');const before=g.read('time');g.advance(2);assert.equal(g.read('time'),before);g.click('#pause');g.advance(.2);assert.ok(g.read('time')>before);g.run('touchBoost=true;padInput.set(1,1)');g.click('#back');g.click('#play');assert.equal(g.read('touchBoost'),false);assert.equal(g.read('padInput.length()'),0);});
+test('onboarding connects the single start action to pickup and returns control after the reveal',()=>{
+ const g=harness();
+ assert.equal(g.read('state'),'onboarding');
+ assert.equal(g.read('endText.visible'),false);
+ assert.equal(g.read('defenders.some(d=>d.root.visible)'),false);
+ g.run('scene.updateMatrixWorld(true)');
+ assert.ok(g.read('hodu.legs.every(l=>l.userData.foot.getWorldPosition(new THREE.Vector3()).y>.34)'));
+ startPractice(g);assert.equal(g.read('onboarding.phase'),'move');
+ g.run('onboarding.hero.x=PRACTICE_BALL.x;onboarding.hero.z=PRACTICE_BALL.z');
+ g.advance(.5);assert.equal(g.read('onboarding.phase'),'pickup');assert.equal(g.read('hodu.football.visible'),true);
+ assert.equal(g.elements.get('#onboard-line').textContent,'잡았다!');
+ g.advance(1);assert.equal(g.read('onboarding.phase'),'reveal');assert.equal(g.elements.get('#controls').classList.contains('hidden'),true);
+ g.advance(3);g.click('#dialogue-next');assert.equal(g.read('onboarding.phase'),'ready');assert.equal(g.elements.get('#controls').classList.contains('hidden'),false);
+ assert.equal(g.read('practiceBall.visible'),false);assert.ok(g.read('endGlow.material.opacity')>.5);
+});
+test('direction buttons hold, combine diagonally, release and clear on focus loss',()=>{
+ const g=harness(),ev=id=>({pointerId:id,preventDefault(){}});
+ startPractice(g);
+ const up=g.elements.get('#dir-up'),right=g.elements.get('#dir-right');
+ up.events.get('pointerdown')(ev(1));const before=g.read('onboarding.hero.z');g.advance(.4);
+ assert.ok(g.read('onboarding.hero.z')<before-1);
+ right.events.get('pointerdown')(ev(2));assert.ok(Math.abs(g.read('padInput.length()')-1)<1e-9);
+ up.events.get('pointerup')(ev(1));assert.equal(g.read('padInput.y'),0);assert.equal(g.read('padInput.x'),1);
+ right.events.get('pointercancel')(ev(2));assert.equal(g.read('padInput.length()'),0);
+ up.events.get('pointerdown')(ev(3));g.listeners.get('blur')();assert.equal(g.read('directionPointers.size'),0);assert.equal(g.read('padInput.length()'),0);
+});
+test('arrow keys drive the same motion and release without scrolling',()=>{
+ const g=harness();startPractice(g);
+ let prevented=false;g.listeners.get('keydown')({code:'ArrowLeft',preventDefault(){prevented=true;}});
+ g.advance(.4);assert.equal(prevented,true);assert.ok(g.read('onboarding.hero.x')<-1);
+ g.listeners.get('keyup')({code:'ArrowLeft'});g.advance(.3);assert.equal(g.read('onboarding.hero.vx'),0);
+});
+test('first touchdown shows one label, recall dialogue and a working next challenge',()=>{
+ const g=harness();g.run("onboarding.phase='ready';onboarding.hasBall=true;onboarding.hero.z=-9;onboarding.hero.facing=Math.PI");g.advance(.05);g.run("keys.add('ArrowUp')");g.advance(.3);
+ assert.equal(g.read('onboarding.phase'),'touchdown');assert.equal(g.elements.get('#touchdown-banner').classList.contains('hidden'),false);assert.equal(g.elements.get('#controls').classList.contains('hidden'),true);
+ g.advance(2);assert.match(g.elements.get('#touchdown-banner').textContent,/6점/);assert.match(g.elements.get('#onboard-line').textContent,/해낸 거야/);g.advance(6);assert.equal(g.read('onboarding.phase'),'memory');g.click('#dialogue-next');g.advance(1.3);
+ assert.equal(g.elements.get('#begin').textContent,'첫 번째 시도 시작');assert.equal(g.read('defenders[0].root.visible'),true);assert.equal(g.read('defenders[1].root.visible'),false);
+ g.click('#begin');g.advance(1.3);assert.equal(g.read('onboarding.phase'),'drive');assert.equal(g.elements.get('#controls').classList.contains('hidden'),false);
+});
+
+test('Enter advances one dialogue only and does not skip lines on key repeat',()=>{
+ const g=harness();g.advance(4);assert.equal(g.read('onboarding.phase'),'greeting');
+ const press=repeat=>g.listeners.get('keydown')({code:'Enter',repeat,preventDefault(){}});
+ press(false);assert.equal(g.read('onboarding.phase'),'enter');g.advance(.5);press(true);assert.equal(g.read('onboarding.phase'),'enter');
+ g.advance(2);assert.equal(g.read('onboarding.phase'),'move');press(false);assert.equal(g.read('onboarding.phase'),'move');
+});
+test('victory camera keeps the entire foreground opponent head beyond the near plane',()=>{
+ const g=harness();g.run("onboarding.phase='complete';onboarding.round=1;onboarding.hasBall=true;onboarding.hero.x=0;onboarding.hero.z=-9.5;onboarding.defender.x=0;onboarding.defender.z=-1");g.advance(4);
+ g.run('scene.updateMatrixWorld(true);camera.updateMatrixWorld(true)');
+ const depth=g.read('-defenders[0].head.getWorldPosition(new THREE.Vector3()).applyMatrix4(camera.matrixWorldInverse).z');
+ assert.ok(depth>2,`head depth ${depth} must allow the full head and helmet, not slice through them`);
+ assert.ok(depth<g.read('camera.far')-2);
+});
+test('the play camera maps the field forward axis straight up on screen',()=>{
+ const g=harness();startPractice(g);g.advance(4);g.run('camera.updateMatrixWorld(true)');
+ const horizontalDrift=g.read('new THREE.Vector3(0,0,-1).project(camera).x-new THREE.Vector3(0,0,0).project(camera).x');
+ assert.ok(Math.abs(horizontalDrift)<1e-6);
+});
+
+function startDrive(g){g.run("onboarding.phase='memory';advanceOnboarding(onboarding)");g.advance(1.2);g.click('#begin');}
+function forceShortStop(g){g.run("onboarding.defender.x=onboarding.hero.x;onboarding.defender.z=onboarding.hero.z-1.5");g.advance(.05);}
+test('first tackle keeps its start and target visible; one button resumes at the stop',()=>{
+ const g=harness();startDrive(g);const start=g.read('onboarding.playStartZ'),target=g.read('onboarding.targetZ');
+ g.run("keys.add('ArrowUp')");g.advance(1);assert.equal(g.read('onboarding.phase'),'drive_caught');
+ const spot=g.read('onboarding.spotZ');g.advance(10);
+ assert.equal(g.read('gainArea.visible'),true);assert.equal(g.read('startMark.position.z'),start);
+ assert.equal(g.read('targetMark.position.z'),target);assert.match(g.elements.get('#chance-count').textContent,/1번째 시도 끝/);
+ assert.match(g.elements.get('#gain-note').textContent,/야드 전진 · .*야드 남음/);
+ g.click('#begin');g.advance(1.1);assert.equal(g.read('onboarding.phase'),'drive');
+ assert.equal(g.read('onboarding.spotZ'),spot);assert.equal(g.read('startMark.position.z'),spot);
+ assert.match(g.elements.get('#chance-count').textContent,/2번째 시도/);
+ assert.equal(g.elements.get('#controls').classList.contains('hidden'),false);
+ assert.equal(g.read('gainArea.visible'),false);
+});
+test('attempt UI counts completed attempts and shows an explicit exhausted state',()=>{
+ const g=harness();startDrive(g);
+ for(let i=0;i<4;i++){
+  forceShortStop(g);g.advance(.7);
+  assert.match(g.elements.get('#chance-count').textContent,new RegExp(`${i+1}번째 시도 끝`));
+  for(let j=0;j<4;j++)assert.equal(g.elements.get('#chance-'+j).classList.contains('used'),j<=i);
+  if(i<3){if(i===0)g.click('#begin');g.advance(3);}
+ }
+ g.advance(.6);assert.equal(g.read('onboarding.phase'),'exhausted');assert.equal(g.elements.get('#begin').textContent,'공 넘기기');
+});
+test('yard segment appears with the first counted play and carries a metric reference',()=>{
+ const g=harness();startPractice(g);assert.equal(g.read('lessonMarks.visible'),false);
+ g.run("onboarding.phase='memory';advanceOnboarding(onboarding)");g.advance(1.2);
+ assert.equal(g.read('targetMark.visible'),true);assert.equal(g.read('distanceGuide.visible'),true);
+ assert.equal(g.elements.get('#measure-label').textContent,'10야드 ≈ 9.1m');
+ assert.equal(g.elements.get('#lesson-status').textContent,'4번 안에 이 노란 선까지 가면 돼.');
+ assert.equal(g.elements.get('#onboard-line').textContent,'');
+});
+test('renewal fades the old target before drawing distance and showing the next target',()=>{
+ const g=harness();g.run("onboarding.round=2;onboarding.rules.direction=-1;onboarding.rules.goalZ=-10.2;onboarding.rules.outcome='first_down';onboarding.phase='earned';onboarding.time=2;onboarding.firstDowns=1;onboarding.playStartZ=5;onboarding.spotZ=0;onboarding.targetZ=1;onboarding.hero.z=.91;onboarding.seriesCameraZ=2;updateOnboarding(0)");
+ g.click('#begin');assert.equal(g.read('onboarding.phase'),'measure');assert.equal(g.read('targetMark.position.z'),1);
+ g.advance(.7);assert.equal(g.read('targetMark.visible'),false);assert.equal(g.read('distanceGuide.visible'),true);
+ g.advance(1.1);assert.equal(g.read('targetMark.visible'),true);assert.equal(g.read('targetMark.position.z'),-4);assert.equal(g.read('startMark.position.z'),0);
+ g.advance(1.8);assert.equal(g.read('onboarding.phase'),'offense_done');assert.match(g.elements.get('#onboard-line').textContent,/10야드 앞으로/);
+ assert.equal(g.elements.get('#controls').classList.contains('hidden'),true);g.click('#begin');assert.equal(g.read('onboarding.phase'),'role_switch');assert.equal(g.elements.get('#training-transition').classList.contains('hidden'),false);
+});
+test('near the end zone the new objective is coral, without an extra yellow line',()=>{
+ const g=harness();g.run("onboarding.round=2;onboarding.rules.direction=-1;onboarding.rules.goalZ=-10.2;onboarding.rules.outcome='first_down';onboarding.phase='earned';onboarding.time=2;onboarding.firstDowns=2;onboarding.playStartZ=-3;onboarding.spotZ=-8;onboarding.targetZ=-7;onboarding.hero.z=-7.09;onboarding.seriesCameraZ=-4;updateOnboarding(0)");
+ g.click('#begin');g.advance(3.6);assert.equal(g.read('onboarding.phase'),'offense_done');assert.equal(g.read('targetMark.visible'),false);assert.match(g.elements.get('#onboard-line').textContent,/끝 구역/);
+});
+
+
+test('turnover transfers the ball at the same spot and shows opponent chances',()=>{
+ const g=harness();startDrive(g);
+ for(let i=0;i<4;i++){
+  g.run("onboarding.defender.x=onboarding.hero.x;onboarding.defender.z=onboarding.hero.z-1.5");g.advance(2);
+  if(i<3){g.click('#begin');g.advance(1.1);}
+ }
+ assert.equal(g.read('onboarding.phase'),'exhausted');const spot=g.read('onboarding.spotZ');
+ g.click('#begin');g.advance(.5);assert.equal(g.read('practiceBall.visible'),true);assert.equal(g.read('hodu.football.visible'),false);
+ assert.match(g.elements.get('#lesson-status').textContent,/시도 끝 → 상대 공격/);
+ assert.equal(g.elements.get('#training-transition').classList.contains('hidden'),true);
+ g.advance(3);assert.equal(g.read('onboarding.phase'),'defense_intro');assert.equal(g.read('onboarding.defenseStart'),spot);
+ assert.equal(g.read('defenders[0].football.visible'),true);assert.equal(g.read('targetMark.visible'),true);assert.equal(g.read('lessonMarks.visible'),true);
+ assert.equal(g.elements.get('#chance-owner').textContent,'상대 공격');assert.equal(g.elements.get('#target-label').textContent,'상대 목표');
+ assert.equal(g.read('homeZone.visible'),true);assert.equal(g.elements.get('#end-label').textContent,'우리 끝 구역');
+ g.click('#dialogue-next');g.run("keys.add('ArrowUp')");g.advance(2);
+ assert.equal(g.read('onboarding.phase'),'defense_caught');assert.match(g.elements.get('#lesson-status').textContent,/상대 공격 계속/);
+ assert.equal(g.read('hodu.football.visible'),false);assert.equal(g.read('defenders[0].football.visible'),true);
+ g.click('#begin');g.advance(1.1);assert.equal(g.read('onboarding.phase'),'defend');assert.equal(g.read('onboarding.chances'),3);
+});
+test('a successful offense shows a training transition rather than a false turnover',()=>{
+ const g=harness();g.run("onboarding.phase='complete';onboarding.round=2;onboarding.time=2;updateOnboarding(0)");
+ g.click('#begin');assert.equal(g.read('onboarding.phase'),'role_switch');
+ assert.equal(g.elements.get('#training-transition').classList.contains('hidden'),false);
+ assert.equal(g.elements.get('#training-transition strong').textContent,'연습: 역할 바꾸기');
+ assert.equal(g.elements.get('#lesson-status').classList.contains('hidden'),true);
+ g.advance(4);assert.equal(g.read('onboarding.phase'),'defense_intro');
+ assert.equal(g.elements.get('#training-transition').classList.contains('hidden'),true);
+});
+
+test('key repeat after a result boundary never resurrects held movement',()=>{
+ const g=harness();startDrive(g);
+ const press=repeat=>g.listeners.get('keydown')({code:'ArrowUp',repeat,preventDefault(){}});
+ press(false);g.advance(1);assert.equal(g.read('onboarding.phase'),'drive_caught');
+ g.advance(1);g.click('#begin');g.advance(1.1);const spot=g.read('onboarding.hero.z');
+ press(true);g.advance(2);assert.equal(g.read('onboarding.hero.z'),spot);assert.equal(g.read('onboarding.chances'),3);
+ g.listeners.get('keyup')({code:'ArrowUp'});press(false);g.advance(.1);assert.ok(g.read('onboarding.hero.z')<spot);
+});
+test('held touch direction is cleared at a result and needs a new press',()=>{
+ const g=harness();startDrive(g);const up=g.elements.get('#dir-up'),ev={pointerId:1,preventDefault(){}};
+ up.events.get('pointerdown')(ev);g.advance(1);assert.equal(g.read('onboarding.phase'),'drive_caught');
+ assert.equal(g.read('padInput.length()'),0);g.advance(1);g.click('#begin');g.advance(3);
+ assert.equal(g.read('onboarding.challengeStarted'),false);up.events.get('pointerup')(ev);
+ up.events.get('pointerdown')({...ev,pointerId:2});g.advance(.1);assert.equal(g.read('onboarding.challengeStarted'),true);
+});
