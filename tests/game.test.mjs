@@ -174,7 +174,7 @@ test('held touch direction is cleared at a result and needs a new press',()=>{
 test('rookie abilities appear with the greeting and leave the play area on start',()=>{
  const g=harness();g.advance(4);
  assert.equal(g.elements.get('#rookie-card').classList.contains('hidden'),false);
- const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
+ const html=readFileSync(new URL('../dist/practice.html',import.meta.url),'utf8');
  assert.match(html,/<dt>주력<\/dt>/);assert.match(html,/<dt>방향 전환<\/dt>/);
  assert.doesNotMatch(html,/3 \/ 5|성장 예정|rookie-stamina/);
  g.click('#begin');assert.equal(g.elements.get('#rookie-card').classList.contains('hidden'),true);

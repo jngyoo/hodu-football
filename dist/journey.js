@@ -1,0 +1,121 @@
+import * as THREE from './vendor/three.module.js';
+import {createCharacter,animateCharacter} from './characters.mjs';
+import {createTeamMatch,stepTeamMatch,continueTeamMatch,choosePlayer,closeCard,train,replayMatch,CAST,FIELD,BASE,getActor,runner,resultCopy} from './team-match.mjs';
+import {YARD} from './rules.mjs';
+const $=s=>document.querySelector(s),show=(s,yes)=>$(s).classList.toggle('hidden',!yes);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const m=createTeamMatch(),keys=new Set(),touch=new Map();let lastPhase='',lastSelected=null,absolute=0,last=performance.now(),cardId=null;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#eeecdf');scene.fog=new THREE.Fog('#eeecdf',65,130);
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(e){show('#loading',false);show('#error',true);throw e;}
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+$('#pitch').appendChild(renderer.domElement);
+const camera=new THREE.OrthographicCamera(-12,12,12,-12,.1,180),look=new THREE.Vector3(0,0,1);
+scene.add(new THREE.HemisphereLight(0xfff8e7,0x87967c,2.1));
+const sun=new THREE.DirectionalLight(0xffedcf,2.5);sun.position.set(-12,30,15);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-32,right:32,top:32,bottom:-32,far:90});sun.shadow.normalBias=.04;scene.add(sun);
+const cache=new Map();function mat(c){if(!cache.has(c))cache.set(c,new THREE.MeshStandardMaterial({color:c,roughness:.9}));return cache.get(c);}
+function box(c,x,y,z,w,h,d,parent=scene){const a=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));a.position.set(x,y,z);a.receiveShadow=true;parent.add(a);return a;}
+function groundText(text,x,z,size=.9,color='#f9f1cf'){
+ const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.font='bold 76px Arial';g.fillText(text,128,64);
+ const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;
+ const a=new THREE.Mesh(new THREE.PlaneGeometry(size*2,size),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));a.rotation.x=-Math.PI/2;a.position.set(x,.09,z);scene.add(a);return a;
+}
+box('#e5dfcd',0,-.55,0,29,.8,54);box('#91ab7e',0,-.1,0,FIELD.width,.2,48);
+for(let z=-20;z<20;z+=2)box((z+20)%4===0?'#99b486':'#91ad7e',0,.015,z+1,FIELD.width,.025,2);
+box('#c98470',0,.035,-22,FIELD.width,.04,4);box('#789fa2',0,.035,22,FIELD.width,.04,4);
+groundText('HODU',0,22,1.5);groundText('RIVALS',0,-22,1.5);
+for(const x of [-FIELD.width/2,FIELD.width/2])box('#f8f0d2',x,.06,0,.08,.035,48);
+for(let z=-20;z<=20;z+=2){box('#e7e9c6',0,.055,z,FIELD.width,.03,.04);for(const x of [-2.5,2.5])box('#e7e9c6',x,.06,z+1,.25,.03,.04);}
+for(let z=-16;z<=16;z+=4)for(const x of [-8.8,8.8])groundText(String(50-Math.abs(z)/YARD),x,z,.65);
+for(const side of [-1,1]){
+ for(let z=-23;z<=23;z+=3){box('#d6cbb6',side*12.5,.2,z,1.6,.4,2.8);for(let row=0;row<2;row++){const fan=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),mat(['#c58369','#dfbb7a','#77968a'][Math.abs(Math.floor(z))%3]));fan.position.set(side*(12.2+row*.5),.55,z);scene.add(fan);}}
+ for(const z of [-24,24]){box('#b9a27a',side*11.5,1.4,z,.1,2.8,.1);box('#cf775c',side*11.5+.35,2.5,z,.65,.4,.03);}
+}
+const centerLine=box('#5095b5',0,.105,0,FIELD.width,.04,.09),targetLine=box('#f1c34d',0,.12,-4,FIELD.width,.04,.13);
+const lineUnit=box('#b1bba5',0,.3,0,3,.6,.7); // condensed line: visible source of the snap
+const readyRing=new THREE.Mesh(new THREE.RingGeometry(.65,.82,40),new THREE.MeshBasicMaterial({color:'#f7d469',side:THREE.DoubleSide}));readyRing.rotation.x=-Math.PI/2;readyRing.position.y=.13;scene.add(readyRing);
+const ballRing=new THREE.Mesh(new THREE.RingGeometry(.62,.72,32),new THREE.MeshBasicMaterial({color:'#ffdfa0',side:THREE.DoubleSide}));ballRing.rotation.x=-Math.PI/2;scene.add(ballRing);
+const models={};for(const c of CAST){models[c.id]=createCharacter(scene,{number:c.number,size:.58,jersey:c.team==='home'?'#b34f3d':'#537f82',helmet:c.team==='home'?'#e4c795':'#a5beb1',skin:c.id==='block'?'#bf8864':'#efbc93'});models[c.id].football.visible=false;}
+const looseBall=models.hodu.football.clone();looseBall.scale.setScalar(.65);scene.add(looseBall);
+const ghost=createCharacter(scene,{number:'13',size:.58,jersey:'#b9ccb7'});ghost.football.visible=false;
+ghost.root.traverse(a=>{if(a.isMesh){a.material=a.material.clone();a.material.transparent=true;a.material.opacity=.23;a.material.depthWrite=false;a.castShadow=false;}});
+const tags=new Map();for(const c of CAST){const el=document.createElement('button');el.className='player-tag '+(c.team==='away'?'away':'');el.setAttribute('aria-label',`${c.name} ${c.role} 보기`);el.innerHTML=`<b>${c.number}</b>${c.name}`;$('#player-tags').appendChild(el);tags.set(c.id,el);el.onclick=()=>{if(choosePlayer(m,c.id))clearInput();};}
+const stories=[
+ {speaker:'호두 · RB / 러닝백',title:'혼자 달리는 줄 알았는데.',copy:'오늘은 내 첫 경기다.\n떨리지만… 이번엔 나 혼자가 아니야.',button:'우리 팀 만나기 →',focus:'hodu'},
+ {speaker:'우리 쿼터백 · QB',title:'공은 내가 줄게. 길은 네가 골라.',copy:'나는 공을 건네고, 블로커는 길을 열어줄 거야.\n호두, 넌 그 사이로 달려!',button:'상대 만나기 →',focus:'qb'},
+ {speaker:'첫 라이벌 · LB / 라인배커',title:'그 길 끝에는, 내가 있어.',copy:'양 팀 공격권은 두 차례씩. 더 많은 점수를 내면 승리!\n선수는 줄였지만, 필드는 100야드 그대로야.',button:'필드에 서기 →',focus:'rival'}
+];
+function clearInput(){keys.clear();touch.clear();}
+function act(){clearInput();continueTeamMatch(m);}
+$('#story-next').onclick=act;$('#note-next').onclick=act;$('#summary-next').onclick=act;$('#try-growth').onclick=act;
+$('#close-card').onclick=()=>{closeCard(m);clearInput();};
+$('#train-speed').onclick=()=>{train(m,'speed');clearInput();};$('#train-turn').onclick=()=>{train(m,'turn');clearInput();};$('#replay').onclick=()=>{replayMatch(m);clearInput();};
+addEventListener('keydown',e=>{if(e.target instanceof HTMLButtonElement&&e.code==='Space')return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.code==='Escape'&&m.selected){closeCard(m);clearInput();return;}if(e.repeat&&!keys.has(e.code))return;if(['formation','live'].includes(m.phase)&&!m.selected)keys.add(e.code);});
+addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',clearInput);document.addEventListener('visibilitychange',clearInput);
+for(const el of document.querySelectorAll('[data-dir]')){el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);touch.set(e.pointerId,el.dataset.dir);});for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,e=>touch.delete(e.pointerId));}
+const has=(...a)=>a.some(k=>keys.has(k));function input(){const dirs=[...touch.values()];return {x:Number(has('ArrowRight','KeyD')||dirs.includes('right'))-Number(has('ArrowLeft','KeyA')||dirs.includes('left')),z:Number(has('ArrowDown','KeyS')||dirs.includes('down'))-Number(has('ArrowUp','KeyW')||dirs.includes('up'))};}
+const ray=new THREE.Raycaster();renderer.domElement.addEventListener('click',e=>{if(m.phase!=='formation')return;const rect=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera);const hit=ray.intersectObjects(Object.values(models).map(c=>c.root),true)[0];if(hit){let object=hit.object;while(object&&!Object.values(models).some(c=>c.root===object))object=object.parent;const id=Object.keys(models).find(id=>models[id].root===object);if(id){choosePlayer(m,id);clearInput();}}});
+function card(){
+ if(!m.selected){show('#player-card',false);cardId=null;return;}
+ const c=CAST.find(c=>c.id===m.selected),defense=m.rules.direction>0;
+ show('#player-card',true);if(cardId===m.selected)return;cardId=m.selected;
+ $('#card-team').textContent=c.team==='home'?'OUR TEAM':'RIVALS';$('#card-name').textContent=c.name;$('#card-role').textContent=c.role;
+ $('#card-copy').textContent=c.copy+(defense?' 이번 상대 공격에서는 같은 선수들이 공수를 바꿔 연습해.':'');$('#card-core').textContent=c.core;
+ $('#card-stat').textContent=c.id==='hodu'?`지금 주력 ${(m.stats.speed/YARD).toFixed(1)}야드/초 · 좌우 전환 약 ${(2*m.stats.speed/m.stats.turn).toFixed(1)}초`:c.id==='block'?'블로킹은 플레이 시작 후 최대 3초 동안 공간을 만들어.':'정렬 중 선수 카드를 열면 경기는 기다려줘.';
+}
+function ui(){
+ const p=m.phase,off=m.rules.direction<0,isStory=p==='story',modal=['summary','training','trained','trial_done'].includes(p),playing=!isStory&&!modal;
+ if(p!==lastPhase||m.selected!==lastSelected){clearInput();lastPhase=p;lastSelected=m.selected;try{sessionStorage.setItem('hodu-team-v17',JSON.stringify({phase:p,score:m.score,drive:m.drive,stats:m.stats,training:m.training,learning:m.learning,history:m.history}));}catch{}}
+ show('#story',isStory);show('#scoreboard',playing);show('#situation',playing);show('#mini',playing);show('#summary',p==='summary');show('#training',p==='training');show('#growth',p==='trained');show('#trial-result',p==='trial_done');
+ if(isStory){const s=stories[m.story];$('#story-speaker').textContent=s.speaker;$('#story-title').textContent=s.title;$('#story-copy').textContent=s.copy;$('#story-next').textContent=s.button;document.querySelectorAll('.comic-beats span').forEach((el,i)=>el.classList.toggle('active',i===m.story));}
+ $('#home-score').textContent=m.score[0];$('#away-score').textContent=m.score[1];$('#possession-count').textContent=m.trial?'훈련 후 · 같은 배치로 재도전':`공격권 ${Math.floor(m.drive/2)+1}/2 · 양 팀 두 차례씩`;
+ const remaining=Math.max(0,(m.rules.targetZ-runner(m).z)*m.rules.direction/YARD);
+ $('#ownership').textContent=off?'↑ 우리 공격':'↓ 상대 공격 · 호두는 수비 연습';$('#down-distance').textContent=`${5-m.rules.chances}번째 시도 · 목표까지 ${Math.ceil(remaining)}야드`;
+ if(p==='result'&&m.rules.outcome==='first_down')$('#down-distance').textContent='공격 계속 · 시도 다시 4번';
+ if(p==='result'&&m.rules.outcome==='turnover')$('#down-distance').textContent='네 번의 시도 끝';
+ const control=['formation','live'].includes(p)&&!m.selected;show('#movement',control);show('#live-cue',control);
+ const cue=p==='formation'?(off?'선수를 눌러 역할 확인 · 호두를 노란 원으로 옮겨봐':'공수 교대 연습 · 호두를 노란 원으로 옮겨 수비 준비'):off?(m.trial?'옅은 그림자는 첫 경기의 호두야':m.blocked&&m.playTime<3?'블로커가 왼쪽 길을 열었어!':'공은 호두에게 · 빈 공간으로 달려!'):'공 든 라이벌을 잡아봐 · 한 번 잡아도 상대 공격은 계속돼';
+ $('#live-cue').textContent=m.prepared>0&&p==='formation'?`준비 중… 스냅까지 ${Math.max(.1,.65-m.prepared).toFixed(1)}초`:cue;
+ const note=['snap','handoff','result','change'].includes(p);show('#play-note',note&&!m.selected);show('#note-next',false);$('#note-detail').textContent='';
+ if(p==='snap'||p==='handoff'){$('#note-kicker').textContent='PLAY BEGINS';$('#note-title').textContent=p==='snap'?'스냅! 플레이 시작':'쿼터백 → 러닝백';$('#note-copy').textContent=p==='snap'?'라인에서 쿼터백에게 공이 전달돼.':'공을 건네는 중… 받은 다음 방향키로 출발!';}
+ if(p==='result'){const f=resultCopy(m);$('#note-kicker').textContent=m.firstLesson?'처음 만난 경기 규칙':m.trial?'TRAINING RUN':'PLAY RESULT';$('#note-title').textContent=f.title;$('#note-copy').textContent=f.text;$('#note-detail').textContent=f.detail;show('#note-next',m.firstLesson||!m.lesson||m.trial);$('#note-next').textContent=m.trial?'성장 결과 보기 →':'계속 →';}
+ if(p==='change'){$('#note-kicker').textContent='MINI MATCH';$('#note-title').textContent=off?'다시, 우리 공격!':'이번엔 호두가 막을 차례';$('#note-copy').textContent='미니경기 규칙: 새 공격권은 양 팀 모두 50야드에서 시작해.';$('#note-detail').textContent='같은 선수들이 공수를 바꿔 연습해요';show('#note-next',true);$('#note-next').textContent='다음 공격권으로 →';}
+ if(p==='summary'){$('#summary-title').textContent=m.score[0]>m.score[1]?'우리 팀의 첫 승리!':m.score[0]===m.score[1]?'팽팽했던 첫 경기.':'다음엔, 한 발 더.';$('#summary-copy').textContent=`우리 ${m.score[0]} : ${m.score[1]} 상대 · 양 팀 공격권 두 차례 종료`;$('#stat-yards').textContent=Math.round(m.yards);$('#stat-firsts').textContent=m.firstDowns;$('#stat-blocks').textContent=m.blocks;$('#team-response').textContent=m.blocks?'쿼터백: “내가 건넨 공을 네가 옮겼어. 다음에도 함께 뛰자.”':'호두: “어디로 달려야 할지, 조금은 알 것 같아.”';$('#summary-next').textContent=m.training?'훈련 효과 다시 확인 →':'다음 경기를 위한 훈련 →';}
+ if(p==='training')$('#training-context').textContent=`${m.plays}번 달려 ${Math.round(m.yards)}야드 전진했어. ${m.firstDowns}번 공격 기회를 이어갔고. 다음에는 어떤 강점을 키울까?`;
+ if(p==='trained'){const speed=m.training==='speed';$('#growth-title').textContent=speed?'호두의 발걸음이 빨라졌어.':'호두의 발끝이 가벼워졌어.';$('#growth-copy').textContent=speed?'주력 훈련 완료 · 빈 공간에서 속도를 내봐.':'방향 전환 훈련 완료 · 수비 앞에서 좌우로 꺾어봐.';$('#growth-value').textContent=speed?'9 → 10.8 야드/초':'좌우 전환 0.8 → 0.4초';}
+ if(p==='trial_done'){$('#trial-copy').textContent=m.training==='speed'?'주력 +20%를 적용한 호두로 뛰었어.':'좌우 전환 반응이 빨라진 호두로 뛰었어.';$('#before-gain').textContent=`${Math.round((m.baseline?.gain??0)*10)/10}야드`;$('#after-gain').textContent=`${Math.round(m.trialResult.gain*10)/10}야드`;if(recording)stopRecording();}
+ card();
+ for(const c of CAST){const el=tags.get(c.id);el.disabled=p!=='formation';el.classList.toggle('selected',m.selected===c.id);const role=off?c.role.split(' · ')[0]:({hodu:'수비 연습',qb:'수비 연습',block:'수비 연습',rival:'공격 연습 RB',edge:'공격 연습 QB',safety:'블로킹 연습'})[c.id];el.innerHTML=`<b>${c.number}</b>${p==='formation'?role:c.id==='hodu'?'호두':c.id==='rival'?'라이벌':role}`;}
+}
+function position(el,x,y,z,visible){const p=new THREE.Vector3(x,y,z).project(camera),px=(p.x*.5+.5)*innerWidth,py=(-p.y*.5+.5)*innerHeight;el.style.left=px+'px';el.style.top=py+'px';el.classList.toggle('hidden',!visible||py<185||py>innerHeight-135||px<30||px>innerWidth-30);}
+function render(dt){
+ const off=m.rules.direction<0,p=m.phase,r=runner(m),hero=getActor(m,'hodu'),story=p==='story',modal=['summary','training','trained','trial_done'].includes(p),mobile=innerWidth<650;
+ let target;
+ if(story){const a=getActor(m,stories[m.story].focus);target=new THREE.Vector3(a.x,.9,a.z);}
+ else target=new THREE.Vector3(0,.4,off?r.z-2:(r.z+hero.z)/2+1);
+ look.lerp(target,reduced?1:1-Math.exp(-dt*5));
+ const size=story?(mobile?11:10):mobile?26:23;
+ const aspect=innerWidth/innerHeight;camera.left=-size*aspect/2;camera.right=size*aspect/2;camera.top=size/2;camera.bottom=-size/2;camera.updateProjectionMatrix();
+ camera.position.copy(look).add(story?new THREE.Vector3(3,3,8):new THREE.Vector3(0,22,22));camera.lookAt(look);
+ for(const a of m.actors){const c=models[a.id];c.root.position.set(a.x,.12,a.z);c.face=story?0:a.facing;c.football.visible=m.ballOwner===a.id;animateCharacter(c,dt,Math.hypot(a.vx,a.vz),absolute,p==='result'&&m.rules.outcome==='touchdown'&&a.id===r.id,reduced);if(a.mode==='windup'&&p==='live')c.body.rotation.x=.25;position(tags.get(a.id),a.x,2.8,a.z,!story&&!modal&&['formation','live','snap','handoff'].includes(p));}
+ centerLine.position.z=m.rules.playStartZ;targetLine.position.z=m.rules.targetZ;centerLine.visible=targetLine.visible=!story&&!modal;lineUnit.position.z=m.rules.playStartZ;lineUnit.visible=['formation','snap','handoff'].includes(p);lineUnit.position.x=0;
+ readyRing.visible=p==='formation'&&!m.selected;const rz=off?m.ready.z:m.rules.playStartZ+m.rules.direction*4;readyRing.position.set(m.ready.x,.14,rz);readyRing.scale.setScalar(1+.08*Math.sin(absolute*3));
+ position($('#ready-tag'),m.ready.x,.7,rz,readyRing.visible);position($('#target-tag'),-3,.4,m.rules.targetZ,!story&&!modal);
+ const ballPos=new THREE.Vector3(0,.8,m.rules.playStartZ);
+ if(p==='snap'){const q=getActor(m,off?'qb':'edge'),t=Math.min(1,m.clock/.55);ballPos.lerp(new THREE.Vector3(q.x,1.2,q.z),t);}
+ else if(m.ballOwner&&m.ballOwner!=='line'){const a=getActor(m,m.ballOwner);ballPos.set(a.x,1.1,a.z);}
+ looseBall.visible=['snap','handoff'].includes(p);looseBall.position.copy(ballPos);looseBall.rotation.z=absolute*5;
+ if(p==='handoff'){models[off?'qb':'edge'].football.visible=false;const q=getActor(m,off?'qb':'edge');looseBall.position.set(q.x+(r.x-q.x)*Math.min(1,m.clock/1.2),1.1,q.z+(r.z-q.z)*Math.min(1,m.clock/1.2));}
+ ballRing.visible=['live','result'].includes(p);ballRing.position.set(r.x,.13,r.z);
+ const trail=m.baseline?.trace;ghost.root.visible=m.trial&&p==='live'&&trail?.length>0;
+ if(ghost.root.visible){const i=Math.min(trail.length-1,Math.floor(m.playTime*120));const a=trail[i];ghost.root.position.set(a.x,.14,a.z);ghost.face=Math.PI;animateCharacter(ghost,dt,BASE.speed,absolute);}
+ $('#mini-dots').innerHTML=m.actors.map(a=>`<circle cx="${40+a.x/FIELD.width*80}" cy="${90+a.z/48*180}" r="${a.id==='hodu'?3:2}" fill="${CAST.find(c=>c.id===a.id).team==='home'?'#f8c1a5':'#c8e0df'}"/>`).join('');$('#mini-target').setAttribute('d',`M0 ${90+m.rules.targetZ/48*180}H80`);$('#mini-ball').setAttribute('cx',40+r.x/FIELD.width*80);$('#mini-ball').setAttribute('cy',90+r.z/48*180);
+ renderer.render(scene,camera);recordFrame();
+}
+function resize(){renderer.setSize(innerWidth,innerHeight);}addEventListener('resize',resize);resize();
+let recorder=null,recording=false,chunks=[],recordCanvas=null,recordContext=null,recordUrl=null;
+if(new URLSearchParams(location.search).has('record'))show('#record-controls',true);
+$('#record').onclick=()=>{if(recording){stopRecording();return;}try{recordCanvas=document.createElement('canvas');recordCanvas.width=960;recordCanvas.height=720;recordContext=recordCanvas.getContext('2d');chunks=[];const type=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';recorder=new MediaRecorder(recordCanvas.captureStream(24),{mimeType:type,videoBitsPerSecond:2500000});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};recorder.onstop=()=>{if(recordUrl)URL.revokeObjectURL(recordUrl);recordUrl=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));$('#record-download').href=recordUrl;show('#record-download',true);recorder.stream.getTracks().forEach(t=>t.stop());};recorder.start(500);recording=true;$('#record').textContent='녹화 끝내기';}catch{$('#record').textContent='이 브라우저는 녹화를 지원하지 않아요';}};
+function stopRecording(){if(!recording)return;recording=false;recorder.stop();$('#record').textContent='플레이 녹화 시작';}
+function recordFrame(){if(!recording)return;const g=recordContext;g.fillStyle='#efecdf';g.fillRect(0,0,960,720);const canvas=renderer.domElement;g.drawImage(canvas,0,0,960,720);g.fillStyle='#fff9eeef';g.fillRect(0,0,960,65);g.fillRect(0,590,960,130);g.fillStyle='#30483e';g.font='bold 22px Arial';g.fillText(`HODU v17 · 우리 ${m.score[0]} : ${m.score[1]} 상대`,25,40);g.font='18px Arial';const texts=m.phase==='story'?[stories[m.story].title,stories[m.story].copy]:m.phase==='result'?[resultCopy(m).title,resultCopy(m).text,resultCopy(m).detail]:m.phase==='training'?['훈련 선택', $('#training-context').textContent]:m.phase==='trained'?[$('#growth-title').textContent,$('#growth-value').textContent]:m.phase==='summary'?[$('#summary-title').textContent,$('#summary-copy').textContent]:m.selected?[$('#card-name').textContent,$('#card-role').textContent,$('#card-copy').textContent]:[$('#ownership').textContent,$('#down-distance').textContent,$('#live-cue').textContent];texts.flatMap(t=>t.split('\n')).slice(0,4).forEach((t,i)=>g.fillText(t,25,620+i*25,910));}
+function frame(now){const dt=document.hidden?0:Math.min((now-last)/1000,.1);last=now;absolute+=dt;stepTeamMatch(m,input(),dt);ui();render(dt);show('#loading',false);requestAnimationFrame(frame);}requestAnimationFrame(frame);
