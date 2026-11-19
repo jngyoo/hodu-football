@@ -14,7 +14,7 @@ export const CAST=[
 ];
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const actor=(id,x,z)=>({id,x,z,vx:0,vz:0,facing:Math.PI,clock:0,mode:'track'});
-export function createTeamMatch(){const m={phase:'story',story:0,clock:0,elapsed:0,score:[0,0],drive:0,stats:{...BASE},training:null,learning:createLearning(),selected:null,needsRelease:true,history:[],plays:0,firstDowns:0,yards:0,blocks:0,tackles:0,baseline:null,trial:false,trialResult:null};formation(m);m.phase='story';return m;}
+export function createTeamMatch({learning=createLearning()}={}){const m={phase:'story',story:0,clock:0,elapsed:0,score:[0,0],drive:0,stats:{...BASE},training:null,learning,selected:null,needsRelease:true,history:[],plays:0,firstDowns:0,yards:0,blocks:0,tackles:0,baseline:null,trial:false,trialResult:null};formation(m);m.phase='story';return m;}
 export function formation(m){
  const dir=m.drive%2===0?-1:1;
  if(!m.rules||m.newDrive){m.rules=createPossession({team:dir<0?'hodu':'opponent',direction:dir,spotZ:0,goalZ:dir*20,ownGoalZ:-dir*20});m.newDrive=false;}
@@ -44,7 +44,7 @@ export function continueTeamMatch(m){
 export function train(m,key){if(m.phase!=='training'||m.training||!TRAINING[key])return false;const t=TRAINING[key];m.stats[t.key]=t.value;m.training=key;m.phase='trained';return true;}
 export function replayMatch(m){if(m.phase!=='trial_done')return false;const stats=m.stats,training=m.training,learning=m.learning;Object.assign(m,createTeamMatch());Object.assign(m,{stats,training,learning});formation(m);return true;}
 function move(a,x,z,speed,turn,dt){const n=Math.max(1,Math.hypot(x,z)),vx=x/n*speed;const change=clamp(vx-a.vx,-turn*dt,turn*dt);a.vx=x===0?0:a.vx+change;a.vz=z/n*speed;a.x=clamp(a.x+a.vx*dt,-FIELD.width/2+.4,FIELD.width/2-.4);a.z=clamp(a.z+a.vz*dt,-23.4,23.4);if(Math.hypot(a.vx,a.vz)>.1)a.facing=Math.atan2(a.vx,a.vz);}
-function pursue(a,b,speed,dt){const dx=b.x-a.x,dz=b.z-a.z,n=Math.hypot(dx,dz)||1;move(a,dx/n,dz/n,speed,40,dt);}
+export function pursue(a,b,speed,dt){const dx=b.x-a.x,dz=b.z-a.z,n=Math.hypot(dx,dz);if(n<.06){a.vx=a.vz=0;return;}const capped=Math.min(speed,n/dt);move(a,dx/n,dz/n,capped,40,dt);}
 export function finishTeamPlay(m,spot,reason='tackle'){
  if(m.phase!=='live')return false;
  const result=resolvePlay(m.rules,spot),off=m.rules.direction<0;
@@ -108,10 +108,10 @@ function tick(m,input,dt){
  if(engaged){edge.vx=edge.vz=0;if(!m.blocked){m.blocked=true;if(off&&!m.trial)m.blocks++;}}
  for(const id of defenders){
   const a=getActor(m,id);if(id==='hodu'||(a===edge&&engaged))continue;
-  if(a.mode==='recover'){a.clock-=dt;if(a.clock<=0)a.mode='track';continue;}
+  if(a.mode==='recover'){a.vx=a.vz=0;a.clock-=dt;if(a.clock<=0)a.mode='track';continue;}
   const dist=Math.hypot(a.x-r.x,a.z-r.z);
   if(a.mode==='windup'){
-   a.clock-=dt;if(a.clock<=0){a.mode='lunge';a.clock=.3;}continue;
+   a.vx=a.vz=0;a.clock-=dt;if(a.clock<=0){a.mode='lunge';a.clock=.3;}continue;
   }
   if(a.mode==='lunge'){move(a,a.aimX,a.aimZ,5,40,dt);a.clock-=dt;if(a.clock<=0){a.mode='recover';a.clock=.8;}continue;}
   if(m.playTime>.35){pursue(a,r,id==='safety'||id==='qb'?2.65:2.45,dt);if(dist<2.2){a.mode='windup';a.clock=.38;a.aimX=(r.x-a.x)/(dist||1);a.aimZ=(r.z-a.z)/(dist||1);}}

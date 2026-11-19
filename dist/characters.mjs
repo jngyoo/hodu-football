@@ -121,7 +121,7 @@ export function animateCharacter(c,dt,speed,absolute,celebrating=false,reduced=f
   const cycleDistance=1.6+1.05*clamp(speed/6.2,0,1)+.75*clamp((speed-6.2)/2.6,0,1);
   const stanceSpan=.8+.2*clamp(speed/6.2,0,1);
   const stanceShare=stanceSpan/cycleDistance;
-  c.phase+=dt*speed/(cycleDistance*c.root.scale.x)*Math.PI*2;
+  c.phase+=dt*Math.min(speed/(cycleDistance*c.root.scale.x),2.2)*Math.PI*2;
   const swing=Math.sin(c.phase);
   // Keep the hips low and steady instead of bobbing twice on every stride.
   c.body.position.y=-.12*a;
