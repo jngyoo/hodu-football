@@ -527,7 +527,9 @@ function updateFieldLabels(){
   function label(id,text,x,z,visible,opacity=1,height=.36){
     const p=new THREE.Vector3(x,height,z).project(camera),px=(p.x*.5+.5)*innerWidth,py=(-p.y*.5+.5)*innerHeight;
     const el=$(id);el.textContent=text;el.style.left=`${clamp(px,Math.min(100,innerWidth/4),innerWidth-Math.min(100,innerWidth/4))}px`;el.style.top=`${py-22}px`;el.style.opacity=opacity;
-    show(id,visible&&py>70&&py<innerHeight-90);
+    // Keep the projected end-zone caption out of the fixed attempt/result HUD.
+    const underHud=id==='#end-label'&&v.showChances&&py<250;
+    show(id,visible&&!underHud&&py>70&&py<innerHeight-90);
   }
   const startLabel=lessonMarks.visible;
   label('#start-label',defense?'상대 출발':'이번 출발',-4.8,startMark.position.z,startLabel,1);
