@@ -8,7 +8,10 @@ A game for football beginners to learn through play, with Hodu as their rookie p
 
 ## Play
 
-[Open the demo](https://hodu-first-touchdown.yujin-jeong125754.chatgpt.site) · ChatGPT login and site access required.
+[Open the demo](https://project-w6d1t.vercel.app/) · Vercel login and project access required.
+
+- **Deploy:** Updates to `main` automatically run tests and deploy to Vercel. Other branches receive preview deployments.
+- **Continue development:** See [AGENTS.md](AGENTS.md) for the shared workflow.
 
 - **Dialogue:** Press Enter or click/tap to continue at your own pace.
 - **Start:** Meet Hodu with his rookie ability card (speed, player-controlled turns, and future stamina growth), then select “함께 뛰기” (Run together).
