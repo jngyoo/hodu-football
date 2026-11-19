@@ -140,7 +140,7 @@ test('turnover transfers the ball at the same spot and shows opponent chances',(
  assert.equal(g.read('defenders[0].football.visible'),true);assert.equal(g.read('targetMark.visible'),true);assert.equal(g.read('lessonMarks.visible'),true);
  assert.equal(g.elements.get('#chance-owner').textContent,'상대 공격');assert.equal(g.elements.get('#target-label').textContent,'상대 공격 유지');
  assert.equal(g.read('homeZone.visible'),true);assert.equal(g.elements.get('#end-label').textContent,'우리 끝 구역 · 상대 득점');
- g.click('#dialogue-next');g.run("keys.add('ArrowUp')");g.advance(2);
+ g.click('#dialogue-next');g.run("keys.add('ArrowUp')");g.advance(.8);
  assert.equal(g.read('onboarding.phase'),'defense_caught');assert.match(g.elements.get('#lesson-status').textContent,/상대 공격 계속/);
  assert.equal(g.read('hodu.football.visible'),false);assert.equal(g.read('defenders[0].football.visible'),true);
  g.click('#begin');g.advance(1.1);assert.equal(g.read('onboarding.phase'),'defend');assert.equal(g.read('onboarding.chances'),3);
@@ -190,7 +190,7 @@ test('distance bracket endpoints match the actual start and target before and af
 });
 test('the first short result explicitly defines one attempt',()=>{
  const g=harness();startDrive(g);forceShortStop(g);g.advance(1);
- assert.equal(g.elements.get('#lesson-status').textContent,'방금 달린 게 한 번의 시도야.');
+ assert.match(g.elements.get('#lesson-status').textContent,/한 번의 시도가 끝나.*우리 공격은 계속/);
  assert.match(g.elements.get('#chance-count').textContent,/1번째 시도 끝/);
 });
 

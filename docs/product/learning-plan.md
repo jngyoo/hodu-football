@@ -1,6 +1,6 @@
 # Hodu — Learning and Product Development Plan
 
-**Status — Agreed product direction. Opening-through-next-attempt slice implemented; browser and user validation pending.**
+**Status — Agreed product direction. Event-based onboarding and contextual results implemented in v16; browser evidence is tracked in the PR, and user validation remains pending.**
 
 ## Product goal
 
@@ -48,9 +48,9 @@ The implemented storyboard and test protocol are maintained in [Opening through 
 | Meet Hodu | One greeting, a brief view of the opponent and both end zones, then “함께 뛰기.” | “I am helping Hodu.” |
 | Warm up | Enter the field directly, pick up the ball, and run toward the end zone. | “I can move, follow the ball, and reach a scoring area.” |
 | Meet the first defender | Blue start, yellow target, `1번째 시도 / 최대 4번`, and `10야드 ≈ 9.1m`. One rule line. | “This is my first attempt; I can see the distance.” |
-| First stop | Actual gain and remaining distance stay visible; Hodu reacts. The first short result waits for one click. | “That run was one attempt, and its progress is retained.” |
+| First stop | Actual gain and remaining distance stay visible; Hodu reacts. The first stopped-play event waits for acknowledgement, whenever it first occurs in either role. | “That run was one attempt, and its progress is retained.” |
 | Next attempt | Regroup at the stopping point, preserve the target, and show the next attempt. No second start button. | “I continue from here with fewer attempts.” |
-| Later stops | Show a short result for 1.5 seconds, then regroup automatically; a fresh tap skips the wait. | “The same rule applies without repeated explanation.” |
+| Later stops | For an already acknowledged event, show a short result for 1.5 seconds, then continue automatically; a fresh tap skips the wait. | “The same rule applies without repeated explanation.” |
 
 ### Behavior requirements
 
@@ -78,6 +78,10 @@ Observe a new participant playing independently and record whether they can iden
 - What happens next and why.
 
 Also record where help was needed, where attention was lost, and whether the participant chooses to continue. Use the first test to establish a baseline and identify revisions.
+
+## Current improvement slice
+
+Replace scene-specific short-result flags with a session learning record for stopped plays, first downs, and turnover on downs. Preserve the v15 field cues and continuous offense. Give gain, no gain, retreat, and fourth-attempt failure distinct feedback. Keep scenes 5 and 6 synchronized with actual event and resume behavior in the storyboard. These changes precede the mini match and progression work below.
 
 ## Subsequent development
 
