@@ -78,9 +78,10 @@ for(const fps of [15,60])test(`crossing continues the same play, refilling only 
  for(let i=0;i<Math.ceil(fps*.15);i++)stepOnboarding(o,{x:0,z:-1},1/fps);
  assert.equal(o.phase,'drive');assert.equal(o.crossed,true);assert.equal(o.chances,2);assert.equal(o.targetZ,oldTarget);
  catchAt(o,o.hero.z,4);assert.equal(o.phase,'earned');assert.equal(o.chances,4);assert.equal(o.firstDowns,1);
- assert.equal(o.targetZ,oldTarget);const spot=o.spotZ;advance(o,2);beginOnboarding(o);assert.equal(o.phase,'measure');assert.equal(o.targetZ,oldTarget);advance(o,2.5);assert.equal(o.phase,'offense_done');
- assert.equal(o.targetZ,Math.max(-10.2,spot-4));assert.equal(o.practiceLog[0].result,'first_down');
- beginOnboarding(o);assert.equal(o.phase,'role_switch');advance(o,4);assert.equal(o.phase,'defense_intro');assert.equal(o.turnover,false);
+ assert.equal(o.targetZ,oldTarget);const spot=o.spotZ;advance(o,2);beginOnboarding(o);assert.equal(o.phase,'measure');assert.equal(o.targetZ,oldTarget);advance(o,3.6);assert.equal(o.phase,'drive');
+ assert.equal(o.targetZ,Math.max(-10.2,spot-4));assert.equal(o.playStartZ,spot);
+ assert.equal(o.rules.team,'hodu');assert.equal(o.hasBall,true);assert.equal(o.chances,4);
+ assert.equal(o.practiceLog.length,0);assert.equal(o.practice.kind,'offense');assert.equal(o.metrics.offenseSeconds,null);
 });
 test('crossing then retreating before the stop does not earn a new series',()=>{
  const o=drive();o.crossed=true;catchAt(o,o.targetZ+2);
@@ -163,7 +164,7 @@ test('opponent touchdown ends the practice without requiring a retry',()=>{
  assert.equal(o.practiceLog[0].plays,1);
 });
 test('success and turnover both reach defense; only turnover preserves the old ball spot',()=>{
- const success=drive();catchAt(success,success.targetZ+.8);advance(success,2);beginOnboarding(success);advance(success,2.5);
+ const success=drive();success.hero={x:4,z:-9.1,vx:0,vz:0,facing:Math.PI};success.defender={x:-5,z:6,vx:0,vz:0};advance(success,.3,{x:0,z:-1});advance(success,3);
  beginOnboarding(success);assert.equal(success.phase,'role_switch');advance(success,4);
  assert.equal(success.phase,'defense_intro');assert.equal(success.turnover,false);assert.equal(success.defenseStart,0);
  const failed=drive();
@@ -242,8 +243,40 @@ test('the first opponent arrives at Hodu before both walk to the starting line',
  assert.equal(o.phase,'rules_intro');assert.equal(o.rules.history.length,0);assert.equal(o.chances,4);
  assert.equal(o.hero.z,6);assert.equal(o.defender.z,2.9);assert.ok(Math.abs(o.playStartZ-o.targetZ-4)<1e-9);
 });
-test('rookie speed controls actual movement; stamina does not pretend to be active',()=>{
+test('rookie movement setting still controls actual speed',()=>{
  const o=practice();o.rookie={...o.rookie,maxSpeed:4};stepOnboarding(o,{x:1,z:0},.1);
- assert.equal(o.hero.vx,4);assert.equal(o.rookie.stamina,'성장 예정');
- assert.equal(o.rookie.agility,'직접 조작');
+ assert.equal(o.hero.vx,4);
+});
+
+for(const fps of [15,60])test(`multiple first downs retain offense and require fresh input at ${fps} FPS`,()=>{
+ const o=drive();
+ for(let series=0;series<3;series++){
+  catchAt(o,o.targetZ+.8);assert.equal(o.phase,'earned');const spot=o.spotZ;
+  advance(o,2);beginOnboarding(o);
+  for(let i=0;i<fps*5;i++)stepOnboarding(o,{x:0,z:-1},1/fps);
+  assert.equal(o.phase,'drive');assert.equal(o.rules.team,'hodu');assert.equal(o.playStartZ,spot);
+  assert.equal(o.chances,4);assert.equal(o.challengeStarted,false);assert.equal(o.practiceLog.length,0);
+  assert.equal(o.rules.history.length,series+1);assert.equal(attemptNumber(o),1);
+  advance(o,.1);advance(o,.05,{x:0,z:-1});assert.equal(o.challengeStarted,true);
+ }
+ assert.equal(o.firstDowns,3);
+});
+test('near-goal offensive restart cannot award a tackle before fresh input',()=>{
+ const o=drive();catchAt(o,-9);assert.equal(o.phase,'earned');
+ advance(o,2);beginOnboarding(o);advance(o,4);assert.equal(o.targetZ,-10.2);
+ const plays=o.rules.history.length;advance(o,8);
+ assert.equal(o.phase,'drive');assert.equal(o.rules.history.length,plays);
+ assert.ok(Math.hypot(o.hero.x-o.defender.x,o.hero.z-o.defender.z)>1.5);
+});
+test('a continued drive records the whole practice only when possession ends',()=>{
+ const o=drive();catchAt(o,o.targetZ+.8);advance(o,2);beginOnboarding(o);advance(o,3.6);
+ assert.equal(o.practiceLog.length,0);
+ for(let i=0;i<4;i++){
+  catchAt(o,o.hero.z);advance(o,.8);
+  if(i<3){beginOnboarding(o);advance(o,1.1);}
+ }
+ assert.equal(o.phase,'exhausted');assert.equal(o.practiceLog.length,1);
+ assert.equal(o.practiceLog[0].plays,5);assert.equal(o.practiceLog[0].result,'turnover');
+ const spot=o.spotZ;advance(o,1);beginOnboarding(o);advance(o,4);
+ assert.equal(o.defenseStart,spot);assert.equal(o.rules.team,'opponent');
 });

@@ -10,18 +10,20 @@
 <body>
   <main id="app" class="onboarding">
     <div id="world" aria-label="호두의 3D 미식축구 경기장"></div>
-    <header><a class="brand" href="./" aria-label="Hodu 홈"><span class="ball-mark">◒</span><span>HODU</span></a><div class="edition"><span class="live-dot"></span> HODU'S FIRST PLAY <span class="tag">FIRST TOUCHDOWN · 14</span></div><button id="sound" class="icon-button" aria-label="소리 켜기" title="소리 켜기">♪ <span>OFF</span></button></header>
+    <header><a class="brand" href="./" aria-label="Hodu 홈"><span class="ball-mark">◒</span><span>HODU</span></a><div class="edition"><span class="live-dot"></span> HODU'S FIRST PLAY <span class="tag">FIRST TOUCHDOWN · 15</span></div><button id="sound" class="icon-button" aria-label="소리 켜기" title="소리 켜기">♪ <span>OFF</span></button></header>
     <div class="stage-tag"><span>ROOKIE FIELD</span><span>작은 시작, 커다란 꿈.</span></div>
     <div id="chapter-label"><span>01 / FIRST DAY</span><strong>경기 전, 몸풀기</strong></div>
-    <aside id="rookie-card" class="hidden" aria-label="호두의 선수 능력">
+    <aside id="rookie-card" class="hidden" aria-label="호두의 플레이 소개">
       <div class="rookie-heading"><span>ROOKIE · No. 13</span><strong>호두의 첫 시즌</strong></div>
       <dl class="rookie-stats">
-        <div><dt>스피드 <b id="rookie-speed">3 / 5</b></dt><dd>빈 공간을 빠르게 달려요</dd></div>
-        <div><dt>민첩 <b id="rookie-agility">직접 조작</b></dt><dd>방향을 바꿔 수비를 피해요</dd></div>
-        <div class="future-stat"><dt>체력 <b id="rookie-stamina">성장 예정</b></dt><dd>오래 달리는 힘을 키워갈 거예요</dd></div>
+        <div><dt>주력</dt><dd>빈 공간을 빠르게 달려요</dd></div>
+        <div><dt>방향 전환</dt><dd>방향키로 빈틈을 찾아 수비를 피해요</dd></div>
       </dl>
-      <p>오늘의 목표 · 공을 지켜 앞으로!</p>
+      <p>오늘의 목표 · 공을 들고 끝 구역으로!</p>
     </aside>
+    <div id="field-orientation" class="hidden" aria-label="공격 방향"></div>
+    <span id="carrier-label" class="field-label carrier hidden"></span>
+    <span id="home-label" class="field-label blue hidden">우리 쪽</span>
     <section id="chances-hud" class="hidden" aria-label="남은 시도">
       <div class="chance-heading"><span id="chance-owner">우리 시도</span><strong id="chance-count">4번</strong></div>
       <div class="chance-icons" aria-hidden="true"><i id="chance-0"></i><i id="chance-1"></i><i id="chance-2"></i><i id="chance-3"></i></div>

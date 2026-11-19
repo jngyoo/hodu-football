@@ -2,8 +2,8 @@ import { moveRunner, sweepHit } from './physics.mjs';
 import { createPossession, resolvePlay, renewTarget, resumePossession, YARD } from './rules.mjs';
 export { YARD };
 export const PRACTICE_BALL = { x:2, z:0 };
-// Only speed has a numeric rating today. Do not invent stamina or agility levels.
-export const ROOKIE = Object.freeze({speed:3,maxSpeed:6.2,agility:'직접 조작',stamina:'성장 예정'});
+// Movement settings only; the profile describes play without invented ratings.
+export const ROOKIE = Object.freeze({maxSpeed:6.2});
 const GOAL=-10.2, HOME_GOAL=10.8;
 const actor=(x,z,facing=Math.PI)=>({x,z,vx:0,vz:0,facing});
 const centerAt=(spot,direction)=>spot-(direction*.69-.22);
@@ -54,7 +54,9 @@ function regroup(o,after){
     o.regroupTo=defenseFormation(o.spotZ,x);
   }else{
     const z=centerAt(o.spotZ,-1);
-    o.regroupTo={hero:actor(x,z),defender:actor(Math.max(-4.8,Math.min(4.8,x)),Math.max(GOAL-1,z-5))};
+    const defenderZ=Math.max(GOAL-1,z-5);
+    const defenderX=z-defenderZ<2.4?(x<=0?Math.min(5,x+2.8):Math.max(-5,x-2.8)):Math.max(-4.8,Math.min(4.8,x));
+    o.regroupTo={hero:actor(x,z),defender:actor(defenderX,defenderZ)};
   }
   o.afterRegroup=after;resetInput(o);next(o,'regroup');
 }
@@ -91,7 +93,6 @@ export function beginOnboarding(o){
   if(o.phase==='opponent_arrival'&&o.time>=1.4){startLesson(o);return true;}
   if(o.phase==='drive_caught'&&(o.time>=.6||canSkipResult(o))){o.shortfallExplained=true;o.startLearned=true;regroup(o,'drive');return true;}
   if(['earned','defense_earned'].includes(o.phase)&&o.time>=1.2){measure(o);return true;}
-  if(o.phase==='offense_done'){roleSwitch(o);return true;}
   if(o.phase==='complete'&&o.time>=.7){roleSwitch(o);return true;}
   if(o.phase==='exhausted'&&o.time>=1.2){next(o,'turnover');return true;}
   if(o.phase==='safety'&&o.time>=1.2){roleSwitch(o);return true;}
@@ -117,7 +118,8 @@ function finishPlay(o,spot=carriedBallZ(o.hero)){
     if(result==='first_down')o.firstDowns++;
     stop(o,{continue:'defense_caught',first_down:'defense_earned',turnover:'defense_exhausted',touchdown:'defense_missed'}[result]);
   }else{
-    if(result!=='continue'){endPractice(o,result);firstLoopComplete(o);o.metrics.offenseSeconds??=o.metrics.totalSeconds;}
+    if(result!=='continue')firstLoopComplete(o);
+    if(['turnover','safety','touchdown'].includes(result)){endPractice(o,result);o.metrics.offenseSeconds??=o.metrics.totalSeconds;}
     if(result==='first_down'){o.firstDowns++;o.seriesCameraZ=(o.playStartZ+o.spotZ)/2+1;}
     stop(o,{continue:'drive_caught',first_down:'earned',turnover:'exhausted',safety:'safety',touchdown:'touchdown'}[result]);
   }
@@ -207,7 +209,7 @@ export function stepOnboarding(o,input,dt,elapsed=dt){
   else if(o.phase==='reset'&&o.time>=1.1)next(o,o.afterReset||'rules_intro');
   else if(o.phase==='measure'&&o.time>=2.4){
     renewTarget(o.rules);
-    if(o.defenseLesson)regroup(o,'defense_new_goal');else next(o,'offense_done');
+    if(o.defenseLesson)regroup(o,'defense_new_goal');else regroup(o,'drive');
   }else if(o.phase==='regroup'){
     const t=Math.min(1,o.time),e=t*t*(3-2*t);
     for(const key of ['hero','defender']){
@@ -231,7 +233,6 @@ export function onboardingView(o){
   if(o.phase==='rules_intro'){button=true;buttonLabel='첫 번째 시도 시작';}
   if(o.phase==='drive_caught'&&o.time>=.6){line=o.shortfallExplained?'다시 가보자!':'그럼 여기서 이어갈 수 있겠네!';button=!o.shortfallExplained;buttonLabel='다음 시도';}
   if(o.phase==='earned'&&o.time>=1.2){line='해냈다! 더 갈 수 있겠어.';button=true;buttonLabel='다음 목표 보기';}
-  if(o.phase==='offense_done'){line=o.targetZ===GOAL?'다음 목표는 끝 구역이네. 이제 수비도 연습해보자!':'목표가 10야드 앞으로 갔네. 이제 수비도 연습해보자!';button=true;buttonLabel='수비 연습으로';}
   if(o.phase==='exhausted'&&o.time>=1.2){line='네 번 안에 못 갔네. 공을 넘겨야 하는구나.';button=true;buttonLabel='공 넘기기';}
   if(o.phase==='safety'&&o.time>=1.2){line='우리 끝 구역에서 잡히면 상대가 2점을 얻는구나.';button=true;buttonLabel='수비 연습으로';}
   if(o.phase==='complete'){line='터치다운! 이제 수비도 연습해보자.';button=o.time>=.7;buttonLabel='수비 연습으로';}
