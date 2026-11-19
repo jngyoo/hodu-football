@@ -55,7 +55,7 @@ test('arrow keys drive the same motion and release without scrolling',()=>{
 test('first touchdown shows one label, recall dialogue and a working next challenge',()=>{
  const g=harness();g.run("onboarding.phase='ready';onboarding.hasBall=true;onboarding.hero.z=-9;onboarding.hero.facing=Math.PI");g.advance(.05);g.run("keys.add('ArrowUp')");g.advance(.3);
  assert.equal(g.read('onboarding.phase'),'touchdown');assert.equal(g.elements.get('#touchdown-banner').classList.contains('hidden'),false);assert.equal(g.elements.get('#controls').classList.contains('hidden'),true);
- g.advance(2);assert.match(g.elements.get('#touchdown-banner').textContent,/6점/);assert.match(g.elements.get('#onboard-line').textContent,/해낸 거야/);g.advance(6);assert.equal(g.read('onboarding.phase'),'memory');g.click('#dialogue-next');g.advance(1.3);
+ g.advance(2);assert.match(g.elements.get('#touchdown-banner').textContent,/6점/);assert.match(g.elements.get('#onboard-line').textContent,/해낸 거야/);g.advance(6);assert.equal(g.read('onboarding.phase'),'memory');g.click('#dialogue-next');g.advance(1.5);assert.equal(g.read('onboarding.phase'),'opponent_arrival');g.click('#begin');g.advance(3.1);
  assert.equal(g.elements.get('#begin').textContent,'첫 번째 시도 시작');assert.equal(g.read('defenders[0].root.visible'),true);assert.equal(g.read('defenders[1].root.visible'),false);
  g.click('#begin');g.advance(1.3);assert.equal(g.read('onboarding.phase'),'drive');assert.equal(g.elements.get('#controls').classList.contains('hidden'),false);
 });
@@ -79,7 +79,7 @@ test('the play camera maps the field forward axis straight up on screen',()=>{
  assert.ok(Math.abs(horizontalDrift)<1e-6);
 });
 
-function startDrive(g){g.run("onboarding.phase='memory';advanceOnboarding(onboarding)");g.advance(1.2);g.click('#begin');}
+function startDrive(g){g.run("onboarding.phase='memory';advanceOnboarding(onboarding)");g.advance(1.5);g.click('#begin');g.advance(3.1);g.click('#begin');}
 function forceShortStop(g){g.run("onboarding.defender.x=onboarding.hero.x;onboarding.defender.z=onboarding.hero.z-1.5");g.advance(.05);}
 test('first tackle keeps its start and target visible; one button resumes at the stop',()=>{
  const g=harness();startDrive(g);const start=g.read('onboarding.playStartZ'),target=g.read('onboarding.targetZ');
@@ -106,10 +106,10 @@ test('attempt UI counts completed attempts and shows an explicit exhausted state
 });
 test('yard segment appears with the first counted play and carries a metric reference',()=>{
  const g=harness();startPractice(g);assert.equal(g.read('lessonMarks.visible'),false);
- g.run("onboarding.phase='memory';advanceOnboarding(onboarding)");g.advance(1.2);
+ g.run("onboarding.phase='memory';advanceOnboarding(onboarding)");g.advance(1.5);g.click('#begin');g.advance(3.1);
  assert.equal(g.read('targetMark.visible'),true);assert.equal(g.read('distanceGuide.visible'),true);
- assert.equal(g.elements.get('#measure-label').textContent,'10야드 ≈ 9.1m');
- assert.equal(g.elements.get('#lesson-status').textContent,'4번 안에 이 노란 선까지 가면 돼.');
+ assert.equal(g.elements.get('#measure-label').textContent,'출발 → 목표\n10야드 ≈ 9.1m');
+ assert.equal(g.elements.get('#lesson-status').textContent,'공을 들고 달려봐. 잡히면 한 번의 시도가 끝나.');
  assert.equal(g.elements.get('#onboard-line').textContent,'');
 });
 test('renewal fades the old target before drawing distance and showing the next target',()=>{
@@ -169,4 +169,26 @@ test('held touch direction is cleared at a result and needs a new press',()=>{
  assert.equal(g.read('padInput.length()'),0);g.advance(1);g.click('#begin');g.advance(3);
  assert.equal(g.read('onboarding.challengeStarted'),false);up.events.get('pointerup')(ev);
  up.events.get('pointerdown')({...ev,pointerId:2});g.advance(.1);assert.equal(g.read('onboarding.challengeStarted'),true);
+});
+
+test('rookie abilities appear with the greeting and leave the play area on start',()=>{
+ const g=harness();g.advance(4);
+ assert.equal(g.elements.get('#rookie-card').classList.contains('hidden'),false);
+ assert.equal(g.elements.get('#rookie-speed').textContent,'3 / 5');
+ assert.equal(g.elements.get('#rookie-stamina').textContent,'성장 예정');
+ g.click('#begin');assert.equal(g.elements.get('#rookie-card').classList.contains('hidden'),true);
+});
+test('distance bracket endpoints match the actual start and target before and after a stop',()=>{
+ const g=harness();startDrive(g);g.advance(1);
+ const endpoints=()=>Array.from(g.read('distanceCaps.map(c=>c.position.z)')).sort((a,b)=>a-b);
+ assert.deepEqual(endpoints(),[g.read('onboarding.targetZ'),g.read('onboarding.playStartZ')].sort((a,b)=>a-b));
+ assert.equal(g.read('distanceBand.visible'),true);
+ forceShortStop(g);g.advance(1);g.click('#begin');g.advance(1.1);
+ assert.deepEqual(endpoints(),[g.read('onboarding.targetZ'),g.read('onboarding.spotZ')].sort((a,b)=>a-b));
+ assert.match(g.elements.get('#measure-label').textContent,/이번 출발 → 목표/);
+});
+test('the first short result explicitly defines one attempt',()=>{
+ const g=harness();startDrive(g);forceShortStop(g);g.advance(1);
+ assert.equal(g.elements.get('#lesson-status').textContent,'방금 달린 게 한 번의 시도야.');
+ assert.match(g.elements.get('#chance-count').textContent,/1번째 시도 끝/);
 });

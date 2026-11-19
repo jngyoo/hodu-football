@@ -24,7 +24,7 @@ function velocity(a,x,z,speed,accel,dt){const len=Math.hypot(x,z),scale=len>1?1/
 function toward(a,b,speed,accel,dt){const dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1;velocity(a,dx/l,dz/l,speed,accel,dt);}
 // Shared movement keeps the approved pace identical in practice and matches.
 export function moveRunner(h,input,dt){
- const x=input.x||0,z=input.z||0,n=Math.max(1,Math.hypot(x,z)),speed=input.boost?8.8:6.2;
+ const x=input.x||0,z=input.z||0,n=Math.max(1,Math.hypot(x,z)),speed=input.boost?8.8:(input.speed??6.2);
  h.vx=x/n*speed;h.vz=z/n*speed;
  const step=Math.min(Math.max(dt,0),.1);
  h.x=clamp(h.x+h.vx*step,FIELD.left,FIELD.right);h.z=clamp(h.z+h.vz*step,FIELD.goal,FIELD.back);

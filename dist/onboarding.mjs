@@ -2,12 +2,14 @@ import { moveRunner, sweepHit } from './physics.mjs';
 import { createPossession, resolvePlay, renewTarget, resumePossession, YARD } from './rules.mjs';
 export { YARD };
 export const PRACTICE_BALL = { x:2, z:0 };
+// Only speed has a numeric rating today. Do not invent stamina or agility levels.
+export const ROOKIE = Object.freeze({speed:3,maxSpeed:6.2,agility:'직접 조작',stamina:'성장 예정'});
 const GOAL=-10.2, HOME_GOAL=10.8;
 const actor=(x,z,facing=Math.PI)=>({x,z,vx:0,vz:0,facing});
 const centerAt=(spot,direction)=>spot-(direction*.69-.22);
 export function createOnboarding() {
   const o={phase:'tying',time:0,hero:actor(0,11.2),defender:actor(0,-1),
-    movedFor:0,idle:0,hasBall:false,round:0,scoreCount:0,crossed:false,firstDowns:0,
+    movedFor:0,idle:0,hasBall:false,round:0,scoreCount:0,crossed:false,firstDowns:0,rookie:ROOKIE,
     startLearned:false,shortfallExplained:false,defenseShortfallExplained:false,defenseLesson:false,practiceLog:[],practice:null,
     metrics:{totalSeconds:0,playSeconds:0,waitSeconds:0,presentationSeconds:0,firstLoopSeconds:null,offenseSeconds:null},
     rules:{chances:4,targetZ:null,playStartZ:null,spotZ:null,gain:0}};
@@ -57,12 +59,19 @@ function regroup(o,after){
   o.afterRegroup=after;resetInput(o);next(o,'regroup');
 }
 function startLesson(o){
+  o.lineupFrom={hero:{...o.hero},defender:{...o.defender}};
+  o.lineupTo={hero:actor(0,6),defender:actor(0,2.9,0)};
   o.round=2;o.defenseLesson=false;o.turnover=false;o.nextTargetZ=null;
-  o.hero=actor(0,6);o.defender=actor(0,-1);o.hasBall=true;resetInput(o);
-  o.rules={chances:4,spotZ:carriedBallZ(o.hero),playStartZ:carriedBallZ(o.hero),targetZ:null,gain:0};
+  o.hasBall=true;resetInput(o);
+  o.rules={chances:4,spotZ:null,playStartZ:null,targetZ:null,gain:0};
   o.crossed=false;o.firstDowns=0;
-  setSeries(o);o.defender.z=2.9;
-  o.afterReset='rules_intro';next(o,'reset');
+  next(o,'lineup');
+}
+function meetOpponent(o){
+  // Match the celebration's visual position, so neither actor teleports on cut.
+  o.hero.z-=.65;o.hero.facing=0;
+  o.defender=actor(6.8,Math.max(-9.6,o.hero.z+2.4),-Math.PI/2);
+  next(o,'opponent_arrival');
 }
 function roleSwitch(o){stop(o,'role_switch');}
 function startDefense(o,turnover){
@@ -79,6 +88,7 @@ function measure(o){
 }
 export function beginOnboarding(o){
   if(o.phase==='greeting'){next(o,'enter');return true;}
+  if(o.phase==='opponent_arrival'&&o.time>=1.4){startLesson(o);return true;}
   if(o.phase==='drive_caught'&&(o.time>=.6||canSkipResult(o))){o.shortfallExplained=true;o.startLearned=true;regroup(o,'drive');return true;}
   if(['earned','defense_earned'].includes(o.phase)&&o.time>=1.2){measure(o);return true;}
   if(o.phase==='offense_done'){roleSwitch(o);return true;}
@@ -94,7 +104,7 @@ export function beginOnboarding(o){
 export function advanceOnboarding(o){
   const following={reveal:'ready',
     rules_intro:'drive',defense_intro:'defend',defense_new_goal:'defend'};
-  if(o.phase==='memory'){startLesson(o);return true;}
+  if(o.phase==='memory'){meetOpponent(o);return true;}
   if(following[o.phase]){o.idle=0;next(o,following[o.phase]);return true;}
   if(o.phase==='pickup'&&o.hasBall){next(o,'reveal');return true;}
   return beginOnboarding(o);
@@ -113,7 +123,7 @@ function finishPlay(o,spot=carriedBallZ(o.hero)){
   }
 }
 function moveHero(o,input,dt){
-  const h=o.hero,old={...h};moveRunner(h,{x:input.x||0,z:input.z||0,boost:false},dt);
+  const h=o.hero,old={...h};moveRunner(h,{x:input.x||0,z:input.z||0,boost:false,speed:o.rookie.maxSpeed},dt);
   if(Math.hypot(h.vx,h.vz)>.1)h.facing=Math.atan2(h.vx,h.vz);
   if(Math.hypot(h.x-old.x,h.z-old.z)>.005&&Math.hypot(input.x||0,input.z||0)>.05){
     o.movedFor+=dt;o.idle=0;o.challengeStarted=true;
@@ -137,6 +147,23 @@ export function stepOnboarding(o,input,dt,elapsed=dt){
   dt=Math.min(Math.max(dt,0),.1);o.time+=dt;if(o.practice)o.practice.seconds+=dt;
   if(o.phase==='tying'&&o.time>=1.1)next(o,'establish');
   else if(o.phase==='establish'&&o.time>=2.4)next(o,'greeting');
+  else if(o.phase==='opponent_arrival'){
+    const before=o.defender.x,t=Math.min(1,o.time/1.4);
+    o.defender.x=6.8-4.4*(t*t*(3-2*t));
+    o.defender.vx=dt?(o.defender.x-before)/dt:0;
+  }else if(o.phase==='lineup'){
+    const t=Math.min(1,o.time/3),e=t*t*(3-2*t);
+    for(const key of ['hero','defender']){
+      const from=o.lineupFrom[key],to=o.lineupTo[key],a=o[key],old={...a};
+      a.x=from.x+(to.x-from.x)*e;a.z=from.z+(to.z-from.z)*e;
+      a.vx=dt?(a.x-old.x)/dt:0;a.vz=dt?(a.z-old.z)/dt:0;
+      if(Math.hypot(a.vx,a.vz)>.01)a.facing=Math.atan2(a.vx,a.vz);
+    }
+    if(t===1){
+      o.hero={...o.lineupTo.hero};o.defender={...o.lineupTo.defender};
+      o.spotZ=carriedBallZ(o.hero);setSeries(o);next(o,'rules_intro');
+    }
+  }
   else if(canSkipResult(o)&&o.time>=1.5)beginOnboarding(o);
   else if(o.phase==='enter'){
     const t=Math.min(1,Math.max(0,(o.time-.25)/.85));o.hero.z=11.2-3.2*t;
@@ -200,6 +227,7 @@ export function onboardingView(o){
   if(o.phase==='pickup'&&o.hasBall)line='잡았다!';
   if(o.phase==='reveal')line='이걸 들고 저 끝까지 가면 돼.';
   if(o.phase==='memory')line='……나 해낸 거야?';
+  if(o.phase==='opponent_arrival'){line='이번엔 나를 막는 상대도 있네. 다시 해볼까?';button=o.time>=1.4;buttonLabel='상대와 연습하기';}
   if(o.phase==='rules_intro'){button=true;buttonLabel='첫 번째 시도 시작';}
   if(o.phase==='drive_caught'&&o.time>=.6){line=o.shortfallExplained?'다시 가보자!':'그럼 여기서 이어갈 수 있겠네!';button=!o.shortfallExplained;buttonLabel='다음 시도';}
   if(o.phase==='earned'&&o.time>=1.2){line='해냈다! 더 갈 수 있겠어.';button=true;buttonLabel='다음 목표 보기';}
@@ -220,7 +248,7 @@ export function onboardingView(o){
   return {line,controllable,button,buttonLabel,stopped,defenseStopped,
     canAdvance:['reveal','memory','defense_intro','defense_new_goal'].includes(o.phase)||(o.phase==='pickup'&&o.hasBall),
     celebrating:['touchdown','memory','complete'].includes(o.phase),
-    showChances:o.round>=2&&!['touchdown','complete','reset','turnover','return_ball','role_switch','practice_restart','practice_done','defense_pan','defense_missed','safety'].includes(o.phase)&&!(o.phase==='regroup'&&o.afterRegroup==='rules_intro'),
+    showChances:o.round>=2&&!['touchdown','complete','lineup','reset','turnover','return_ball','role_switch','practice_restart','practice_done','defense_pan','defense_missed','safety'].includes(o.phase)&&!(o.phase==='regroup'&&o.afterRegroup==='rules_intro'),
     showGain:(stopped||defenseStopped)&&o.time>=.15,
     hint:controllable&&(o.movedFor<1.25||o.idle>=10),nudge:controllable&&o.idle>=10};
 }

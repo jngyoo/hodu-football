@@ -17,7 +17,7 @@ test('pickup flows into a single touchdown, explains six points, then offers the
  const o=withBall();assert.equal(onboardingView(o).button,false);
  advance(o,2,{x:0,z:-1});assert.equal(o.phase,'touchdown');assert.equal(o.scoreCount,1);
  advance(o,2);assert.equal(o.phase,'memory');assert.match(onboardingView(o).line,/해낸 거야/);
- advance(o,6);assert.equal(o.phase,'memory');advanceOnboarding(o);advance(o,1.3);
+ advance(o,6);assert.equal(o.phase,'memory');advanceOnboarding(o);advance(o,1.5);beginOnboarding(o);advance(o,3.1);
  assert.equal(o.phase,'rules_intro');assert.equal(o.scoreCount,1);assert.equal(attemptNumber(o),1);
  advanceOnboarding(o);assert.equal(o.phase,'drive');assert.equal(o.hasBall,true);
 });
@@ -57,7 +57,7 @@ test('movement starts, reverses and stops on the next frame with equal diagonal 
 });
 
 function drive(){
- const o=createOnboarding();o.phase='memory';advanceOnboarding(o);advance(o,1.2);
+ const o=createOnboarding();o.phase='memory';advanceOnboarding(o);advance(o,1.5);beginOnboarding(o);advance(o,3.1);
  assert.equal(o.phase,'rules_intro');advanceOnboarding(o);return o;
 }
 function catchAt(o,z,x=0){
@@ -218,10 +218,32 @@ test('timing accounts for slow frames once and marks opening-through-next-attemp
  assert.equal(o.metrics.totalSeconds,2);assert.equal(o.metrics.presentationSeconds,2);
  advance(o,4);beginOnboarding(o);advance(o,2);advanceOnboarding(o);
  o.hero.x=PRACTICE_BALL.x;o.hero.z=PRACTICE_BALL.z;advance(o,2);advanceOnboarding(o);
- advance(o,2,{x:0,z:-1});advance(o,2);advanceOnboarding(o);advance(o,1.2);advanceOnboarding(o);
+ advance(o,2,{x:0,z:-1});advance(o,2);advanceOnboarding(o);advance(o,1.5);beginOnboarding(o);advance(o,3.1);advanceOnboarding(o);
  for(let i=0;i<300&&o.phase==='drive';i++)stepOnboarding(o,{x:0,z:-1},1/60);
  advance(o,2);beginOnboarding(o);advance(o,1.1);
  assert.equal(o.phase,'drive');assert.equal(attemptNumber(o),2);
  assert.ok(o.metrics.firstLoopSeconds>0&&o.metrics.firstLoopSeconds<180);
  const m=o.metrics;assert.ok(Math.abs(m.totalSeconds-m.playSeconds-m.waitSeconds-m.presentationSeconds)<1e-8);
+});
+
+test('the first opponent arrives at Hodu before both walk to the starting line',()=>{
+ const o=withBall();advance(o,2,{x:0,z:-1});advance(o,2);assert.equal(o.phase,'memory');
+ const celebrationZ=o.hero.z-.65,celebrationX=o.hero.x;advanceOnboarding(o);
+ assert.equal(o.phase,'opponent_arrival');assert.equal(o.hero.z,celebrationZ);assert.equal(o.hero.x,celebrationX);
+ const arrivalX=o.defender.x;advance(o,.5);assert.ok(o.defender.x<arrivalX);assert.equal(o.hero.z,celebrationZ);
+ assert.equal(beginOnboarding(o),false);advance(o,1);assert.equal(beginOnboarding(o),true);
+ assert.equal(o.phase,'lineup');assert.equal(o.hero.z,celebrationZ);
+ let previous={...o.hero};
+ for(let i=0;i<190&&o.phase==='lineup';i++){
+  stepOnboarding(o,{x:0,z:-1},1/60);
+  assert.ok(Math.hypot(o.hero.x-previous.x,o.hero.z-previous.z)<.2,'walk must remain continuous');
+  previous={...o.hero};
+ }
+ assert.equal(o.phase,'rules_intro');assert.equal(o.rules.history.length,0);assert.equal(o.chances,4);
+ assert.equal(o.hero.z,6);assert.equal(o.defender.z,2.9);assert.ok(Math.abs(o.playStartZ-o.targetZ-4)<1e-9);
+});
+test('rookie speed controls actual movement; stamina does not pretend to be active',()=>{
+ const o=practice();o.rookie={...o.rookie,maxSpeed:4};stepOnboarding(o,{x:1,z:0},.1);
+ assert.equal(o.hero.vx,4);assert.equal(o.rookie.stamina,'성장 예정');
+ assert.equal(o.rookie.agility,'직접 조작');
 });

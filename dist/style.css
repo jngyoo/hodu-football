@@ -78,3 +78,11 @@
 #onboard-dialogue.action-only{background:none;border:0;box-shadow:none}
 #onboard-dialogue.action-only .speaker,#onboard-dialogue.action-only p{display:none}
 @media(max-width:580px){#chances-hud{min-width:255px}#chance-count{font-size:12px}#gain-note{font-size:12px;top:48%}}
+
+/* Spatial measurement and Hodu's rookie profile. */
+#measure-label{white-space:pre-line;text-align:center;line-height:1.45;border:2px solid #d59c16;font-size:12px;padding:5px 9px;box-shadow:0 2px 8px #253d391c}
+#rookie-card{position:absolute;left:5%;top:27%;width:270px;z-index:5;background:#fffaf0f5;border:1px solid #fff;border-radius:20px;padding:20px;box-shadow:0 8px 30px #324a3210}
+.rookie-heading{display:flex;flex-direction:column;gap:6px}.rookie-heading span{font-size:10px;letter-spacing:1.5px;color:#8a7660}.rookie-heading strong{font-size:20px;color:#354e40}
+.rookie-stats{margin:14px 0}.rookie-stats>div{padding:10px 0;border-top:1px solid #e8e5d6}.rookie-stats dt{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}.rookie-stats b{font-size:11px;color:#ac5a40;border-radius:20px;background:#f7e6d5;padding:4px 8px}.rookie-stats dd{font-size:11px;line-height:1.5;color:#697c67;margin:5px 0 0}.rookie-stats .future-stat b{color:#7b8072;background:#eaece1}
+#rookie-card p{font-size:11px;line-height:1.5;margin:0;color:#58724f}#contribution-note{display:block;font-size:12px;line-height:1.6;color:#58724f;margin:8px 0 12px;max-width:370px}
+@media(max-width:700px){#rookie-card{left:20px;right:20px;top:82px;width:auto;padding:13px 16px}.rookie-heading{flex-direction:row;align-items:center;justify-content:space-between}.rookie-heading strong{font-size:15px}.rookie-heading span{font-size:9px}.rookie-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0}.rookie-stats>div{padding:8px 0 0}.rookie-stats dt{align-items:flex-start;flex-direction:column;gap:5px;font-size:12px}.rookie-stats dd{font-size:10px}.rookie-stats b{font-size:10px;padding:3px 7px}#rookie-card p{font-size:10px}#measure-label{font-size:11px;padding:4px 7px}#contribution-note{font-size:11px}}
