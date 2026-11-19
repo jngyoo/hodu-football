@@ -508,7 +508,8 @@ function updateLessonUI(o,v){
   show('#gain-note',v.showGain);
   const format=n=>Number(n.toFixed(1));
   $('#gain-note').textContent=v.feedback?.detail??`${format(Math.abs(o.gain))}야드 ${o.gain<0?'후퇴':'전진'} · ${format(remaining)}야드 남음`;
-  show('#line-feedback',phase==='earned'||phase==='defense_earned');$('#line-feedback').textContent=defense?'상대 시도 다시 4번!':'시도 다시 4번!';
+  // The result status and refilled HUD explain first downs without overlapping banners.
+  show('#line-feedback',false);
   const status=v.feedback?.status??(phase==='lineup'?'같은 필드에서 출발 위치로':phase==='rules_intro'?'공을 들고 달려봐. 잡히면 한 번의 시도가 끝나.':phase==='drive_caught'?(o.learning.seen.stopped_play?`${attempt}번째 시도 끝 · 여기서 이어 달리기`:'방금 달린 게 한 번의 시도야.'):phase==='exhausted'||phase==='turnover'?'시도 끝 → 상대 공격':phase==='defense_exhausted'||phase==='return_ball'?'시도 끝 → 우리 공격':phase==='defense_pan'?'우리 끝 구역 — 여기를 지켜야 해':phase==='defense_intro'||phase==='defend'?'공 든 상대에게 닿으면 잡아요':phase==='defense_caught'?'상대 공격 계속 · 잡힌 자리에서 다시 시작':phase==='defense_earned'?'상대 목표 달성 · 공격권은 그대로':phase==='defense_missed'?'상대 터치다운 · 6점':phase==='measure'&&!defense?'우리 공격 계속 · 새 출발점에서 다시 4번':phase==='regroup'&&!defense&&o.rules.outcome==='first_down'?'우리 공격 계속 · 준비되면 방향키로 출발':phase==='practice_done'?'연습 완료 · 공격과 수비를 모두 해봤어요':phase==='safety'?'세이프티 · 상대 2점':'');
   $('#lesson-status').textContent=status;show('#lesson-status',!!status);
   const switching=phase==='role_switch'||phase==='practice_restart';

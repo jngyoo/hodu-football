@@ -204,3 +204,13 @@ test('possession marker follows the opponent while direction identifies the defe
  assert.equal(g.read('ring.position.z'),g.read('defenders[0].root.position.z'));
  assert.equal(g.read('ring.visible'),true);
 });
+
+test('first-down explanation uses one status surface without a duplicate banner',()=>{
+ const g=harness();startDrive(g);
+ g.run("onboarding.hero.z=onboarding.targetZ+.8;onboarding.defender.x=onboarding.hero.x;onboarding.defender.z=onboarding.hero.z-1.5");g.advance(2);
+ assert.equal(g.read('onboarding.phase'),'earned');
+ assert.match(g.elements.get('#lesson-status').textContent,/시도 다시 4번.*우리 공격/);
+ assert.equal(g.elements.get('#line-feedback').classList.contains('hidden'),true);
+ assert.equal(g.elements.get('#contribution-note').classList.contains('hidden'),true);
+ assert.equal(g.elements.get('#begin').classList.contains('hidden'),false);
+});
