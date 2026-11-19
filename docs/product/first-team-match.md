@@ -38,9 +38,18 @@ Full 11v11, passing, kicking, penalties, quarters, an encyclopedic position menu
 
 Beginner question: “한 번 더 한다면 누구의 도움을 받아 어떻게 달리고 싶어? 방금 고른 훈련이 거기에 어떤 도움이 될까?” Observe whether they inspect players, use the blocker, and change their route after training. Answers and behavior are separate evidence.
 
-## Verification status
+## Verification status — 2026-11-19
 
-117 local tests pass, including original intro progression, successful/unsuccessful 1:1 endings, learning transfer, blocker arrival stability, both training effects, and full simulated matches. Browser acceptance and recorded human-input playthrough are in progress. Do not call production complete until preview review, merge and production execution are verified.
+- 117 local tests passed using `node --test tests/*.test.mjs`; Vercel preview test/build passed.
+- Browser input verified the restored tying/solo-touchdown/1:1/teammate-invitation flow. A real 1:1 tackle and later touchdown led to the team page without a mandatory loss or defense detour.
+- Completed a team match: four possessions, 12–12, Hodu 100 yards, one first-down renewal, six blocks. The already-experienced tackle lesson did not interrupt again; the first team first-down lesson did.
+- Inspected QB and blocker cards, paused readiness, moved into readiness, observed snap/handoff, controlled both offense and defense, completed turn training and the same-formation retry. The next match retained 9.0 yd/s and improved 0.4 s reversal.
+- A second complete match on the final polished preview verified speed training and the retry. Both before/after runs scored; speed changes are also measured in the movement tests, and the result shows elapsed running time without attributing all improvement to training.
+- A fast four-scoring-drive route took about 1m20s (83s in-game foreground time, 78s from the first preparation input). This is an experienced QA route, not a novice median. The first exploratory recording includes review pauses and should not be used as a clean timing benchmark. Field proportions were not changed.
+- Desktop and 390×844: readable training choices and role cards; six accessible on-field tags. Mobile camera tracks lateral movement. No captured console errors during either playthrough.
+- Actual input recordings saved as `Hodu-v18-intro.webm` and `Hodu-v18-playthrough.webm`. These record the restored flow before final cosmetic/timing-label refinements. No game-state injection or scripted demo animation was used.
+- Learning comprehension and enjoyment remain untested with beginners. Ask the question above and observe actual role-card and route choices.
+- Production deployment remains pending until PR merge and post-merge execution checks.
 
 ## Movement corrections
 
