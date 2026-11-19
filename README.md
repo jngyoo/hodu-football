@@ -4,7 +4,9 @@ A football game for beginners, combining a first team story, playable mini match
 
 [Play](https://project-w6d1t.vercel.app/) · Vercel Authentication required. Development workflow: [AGENTS.md](AGENTS.md).
 
-## v17 connected slice
+## v18 connected slice
+
+Default entry restores tying shoes → solo first touchdown → a complete 1:1 attacking possession → teammate invitation → the team match below. First downs continue the 1:1; scoring or losing possession ends that exercise without requiring failure. First-event lessons transfer into the team match.
 
 - Meet Hodu (RB), a quarterback teammate, and a linebacker rival in three short pre-play story beats. Working role labels are used instead of inventing permanent character names.
 - In formation, select one of the six actual players or their field tag to inspect their role. Cards pause readiness. These same actors participate in the next play.
@@ -20,13 +22,13 @@ A football game for beginners, combining a first team story, playable mini match
 
 This is reduced-team practice, not an 11v11 NFL simulation. Six featured players switch roles on the other team's possession; the UI labels this role-switch practice. The condensed line is the snap origin; the featured blocker supplies the actual blocking interaction. No passes, kicks, penalties, quarters, full position encyclopedia, season, growth tree, or persistent career save are included.
 
-The earlier v16 warmup and rules practice remains available from the **몸풀기** link at [practice.html](dist/practice.html). It has its original shortened field. Its behavior is documented in [the practice storyboard](docs/product/onboarding-first-play.md).
+The default first-day scene uses the original shortened practice field. Team play at `team.html` switches to regulation proportions. Optional `practice.html` keeps the old separate offense/defense exercise. Its behavior is documented in [the practice storyboard](docs/product/onboarding-first-play.md).
 
 ## Validation
 
 Run `node --test tests/*.test.mjs`. Tests cover shared rules, existing practice, the full simulated match at 15/60 FPS, snap/handoff ordering, paused player cards, fresh input, possession limits, and measurable training changes. They do not establish visual quality, comprehension, or enjoyment.
 
-Read [the v17 scope and acceptance plan](docs/product/first-team-match.md). Browser QA, a real-play recording, and production verification are tracked in the PR. An optional `?record=1` review route offers local WebM recording of the rendered gameplay with scene/score captions. It does not upload video or player data. Stop recording and save explicitly after the run.
+Read [the v18 scope and acceptance plan](docs/product/first-team-match.md). Browser QA, a real-play recording, and production verification are tracked in the PR. An optional `?record=1` review route offers local WebM recording of the rendered gameplay with scene/score captions. It does not upload video or player data. Stop recording and save explicitly after the run.
 
 ## Run and deploy
 
@@ -37,6 +39,6 @@ node --test tests/*.test.mjs
 
 No installation or build is required to run. GitHub branches receive Vercel previews; main automatically tests and deploys. Keep Vercel Authentication set to All Deployments.
 
-`python3 scripts/build-standalone.py /tmp/Hodu-v17.html` packages the main game for offline use; it does not deploy it or include the separate practice page.
+Standalone packaging is for scene review only. Use the Vercel build for the complete multi-page progression.
 
 Built with JavaScript, Three.js ([MIT](dist/vendor/THREE-LICENSE.txt)), procedural characters, and DM Sans/Outfit. Existing Hodu character geometry is reused in the new team view. Product direction and iteration priorities belong to Yujin; implementation was AI-assisted.

@@ -1,3 +1,7 @@
+# v18 implementation update
+
+Default progression: tying shoes → solo touchdown → 1:1 possession → team → two possessions per side → one training choice → same-formation retry. See `first-team-match.md`. First-event flags carry from the intro.
+
 # Hodu — Learning and Product Development Plan
 
 **Status — v16 practice remains available. The connected v17 team/match/growth slice is implemented on its feature branch; browser acceptance is in progress. See [v17 scope](first-team-match.md).**

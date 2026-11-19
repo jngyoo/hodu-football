@@ -1,8 +1,8 @@
-# v17 — One connected first-team game
+# v18 — One connected first-team game
 
 ## Goal
 
-Validate one thin, complete loop: meet teammates → inspect roles on the field → receive the ball → play a match → choose training → feel the changed Hodu in the same opening formation. Do not complete each feature independently before connecting them.
+Validate one thin, complete loop: tie shoes → solo touchdown → 1:1 possession → meet teammates → inspect roles on the field → receive the ball → play a match → choose training → feel the changed Hodu in the same opening formation. Do not complete each feature independently before connecting them.
 
 | Part | Screen change | New player action | Concept implemented |
 | --- | --- | --- | --- |
@@ -40,4 +40,8 @@ Beginner question: “한 번 더 한다면 누구의 도움을 받아 어떻게
 
 ## Verification status
 
-Initial implementation: 111 local tests passed. Browser preview showed the three story beats and on-field roster; recording was started. The execution environment and browser connection then became unavailable during card inspection. Full-play browser QA and the requested recording are unfinished. Further changes must be validated by the Vercel preview checks and a resumed browser session; do not claim production completion from a preview build alone.
+117 local tests pass, including original intro progression, successful/unsuccessful 1:1 endings, learning transfer, blocker arrival stability, both training effects, and full simulated matches. Browser acceptance and recorded human-input playthrough are in progress. Do not call production complete until preview review, merge and production execution are verified.
+
+## Movement corrections
+
+The blocker has a stopping radius at its engagement target, preventing repeated overshoot and direction reversal. Windup/recovery velocities are cleared. Rendered strides follow actual displacement rather than stale AI velocity, with a 2.2 Hz cadence cap for small characters.

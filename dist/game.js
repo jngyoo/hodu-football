@@ -177,7 +177,7 @@ function character({jersey='#a84335',pants='#e6d5b6',helmet='#d4a65d',skin='#efb
 }
 const hodu=character();hodu.root.position.set(0,.25,6);
 const blocker=character({jersey:'#bc5948',number:'72',skin:'#bd855e',size:.88});blocker.football.visible=false;
-const defenders=[character({jersey:'#698d89',pants:'#e9dfc4',helmet:'#b3c6b8',number:'04',skin:'#d59d74',size:.9}),character({jersey:'#698d89',pants:'#e9dfc4',helmet:'#b3c6b8',number:'21',skin:'#9c694d',size:.92})];
+const defenders=[character({jersey:'#537f82',pants:'#e9dfc4',helmet:'#a5beb1',number:'54',skin:'#efbc93',size:.9}),character({jersey:'#698d89',pants:'#e9dfc4',helmet:'#b3c6b8',number:'21',skin:'#9c694d',size:.92})];
 defenders.forEach(d=>{d.football.visible=false;d.velocity=new THREE.Vector2();d.stumble=0;});
 const ring=mesh(new THREE.RingGeometry(.9,1.02,48),new THREE.MeshBasicMaterial({color:'#fff6ce',side:THREE.DoubleSide,transparent:true,opacity:.9}),scene,[0,.28,6]);ring.rotation.x=-Math.PI/2;ring.castShadow=false;
 const particles=[];let seed=13;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
@@ -467,7 +467,7 @@ function updateLessonUI(o,v){
   const mapping=phase==='measure'||phase==='defense_new_goal'||phase==='regroup'&&o.afterRegroup==='defense_new_goal';
   yardMarks.visible=false;
   $('#chapter-label span').textContent=defense?'03 / DEFEND YOUR END ZONE':o.round===2?'02 / FOUR ATTEMPTS':o.round===1?'02 / KEEP YOUR GROUND':'01 / FIRST DAY';
-  $('#chapter-label strong').textContent=phase==='opponent_arrival'||phase==='lineup'?'몸풀기 끝 · 상대와 연습':phase==='practice_done'?'공격·수비 연습 완료':defense?'수비 연습':o.round===2?'상대와 공격 연습':o.round===1?'잡혀도, 여기서 다시':'경기 전, 몸풀기';
+  $('#chapter-label strong').textContent=phase==='team_join'?'처음으로, 한 팀':phase==='opponent_arrival'||phase==='lineup'?'몸풀기 끝 · 상대와 연습':phase==='practice_done'?'공격·수비 연습 완료':defense?'수비 연습':o.round===2?'상대와 공격 연습':o.round===1?'잡혀도, 여기서 다시':'경기 전, 몸풀기';
   const orient=['enter','move','pickup','reveal','ready','lineup','rules_intro','drive','drive_caught','earned','measure','regroup','defense_pan','defense_intro','defend','defense_caught','defense_earned','defense_new_goal'].includes(phase);
   show('#field-orientation',orient);
   $('#field-orientation').textContent=defense?'↓ 상대 공격 · 우리 끝 구역을 지켜요':o.round>=2?'↑ 우리 공격 · 상대 끝 구역으로':'↑ 몸풀기 · 공을 들고 상대 끝 구역으로';
@@ -527,6 +527,7 @@ function updateLessonUI(o,v){
 function updateFieldLabels(){
   if(state!=='onboarding')return;
   const o=onboarding,v=onboardingView(o),phase=o.phase,t=o.time,defense=o.defenseLesson;
+  if(phase==='team_join'){for(const id of ['#target-label','#start-label','#measure-label','#end-label','#home-label','#carrier-label'])show(id,false);targetMark.visible=lessonMarks.visible=false;return;}
   const mapping=['measure','defense_new_goal'].includes(phase)||phase==='regroup'&&o.afterRegroup==='defense_new_goal';
   function label(id,text,x,z,visible,opacity=1,height=.36){
     const p=new THREE.Vector3(x,height,z).project(camera),px=(p.x*.5+.5)*innerWidth,py=(-p.y*.5+.5)*innerHeight;

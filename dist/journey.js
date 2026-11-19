@@ -67,12 +67,13 @@ function card(){
 }
 function ui(){
  const p=m.phase,off=p==='change'?m.drive%2===0:m.rules.direction<0,isStory=p==='story',modal=['summary','training','trained','trial_done'].includes(p),playing=!isStory&&!modal;
- if(p!==lastPhase||m.selected!==lastSelected){clearInput();lastPhase=p;lastSelected=m.selected;try{sessionStorage.setItem('hodu-team-v18',JSON.stringify({phase:p,score:m.score,drive:m.drive,stats:m.stats,training:m.training,learning:m.learning,history:m.history}));}catch{}}
+ if(p!==lastPhase||m.selected!==lastSelected){clearInput();lastPhase=p;lastSelected=m.selected;try{sessionStorage.setItem('hodu-team-v18',JSON.stringify({phase:p,score:m.score,drive:m.drive,stats:m.stats,training:m.training,learning:m.learning,history:m.history,matchSeconds:m.matchSeconds,liveSeconds:m.elapsed}));}catch{}}
  show('#story',isStory);show('#scoreboard',playing);show('#situation',playing);show('#mini',playing);show('#summary',p==='summary');show('#training',p==='training');show('#growth',p==='trained');show('#trial-result',p==='trial_done');
  if(isStory){const s=stories[m.story];$('#story-speaker').textContent=s.speaker;$('#story-title').textContent=s.title;$('#story-copy').textContent=s.copy;$('#story-next').textContent=s.button;document.querySelectorAll('.comic-beats span').forEach((el,i)=>el.classList.toggle('active',i===m.story));}
  $('#home-score').textContent=m.score[0];$('#away-score').textContent=m.score[1];$('#possession-count').textContent=m.trial?'훈련 후 · 같은 배치로 재도전':`공격권 ${Math.floor(m.drive/2)+1}/2 · 양 팀 두 차례씩`;
  const situation=teamSituation(m);
  $('#ownership').textContent=off?'↑ 우리 공격':'↓ 상대 공격 · 호두는 수비 연습';$('#down-distance').textContent=`${situation.attempt}번째 시도 · 목표까지 ${situation.remaining}야드`;
+ if(p==='change')$('#down-distance').textContent='50야드에서 새 공격권 · 시도 4번';
  if(p==='result'&&m.rules.outcome==='first_down')$('#down-distance').textContent='공격 계속 · 시도 다시 4번';
  if(p==='result'&&m.rules.outcome==='turnover')$('#down-distance').textContent='네 번의 시도 끝';
  const control=['formation','live'].includes(p)&&!m.selected;show('#movement',control);show('#live-cue',control);
@@ -82,25 +83,25 @@ function ui(){
  if(p==='snap'||p==='handoff'){$('#note-kicker').textContent='PLAY BEGINS';$('#note-title').textContent=p==='snap'?'스냅! 플레이 시작':'쿼터백 → 러닝백';$('#note-copy').textContent=p==='snap'?'라인에서 쿼터백에게 공이 전달돼.':'공을 건네는 중… 받은 다음 방향키로 출발!';}
  if(p==='result'){const f=resultCopy(m);$('#note-kicker').textContent=m.firstLesson?'처음 만난 경기 규칙':m.trial?'TRAINING RUN':'PLAY RESULT';$('#note-title').textContent=f.title;$('#note-copy').textContent=f.text;$('#note-detail').textContent=f.detail;show('#note-next',m.firstLesson||!m.lesson||m.trial);$('#note-next').textContent=m.trial?'성장 결과 보기 →':'계속 →';}
  if(p==='change'){$('#note-kicker').textContent='MINI MATCH';$('#note-title').textContent=m.drive%2===0?'다시, 우리 공격!':'이번엔 호두가 막을 차례';$('#note-copy').textContent='미니경기 규칙: 새 공격권은 양 팀 모두 50야드에서 시작해.';$('#note-detail').textContent='같은 선수들이 공수를 바꿔 연습해요';show('#note-next',true);$('#note-next').textContent='다음 공격권으로 →';}
- if(p==='summary'){$('#summary-title').textContent=m.score[0]>m.score[1]?'우리 팀의 첫 승리!':m.score[0]===m.score[1]?'팽팽했던 첫 경기.':'다음엔, 한 발 더.';$('#summary-copy').textContent=`우리 ${m.score[0]} : ${m.score[1]} 상대 · 양 팀 공격권 두 차례 종료`;$('#stat-yards').textContent=Math.round(m.yards);$('#stat-firsts').textContent=m.firstDowns;$('#stat-blocks').textContent=m.blocks;$('#team-response').textContent=m.blocks?'쿼터백: “내가 건넨 공을 네가 옮겼어. 다음에도 함께 뛰자.”':'호두: “어디로 달려야 할지, 조금은 알 것 같아.”';$('#summary-next').textContent=m.training?'훈련 효과 다시 확인 →':'다음 경기를 위한 훈련 →';}
- if(p==='training')$('#training-context').textContent=`${Math.floor(m.elapsed/60)}분 ${Math.round(m.elapsed%60)}초 동안 ${m.plays}번 달려 ${Math.round(m.yards)}야드 전진했어. ${m.firstDowns}번 공격 기회를 이어갔고. 다음에는 어떤 강점을 키울까?`;
+ if(p==='summary'){$('#summary-title').textContent=m.score[0]>m.score[1]?'우리 팀의 첫 승리!':m.score[0]===m.score[1]?'팽팽했던 첫 경기.':'다음엔, 한 발 더.';$('#summary-copy').textContent=`우리 ${m.score[0]} : ${m.score[1]} 상대 · 양 팀 공격권 두 차례 종료 · ${Math.floor(m.matchSeconds/60)}분 ${Math.round(m.matchSeconds%60)}초`;$('#stat-yards').textContent=Math.round(m.yards);$('#stat-firsts').textContent=m.firstDowns;$('#stat-blocks').textContent=m.blocks;$('#team-response').textContent=m.blocks?'쿼터백: “내가 건넨 공을 네가 옮겼어. 다음에도 함께 뛰자.”':'호두: “어디로 달려야 할지, 조금은 알 것 같아.”';$('#summary-next').textContent=m.training?'훈련 효과 다시 확인 →':'다음 경기를 위한 훈련 →';}
+ if(p==='training')$('#training-context').textContent=`${Math.floor(m.elapsed/60)}분 ${Math.round(m.elapsed%60)}초의 실제 달리기에서 ${m.plays}번 달려 ${Math.round(m.yards)}야드 전진했어. ${m.firstDowns}번 공격 기회를 이어갔고. 다음에는 어떤 강점을 키울까?`;
  if(p==='trained'){const speed=m.training==='speed';$('#growth-title').textContent=speed?'호두의 발걸음이 빨라졌어.':'호두의 발끝이 가벼워졌어.';$('#growth-copy').textContent=speed?'주력 훈련 완료 · 빈 공간에서 속도를 내봐.':'방향 전환 훈련 완료 · 수비 앞에서 좌우로 꺾어봐.';$('#growth-value').textContent=speed?'9 → 10.8 야드/초':'좌우 전환 0.8 → 0.4초';}
  if(p==='trial_done'){$('#trial-copy').textContent=m.training==='speed'?'주력 +20%를 적용한 호두로 뛰었어.':'좌우 전환 반응이 빨라진 호두로 뛰었어.';$('#before-gain').textContent=`${Math.round((m.baseline?.gain??0)*10)/10}야드`;$('#after-gain').textContent=`${Math.round(m.trialResult.gain*10)/10}야드`;}
  card();
  for(const c of CAST){const el=tags.get(c.id);el.disabled=p!=='formation';el.classList.toggle('selected',m.selected===c.id);const role=off?c.role.split(' · ')[0]:({hodu:'수비 연습',qb:'수비 연습',block:'수비 연습',rival:'공격 연습 RB',edge:'공격 연습 QB',safety:'블로킹 연습'})[c.id];const content=`<b>${c.number}</b>${p==='formation'?role:c.id==='hodu'?'호두':c.id==='rival'?'라이벌':role}`;if(el.innerHTML!==content)el.innerHTML=content;}
 }
-function position(el,x,y,z,visible){const p=new THREE.Vector3(x,y,z).project(camera),px=(p.x*.5+.5)*innerWidth,py=(-p.y*.5+.5)*innerHeight;el.style.left=px+'px';el.style.top=py+'px';el.classList.toggle('hidden',!visible||py<185||py>innerHeight-135||px<30||px>innerWidth-30);}
+function position(el,x,y,z,visible){const p=new THREE.Vector3(x,y,z).project(camera),px=(p.x*.5+.5)*innerWidth,py=(-p.y*.5+.5)*innerHeight;el.style.left=px+'px';el.style.top=py+'px';el.classList.toggle('hidden',!visible||py<90||py>innerHeight-135||px<30||px>innerWidth-30);}
 function render(dt){
  const off=m.rules.direction<0,p=m.phase,r=runner(m),hero=getActor(m,'hodu'),story=p==='story',modal=['summary','training','trained','trial_done'].includes(p),mobile=innerWidth<650;
  let target;
  if(story){const a=getActor(m,stories[m.story].focus);target=new THREE.Vector3(a.x,.9,a.z);}
- else target=new THREE.Vector3(0,.4,off?r.z-2:(r.z+hero.z)/2+1);
+ else target=new THREE.Vector3(mobile&&p==='live'?Math.max(-5,Math.min(5,hero.x))*.7:0,.4,off?r.z-2:(r.z+hero.z)/2+1);
  look.lerp(target,reduced?1:1-Math.exp(-dt*5));
  const size=story?(mobile?11:10):mobile?26:23;
  const aspect=innerWidth/innerHeight;camera.left=-size*aspect/2;camera.right=size*aspect/2;camera.top=size/2;camera.bottom=-size/2;camera.updateProjectionMatrix();
  camera.position.copy(look).add(story?new THREE.Vector3(3,3,8):new THREE.Vector3(0,22,22));camera.lookAt(look);
  for(const a of m.actors){const c=models[a.id];c.root.position.set(a.x,.12,a.z);c.face=story?0:a.facing;c.football.visible=m.ballOwner===a.id;const moved=c.lastPosition&&dt>0?Math.hypot(a.x-c.lastPosition.x,a.z-c.lastPosition.z)/dt:0;c.lastPosition={x:a.x,z:a.z};const actualSpeed=['live','formation','handoff'].includes(p)?Math.min(moved,6):0;animateCharacter(c,dt,actualSpeed,absolute,p==='result'&&m.rules.outcome==='touchdown'&&a.id===r.id,reduced);if(a.mode==='windup'&&p==='live')c.body.rotation.x=.25;position(tags.get(a.id),a.x,2.8,a.z,!story&&!modal&&['formation','live','snap','handoff'].includes(p));}
- centerLine.position.z=m.rules.playStartZ;targetLine.position.z=m.rules.targetZ;centerLine.visible=targetLine.visible=!story&&!modal;lineUnit.position.z=m.rules.playStartZ;lineUnit.visible=['formation','snap','handoff'].includes(p);lineUnit.position.x=0;
+ centerLine.position.z=m.rules.playStartZ;targetLine.position.z=m.rules.targetZ;centerLine.visible=targetLine.visible=!story&&!modal&&p!=='change';lineUnit.position.z=m.rules.playStartZ;lineUnit.visible=['formation','snap','handoff'].includes(p);lineUnit.position.x=0;
  readyRing.visible=p==='formation'&&!m.selected;const rz=off?m.ready.z:m.rules.playStartZ+m.rules.direction*4;readyRing.position.set(m.ready.x,.14,rz);readyRing.scale.setScalar(1+.08*Math.sin(absolute*3));
  position($('#ready-tag'),m.ready.x,.7,rz,readyRing.visible);position($('#target-tag'),4.8,.4,m.rules.targetZ,!story&&!modal);
  const ballPos=new THREE.Vector3(0,.8,m.rules.playStartZ);

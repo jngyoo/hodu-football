@@ -14,7 +14,7 @@ export const CAST=[
 ];
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const actor=(id,x,z)=>({id,x,z,vx:0,vz:0,facing:Math.PI,clock:0,mode:'track'});
-export function createTeamMatch({learning=createLearning()}={}){const m={phase:'story',story:0,clock:0,elapsed:0,score:[0,0],drive:0,stats:{...BASE},training:null,learning,selected:null,needsRelease:true,history:[],plays:0,firstDowns:0,yards:0,blocks:0,tackles:0,baseline:null,trial:false,trialResult:null};formation(m);m.phase='story';return m;}
+export function createTeamMatch({learning=createLearning()}={}){const m={phase:'story',story:0,clock:0,elapsed:0,matchSeconds:0,score:[0,0],drive:0,stats:{...BASE},training:null,learning,selected:null,needsRelease:true,history:[],plays:0,firstDowns:0,yards:0,blocks:0,tackles:0,baseline:null,trial:false,trialResult:null};formation(m);m.phase='story';return m;}
 export function formation(m){
  const dir=m.drive%2===0?-1:1;
  if(!m.rules||m.newDrive){m.rules=createPossession({team:dir<0?'hodu':'opponent',direction:dir,spotZ:0,goalZ:dir*20,ownGoalZ:-dir*20});m.newDrive=false;}
@@ -63,6 +63,7 @@ export function finishTeamPlay(m,spot,reason='tackle'){
 }
 export function stepTeamMatch(m,input,dt){
  if(!Number.isFinite(dt)||dt<=0)return;
+ if(!m.trial&&['formation','snap','handoff','live','result','change'].includes(m.phase))m.matchSeconds+=dt;
  let left=Math.min(dt,.1);while(left>1e-8){const s=Math.min(left,1/120);tick(m,input,s);left-=s;}
 }
 function tick(m,input,dt){
