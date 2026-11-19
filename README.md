@@ -24,7 +24,8 @@ A game for football beginners to learn through play, with Hodu as their rookie p
 - **Four attempts:** Reach the yellow line in four plays. A new set is awarded after the play ends beyond the line. Exhausting all four transfers possession to the opponent.
 - **Offense practice:** Starts with four chances. First downs refill four attempts and resume Hodu’s offense at the actual stopping point with a new target. Practice ends only at a touchdown, turnover on downs, or safety. A touchdown leads to an explicit “Training: switch roles” transition. A turnover instead transfers the ball at its stopping point.
 - **Defense practice:** Opponents use the same four-chance/ten-yard rules. A tackle ends one play; their remaining chances and target stay visible. Practice ends when their possession ends or they score. Conceding a touchdown does not force a retry.
-- **Result pacing:** The first short result in each role waits for one click. Later short results last 1.5 seconds and resume automatically; a fresh tap can skip the result. Direction input must be released and pressed again.
+- **Result pacing:** The first stopped play, first down, and turnover on downs each wait for acknowledgement when they actually occur. These three lessons are shared across offense, defense, and practice replays in the current session. Repeated results last 1.5 seconds and resume automatically; a fresh tap can skip them. Direction input must be released and pressed again.
+- **Feedback:** Show actual gain, no gain, or retreat. A short play preserves progress; a failed fourth attempt explains the distance shortfall and possession change. First downs renew the target after the play ends, without a second confirmation after regrouping.
 - **Restart onboarding:** Reload the page.
 
 ## Scope
@@ -39,7 +40,7 @@ A game for football beginners to learn through play, with Hodu as their rookie p
 ## Validation
 
 - **Automated:** Shared rules in both directions, retained spots, negative yards, target renewal, scoring, possession changes, practice endings, input, and rendering-state integration.
-- **Session timing:** The latest phase, foreground time breakdown, and completed practices are saved locally at phase transitions in session storage (`hodu-onboarding-v15`). No identity or network analytics. See the storyboard for the three-minute measurement and inspection steps.
+- **Session timing:** The latest phase, foreground time breakdown, and completed practices are saved locally at phase transitions in session storage (`hodu-onboarding-v16`). No identity or network analytics. See the storyboard for the three-minute measurement and inspection steps.
 - **Next user test:** Observe three football beginners. Record elapsed time per practice, where they leave, and whether they finish. Report exits as counts out of practice starts, alongside the small sample size.
 - **Ask before the next play:** “Who attacks next, and from where?” Also ask what the yellow line means and why it moved.
 - **Unverified:** Learning, enjoyment, 1–2 minute timing, and dropout targets need real users. Automated checks do not establish comprehension.
@@ -77,7 +78,8 @@ node --test tests/*.test.mjs
 Generate a single HTML file that opens directly in a browser:
 
 ```sh
-python3 scripts/build-standalone.py /tmp/Hodu-v15.html
+python3 scripts/build-standalone.py /tmp/Hodu-v16.html
 ```
 
-The file includes the vendored engine and all current game modules; no server or installation is required. The hosted Site is a separate publication.
+The file includes the vendored engine and all current game modules; no server or installation is required. Production is deployed by Vercel from GitHub main; a standalone file does not update production.
+

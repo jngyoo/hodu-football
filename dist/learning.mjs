@@ -1,0 +1,30 @@
+import { YARD } from './rules.mjs';
+// Learning history belongs to the session, not to a scene or possession.
+export function createLearning() { return {seen:{}}; }
+export function lessonForPhase(phase) {
+  return ({drive_caught:'stopped_play',defense_caught:'stopped_play',
+    earned:'first_down',defense_earned:'first_down',
+    exhausted:'turnover_on_downs',defense_exhausted:'turnover_on_downs'})[phase] ?? null;
+}
+export function resultFeedback(o) {
+  const lessonId=lessonForPhase(o.phase);
+  if(!lessonId)return null;
+  const first=!o.learning.seen[lessonId],defense=o.defenseLesson;
+  const owner=defense?'상대':'우리',nextOwner=defense?'우리':'상대';
+  const format=n=>Number(n.toFixed(1));
+  const gain=format(o.gain),remaining=Math.max(0,(o.targetZ-o.spotZ)*o.rules.direction/YARD);
+  const distance=remaining>0?Math.max(.1,format(remaining)):0;
+  const progress=gain===0?'전진 없음':`${Math.abs(gain)}야드 ${gain<0?'후퇴':'전진'}`;
+  let status,detail;
+  if(lessonId==='stopped_play') {
+    status=first?(defense?'한 시도를 막았어! 상대 공격 계속 · 공은 상대에게 있어.':'잡히면 한 번의 시도가 끝나. 우리 공격은 계속돼.'):`${owner} 공격 계속 · 남은 시도 ${o.chances}번`;
+    detail=`${defense?'상대 ':''}${progress} · ${distance}야드 남음`;
+  } else if(lessonId==='first_down') {
+    status=first?`목표 달성! 시도 다시 4번. 여기서 ${owner} 공격을 계속해.`:`${owner} 공격 계속 · 새로운 시도 4번`;
+    detail=`${defense?'상대 ':''}${progress} · 목표 달성`;
+  } else {
+    status=first?`4번 안에 목표에 닿지 못했어. 이 자리에서 ${nextOwner} 공격이야.`:`공격권 변경 · 이제 ${nextOwner} 공격`;
+    detail=`${defense?'상대 ':''}${progress} · 목표까지 ${distance}야드 부족`;
+  }
+  return {lessonId,first,status,detail};
+}

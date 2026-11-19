@@ -36,7 +36,7 @@ for(const fps of [15,60]){
   const o=drive();
   for(let i=0;i<fps*6&&o.phase==='drive';i++)stepOnboarding(o,o.hero.x<4?{x:1,z:0}:{x:0,z:-1},1/fps);
   assert.equal(o.phase,'touchdown');assert.equal(o.scoreCount,1);assert.equal(o.rules.history.length,1);
-  advance(o,2);assert.equal(o.phase,'complete');assert.equal(o.shortfallExplained,false);
+  advance(o,2);assert.equal(o.phase,'complete');assert.equal(o.learning.seen.stopped_play,undefined);
  });
 }
 test('touchdown requires possession and a ball crossing, not reaching midfield',()=>{
@@ -150,10 +150,10 @@ test('four defensive stops return possession and finish without a forced replay'
 test('opponent first down refreshes four, moves the target, and keeps attacking',()=>{
  const o=defense();catchOpponentAt(o,4.1);assert.equal(o.phase,'defense_earned');assert.equal(o.chances,4);
  assert.equal(o.targetZ,4);advance(o,2);beginOnboarding(o);advance(o,3.6);
- assert.equal(o.phase,'defense_new_goal');assert.ok(Math.abs(o.targetZ-8.1)<1e-8);assert.ok(Math.abs(o.playStartZ-4.1)<1e-8);
+ assert.equal(o.phase,'defend');assert.ok(Math.abs(o.targetZ-8.1)<1e-8);assert.ok(Math.abs(o.playStartZ-4.1)<1e-8);
  advanceOnboarding(o);assert.equal(o.phase,'defend');assert.equal(o.hasBall,false);
  catchOpponentAt(o,8.2);advance(o,2);beginOnboarding(o);advance(o,3.6);
- assert.equal(o.targetZ,10.8);assert.match(onboardingView(o).line,/끝 구역/);
+ assert.equal(o.targetZ,10.8);assert.equal(o.phase,'defend');assert.equal(onboardingView(o).canAdvance,false);
 });
 test('opponent touchdown ends the practice without requiring a retry',()=>{
  const o=defense();advance(o,1,{x:1,z:0});advance(o,6);
@@ -279,4 +279,47 @@ test('a continued drive records the whole practice only when possession ends',()
  assert.equal(o.practiceLog[0].plays,5);assert.equal(o.practiceLog[0].result,'turnover');
  const spot=o.spotZ;advance(o,1);beginOnboarding(o);advance(o,4);
  assert.equal(o.defenseStart,spot);assert.equal(o.rules.team,'opponent');
+});
+
+
+test('first down teaches once, waits for acknowledgement, then repeats without another click',()=>{
+ const o=drive();catchAt(o,o.targetZ+.8);advance(o,30);
+ assert.equal(o.phase,'earned');assert.equal(onboardingView(o).feedback.first,true);
+ assert.equal(o.learning.seen.first_down,undefined);
+ beginOnboarding(o);advance(o,3.6);assert.equal(o.phase,'drive');
+ catchAt(o,o.targetZ+.8);assert.equal(onboardingView(o).feedback.first,false);
+ advance(o,5.2);assert.equal(o.phase,'drive');assert.equal(o.firstDowns,2);
+ assert.equal(o.learning.seen.stopped_play,undefined);
+});
+test('first short stop still teaches after an immediate first down',()=>{
+ const o=drive();catchAt(o,o.targetZ+.8);advance(o,2);beginOnboarding(o);advance(o,3.6);
+ catchAt(o,o.hero.z);advance(o,20);assert.equal(o.phase,'drive_caught');
+ assert.equal(onboardingView(o).feedback.lessonId,'stopped_play');
+ assert.equal(onboardingView(o).feedback.first,true);
+});
+test('learned rules survive role changes and practice replay, but a fresh session resets',()=>{
+ const o=drive();catchAt(o,o.hero.z);advance(o,1);beginOnboarding(o);advance(o,1.1);
+ o.chances=1;catchAt(o,o.hero.z);advance(o,2);beginOnboarding(o);advance(o,4);advanceOnboarding(o);
+ catchOpponentAt(o,o.playStartZ+1);assert.equal(o.phase,'defense_caught');
+ assert.equal(onboardingView(o).feedback.first,false);advance(o,2.7);assert.equal(o.phase,'defend');
+ o.chances=1;catchOpponentAt(o,o.playStartZ);assert.equal(onboardingView(o).feedback.first,false);
+ advance(o,3);assert.equal(o.phase,'practice_done');beginOnboarding(o);advance(o,5);advanceOnboarding(o);
+ catchAt(o,o.hero.z);assert.equal(onboardingView(o).feedback.first,false);
+ assert.deepEqual(createOnboarding().learning.seen,{});
+ const continuation=createOnboarding({learning:o.learning});assert.equal(continuation.learning,o.learning);
+});
+test('feedback distinguishes progress, no gain, retreat, and an unsuccessful fourth attempt',()=>{
+ for(const [offset,pattern] of [[-1,/전진/],[0,/전진 없음/],[1,/후퇴/]]) {
+  const o=drive();catchAt(o,o.hero.z+offset);
+  assert.match(onboardingView(o).feedback.detail,pattern);
+  assert.match(onboardingView(o).feedback.status,/우리 공격은 계속/);
+ }
+ const o=drive();o.chances=1;catchAt(o,o.hero.z-1);
+ assert.equal(o.phase,'exhausted');assert.match(onboardingView(o).feedback.detail,/전진.*부족/);
+ assert.match(onboardingView(o).feedback.status,/이 자리에서 상대 공격/);
+ advance(o,20);assert.equal(o.phase,'exhausted');
+});
+test('touchdown does not falsely mark the unexperienced first-down lesson as learned',()=>{
+ const o=drive();o.hero={x:4,z:-9.1,vx:0,vz:0,facing:Math.PI};o.defender={x:-5,z:6,vx:0,vz:0};
+ advance(o,.3,{x:0,z:-1});assert.equal(o.phase,'touchdown');assert.deepEqual(o.learning.seen,{});
 });
