@@ -1,5 +1,7 @@
+import {introRecorder} from './intro-recording.mjs';
 import * as THREE from './vendor/three.module.js';
 import { createMatch, stepMatch, demoInput } from './physics.mjs';
+import {storyHandoff,STORY_KEY} from './story-flow.mjs';
 import { createOnboarding, beginOnboarding, advanceOnboarding, stepOnboarding, onboardingView, canSkipResult, attemptNumber, PRACTICE_BALL, YARD } from './onboarding.mjs';
 
 const $ = (s) => document.querySelector(s);
@@ -175,7 +177,7 @@ function character({jersey='#a84335',pants='#e6d5b6',helmet='#d4a65d',skin='#efb
 }
 const hodu=character();hodu.root.position.set(0,.25,6);
 const blocker=character({jersey:'#bc5948',number:'72',skin:'#bd855e',size:.88});blocker.football.visible=false;
-const defenders=[character({jersey:'#698d89',pants:'#e9dfc4',helmet:'#b3c6b8',number:'04',skin:'#d59d74',size:.9}),character({jersey:'#698d89',pants:'#e9dfc4',helmet:'#b3c6b8',number:'21',skin:'#9c694d',size:.92})];
+const defenders=[character({jersey:'#537f82',pants:'#e9dfc4',helmet:'#a5beb1',number:'54',skin:'#efbc93',size:.9}),character({jersey:'#698d89',pants:'#e9dfc4',helmet:'#b3c6b8',number:'21',skin:'#9c694d',size:.92})];
 defenders.forEach(d=>{d.football.visible=false;d.velocity=new THREE.Vector2();d.stumble=0;});
 const ring=mesh(new THREE.RingGeometry(.9,1.02,48),new THREE.MeshBasicMaterial({color:'#fff6ce',side:THREE.DoubleSide,transparent:true,opacity:.9}),scene,[0,.28,6]);ring.rotation.x=-Math.PI/2;ring.castShadow=false;
 const particles=[];let seed=13;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
@@ -191,7 +193,7 @@ const practiceBall=hodu.football.clone();scene.add(practiceBall);practiceBall.sc
 const pickupGlow=mesh(new THREE.CircleGeometry(1.35,48),new THREE.MeshBasicMaterial({color:'#ffe5a2',transparent:true,opacity:.28,depthWrite:false}),scene,[PRACTICE_BALL.x,.27,PRACTICE_BALL.z]);pickupGlow.rotation.x=-Math.PI/2;pickupGlow.castShadow=false;
 const pickupRing=mesh(new THREE.RingGeometry(.85,.93,48),new THREE.MeshBasicMaterial({color:'#fff3c4',transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}),scene,[PRACTICE_BALL.x,.29,PRACTICE_BALL.z]);pickupRing.rotation.x=-Math.PI/2;pickupRing.castShadow=false;
 const endGlow=mesh(new THREE.PlaneGeometry(13.2,2.7),new THREE.MeshBasicMaterial({color:'#eea08d',transparent:true,opacity:0,depthWrite:false}),scene,[0,.32,-11.7]);endGlow.rotation.x=-Math.PI/2;endGlow.castShadow=false;
-let onboarding=createOnboarding(),lastOnboardPhase='',lastOnboardLine='';
+let onboarding=createOnboarding({connected:document.body?.dataset?.story==='connected'}),lastOnboardPhase='',lastOnboardLine='';
 let state='intro', mode='demo',time=0,absolute=0,paused=false,boost=1,burst=false,won=false,ready=false;
 let match=createMatch(), tackleTime=0, impact=0, lastFootstep=0,celebrationTime=0;
 let viewSize=10,camTarget=new THREE.Vector3(),camPos=new THREE.Vector3();
@@ -331,7 +333,7 @@ function tackleStep(dt){
   if(tackleTime>1.45)finish(false);
 }
 function startOnboarding(){
-  state='onboarding';paused=false;won=false;burst=false;onboarding=createOnboarding();lastOnboardPhase='';lastOnboardLine='';
+  state='onboarding';paused=false;won=false;burst=false;onboarding=createOnboarding({connected:document.body?.dataset?.story==='connected'});lastOnboardPhase='';lastOnboardLine='';
   keys.clear();releaseDirections();touchBoost=false;
   $('#app').classList.add('onboarding');
   for(const id of ['#intro','#nameplate','#hud','#controls','#cue','#result','#back','#pause','#begin','#move-hint','#onboard-dialogue','#touchdown-banner','#chances-hud','#gain-note','#line-feedback','#start-label','#target-label','#end-label','#measure-label','#lesson-status','#training-transition','#rookie-card','#contribution-note','#field-orientation','#carrier-label','#home-label'])show(id,false);
@@ -348,7 +350,9 @@ function leaveOnboarding(){
 }
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
 function updateOnboarding(dt,elapsed=dt){
-  const o=onboarding;stepOnboarding(o,playerInput(),dt,elapsed);const v=onboardingView(o),phase=o.phase,t=o.time;
+  const o=onboarding;stepOnboarding(o,playerInput(),dt,elapsed);
+  if(o.phase==='team_departure'){const handoff=storyHandoff(o);try{sessionStorage.setItem(STORY_KEY,JSON.stringify(handoff));}catch{}location.assign('./team.html'+location.search);return;}
+  const v=onboardingView(o),phase=o.phase,t=o.time;
   if(phase!==lastOnboardPhase){
     // Input from a cutscene must not spill into the next controllable scene.
     keys.clear();padInput.set(0,0);releaseDirections();touchBoost=false;lastOnboardPhase=phase;
@@ -463,7 +467,7 @@ function updateLessonUI(o,v){
   const mapping=phase==='measure'||phase==='defense_new_goal'||phase==='regroup'&&o.afterRegroup==='defense_new_goal';
   yardMarks.visible=false;
   $('#chapter-label span').textContent=defense?'03 / DEFEND YOUR END ZONE':o.round===2?'02 / FOUR ATTEMPTS':o.round===1?'02 / KEEP YOUR GROUND':'01 / FIRST DAY';
-  $('#chapter-label strong').textContent=phase==='opponent_arrival'||phase==='lineup'?'몸풀기 끝 · 상대와 연습':phase==='practice_done'?'공격·수비 연습 완료':defense?'수비 연습':o.round===2?'상대와 공격 연습':o.round===1?'잡혀도, 여기서 다시':'경기 전, 몸풀기';
+  $('#chapter-label strong').textContent=phase==='team_join'?'처음으로, 한 팀':phase==='opponent_arrival'||phase==='lineup'?'몸풀기 끝 · 상대와 연습':phase==='practice_done'?'공격·수비 연습 완료':defense?'수비 연습':o.round===2?'상대와 공격 연습':o.round===1?'잡혀도, 여기서 다시':'경기 전, 몸풀기';
   const orient=['enter','move','pickup','reveal','ready','lineup','rules_intro','drive','drive_caught','earned','measure','regroup','defense_pan','defense_intro','defend','defense_caught','defense_earned','defense_new_goal'].includes(phase);
   show('#field-orientation',orient);
   $('#field-orientation').textContent=defense?'↓ 상대 공격 · 우리 끝 구역을 지켜요':o.round>=2?'↑ 우리 공격 · 상대 끝 구역으로':'↑ 몸풀기 · 공을 들고 상대 끝 구역으로';
@@ -523,6 +527,7 @@ function updateLessonUI(o,v){
 function updateFieldLabels(){
   if(state!=='onboarding')return;
   const o=onboarding,v=onboardingView(o),phase=o.phase,t=o.time,defense=o.defenseLesson;
+  if(phase==='team_join'){for(const id of ['#target-label','#start-label','#measure-label','#end-label','#home-label','#carrier-label'])show(id,false);targetMark.visible=lessonMarks.visible=false;return;}
   const mapping=['measure','defense_new_goal'].includes(phase)||phase==='regroup'&&o.afterRegroup==='defense_new_goal';
   function label(id,text,x,z,visible,opacity=1,height=.36){
     const p=new THREE.Vector3(x,height,z).project(camera),px=(p.x*.5+.5)*innerWidth,py=(-p.y*.5+.5)*innerHeight;
@@ -589,6 +594,7 @@ function updateCamera(dt){if(state==='onboarding'){onboardingCamera(dt);return;}
   const s=ready?1-Math.exp(-dt*(reduced?20:3)):1;camera.position.lerp(camPos,s);camera.userData.target??=camTarget.clone();camera.userData.target.lerp(camTarget,s);camera.lookAt(camera.userData.target);if(impact&&!reduced)camera.position.x+=Math.sin(absolute*90)*impact*.07;viewSize=lerp(viewSize,desiredSize,s);projection();}
 let previous=performance.now();
 addEventListener('visibilitychange',()=>{previous=performance.now();keys.clear();releaseDirections();});
-function frame(now){requestAnimationFrame(frame);const elapsed=document.hidden?0:(now-previous)/1000,dt=Math.min(elapsed,.04);previous=now;if(!paused){absolute+=dt;if(state==='onboarding'){updateOnboarding(dt,elapsed);}else if(state==='running'){time+=dt;runStep(dt);$('#timer').textContent=Math.max(0,15-time).toFixed(1);$('#progress-bar').style.width=`${clamp((8-hodu.root.position.z)/18.3,0,1)*100}%`;}else if(state==='tackled'){tackleStep(dt);}else if(state==='celebrating'){time+=dt;hodu.face=0;animateCharacter(hodu,dt,0,true);if(time>2.4)finish(true);}else if(state==='intro'||won){animateCharacter(hodu,dt,0,state==='result'&&won);}for(const p of particles)if(p.o.visible){p.v.y-=dt*2;p.o.position.addScaledVector(p.v,dt);p.o.rotation.x+=dt*p.spin;p.o.rotation.z+=dt*2;if(p.o.position.y<.25)p.o.visible=false;}const carrier=state==='onboarding'&&onboarding.defenseLesson?defenders[0].root:hodu.root;ring.position.set(carrier.position.x,.28,carrier.position.z);ring.scale.setScalar(1+Math.sin(absolute*2)*.025);updateCamera(dt);updateFieldLabels();}renderer.render(scene,camera);if(!ready){ready=true;$('#loading').classList.add('hidden');}}
+const recordIntro=introRecorder(renderer.domElement,()=>onboardingView(onboarding).line||document.querySelector('#lesson-status').textContent);
+function frame(now){requestAnimationFrame(frame);const elapsed=document.hidden?0:(now-previous)/1000,dt=Math.min(elapsed,.04);previous=now;if(!paused){absolute+=dt;if(state==='onboarding'){updateOnboarding(dt,elapsed);}else if(state==='running'){time+=dt;runStep(dt);$('#timer').textContent=Math.max(0,15-time).toFixed(1);$('#progress-bar').style.width=`${clamp((8-hodu.root.position.z)/18.3,0,1)*100}%`;}else if(state==='tackled'){tackleStep(dt);}else if(state==='celebrating'){time+=dt;hodu.face=0;animateCharacter(hodu,dt,0,true);if(time>2.4)finish(true);}else if(state==='intro'||won){animateCharacter(hodu,dt,0,state==='result'&&won);}for(const p of particles)if(p.o.visible){p.v.y-=dt*2;p.o.position.addScaledVector(p.v,dt);p.o.rotation.x+=dt*p.spin;p.o.rotation.z+=dt*2;if(p.o.position.y<.25)p.o.visible=false;}const carrier=state==='onboarding'&&onboarding.defenseLesson?defenders[0].root:hodu.root;ring.position.set(carrier.position.x,.28,carrier.position.z);ring.scale.setScalar(1+Math.sin(absolute*2)*.025);updateCamera(dt);updateFieldLabels();}renderer.render(scene,camera);recordIntro();if(!ready){ready=true;$('#loading').classList.add('hidden');}}
 intro();resize();requestAnimationFrame(frame);
 window.addEventListener('error',()=>{if(!ready){$('#loading').classList.add('hidden');$('#error').classList.remove('hidden');}});

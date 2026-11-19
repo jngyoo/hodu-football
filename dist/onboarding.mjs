@@ -8,8 +8,8 @@ export const ROOKIE = Object.freeze({maxSpeed:6.2});
 const GOAL=-10.2, HOME_GOAL=10.8;
 const actor=(x,z,facing=Math.PI)=>({x,z,vx:0,vz:0,facing});
 const centerAt=(spot,direction)=>spot-(direction*.69-.22);
-export function createOnboarding({learning=createLearning()}={}) {
-  const o={phase:'tying',time:0,hero:actor(0,11.2),defender:actor(0,-1),
+export function createOnboarding({learning=createLearning(),connected=false}={}) {
+  const o={connected,phase:'tying',time:0,hero:actor(0,11.2),defender:actor(0,-1),
     movedFor:0,idle:0,hasBall:false,round:0,scoreCount:0,crossed:false,firstDowns:0,rookie:ROOKIE,
     startLearned:false,learning,defenseLesson:false,practiceLog:[],practice:null,
     metrics:{totalSeconds:0,playSeconds:0,waitSeconds:0,presentationSeconds:0,firstLoopSeconds:null,offenseSeconds:null},
@@ -98,6 +98,8 @@ export function beginOnboarding(o){
   if(lessonId&&(ready||canSkipResult(o)))o.learning.seen[lessonId]=true;
   if(o.phase==='drive_caught'&&(o.time>=.6||canSkipResult(o))){o.startLearned=true;regroup(o,'drive');return true;}
   if(['earned','defense_earned'].includes(o.phase)&&(o.time>=1.2||canSkipResult(o))){measure(o);return true;}
+  if(o.phase==='team_join'){next(o,'team_departure');return true;}
+  if(o.connected&&['complete','exhausted','safety'].includes(o.phase)){if(o.time<1.2)return false;stop(o,'team_join');return true;}
   if(o.phase==='complete'&&o.time>=.7){roleSwitch(o);return true;}
   if(o.phase==='exhausted'&&(o.time>=1.2||canSkipResult(o))){next(o,'turnover');return true;}
   if(o.phase==='safety'&&o.time>=1.2){roleSwitch(o);return true;}
@@ -250,13 +252,15 @@ export function onboardingView(o){
   if(o.phase==='defense_missed'&&o.time>=1.2){line='앗, 들어갔다… 끝 구역을 지키는 건 쉽지 않네.';button=true;buttonLabel='연습 마치기';}
   if(o.phase==='practice_done'){line=o.defenseResult==='turnover'?'공을 되찾았다! 나도 수비할 수 있네.':'이번엔 놓쳤지만, 어디를 지켜야 하는지 알겠어.';button=true;buttonLabel='공격·수비 다시 연습';}
   if(feedback&&!feedback.first){button=false;line='';}
+  if(o.connected&&['complete','exhausted','safety'].includes(o.phase)){line=o.phase==='complete'?'해냈다! 저쪽에서 누가 부르는데?':'혼자서는 쉽지 않네. 저쪽에서 누가 부르는데?';button=o.time>=1.2;buttonLabel='돌아보기';}
+  if(o.phase==='team_join'){line='“호두! 이번엔 우리랑 같이 뛰자. 공은 내가 건네줄게.”';button=true;buttonLabel='팀원에게 가기';}
   const controllable=['move','ready','drive','defend'].includes(o.phase);
   const stopped=['drive_caught','earned','exhausted','safety'].includes(o.phase);
   const defenseStopped=['defense_caught','defense_earned','defense_exhausted'].includes(o.phase);
   return {feedback,line,controllable,button,buttonLabel,stopped,defenseStopped,
     canAdvance:['reveal','memory','defense_intro','defense_new_goal'].includes(o.phase)||(o.phase==='pickup'&&o.hasBall),
     celebrating:['touchdown','memory','complete'].includes(o.phase),
-    showChances:o.round>=2&&!['touchdown','complete','lineup','reset','turnover','return_ball','role_switch','practice_restart','practice_done','defense_pan','defense_missed','safety'].includes(o.phase)&&!(o.phase==='regroup'&&o.afterRegroup==='rules_intro'),
+    showChances:o.round>=2&&!['team_join','team_departure','touchdown','complete','lineup','reset','turnover','return_ball','role_switch','practice_restart','practice_done','defense_pan','defense_missed','safety'].includes(o.phase)&&!(o.phase==='regroup'&&o.afterRegroup==='rules_intro'),
     showGain:(stopped||defenseStopped)&&o.time>=.15,
     hint:controllable&&(o.movedFor<1.25||o.idle>=10),nudge:controllable&&o.idle>=10};
 }

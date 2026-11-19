@@ -1,6 +1,12 @@
+# v18 continuity update
+
+The first-day scene is again the default entry. After a full 1:1 attacking possession ends (touchdown, turnover or safety), Hodu receives a teammate invitation and proceeds to `team.html`. First downs continue the current 1:1. Learned event flags transfer to team play. The same #54 rival appears in both scenes. `practice.html` retains the optional standalone offense/defense exercise described below.
+
 # Opening → first play → next attempt
 
-**Implementation: v16 · Owner: Yujin · Research: INT-001 and INT-002**
+**Implementation: v16 practice route (`/practice.html`) · Owner: Yujin · Research: INT-001 and INT-002**
+
+The default v17 entry is a separate connected team-match-growth flow. Its scope and acceptance requirements are in [First team match](first-team-match.md). This document describes the retained practice route only.
 
 ## Intent
 
