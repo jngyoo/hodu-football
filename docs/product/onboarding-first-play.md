@@ -1,6 +1,8 @@
 # Opening → first play → next attempt
 
-**Implementation: v16 · Owner: Yujin · Research: INT-001 and INT-002**
+**Implementation: v16 practice route (`/practice.html`) · Owner: Yujin · Research: INT-001 and INT-002**
+
+The default v17 entry is a separate connected team-match-growth flow. Its scope and acceptance requirements are in [First team match](first-team-match.md). This document describes the retained practice route only.
 
 ## Intent
 

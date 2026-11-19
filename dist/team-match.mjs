@@ -21,7 +21,7 @@ export function formation(m){
  const z=m.rules.playStartZ,d=m.rules.direction,off=d<0;
  m.actors=off?[actor('hodu',2.6,z-d*3.2),actor('qb',0,z-d*1.8),actor('block',-2.8,z),actor('rival',1,z+d*4),actor('edge',-3,z+d*2),actor('safety',4,z+d*9)]
  :[actor('hodu',1,z+d*4),actor('qb',4,z+d*9),actor('block',-3,z+d*2),actor('rival',2.6,z-d*3.2),actor('edge',0,z-d*1.8),actor('safety',-2.8,z)];
- for(const a of m.actors){a.z=clamp(a.z,-22.8,22.8);a.facing=off===CAST.find(c=>c.id===a.id).team.includes('home')?Math.PI:0;}
+ for(const a of m.actors){a.z=clamp(a.z,-22.8,22.8);a.facing=(off===(CAST.find(c=>c.id===a.id).team==='home'))?Math.PI:0;}
  m.ready={x:off?1.4:2.6,z:z-d*2.7};m.phase='formation';m.clock=0;m.prepared=0;m.needsRelease=true;m.selected=null;m.ballOwner=null;m.playTime=0;m.blocked=false;m.trace=[];m.snapshot=m.actors.map(a=>({...a}));
 }
 export const getActor=(m,id)=>m.actors.find(a=>a.id===id);
@@ -134,4 +134,12 @@ export function resultCopy(m){
  if(r.outcome==='first_down')return {title:'공격 기회, 다시 4번!',text:`목표를 넘었어. 같은 자리에서 ${owner} 공격을 계속해.`,detail:progress};
  if(r.outcome==='turnover')return {title:`이제 ${next} 공격!`,text:`네 번 안에 목표에 닿지 못했어.`,detail:`${progress} · ${remaining}야드 부족`};
  return {title:m.endReason==='out'?'밖으로 나가 이번 시도 끝':off?'잡혔지만, 여기서 계속!':'한 시도를 막았어!',text:`${owner} 공격 계속 · 남은 시도 ${r.chances}번`,detail:`${progress} · ${remaining}야드 남음`};
+}
+
+// Pre-snap distance starts at the line of scrimmage, not the RB's backfield position.
+export function teamSituation(m){
+ const r=m.rules,last=r.history.at(-1);
+ const spot=m.phase==='live'?runner(m).z+r.direction*.32:m.phase==='result'?r.spotZ:r.playStartZ;
+ return {attempt:m.phase==='result'&&last?5-last.chances:5-r.chances,
+  remaining:Math.max(0,Math.ceil((r.targetZ-spot)*r.direction/YARD))};
 }

@@ -1,6 +1,6 @@
 # Hodu — Learning and Product Development Plan
 
-**Status — Agreed product direction. Event-based onboarding and contextual results implemented in v16; browser evidence is tracked in the PR, and user validation remains pending.**
+**Status — v16 practice remains available. The connected v17 team/match/growth slice is implemented on its feature branch; browser acceptance is in progress. See [v17 scope](first-team-match.md).**
 
 ## Product goal
 

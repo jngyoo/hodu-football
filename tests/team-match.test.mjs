@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createTeamMatch,formation,stepTeamMatch,continueTeamMatch,choosePlayer,closeCard,train,replayMatch,finishTeamPlay,runner,getActor,FIELD,BASE} from '../dist/team-match.mjs';
+import {createTeamMatch,formation,stepTeamMatch,continueTeamMatch,choosePlayer,closeCard,train,replayMatch,finishTeamPlay,runner,getActor,FIELD,BASE,teamSituation} from '../dist/team-match.mjs';
 import {YARD} from '../dist/rules.mjs';
 const step=(m,seconds,input={x:0,z:0},fps=60)=>{for(let i=0;i<Math.ceil(seconds*fps);i++)stepTeamMatch(m,input,1/fps);};
 function match(){const m=createTeamMatch();for(let i=0;i<3;i++)continueTeamMatch(m);return m;}
@@ -42,4 +42,11 @@ for(const fps of [15,60])test(`actual movement and collisions complete the whole
  continueTeamMatch(m);assert.equal(train(m,'speed'),true);continueTeamMatch(m);prepare(m);
  for(let i=0;i<fps*20&&m.phase==='live';i++)stepTeamMatch(m,{x:0,z:-1},1/fps);
  assert.equal(m.phase,'result');continueTeamMatch(m);assert.equal(m.phase,'trial_done');
+});
+
+test('pre-snap distance uses the line, and stopped-play HUD retains the completed attempt',()=>{
+ const m=match();assert.equal(teamSituation(m).remaining,10);
+ const h=getActor(m,'hodu');h.z+=3;assert.equal(teamSituation(m).remaining,10);
+ finish(m,-1);assert.equal(m.rules.chances,3);assert.equal(teamSituation(m).attempt,1);
+ continueTeamMatch(m);assert.equal(teamSituation(m).attempt,2);assert.equal(teamSituation(m).remaining,8);
 });
