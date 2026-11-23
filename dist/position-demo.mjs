@@ -13,7 +13,7 @@ export function renderPositionDemo({match, models, camera, renderer, scene, ring
     poses[id] = {x, z, face, moving};
   };
   if (lesson.demo === 'snap') {
-    place('block', 0, 0, 0);
+    place('block', 0, 0, Math.PI);
     place('qb', 0, 2.7);
     ballPosition = [0, .35 + .65 * progress, .3 + 2.15 * progress];
   } else if (lesson.demo === 'handoff') {
