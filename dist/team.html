@@ -36,6 +36,13 @@
   <p id="intro-context"></p>
  </section>
  <div id="intro-cue" class="hidden" role="status"></div>
+ <section id="first-play" class="hidden" role="dialog" aria-modal="true" aria-labelledby="first-play-title" aria-describedby="first-play-copy">
+  <span id="first-play-progress" class="eyebrow"></span>
+  <h2 id="first-play-title"></h2><p id="first-play-copy"></p><small id="first-play-detail"></small>
+  <div class="first-play-actions"><button id="first-play-next" class="primary">시작해 보기 →</button><button id="first-play-skip" class="secondary">설명 없이 계속</button></div>
+ </section>
+ <span id="lane-tag" class="field-tag hidden">72번 옆 열린 길 · 여기까지 ↑</span>
+ <button id="finish-coaching" class="secondary hidden">연습 마치고 경기 계속</button>
  <button id="review-positions" class="secondary hidden">포지션 다시 보기</button>
  <aside id="player-card" class="hidden" aria-label="선수 역할 카드"><button id="close-card" class="close" aria-label="선수 카드 닫기">×</button><span id="card-team" class="eyebrow"></span><span id="card-name"></span><h2 id="card-title"></h2><strong id="card-role"></strong><p id="card-copy"></p><div class="role-action"><b>호두는 어떻게 하면 돼?</b><p id="card-action"></p></div><p id="card-context" class="role-context"></p><dl><dt>이 선수의 강점</dt><dd id="card-core"></dd></dl><small id="card-stat"></small></aside>
  <section id="play-note" class="hidden" aria-live="polite"><span id="note-kicker" class="eyebrow"></span><h2 id="note-title"></h2><p id="note-copy"></p><strong id="note-detail"></strong><button id="note-next" class="primary hidden">계속 →</button></section>

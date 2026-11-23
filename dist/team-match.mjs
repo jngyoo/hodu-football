@@ -1,4 +1,5 @@
 import {openPositionIntro} from './position-intro.mjs';
+import {startFirstPlay,firstPlayPaused,checkFirstPlayLane,skipFirstPlay} from './first-play.mjs';
 import {createPossession,resolvePlay,resumePossession,YARD} from './rules.mjs';
 import {createLearning} from './learning.mjs';
 import {sweepHit} from './physics.mjs';
@@ -64,7 +65,7 @@ export function formation(m){
  m.actors=off?[actor('hodu',2.6,z-d*3.2),actor('qb',0,z-d*1.8),actor('block',0,z),actor('rival',1,z+d*4),actor('edge',-3,z+d*2),actor('safety',4,z+d*9)]
  :[actor('hodu',1,z+d*4),actor('qb',4,z+d*9),actor('block',-3,z+d*2),actor('rival',2.6,z-d*3.2),actor('edge',0,z-d*1.8),actor('safety',0,z)];
  for(const a of m.actors){a.z=clamp(a.z,-22.8,22.8);a.facing=(off===(CAST.find(c=>c.id===a.id).team==='home'))?Math.PI:0;}
- m.ready={x:off?1.4:2.6,z:z-d*2.7};m.phase='formation';m.clock=0;m.prepared=0;m.needsRelease=true;m.selected=null;m.roleIntro=null;m.ballOwner=null;m.playTime=0;m.blocked=false;m.blockEngaged=false;m.trace=[];m.snapshot=m.actors.map(a=>({...a}));
+ m.ready={x:off?1.4:2.6,z:z-d*2.7};m.phase='formation';m.clock=0;m.prepared=0;m.needsRelease=true;m.selected=null;m.roleIntro=null;m.firstPlay=null;m.ballOwner=null;m.playTime=0;m.blocked=false;m.blockEngaged=false;m.trace=[];m.snapshot=m.actors.map(a=>({...a}));
 }
 export const getActor=(m,id)=>m.actors.find(a=>a.id===id);
 export const runner=(m)=>getActor(m,m.rules.direction<0?'hodu':'rival');
@@ -92,7 +93,7 @@ function updateBlocking(m, dt) {
  const blocker = getActor(m, offense ? 'block' : 'safety');
  const defender = getActor(m, offense ? 'edge' : 'block');
  pursue(blocker, {x:defender.x, z:defender.z-m.rules.direction*BODY_DIAMETER}, 3.4, dt);
- m.blockEngaged = Math.hypot(blocker.x-defender.x, blocker.z-defender.z) < 1.3 && m.playTime < 3;
+ m.blockEngaged = Math.hypot(blocker.x-defender.x, blocker.z-defender.z) < 1.3 && (m.playTime < 3 || m.firstPlay?.stage === 'run');
  if (m.blockEngaged) {
   defender.vx = defender.vz = 0;
   blocker.facing = Math.atan2(defender.x-blocker.x, defender.z-blocker.z);
@@ -103,8 +104,19 @@ function updateBlocking(m, dt) {
  }
  return m.blockEngaged;
 }
+function updateQuarterback(m, dt) {
+ const id = m.rules.direction < 0 ? 'qb' : 'edge';
+ const q = getActor(m, id), start = m.snapshot.find(a => a.id === id);
+ // This running play has the QB clear the runner's lane, then watch the ball.
+ pursue(q, {x:start.x-2.3, z:start.z-m.rules.direction*1.3}, 2.7, dt);
+ if (Math.hypot(q.vx,q.vz) < .1) {
+  const r = runner(m);
+  q.facing = Math.atan2(r.x-q.x,r.z-q.z);
+ }
+}
 export function finishTeamPlay(m,spot,reason='tackle'){
  if(m.phase!=='live')return false;
+ if(m.firstPlay)skipFirstPlay(m);
  const result=resolvePlay(m.rules,spot),off=m.rules.direction<0;
  m.endReason=reason;m.phase='result';m.clock=0;m.needsRelease=true;
  m.lesson=({continue:'stopped_play',first_down:'first_down',turnover:'turnover_on_downs'})[result]??null;
@@ -122,10 +134,12 @@ export function finishTeamPlay(m,spot,reason='tackle'){
 export function stepTeamMatch(m,input,dt){
  if(!Number.isFinite(dt)||dt<=0)return;
  if(m.roleIntro){m.roleIntro.elapsed=Math.min(5,m.roleIntro.elapsed+Math.min(dt,.1));return;}
+ if(firstPlayPaused(m))return;
  if(!m.trial&&['formation','snap','handoff','live','result','change'].includes(m.phase))m.matchSeconds+=dt;
  let left=Math.min(dt,.1);while(left>1e-8){const s=Math.min(left,1/120);tick(m,input,s);left-=s;}
 }
 function tick(m,input,dt){
+ if(firstPlayPaused(m))return;
  if(m.selected||['story','summary','training','trained','trial_done','change'].includes(m.phase))return;
  m.clock+=dt;
  const x=Number.isFinite(input.x)?clamp(input.x,-1,1):0,z=Number.isFinite(input.z)?clamp(input.z,-1,1):0;
@@ -136,20 +150,20 @@ function tick(m,input,dt){
   move(h,i.x,i.z,2.8,40,dt);separateBodies(m,old);
   const ready=off?m.ready:{x:m.ready.x,z:m.rules.playStartZ+d*4};
   m.prepared=Math.hypot(h.x-ready.x,h.z-ready.z)<.9?m.prepared+dt:0;
-  if(m.prepared>=.65){m.phase='snap';m.clock=0;m.needsRelease=true;m.ballOwner='line';m.snapshot=m.actors.map(a=>({...a}));}
+  if(m.prepared>=.65){m.phase='snap';m.clock=0;m.needsRelease=true;m.ballOwner='line';m.snapshot=m.actors.map(a=>({...a}));startFirstPlay(m);}
   return;
  }
  if(m.phase==='snap'){
   if(m.clock>=.55){const old=m.actors.map(a=>({...a}));updateBlocking(m,dt);separateBodies(m,old);}
   m.ballOwner=m.clock<.55?'line':off?'qb':'edge';
-  if(m.clock>=.8){m.phase='handoff';m.clock=0;}
+  if(m.clock>=.8){m.phase='handoff';m.clock=0;if(m.firstPlay)m.firstPlay.stage='handoff_ready';}
   return;
  }
  if(m.phase==='handoff'){
   const old=m.actors.map(a=>({...a}));
   const q=getActor(m,off?'qb':'edge'),start=m.snapshot.find(a=>a.id===r.id),t=clamp(m.clock/1,0,1);
   r.x=start.x+(q.x+1-start.x)*t;r.z=start.z+(q.z-start.z)*t;r.facing=d<0?Math.PI:0;updateBlocking(m,dt);separateBodies(m,old);
-  if(m.clock>=1.2){m.phase='live';m.clock=0;m.ballOwner=r.id;m.needsRelease=true;}
+  if(m.clock>=1.2){m.phase='live';m.clock=0;m.ballOwner=r.id;m.needsRelease=true;if(m.firstPlay)m.firstPlay.stage='run_ready';}
   return;
  }
  if(m.phase==='result'){
@@ -160,6 +174,7 @@ function tick(m,input,dt){
  m.elapsed+=dt;m.playTime+=dt;
  const old=m.actors.map(a=>({...a}));
  move(h,i.x,i.z,m.stats.speed,m.stats.turn,dt);
+ updateQuarterback(m,dt);
  if(!off){
   // The rival follows a reproducible left lane, so the same formation is learnable.
   const desiredX=-2.8;pursue(r,{x:desiredX,z:r.z+5},3.1,dt);
@@ -168,7 +183,7 @@ function tick(m,input,dt){
  const engaged=updateBlocking(m,dt);
  const defenders=off?['rival','edge','safety']:['hodu','block','qb'];
  for(const id of defenders){
-  const a=getActor(m,id);if(id==='hodu'||(a===edge&&engaged))continue;
+  const a=getActor(m,id);if(id==='hodu'||(a===edge&&engaged)||m.firstPlay?.stage==='run')continue;
   if(a.mode==='recover'){a.vx=a.vz=0;a.clock-=dt;if(a.clock<=0)a.mode='track';continue;}
   const dist=Math.hypot(a.x-r.x,a.z-r.z);
   if(a.mode==='windup'){
@@ -186,6 +201,7 @@ function tick(m,input,dt){
  else if(hit!==null){for(const a of m.actors){const before=old.find(b=>b.id===a.id);a.x=before.x+(a.x-before.x)*hit;a.z=before.z+(a.z-before.z)*hit;}finishTeamPlay(m,r.z+d*.32);}
  else if(Math.abs(r.x)>=FIELD.width/2-.41)finishTeamPlay(m,after,'out');
  separateBodies(m,old);
+ checkFirstPlayLane(m,r0);
 }
 export function resultCopy(m){
  const r=m.rules,off=r.direction<0,owner=off?'우리':'상대',next=off?'상대':'우리',gain=Math.round(r.gain*10)/10;
