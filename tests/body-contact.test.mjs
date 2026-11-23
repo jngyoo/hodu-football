@@ -1,7 +1,7 @@
 import {advancePositionIntro} from '../dist/position-intro.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createTeamMatch,continueTeamMatch,getActor,stepTeamMatch,separateBodies,BODY_DIAMETER,roleLesson,CAST} from '../dist/team-match.mjs';
+import {createTeamMatch,continueTeamMatch,formation,getActor,stepTeamMatch,separateBodies,BODY_DIAMETER,roleLesson,CAST} from '../dist/team-match.mjs';
 const match=()=>{const m=createTeamMatch();for(let i=0;i<3;i++)continueTeamMatch(m);while(m.roleIntro)advancePositionIntro(m);return m;};
 const step=(m,n,input={x:0,z:0})=>{for(let i=0;i<n*120;i++)stepTeamMatch(m,input,1/120);};
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -10,3 +10,31 @@ test('walking into a stationary teammate stops at body contact and allows slidin
 test('coincident players and contact against the boundary separate without NaN',()=>{const m=match();m.actors.forEach((a,i)=>{a.x=10.2666666667;a.z=i*1.1;});m.actors[1].z=0;separateBodies(m);for(let i=0;i<m.actors.length;i++){const a=m.actors[i];assert.ok(Number.isFinite(a.x)&&Number.isFinite(a.z));for(const b of m.actors.slice(i+1))assert.ok(distance(a,b)>BODY_DIAMETER-.002);}});
 for(const direction of [-1,1])test(`carrier contact ends play before bodies pass through, direction ${direction}`,()=>{const m=match();m.rules.direction=direction;m.rules.goalZ=direction*20;m.phase='live';m.needsRelease=false;const carrier=getActor(m,direction<0?'hodu':'rival'),defender=getActor(m,direction<0?'rival':'hodu');m.actors.forEach((a,i)=>{a.x=-9+i*3;a.z=-15;});carrier.x=0;carrier.z=0;defender.x=0;defender.z=direction*1.02;defender.mode='recover';defender.clock=2;step(m,.1,{x:0,z:direction<0?-1:-1});assert.equal(m.phase,'result');assert.equal(m.endReason,'tackle');assert.ok(distance(carrier,defender)>=BODY_DIAMETER-1e-6);assert.ok(direction*(defender.z-carrier.z)>0);});
 test('blocker holds at contact without penetrating or vibrating through the defender',()=>{const m=match();m.phase='live';m.needsRelease=false;const h=getActor(m,'hodu');h.x=9;h.z=12;const b=getActor(m,'block'),e=getActor(m,'edge');for(let i=0;i<240;i++){stepTeamMatch(m,{x:0,z:0},1/120);assert.ok(distance(b,e)>=BODY_DIAMETER-1e-6);}assert.ok(m.blocks>0);assert.ok(Math.abs(b.vz)<.01);});
+
+for (const drive of [0, 1]) test(`center starts blocking after snap release before runner control, drive ${drive}`, () => {
+ const m = match();
+ m.drive = drive;
+ m.newDrive = true;
+ formation(m);
+ const h = getActor(m, 'hodu');
+ h.x = m.ready.x;
+ h.z = drive === 0 ? m.ready.z : m.rules.playStartZ + m.rules.direction * 4;
+ step(m, .7);
+ assert.equal(m.phase, 'snap');
+ const center = getActor(m, drive === 0 ? 'block' : 'safety');
+ const defender = getActor(m, drive === 0 ? 'edge' : 'block');
+ const start = {x:center.x, z:center.z};
+ step(m, .35);
+ assert.deepEqual({x:center.x,z:center.z}, start);
+ step(m, .3);
+ assert.equal(m.phase, 'snap');
+ assert.ok(distance(center, start) > .1, 'center moves as soon as the ball leaves');
+ step(m, 1.3);
+ assert.equal(m.phase, 'handoff');
+ assert.equal(m.blockEngaged, true);
+ assert.ok(distance(center, defender) >= BODY_DIAMETER - 1e-6);
+ const count = m.blocks;
+ step(m, .3);
+ assert.equal(m.phase, 'live');
+ assert.equal(m.blocks, count, 'one block is counted once across the handoff');
+});

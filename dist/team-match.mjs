@@ -16,8 +16,8 @@ export const CAST=[
 // Teach the action first; position names are secondary vocabulary.
 export const ROLE_LESSONS={
  hodu:{title:'공을 들고 달리는 선수',name:'러닝백 · RB',label:'공 들고 달리기',copy:'동료에게 공을 받아 빈 공간으로 달려. 공을 가진 선수가 상대 끝 구역에 들어가면 터치다운이야.',action:'길을 열어주는 동료 뒤로 달리고, 다가오는 수비를 피해 봐.'},
- qb:{title:'공을 받아 작전을 시작하는 선수',name:'쿼터백 · QB',label:'공 건네기',copy:'플레이 시작 때 공을 받아 동료에게 건네거나 던져. 이번 달리기 작전에서는 호두에게 직접 건네줘.',action:'노란 준비 원으로 이동해. 공을 건네받은 뒤 방향키를 다시 눌러 달려 봐.'},
- block:{title:'몸으로 막아 길을 열어주는 선수',name:'공격 라인 · OL',label:'길 열어주기',copy:'공격 라인은 수비를 몸으로 막아 동료가 달릴 공간을 만들어. 이렇게 상대를 막는 행동이 블로킹이야.',action:'왼쪽에서 수비를 막는 동료를 찾아봐. 그 옆 빈 공간으로 달릴 수 있어.'},
+ qb:{title:'공을 받아 작전을 시작하는 선수',name:'쿼터백 · QB',label:'공 건네기',copy:'플레이 시작 때 공을 받아 동료에게 건네거나 던져. 이번 연습에서는 호두에게 건네 달리는 작전을 써. 패스 조작은 아직 없어.',action:'노란 준비 원으로 이동해. 공을 건네받은 뒤 방향키를 다시 눌러 달려 봐.'},
+ block:{title:'몸으로 막아 길을 열어주는 선수',name:'공격 라인 · OL',label:'센터 · 길 열기',copy:'공격 라인은 수비를 몸으로 막아 동료가 달릴 공간을 만들어. 이렇게 상대를 막는 행동이 블로킹이야.',action:'왼쪽에서 수비를 막는 동료를 찾아봐. 그 옆 빈 공간으로 달릴 수 있어.'},
  rival:{title:'공을 가진 선수를 쫓아 막는 수비',name:'라인배커 · LB',label:'달리는 선수 막기',copy:'앞줄 뒤에서 플레이를 읽고 달리는 선수를 막아. 공을 가진 선수를 붙잡아 멈추는 행동을 태클이라고 해.',action:'라이벌이 다가오다 몸을 낮추면 옆으로 방향을 바꿔 피해 봐.'},
  edge:{title:'앞줄에서 길을 막는 수비',name:'수비 라인 · DL',label:'앞쪽 길 막기',copy:'공격 라인과 앞에서 맞서 달릴 길을 막고, 공을 가진 선수에게 접근해. 패스할 때는 쿼터백을 압박하기도 해.',action:'왼쪽에서 우리 동료와 맞붙는 선수를 찾아봐. 막힌 곳을 뚫기보다 빈 쪽을 골라 봐.'},
  safety:{title:'뒤쪽의 넓은 공간을 지키는 수비',name:'세이프티 · S',label:'뒤쪽 지키기',copy:'앞의 수비를 지나온 선수를 막는 마지막 방어선이야. 실제 경기에서는 멀리 던지는 패스도 경계해.',action:'첫 수비를 피했어도 앞을 살펴봐. 뒤에서 기다리는 수비까지 피해 달려야 해.'}
@@ -64,7 +64,7 @@ export function formation(m){
  m.actors=off?[actor('hodu',2.6,z-d*3.2),actor('qb',0,z-d*1.8),actor('block',0,z),actor('rival',1,z+d*4),actor('edge',-3,z+d*2),actor('safety',4,z+d*9)]
  :[actor('hodu',1,z+d*4),actor('qb',4,z+d*9),actor('block',-3,z+d*2),actor('rival',2.6,z-d*3.2),actor('edge',0,z-d*1.8),actor('safety',0,z)];
  for(const a of m.actors){a.z=clamp(a.z,-22.8,22.8);a.facing=(off===(CAST.find(c=>c.id===a.id).team==='home'))?Math.PI:0;}
- m.ready={x:off?1.4:2.6,z:z-d*2.7};m.phase='formation';m.clock=0;m.prepared=0;m.needsRelease=true;m.selected=null;m.roleIntro=null;m.ballOwner=null;m.playTime=0;m.blocked=false;m.trace=[];m.snapshot=m.actors.map(a=>({...a}));
+ m.ready={x:off?1.4:2.6,z:z-d*2.7};m.phase='formation';m.clock=0;m.prepared=0;m.needsRelease=true;m.selected=null;m.roleIntro=null;m.ballOwner=null;m.playTime=0;m.blocked=false;m.blockEngaged=false;m.trace=[];m.snapshot=m.actors.map(a=>({...a}));
 }
 export const getActor=(m,id)=>m.actors.find(a=>a.id===id);
 export const runner=(m)=>getActor(m,m.rules.direction<0?'hodu':'rival');
@@ -87,6 +87,22 @@ export function train(m,key){if(m.phase!=='training'||m.training||!TRAINING[key]
 export function replayMatch(m){if(m.phase!=='trial_done')return false;const stats=m.stats,training=m.training,learning=m.learning;Object.assign(m,createTeamMatch());Object.assign(m,{stats,training,learning});formation(m);return true;}
 function move(a,x,z,speed,turn,dt){const n=Math.max(1,Math.hypot(x,z)),vx=x/n*speed;const change=clamp(vx-a.vx,-turn*dt,turn*dt);a.vx=x===0?0:a.vx+change;a.vz=z/n*speed;a.x=clamp(a.x+a.vx*dt,-FIELD.width/2+.4,FIELD.width/2-.4);a.z=clamp(a.z+a.vz*dt,-23.4,23.4);if(Math.hypot(a.vx,a.vz)>.1)a.facing=Math.atan2(a.vx,a.vz);}
 export function pursue(a,b,speed,dt){const dx=b.x-a.x,dz=b.z-a.z,n=Math.hypot(dx,dz);if(n<.06){a.vx=a.vz=0;return;}const capped=Math.min(speed,n/dt);move(a,dx/n,dz/n,capped,40,dt);}
+function updateBlocking(m, dt) {
+ const offense = m.rules.direction < 0;
+ const blocker = getActor(m, offense ? 'block' : 'safety');
+ const defender = getActor(m, offense ? 'edge' : 'block');
+ pursue(blocker, {x:defender.x, z:defender.z-m.rules.direction*BODY_DIAMETER}, 3.4, dt);
+ m.blockEngaged = Math.hypot(blocker.x-defender.x, blocker.z-defender.z) < 1.3 && m.playTime < 3;
+ if (m.blockEngaged) {
+  defender.vx = defender.vz = 0;
+  blocker.facing = Math.atan2(defender.x-blocker.x, defender.z-blocker.z);
+  if (!m.blocked) {
+   m.blocked = true;
+   if (offense && !m.trial) m.blocks++;
+  }
+ }
+ return m.blockEngaged;
+}
 export function finishTeamPlay(m,spot,reason='tackle'){
  if(m.phase!=='live')return false;
  const result=resolvePlay(m.rules,spot),off=m.rules.direction<0;
@@ -124,6 +140,7 @@ function tick(m,input,dt){
   return;
  }
  if(m.phase==='snap'){
+  if(m.clock>=.55){const old=m.actors.map(a=>({...a}));updateBlocking(m,dt);separateBodies(m,old);}
   m.ballOwner=m.clock<.55?'line':off?'qb':'edge';
   if(m.clock>=.8){m.phase='handoff';m.clock=0;}
   return;
@@ -131,7 +148,7 @@ function tick(m,input,dt){
  if(m.phase==='handoff'){
   const old=m.actors.map(a=>({...a}));
   const q=getActor(m,off?'qb':'edge'),start=m.snapshot.find(a=>a.id===r.id),t=clamp(m.clock/1,0,1);
-  r.x=start.x+(q.x+1-start.x)*t;r.z=start.z+(q.z-start.z)*t;r.facing=d<0?Math.PI:0;separateBodies(m,old);
+  r.x=start.x+(q.x+1-start.x)*t;r.z=start.z+(q.z-start.z)*t;r.facing=d<0?Math.PI:0;updateBlocking(m,dt);separateBodies(m,old);
   if(m.clock>=1.2){m.phase='live';m.clock=0;m.ballOwner=r.id;m.needsRelease=true;}
   return;
  }
@@ -147,11 +164,9 @@ function tick(m,input,dt){
   // The rival follows a reproducible left lane, so the same formation is learnable.
   const desiredX=-2.8;pursue(r,{x:desiredX,z:r.z+5},3.1,dt);
  }
- const block=getActor(m,off?'block':'safety'),edge=getActor(m,off?'edge':'block');
- pursue(block,{x:edge.x,z:edge.z-d*BODY_DIAMETER},3.4,dt);
+ const edge=getActor(m,off?'edge':'block');
+ const engaged=updateBlocking(m,dt);
  const defenders=off?['rival','edge','safety']:['hodu','block','qb'];
- const engaged=Math.hypot(block.x-edge.x,block.z-edge.z)<1.3&&m.playTime<3;
- if(engaged){edge.vx=edge.vz=0;if(!m.blocked){m.blocked=true;if(off&&!m.trial)m.blocks++;}}
  for(const id of defenders){
   const a=getActor(m,id);if(id==='hodu'||(a===edge&&engaged))continue;
   if(a.mode==='recover'){a.vx=a.vz=0;a.clock-=dt;if(a.clock<=0)a.mode='track';continue;}

@@ -147,7 +147,7 @@ function ui(){
  if(p==='result'&&m.rules.outcome==='first_down')$('#down-distance').textContent='공격 계속 · 시도 다시 4번';
  if(p==='result'&&m.rules.outcome==='turnover')$('#down-distance').textContent='네 번의 시도 끝';
  const control=['formation','live'].includes(p)&&!m.selected&&!m.roleIntro;show('#movement',control);show('#live-cue',control);
- const cue=p==='formation'?(off?'선수를 눌러 역할 확인 · 호두를 노란 원으로 옮겨봐':'공수 교대 연습 · 호두를 노란 원으로 옮겨 수비 준비'):off?(m.trial?'옅은 그림자는 첫 경기의 호두야':m.blocked&&m.playTime<3?'블로커가 왼쪽 길을 열었어!':'공은 호두에게 · 빈 공간으로 달려!'):'공 든 라이벌을 잡아봐 · 한 번 잡아도 상대 공격은 계속돼';
+ const cue=p==='formation'?(off?'선수를 눌러 역할 확인 · 호두를 노란 원으로 옮겨봐':'공수 교대 연습 · 호두를 노란 원으로 옮겨 수비 준비'):off?(m.trial?'옅은 그림자는 첫 경기의 호두야':m.blockEngaged?'72번 센터가 수비를 막고 있어!':'공은 호두에게 · 빈 공간으로 달려!'):'공 든 라이벌을 잡아봐 · 한 번 잡아도 상대 공격은 계속돼';
  $('#live-cue').textContent=m.prepared>0&&p==='formation'?`준비 중… 스냅까지 ${Math.max(.1,.65-m.prepared).toFixed(1)}초`:cue;
  const note=['snap','handoff','result','change'].includes(p);show('#play-note',note&&!m.selected);show('#note-next',false);$('#note-detail').textContent='';
  if(p==='snap'||p==='handoff'){$('#note-kicker').textContent='PLAY BEGINS';$('#note-title').textContent=p==='snap'?'스냅! 플레이 시작':'쿼터백 → 러닝백';$('#note-copy').textContent=p==='snap'?'라인에서 쿼터백에게 공이 전달돼.':'공을 건네는 중… 받은 다음 방향키로 출발!';}
@@ -160,19 +160,21 @@ function ui(){
  show('#review-positions', p==='formation'&&!m.selected&&!m.roleIntro);
  card();
  positionIntroduction();
- for(const c of CAST){const el=tags.get(c.id);el.disabled=p!=='formation'||!!m.roleIntro;el.setAttribute('aria-label',`${c.name} ${roleLesson(m,c.id).name} 보기`);el.classList.toggle('selected',m.selected===c.id);const role=roleLesson(m,c.id).label;const content=`<b>${c.number}</b>${p==='formation'?role:c.id==='hodu'?'호두':c.id==='rival'?'라이벌':role}`;if(el.innerHTML!==content)el.innerHTML=content;}
+ for(const c of CAST){const el=tags.get(c.id);el.disabled=p!=='formation'||!!m.roleIntro;el.setAttribute('aria-label',`${c.name} ${roleLesson(m,c.id).name} 보기`);el.classList.toggle('selected',m.selected===c.id);const blockingId=off?'block':'safety';const role=m.blockEngaged&&c.id===blockingId?'블로킹 중':roleLesson(m,c.id).label;const content=`<b>${c.number}</b>${p==='formation'?role:c.id==='hodu'?'호두':c.id==='rival'?'라이벌':role}`;if(el.innerHTML!==content)el.innerHTML=content;}
 }
 function position(el,x,y,z,visible){const p=new THREE.Vector3(x,y,z).project(camera),px=(p.x*.5+.5)*innerWidth,py=(-p.y*.5+.5)*innerHeight;el.style.left=px+'px';el.style.top=py+'px';el.classList.toggle('hidden',!visible||py<90||py>innerHeight-135||px<30||px>innerWidth-30);}
 function render(dt){
  const off=m.rules.direction<0,p=m.phase,r=runner(m),hero=getActor(m,'hodu'),story=p==='story',modal=['summary','training','trained','trial_done'].includes(p),mobile=innerWidth<650;
  let target;
  if(story){const a=getActor(m,stories[m.story].focus);target=new THREE.Vector3(a.x,.9,a.z);}
- else target=new THREE.Vector3(mobile&&p==='live'?Math.max(-5,Math.min(5,hero.x))*.7:0,.4,off?r.z-2:(r.z+hero.z)/2+1);
+ else target=new THREE.Vector3(['formation','live','snap','handoff'].includes(p)?hero.x*.8:0,.4,off?r.z-2:(r.z+hero.z)/2+1);
  look.lerp(target,reduced?1:1-Math.exp(-dt*5));
- const size=story?(mobile?11:10):mobile?26:23;
+ const size=story?(mobile?8:8):mobile?20:18;
  const aspect=innerWidth/innerHeight;camera.left=-size*aspect/2;camera.right=size*aspect/2;camera.top=size/2;camera.bottom=-size/2;camera.updateProjectionMatrix();
  camera.position.copy(look).add(story?new THREE.Vector3(3,3,8):new THREE.Vector3(0,22,22));camera.lookAt(look);
- for(const a of m.actors){const c=models[a.id];c.root.visible=true;c.root.position.set(a.x,.12,a.z);c.face=story?0:a.facing;c.football.visible=m.ballOwner===a.id;const moved=c.lastPosition&&dt>0?Math.hypot(a.x-c.lastPosition.x,a.z-c.lastPosition.z)/dt:0;c.lastPosition={x:a.x,z:a.z};const actualSpeed=['live','formation','handoff'].includes(p)?Math.min(moved,6):0;animateCharacter(c,dt,actualSpeed,absolute,p==='result'&&m.rules.outcome==='touchdown'&&a.id===r.id,reduced);if(a.mode==='windup'&&p==='live')c.body.rotation.x=.25;position(tags.get(a.id),a.x,2.8,a.z,!story&&!modal&&['formation','live','snap','handoff'].includes(p));}
+ for(const a of m.actors){const c=models[a.id];c.root.visible=true;c.root.position.set(a.x,.12,a.z);c.face=story?0:a.facing;c.football.visible=m.ballOwner===a.id;const moved=c.lastPosition&&dt>0?Math.hypot(a.x-c.lastPosition.x,a.z-c.lastPosition.z)/dt:0;c.lastPosition={x:a.x,z:a.z};const actualSpeed=['live','formation','snap','handoff'].includes(p)?Math.min(moved,6):0;animateCharacter(c,dt,actualSpeed,absolute,p==='result'&&m.rules.outcome==='touchdown'&&a.id===r.id,reduced);if(a.mode==='windup'&&p==='live')c.body.rotation.x=.25;
+  if(m.blockEngaged&&['snap','handoff','live'].includes(p)&&[off?'block':'safety',off?'edge':'block'].includes(a.id)){c.body.rotation.x=-.18;c.arms.forEach(arm=>{arm.rotation.x=-1.05;arm.userData.elbow.rotation.x=-.15;});}
+  position(tags.get(a.id),a.x,2.8,a.z,!story&&!modal&&['formation','live','snap','handoff'].includes(p));}
  centerLine.position.z=m.rules.playStartZ;targetLine.position.z=m.rules.targetZ;centerLine.visible=targetLine.visible=!story&&!modal&&p!=='change';
  readyRing.visible=p==='formation'&&!m.selected;const rz=off?m.ready.z:m.rules.playStartZ+m.rules.direction*4;readyRing.position.set(m.ready.x,.14,rz);readyRing.scale.setScalar(1+.08*Math.sin(absolute*3));
  position($('#ready-tag'),m.ready.x,.7,rz,readyRing.visible);position($('#target-tag'),4.8,.4,m.rules.targetZ,!story&&!modal);
