@@ -10,10 +10,10 @@ function start() {
 function finishIntroduction(match) {
   while (match.roleIntro) advancePositionIntro(match);
 }
-test('normal team entry teaches center, QB, Hodu and OL in order and waits for the user', () => {
+test('normal team entry teaches center/blocking, QB and Hodu in order and waits for the user', () => {
   const match = start();
   assert.equal(match.phase, 'formation');
-  for (const role of ['센터 · C','쿼터백 · QB','러닝백 호두 · RB','공격 라인 · OL']) {
+  for (const role of ['센터 · C / 공격 라인','쿼터백 · QB','러닝백 호두 · RB']) {
     assert.equal(currentPositionIntro(match).role, role);
     const actors = structuredClone(match.actors);
     for (let i = 0; i < 200; i++) stepTeamMatch(match, {x:1,z:-1}, .1);

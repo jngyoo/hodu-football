@@ -1,6 +1,6 @@
 # v20 position introduction
 
-Before the first team play, user-paced cards introduce center, quarterback, Hodu/running back, then offensive line. Each card highlights the actual cast in a short rendered demonstration and offers replay, previous and next. Enter activates the focused card action. The center and offensive-line cards use the same #72 player, who now supplies the visible snap from the line and then blocks.
+Before the first team play, user-paced cards introduce center with blocking, quarterback, then Hodu/running back. Each card highlights the actual cast in a short rendered demonstration and offers replay, previous and next. Enter activates the focused card action. The combined center/offensive-line card uses #72 to demonstrate the snap followed by blocking. The QB card names the center as the ball source. The final Hodu card explains tackle endings and continued possession when attempts remain, with an on-field arrow toward the opposing end zone. The same direction cue remains visible in offensive preparation and live play.
 
 The first opponent possession introduces the current home practice roles in order: #72/DL, Hodu/LB, #07/S. The card explains the reduced-team role-switch convention. Formation offers a button to review the current side's introduction. Individual player cards remain selectable and use current practice-role labels and strengths.
 

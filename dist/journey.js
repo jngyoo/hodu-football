@@ -40,6 +40,8 @@ const centerLine=box('#5095b5',0,.105,0,FIELD.width,.04,.09),targetLine=box('#f1
 const readyRing=new THREE.Mesh(new THREE.RingGeometry(.65,.82,40),new THREE.MeshBasicMaterial({color:'#f7d469',side:THREE.DoubleSide}));readyRing.rotation.x=-Math.PI/2;readyRing.position.y=.13;scene.add(readyRing);
 const ballRing=new THREE.Mesh(new THREE.RingGeometry(.62,.72,32),new THREE.MeshBasicMaterial({color:'#ffdfa0',side:THREE.DoubleSide}));ballRing.rotation.x=-Math.PI/2;scene.add(ballRing);
 const models={};for(const c of CAST){models[c.id]=createCharacter(scene,{number:c.number,size:.58,jersey:c.team==='home'?'#b34f3d':'#537f82',helmet:c.team==='home'?'#e4c795':'#a5beb1',skin:c.id==='block'?'#bf8864':'#efbc93'});models[c.id].football.visible=false;}
+const attackArrow = new THREE.ArrowHelper(new THREE.Vector3(0,0,-1), new THREE.Vector3(), 2.8, 0xf6ca60, .65, .5);
+scene.add(attackArrow);
 const looseBall=models.hodu.football.clone();looseBall.scale.setScalar(.65);scene.add(looseBall);
 const ghost=createCharacter(scene,{number:'13',size:.58,jersey:'#b9ccb7'});ghost.football.visible=false;
 ghost.root.traverse(a=>{if(a.isMesh){a.material=a.material.clone();a.material.transparent=true;a.material.opacity=.23;a.material.depthWrite=false;a.castShadow=false;}});
@@ -178,6 +180,8 @@ function render(dt){
  looseBall.visible=['formation','snap','handoff'].includes(p);looseBall.position.copy(ballPos);looseBall.rotation.z=absolute*5;
  if(p==='handoff'){models[off?'qb':'edge'].football.visible=false;const q=getActor(m,off?'qb':'edge');looseBall.position.set(q.x+(r.x-q.x)*Math.min(1,m.clock/1.2),1.1,q.z+(r.z-q.z)*Math.min(1,m.clock/1.2));}
  ballRing.visible=['live','result'].includes(p);ballRing.position.set(r.x,.13,r.z);
+ attackArrow.visible=off&&['formation','live'].includes(p)&&!m.selected&&!m.roleIntro;
+ attackArrow.position.set(r.x+1.5,.2,r.z-.5);
  const trail=m.baseline?.trace;ghost.root.visible=m.trial&&p==='live'&&trail?.length>0;
  if(ghost.root.visible){const i=Math.min(trail.length-1,Math.floor(m.playTime*120));const a=trail[i];ghost.root.position.set(a.x,.14,a.z);ghost.face=Math.PI;animateCharacter(ghost,dt,BASE.speed,absolute);}
  $('#mini-dots').innerHTML=m.actors.map(a=>`<circle cx="${40+a.x/FIELD.width*80}" cy="${90+a.z/48*180}" r="${a.id==='hodu'?3:2}" fill="${CAST.find(c=>c.id===a.id).team==='home'?'#f8c1a5':'#c8e0df'}"/>`).join('');$('#mini-target').setAttribute('d',`M0 ${90+m.rules.targetZ/48*180}H80`);$('#mini-ball').setAttribute('cx',40+r.x/FIELD.width*80);$('#mini-ball').setAttribute('cy',90+r.z/48*180);
@@ -185,7 +189,7 @@ function render(dt){
   centerLine.visible=targetLine.visible=readyRing.visible=ghost.root.visible=false;
   for(const element of tags.values())element.classList.add('hidden');
   show('#ready-tag',false);show('#target-tag',false);
-  renderPositionDemo({match:m,models,camera,renderer,scene,ring:ballRing,ball:looseBall,dt,reduced});
+  renderPositionDemo({match:m,models,camera,renderer,scene,ring:ballRing,ball:looseBall,attackArrow,dt,reduced});
  } else {
   renderer.setViewport(0,0,innerWidth,innerHeight);
   renderer.render(scene,camera);

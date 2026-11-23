@@ -105,7 +105,7 @@ export function finishTeamPlay(m,spot,reason='tackle'){
 }
 export function stepTeamMatch(m,input,dt){
  if(!Number.isFinite(dt)||dt<=0)return;
- if(m.roleIntro){m.roleIntro.elapsed=Math.min(3,m.roleIntro.elapsed+Math.min(dt,.1));return;}
+ if(m.roleIntro){m.roleIntro.elapsed=Math.min(5,m.roleIntro.elapsed+Math.min(dt,.1));return;}
  if(!m.trial&&['formation','snap','handoff','live','result','change'].includes(m.phase))m.matchSeconds+=dt;
  let left=Math.min(dt,.1);while(left>1e-8){const s=Math.min(left,1/120);tick(m,input,s);left-=s;}
 }
