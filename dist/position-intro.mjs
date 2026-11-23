@@ -1,0 +1,51 @@
+// Presentation-only lessons. Opening a lesson never advances a football play.
+export const POSITION_INTROS = {
+  offense: [
+    { role: '센터 · C', title: '공을 보내면, 플레이 시작!', copy: '센터가 다리 사이로 공을 뒤로 보내. 쿼터백이 받으면 다음 동작으로 이어져.', detail: '이 동작이 스냅이야. 센터도 공격 라인의 한 명이야.', actor: 'block', demo: 'snap', cue: '센터 → 쿼터백', number: '72' },
+    { role: '쿼터백 · QB', title: '이번엔 호두에게 건네줄게.', copy: '공을 받아 동료에게 건네거나 던져. 이번 달리기 작전에서는 호두에게 직접 건네줘.', detail: '손에서 손으로 건네는 동작을 핸드오프라고 해.', actor: 'qb', demo: 'handoff', cue: '쿼터백 → 호두', number: '07' },
+    { role: '러닝백 호두 · RB', title: '공을 들고 달리는 건, 너야!', copy: '동료가 만든 빈 공간으로 달려. 공을 들고 상대 끝 구역에 도착하면 터치다운!', detail: '방향키 / WASD로 호두를 움직여. 노란 링이 네 선수를 알려줘.', actor: 'hodu', demo: 'run', cue: '호두 · 네가 조작할 선수', number: '13' },
+    { role: '공격 라인 · OL', title: '네가 달릴 길을 만들어줄게.', copy: '수비를 몸으로 막아서 호두가 지나갈 공간을 만들어. 이렇게 막는 행동이 블로킹이야.', detail: '72번 센터도 공을 보낸 뒤 블로킹에 참여해.', actor: 'block', demo: 'block', cue: '동료가 막는 동안, 옆 공간으로!', number: '72' }
+  ],
+  defense: [
+    { role: '수비 라인 · DL', title: '앞에서 달릴 길을 막아.', copy: '공격 라인과 맞서며 공을 든 선수에게 접근해. 상대가 쉽게 지나가지 못하도록 길을 지켜.', detail: '이번에는 72번 동료가 앞줄 수비를 연습해.', actor: 'block', demo: 'defensive_line', cue: '앞줄에서 길 막기', number: '72' },
+    { role: '라인배커 · LB', title: '공을 든 선수를 따라가!', copy: '앞줄 뒤에서 움직임을 읽고 달리는 선수를 막아. 이번에는 호두가 이 역할을 연습해.', detail: '방향키로 호두를 움직여. 상대를 잡으면 이번 시도가 끝나.', actor: 'hodu', demo: 'tackle', cue: '호두 · 이번에는 수비 연습', number: '13' },
+    { role: '세이프티 · S', title: '뒤쪽 공간까지 지켜줄게.', copy: '앞의 수비를 지나온 선수를 막고 넓은 뒷공간을 지켜. 실제 경기에서는 긴 패스도 경계해.', detail: '이번에는 7번 동료가 뒤쪽 수비를 연습해.', actor: 'qb', demo: 'safety', cue: '뒤에서 돌파 막기', number: '07' }
+  ]
+};
+
+export function currentPositionIntro(match) {
+  const intro = match.roleIntro;
+  return intro ? POSITION_INTROS[intro.side][intro.index] : null;
+}
+
+export function openPositionIntro(match) {
+  if (match.phase !== 'formation' || match.roleIntro) return false;
+  match.selected = null;
+  match.prepared = 0;
+  match.needsRelease = true;
+  match.roleIntro = { side: match.rules.direction < 0 ? 'offense' : 'defense', index: 0, elapsed: 0 };
+  return true;
+}
+
+export function advancePositionIntro(match, direction = 1) {
+  const intro = match.roleIntro;
+  if (!intro) return false;
+  const next = intro.index + direction;
+  if (next < 0) return false;
+  if (next >= POSITION_INTROS[intro.side].length) {
+    match.learning.seen[`${intro.side}_positions`] = true;
+    match.roleIntro = null;
+    match.needsRelease = true;
+    match.prepared = 0;
+  } else {
+    intro.index = next;
+    intro.elapsed = 0;
+  }
+  return true;
+}
+
+export function replayPositionDemo(match) {
+  if (!match.roleIntro) return false;
+  match.roleIntro.elapsed = 0;
+  return true;
+}

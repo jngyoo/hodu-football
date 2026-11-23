@@ -1,3 +1,4 @@
+import {openPositionIntro} from './position-intro.mjs';
 import {createPossession,resolvePlay,resumePossession,YARD} from './rules.mjs';
 import {createLearning} from './learning.mjs';
 import {sweepHit} from './physics.mjs';
@@ -60,24 +61,24 @@ export function formation(m){
  const dir=m.drive%2===0?-1:1;
  if(!m.rules||m.newDrive){m.rules=createPossession({team:dir<0?'hodu':'opponent',direction:dir,spotZ:0,goalZ:dir*20,ownGoalZ:-dir*20});m.newDrive=false;}
  const z=m.rules.playStartZ,d=m.rules.direction,off=d<0;
- m.actors=off?[actor('hodu',2.6,z-d*3.2),actor('qb',0,z-d*1.8),actor('block',-2.8,z),actor('rival',1,z+d*4),actor('edge',-3,z+d*2),actor('safety',4,z+d*9)]
- :[actor('hodu',1,z+d*4),actor('qb',4,z+d*9),actor('block',-3,z+d*2),actor('rival',2.6,z-d*3.2),actor('edge',0,z-d*1.8),actor('safety',-2.8,z)];
+ m.actors=off?[actor('hodu',2.6,z-d*3.2),actor('qb',0,z-d*1.8),actor('block',0,z),actor('rival',1,z+d*4),actor('edge',-3,z+d*2),actor('safety',4,z+d*9)]
+ :[actor('hodu',1,z+d*4),actor('qb',4,z+d*9),actor('block',-3,z+d*2),actor('rival',2.6,z-d*3.2),actor('edge',0,z-d*1.8),actor('safety',0,z)];
  for(const a of m.actors){a.z=clamp(a.z,-22.8,22.8);a.facing=(off===(CAST.find(c=>c.id===a.id).team==='home'))?Math.PI:0;}
- m.ready={x:off?1.4:2.6,z:z-d*2.7};m.phase='formation';m.clock=0;m.prepared=0;m.needsRelease=true;m.selected=null;m.ballOwner=null;m.playTime=0;m.blocked=false;m.trace=[];m.snapshot=m.actors.map(a=>({...a}));
+ m.ready={x:off?1.4:2.6,z:z-d*2.7};m.phase='formation';m.clock=0;m.prepared=0;m.needsRelease=true;m.selected=null;m.roleIntro=null;m.ballOwner=null;m.playTime=0;m.blocked=false;m.trace=[];m.snapshot=m.actors.map(a=>({...a}));
 }
 export const getActor=(m,id)=>m.actors.find(a=>a.id===id);
 export const runner=(m)=>getActor(m,m.rules.direction<0?'hodu':'rival');
-export function choosePlayer(m,id){if(m.phase!=='formation'||!CAST.some(c=>c.id===id))return false;m.selected=id;m.prepared=0;m.needsRelease=true;return true;}
+export function choosePlayer(m,id){if(m.phase!=='formation'||m.roleIntro||!CAST.some(c=>c.id===id))return false;m.selected=id;m.prepared=0;m.needsRelease=true;return true;}
 export function closeCard(m){m.selected=null;m.needsRelease=true;}
 export function continueTeamMatch(m){
- if(m.phase==='story'){m.story++;if(m.story>=3)formation(m);return true;}
+ if(m.phase==='story'){m.story++;if(m.story>=3){formation(m);if(!m.learning.seen.offense_positions)openPositionIntro(m);}return true;}
  if(m.phase==='result'){
   if(m.lesson)m.learning.seen[m.lesson]=true;
   if(m.trial){m.trialResult={gain:m.rules.gain,outcome:m.rules.outcome};m.phase='trial_done';return true;}
   if(['touchdown','turnover','safety'].includes(m.rules.outcome)){m.drive++;if(m.drive===4){m.phase='summary';return true;}m.phase='change';m.clock=0;return true;}
   resumePossession(m.rules);formation(m);return true;
  }
- if(m.phase==='change'){m.newDrive=true;formation(m);return true;}
+ if(m.phase==='change'){m.newDrive=true;formation(m);const side=m.rules.direction<0?'offense':'defense';if(!m.learning.seen[`${side}_positions`])openPositionIntro(m);return true;}
  if(m.phase==='summary'){m.phase=m.training?'trained':'training';return true;}
  if(m.phase==='trained'){m.trial=true;m.drive=0;m.rules=null;formation(m);return true;}
  return false;
@@ -104,6 +105,7 @@ export function finishTeamPlay(m,spot,reason='tackle'){
 }
 export function stepTeamMatch(m,input,dt){
  if(!Number.isFinite(dt)||dt<=0)return;
+ if(m.roleIntro){m.roleIntro.elapsed=Math.min(3,m.roleIntro.elapsed+Math.min(dt,.1));return;}
  if(!m.trial&&['formation','snap','handoff','live','result','change'].includes(m.phase))m.matchSeconds+=dt;
  let left=Math.min(dt,.1);while(left>1e-8){const s=Math.min(left,1/120);tick(m,input,s);left-=s;}
 }
