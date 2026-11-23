@@ -40,7 +40,10 @@ const centerLine=box('#5095b5',0,.105,0,FIELD.width,.04,.09),targetLine=box('#f1
 const readyRing=new THREE.Mesh(new THREE.RingGeometry(.65,.82,40),new THREE.MeshBasicMaterial({color:'#f7d469',side:THREE.DoubleSide}));readyRing.rotation.x=-Math.PI/2;readyRing.position.y=.13;scene.add(readyRing);
 const ballRing=new THREE.Mesh(new THREE.RingGeometry(.62,.72,32),new THREE.MeshBasicMaterial({color:'#ffdfa0',side:THREE.DoubleSide}));ballRing.rotation.x=-Math.PI/2;scene.add(ballRing);
 const models={};for(const c of CAST){models[c.id]=createCharacter(scene,{number:c.number,size:.58,jersey:c.team==='home'?'#b34f3d':'#537f82',helmet:c.team==='home'?'#e4c795':'#a5beb1',skin:c.id==='block'?'#bf8864':'#efbc93'});models[c.id].football.visible=false;}
-const attackArrow = new THREE.ArrowHelper(new THREE.Vector3(0,0,-1), new THREE.Vector3(), 2.8, 0xf6ca60, .65, .5);
+const attackArrow = new THREE.Group();
+box('#f6ca60',0,0,-1.1,.2,.04,2.2,attackArrow);
+const arrowTip = new THREE.Mesh(new THREE.ConeGeometry(.42,.75,3),mat('#f6ca60'));
+arrowTip.rotation.x=-Math.PI/2;arrowTip.position.z=-2.45;attackArrow.add(arrowTip);
 scene.add(attackArrow);
 const looseBall=models.hodu.football.clone();looseBall.scale.setScalar(.65);scene.add(looseBall);
 const ghost=createCharacter(scene,{number:'13',size:.58,jersey:'#b9ccb7'});ghost.football.visible=false;
