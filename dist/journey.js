@@ -169,7 +169,7 @@ function render(dt){
  if(story){const a=getActor(m,stories[m.story].focus);target=new THREE.Vector3(a.x,.9,a.z);}
  else target=new THREE.Vector3(['formation','live','snap','handoff'].includes(p)?hero.x*.8:0,.4,off?r.z-2:(r.z+hero.z)/2+1);
  look.lerp(target,reduced?1:1-Math.exp(-dt*5));
- const size=story?(mobile?8:8):mobile?20:18;
+ const size=story?8:mobile?20:18;
  const aspect=innerWidth/innerHeight;camera.left=-size*aspect/2;camera.right=size*aspect/2;camera.top=size/2;camera.bottom=-size/2;camera.updateProjectionMatrix();
  camera.position.copy(look).add(story?new THREE.Vector3(3,3,8):new THREE.Vector3(0,22,22));camera.lookAt(look);
  for(const a of m.actors){const c=models[a.id];c.root.visible=true;c.root.position.set(a.x,.12,a.z);c.face=story?0:a.facing;c.football.visible=m.ballOwner===a.id;const moved=c.lastPosition&&dt>0?Math.hypot(a.x-c.lastPosition.x,a.z-c.lastPosition.z)/dt:0;c.lastPosition={x:a.x,z:a.z};const actualSpeed=['live','formation','snap','handoff'].includes(p)?Math.min(moved,6):0;animateCharacter(c,dt,actualSpeed,absolute,p==='result'&&m.rules.outcome==='touchdown'&&a.id===r.id,reduced);if(a.mode==='windup'&&p==='live')c.body.rotation.x=.25;

@@ -72,7 +72,7 @@ export function renderPositionDemo({match, models, camera, renderer, scene, ring
   const width = mobile ? innerWidth : Math.max(1, card.left - 12);
   const height = mobile ? Math.max(1, card.top - 100) : innerHeight - 145;
   const bottom = mobile ? innerHeight - card.top : 35;
-  const size = lesson.demo === 'handoff' ? 4.8 : 6; 
+  const size = lesson.demo === 'handoff' ? 4.8 : 6;
   camera.left = -size * width / height / 2;
   camera.right = -camera.left;
   camera.top = size / 2;
