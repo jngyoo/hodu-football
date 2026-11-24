@@ -10,7 +10,7 @@ const actor=(x,z,facing=Math.PI)=>({x,z,vx:0,vz:0,facing});
 const centerAt=(spot,direction)=>spot-(direction*.69-.22);
 export function createOnboarding({learning=createLearning(),connected=false}={}) {
   const o={connected,phase:'tying',time:0,hero:actor(0,11.2),defender:actor(0,-1),
-    movedFor:0,idle:0,hasBall:false,round:0,scoreCount:0,crossed:false,firstDowns:0,rookie:ROOKIE,
+    movedFor:0,idle:0,hasBall:false,rulesStep:0,round:0,scoreCount:0,crossed:false,firstDowns:0,rookie:ROOKIE,
     startLearned:false,learning,defenseLesson:false,practiceLog:[],practice:null,
     metrics:{totalSeconds:0,playSeconds:0,waitSeconds:0,presentationSeconds:0,firstLoopSeconds:null,offenseSeconds:null},
     rules:{chances:4,targetZ:null,playStartZ:null,spotZ:null,gain:0}};
@@ -39,6 +39,7 @@ function endPractice(o,result){
   o.practice=null;
 }
 function setSeries(o){
+  o.rulesStep=0; // [B1] Display progress only; possession rules stay unchanged.
   o.rules=createPossession({team:'hodu',direction:-1,spotZ:o.spotZ,goalZ:GOAL,ownGoalZ:HOME_GOAL});
   o.crossed=false;beginPractice(o,'offense');
 }
@@ -110,6 +111,7 @@ export function beginOnboarding(o){
   return false;
 }
 export function advanceOnboarding(o){
+  if(o.phase==='rules_intro'&&(o.rulesStep??0)<2){o.rulesStep=(o.rulesStep??0)+1;return true;} // [B1]
   const following={reveal:'ready',
     rules_intro:'drive',defense_intro:'defend',defense_new_goal:'defend'};
   if(o.phase==='memory'){meetOpponent(o);return true;}
@@ -173,7 +175,7 @@ export function stepOnboarding(o,input,dt,elapsed=dt){
       o.spotZ=carriedBallZ(o.hero);setSeries(o);next(o,'rules_intro');
     }
   }
-  else if(canSkipResult(o)&&o.time>=.8)beginOnboarding(o);
+  else if(canSkipResult(o)&&o.time>=(o.phase==='drive_caught'?1.7:.8))beginOnboarding(o); // [B5] .5s contact + 1.2s attempt toast.
   else if(o.phase==='enter'){
     const t=Math.min(1,Math.max(0,(o.time-.25)/.85));o.hero.z=11.2-3.2*t;
     if(o.time>=1.2){o.hero.z=8;resetInput(o);next(o,'move');}
@@ -236,12 +238,13 @@ export function onboardingView(o){
   const feedback=resultFeedback(o);
   let line='',button=false,buttonLabel='함께 뛰기';
   if(o.phase==='establish'||o.phase==='greeting')line='난 호두야! 방향키로 움직여서 앞에 있는 공을 주워봐.';
-  if(o.phase==='ready'&&o.time<2.5)line='잡았다! 공을 들고 앞쪽 끝 구역까지 달려봐.';
+  if(o.phase==='ready'&&o.time<2.5)line='잡았다! 공을 들고 끝 구역까지 달려봐.';
   if(o.phase==='pickup'&&o.hasBall)line='잡았다!';
   if(o.phase==='reveal')line='이걸 들고 저 끝까지 가면 돼.';
   if(o.phase==='memory')line='……나 해낸 거야?';
   if(o.phase==='opponent_arrival'){line='이번엔 나를 막는 상대도 있네. 다시 해볼까?';button=o.time>=1.4;buttonLabel='상대와 연습하기';}
-  if(o.phase==='rules_intro'){button=true;buttonLabel='첫 번째 시도 시작';}
+  // [B1] One idea per Enter: distance, attempts, then start.
+  if(o.phase==='rules_intro'){line=['저 노란 선까지 10야드야. 거기까지만 가도 성공이야!','기회는 4번. 잡히면 한 번이 끝나고, 잡힌 자리에서 다시 시작해.',''][o.rulesStep??0];button=(o.rulesStep??0)===2;buttonLabel='첫 번째 시도 시작';}
   if(o.phase==='drive_caught'&&o.time>=.6){line=o.gain>0?'조금 더 가까워졌어!':o.gain<0?'뒤로 밀렸네. 다시 앞으로!':'이번엔 빈 곳으로 가보자.';button=!o.learning.seen.stopped_play;buttonLabel='다음 시도';}
   if(o.phase==='earned'&&o.time>=1.2){line='해냈다! 더 갈 수 있겠어.';button=true;buttonLabel='다음 목표 보기';}
   if(o.phase==='exhausted'&&o.time>=1.2){line='아쉽다. 이번엔 내가 막아볼게.';button=true;buttonLabel='공 넘기기';}
@@ -262,9 +265,9 @@ export function onboardingView(o){
   const defenseStopped=['defense_caught','defense_earned','defense_exhausted'].includes(o.phase);
   const contactFocus=(stopped||defenseStopped)&&o.time<.5;
   return {feedback,line:contactFocus?'':line,controllable,button:contactFocus?false:button,buttonLabel,stopped,defenseStopped,contactFocus,speaker:o.phase==='team_join'?'공을 건네줄 동료 · 등번호 7':'HODU 13',
-    canAdvance:['reveal','memory','defense_intro','defense_new_goal'].includes(o.phase)||(o.phase==='pickup'&&o.hasBall),
+    canAdvance:o.phase==='rules_intro'&&(o.rulesStep??0)<2||['reveal','memory','defense_intro','defense_new_goal'].includes(o.phase)||(o.phase==='pickup'&&o.hasBall),
     celebrating:['touchdown','memory','complete'].includes(o.phase),
-    showChances:!contactFocus&&o.round>=2&&!['team_join','team_departure','touchdown','complete','lineup','reset','turnover','return_ball','role_switch','practice_restart','practice_done','defense_pan','defense_missed','safety'].includes(o.phase)&&!(o.phase==='regroup'&&o.afterRegroup==='rules_intro'),
+    showChances:!contactFocus&&!(o.phase==='rules_intro'&&(o.rulesStep??0)===0)&&o.round>=2&&!['team_join','team_departure','touchdown','complete','lineup','reset','turnover','return_ball','role_switch','practice_restart','practice_done','defense_pan','defense_missed','safety'].includes(o.phase)&&!(o.phase==='regroup'&&o.afterRegroup==='rules_intro'),
     showGain:(stopped||defenseStopped)&&o.time>=.5,
     hint:controllable&&(o.movedFor<1.25||o.idle>=10),nudge:controllable&&o.idle>=10};
 }
