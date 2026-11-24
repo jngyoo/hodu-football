@@ -3,6 +3,7 @@ import * as Experience from '../dist/experience.mjs';
 import {releaseLabel} from '../dist/release.mjs';
 // Real scene geometry and UI/controller integration, with DOM/GPU stubs.
 // These checks do not substitute for desktop/mobile browser visual QA.
+import {foundationStub} from './helpers/foundation-stub.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -19,7 +20,7 @@ function harness(width=1360,height=900,hash=''){
  function node(){const classes=new Set();return {children:[],style:{},attrs:{},textContent:'',innerHTML:'',dataset:{},classList:{toggle(k,on){if(on??!classes.has(k))classes.add(k);else classes.delete(k);},add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k)},appendChild(el){this.children.push(el);},setAttribute(k,v){this.attrs[k]=v;},addEventListener(){},focus(){},closest(){return null;},getContext:()=>ctx,querySelectorAll:()=>[],getBoundingClientRect:()=>({top:450,left:0,width,height:250,bottom:700})};}
  const el=s=>{if(!elements.has(s))elements.set(s,node());return elements.get(s);};
  class Renderer{constructor(){this.shadowMap={};this.domElement=node();}setPixelRatio(){}setSize(){}render(){}setViewport(x,y,width,height){this.viewport={x,y,width,height};}setScissor(){}setScissorTest(){}clearDepth(){}}
- const sandbox={sound,...Experience,releaseLabel,createJukeAudio:()=>({unlock(){},play(){},isEnabled:()=>true,setEnabled(){}}),...T,...P,...S,passBallPosition,YARD,THREE:{...Three,WebGLRenderer:Renderer},document:{hidden:false,body:node(),querySelector:el,querySelectorAll:()=>[],createElement:node,addEventListener(){}},HTMLButtonElement:class{},matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:width,innerHeight:height,performance:{now:()=>now},requestAnimationFrame:fn=>callback=fn,addEventListener(){},sessionStorage:{getItem:()=>null,setItem(){}},location:{search:'',hash},URLSearchParams,console};
+ const sandbox={...foundationStub(),sound,...Experience,releaseLabel,createJukeAudio:()=>({unlock(){},play(){},isEnabled:()=>true,setEnabled(){}}),...T,...P,...S,passBallPosition,YARD,THREE:{...Three,WebGLRenderer:Renderer},document:{hidden:false,body:node(),querySelector:el,querySelectorAll:()=>[],createElement:node,addEventListener(){}},HTMLButtonElement:class{},matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:width,innerHeight:height,performance:{now:()=>now},requestAnimationFrame:fn=>callback=fn,addEventListener(){},sessionStorage:{getItem:()=>null,setItem(){}},location:{search:'',hash},URLSearchParams,console};
  vm.createContext(sandbox);
  for(const file of ['characters.mjs','grounded-poses.mjs','position-demo.mjs','journey.js']){const source=readFileSync(new URL('../dist/'+file,import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');vm.runInContext(source,sandbox,{filename:file});}
  return {read:s=>vm.runInContext(s,sandbox),run:s=>vm.runInContext(s,sandbox),elements,click:s=>el(s).onclick(),frame(){now+=1000/60;callback(now);},hidden:s=>el(s).classList.contains('hidden')};

@@ -1,3 +1,5 @@
+import './i18n.mjs';
+import {startFoundation} from './foundation.mjs';
 import {renderExperience,evasionExperience,wireExperience,SIGNALS} from './experience.mjs';
 import {releaseLabel} from './release.mjs';
 // [L3] Use the same yard scale as the football chapters.
@@ -11,6 +13,8 @@ import {sound} from './audio.mjs';
 const $=s=>document.querySelector(s),show=(s,yes)=>$(s).hidden=!yes,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const params=new URLSearchParams(location.search),keys=new Set(),touch=new Map();
 const connected=params.get('lab')!=='1',inheritedHandoff=loadHandoff(key=>sessionStorage.getItem(key),location.hash);
+// [P0] Funnel events and saved chapter for the connected story only.
+const foundation=startFoundation(connected?'evasion':'evasion_lab');
 let chapterAttempts=0,leaving=false;
 const STORAGE='hodu-juke-lab-1';let session=createSession(),storageOK=true;
 try{const saved=JSON.parse(localStorage.getItem(STORAGE)||'null');if(saved?.build===BUILD&&Array.isArray(saved.runs)&&Array.isArray(saved.restarts)&&Array.isArray(saved.pauses)&&Number.isFinite(saved.totalAttempts))session=saved;}catch{storageOK=false;}
@@ -44,7 +48,7 @@ function input(){const values=[...touch.values()],has=(code,dir)=>keys.has(code)
 function save(){try{localStorage.setItem(STORAGE,JSON.stringify(session));storageOK=true;}catch{storageOK=false;}$('#storage-note').textContent=storageOK?'기록은 이 브라우저에만 저장돼. 서버로 보내지 않아.':'브라우저 저장이 불가능해. 페이지를 닫기 전에 기록을 내려받아줘.';}
 function begin(restart=false){if(restart&&!canRestart(m))return;if(restart&&readyAt!==null)recordRestart(session,readyAt,performance.now());m=createJuke(config);m.context=connected?'story':'lab';startJuke(m);paused=false;logged=false;readyAt=null;eventCursor=0;notice=null;shake=0;crowd=0;look.set(0,0,10);for(const c of [hero,...defenders]){c.body.rotation.set(0,0,0);c.body.position.y=0;c.phase=0;}hero.root.rotation.y=Math.PI;defenders.forEach(c=>c.root.rotation.y=0);clearInput();sound.unlock();sound.play('snap');save();updateUI();}
 $('#start').onclick=()=>begin();$('#restart').onclick=()=>begin(true);
-$('#continue-story').onclick=()=>{if(!connected||leaving)return;const handoff=jukeHandoff(inheritedHandoff,m,chapterAttempts);if(!handoff)return;leaving=true;clearInput();save();try{sessionStorage.setItem(STORY_KEY,JSON.stringify(handoff));}catch{}location.assign(handoffURL(handoff));};
+$('#continue-story').onclick=()=>{if(!connected||leaving)return;const handoff=jukeHandoff(inheritedHandoff,m,chapterAttempts);if(!handoff)return;leaving=true;clearInput();save();try{sessionStorage.setItem(STORY_KEY,JSON.stringify(handoff));}catch{}foundation.progress.saveChapter(handoff);foundation.milestone('evasion_done',{outcome:m.outcome,attempts:chapterAttempts});location.assign(handoffURL(handoff));};
 addEventListener('pageshow',event=>{if(event.persisted){leaving=false;clearInput();}});
 function pause(value){if(m.phase!=='running'||paused===value)return;paused=value;syncExperiencePause();clearInput();session.pauses.push({attempt:session.totalAttempts+1,sim:m.time,wall:m.wall,paused:value,at:new Date().toISOString()});if(session.pauses.length>200)session.pauses.shift();save();updateUI();}
 $('#pause').onclick=()=>pause(true);$('#resume').onclick=()=>pause(false);
@@ -110,6 +114,6 @@ function render(dt){
  renderer.render(scene,camera);
 }
 function resize(){renderer.setSize(innerWidth,innerHeight);}addEventListener('resize',resize);resize();
-function frame(now){sound.setFrame(now);sound.setScene({playing:m.phase==='running',paused:paused||tuning,activity:m.phase==='running'?1:0,progress:(COURSE.start-m.hero.z)/(COURSE.start-COURSE.goal),speed:Math.hypot(m.hero.vx,m.hero.vz),time:m.wall,point:m.hero});const dt=Math.max(0,Math.min((now-last)/1000,.1));last=now;const active=!document.hidden&&!paused&&!tuning;if(active){absolute+=dt;stepJuke(m,input(),dt);shake=Math.max(0,shake-dt);crowd=Math.max(0,crowd-dt*1.6);processEvents();}updateUI();render(dt);show('#loading',false);requestAnimationFrame(frame);}updateUI();requestAnimationFrame(frame);
+function frame(now){if(connected&&foundation.tracker.phase(m.phase)&&m.phase==='result')foundation.tracker.track('evasion_result',{outcome:m.outcome,jukes:m.jukes});sound.setFrame(now);sound.setScene({playing:m.phase==='running',paused:paused||tuning,activity:m.phase==='running'?1:0,progress:(COURSE.start-m.hero.z)/(COURSE.start-COURSE.goal),speed:Math.hypot(m.hero.vx,m.hero.vz),time:m.wall,point:m.hero});const dt=Math.max(0,Math.min((now-last)/1000,.1));last=now;const active=!document.hidden&&!paused&&!tuning;if(active){absolute+=dt;stepJuke(m,input(),dt);shake=Math.max(0,shake-dt);crowd=Math.max(0,crowd-dt*1.6);processEvents();}updateUI();render(dt);show('#loading',false);requestAnimationFrame(frame);}updateUI();requestAnimationFrame(frame);
 
 const syncExperiencePause=wireExperience(document,{isPaused:()=>paused,setPaused:v=>{if(m.phase==='running')pause(v);else paused=v;clearInput();},release:releaseLabel()});

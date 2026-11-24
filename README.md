@@ -16,9 +16,13 @@ The candidate opening allows movement during the greeting and automatic ball pic
 - [U10] The blue starting line and minimap retain the earned field position between attempts; Hodu prepares behind that line for another handoff. See [field-position validation](docs/product/team-field-progress.md).
 - Choose speed (9 → 10.8 yards/second) or lateral response (about 0.4 → 0.2 seconds). Retry the actual first-snap setup once, compare gain and running time, then apply the upgrade in receiving. There is no ghost runner.
 - Following a brief teammate invitation, run without the ball into right-forward open space. Bori automatically throws when separation and the passing lane allow it. Follow the yellow landing marker for an assisted automatic catch, then run toward the end zone.
-- Incompletion, QB pressure and a covered route explain what happened, show the actual route, and allow retry after a one-second review. Later attempts add a faint open-space hint. Successful reception ends with teammate feedback and another receiving attempt. Growth and acknowledged lessons last within the page session; reload resets progress.
+- Incompletion, QB pressure and a covered route explain what happened, show the actual route, and allow retry after a one-second review. Later attempts add a faint open-space hint. Successful reception ends with teammate feedback and another receiving attempt. Growth and acknowledged lessons last within the page session; a reload returns to the start of the saved chapter (see Phase 0 below).
 
 See [development status](docs/product/development-status.md), [the roadmap](docs/product/learning-plan.md), [short practice and growth](docs/product/short-team-growth.md), and [first reception](docs/product/first-reception.md).
+
+## Language, saved progress and playtest events (Phase 0)
+
+The game is available in Korean and English (language menu at the top right, or `?lang=en` / `?lang=ko`). The furthest chapter reached is saved in the browser, and a returning player can continue from it. Funnel events stay in the browser; `?events=1` shows a facilitator panel with JSON export. See [Phase 0 foundation](docs/product/phase0-foundation.md).
 
 ## Practice conventions and limits
 

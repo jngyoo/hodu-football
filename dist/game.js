@@ -1,3 +1,5 @@
+import './i18n.mjs';
+import {startFoundation,resumeButton} from './foundation.mjs';
 import {sound} from './audio.mjs';
 import {renderExperience,openingExperience,wireExperience,SIGNALS} from './experience.mjs';
 import {releaseLabel} from './release.mjs';
@@ -8,6 +10,10 @@ import {storyHandoff,handoffURL,STORY_KEY} from './story-flow.mjs';
 import { createOnboarding, beginOnboarding, advanceOnboarding, stepOnboarding, onboardingView, canSkipResult, attemptNumber, PRACTICE_BALL, YARD } from './onboarding.mjs';
 
 const $ = (s) => document.querySelector(s);
+// [P0] Funnel events, saved chapter and resume. Opening = connected story.
+const foundation=startFoundation(document.body?.dataset?.story==='connected'?'opening':'practice');
+const resumeStory=document.body?.dataset?.story==='connected'?resumeButton(foundation):null;
+let firstTouchdownLogged=false;
 const clamp = THREE.MathUtils.clamp;
 const lerp = THREE.MathUtils.lerp;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -355,7 +361,7 @@ addEventListener('pageshow',event=>{if(event.persisted&&onboarding.phase==='team
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
 function updateOnboarding(dt,elapsed=dt){
   const o=onboarding;stepOnboarding(o,playerInput(),dt,elapsed);
-  if(o.phase==='team_departure'){if(!storyNavigating){storyNavigating=true;const handoff=storyHandoff(o);try{sessionStorage.setItem(STORY_KEY,JSON.stringify(handoff));}catch{}location.assign(handoffURL(handoff,location.search));}return;}
+  if(o.phase==='team_departure'){if(!storyNavigating){storyNavigating=true;const handoff=storyHandoff(o);try{sessionStorage.setItem(STORY_KEY,JSON.stringify(handoff));}catch{}foundation.progress.saveChapter(handoff);foundation.milestone('opening_done',{seconds:Math.round(o.metrics?.totalSeconds??0)});location.assign(handoffURL(handoff,location.search));}return;}
   const v=onboardingView(o),phase=o.phase,t=o.time;renderExperience(document,openingExperience(o,v));
   $('#app').classList.toggle('stopped-review',v.stopped||v.defenseStopped); // [A3]
   if(phase!==lastOnboardPhase){
@@ -364,6 +370,9 @@ function updateOnboarding(dt,elapsed=dt){
     if(!continuous){keys.clear();padInput.set(0,0);releaseDirections();touchBoost=false;}lastOnboardPhase=phase;
     // Local research timing only; no identity or network collection.
     try{sessionStorage.setItem('hodu-onboarding-v16',JSON.stringify({phase,metrics:o.metrics,practiceLog:o.practiceLog,learning:o.learning}));}catch{}
+    foundation.tracker.phase(phase);
+    if(resumeStory&&!['tying','greeting','move'].includes(phase))resumeStory.hidden=true;
+    if(phase==='touchdown'&&!firstTouchdownLogged){firstTouchdownLogged=true;foundation.milestone('first_touchdown');}
     if(phase==='touchdown'){
       sound.play('touchdown',{point:o.hero});
       for(const p of particles.slice(0,22)){p.o.visible=true;p.o.position.set(o.hero.x+(rand()-.5)*2,1.5+rand()*2,o.hero.z);p.v.set((rand()-.5)*2,2+rand()*2,(rand()-.5)*2);}
