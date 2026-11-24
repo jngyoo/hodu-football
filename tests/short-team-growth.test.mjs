@@ -15,7 +15,7 @@ for(const [spot,result] of [[-1,'continue'],[-5,'first_down'],[-20,'touchdown'],
  assert.equal(m.phase,'training');assert.equal(m.history.length,2);assert.equal(m.plays,1);assert.equal(m.tackles,1);
  assert.equal(train(m,'speed'),true);assert.equal(train(m,'turn'),false);
  continueTeamMatch(m);prepare(m);finishTeamPlay(m,-2);continueTeamMatch(m);
- assert.equal(m.phase,'trial_done');assert.equal(m.history.length,2);assert.equal(m.baseline.gain,spot/-0.4);
+ assert.equal(m.phase,'trial_done');assert.match(resultCopy(m).text,/비교/);assert.doesNotMatch(resultCopy(m).text,/공격 계속/);assert.equal(m.history.length,2);assert.equal(m.baseline.gain,spot/-0.4);
  const learning=m.learning;assert.equal(replayMatch(m),true);assert.equal(m.mode,'practice');assert.equal(m.stats.speed,4.32);assert.equal(m.learning,learning);
 });
 test('first live play has moving QB and defenders, without a frozen lane exercise',()=>{

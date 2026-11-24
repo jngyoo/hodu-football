@@ -204,7 +204,8 @@ export function resultCopy(m){
  const r=m.rules,off=r.direction<0,owner=off?'우리':'상대',next=off?'상대':'우리',gain=Math.round(r.gain*10)/10;
  const progress=gain===0?'전진 없음':`${Math.abs(gain)}야드 ${gain<0?'후퇴':'전진'}`;
  const remaining=Math.max(.1,Math.round(Math.max(0,(r.targetZ-r.spotZ)*r.direction/YARD)*10)/10);
- if(m.mode==='practice'&&!m.trial){
+ if(m.trial)return {title:r.outcome==='touchdown'?'재도전 터치다운!':m.endReason==='out'?'밖으로 나가 재도전 끝':'이번 재도전이 끝났어',text:'처음 달렸을 때와 이번 결과를 비교해보자.',detail:progress};
+ if(m.mode==='practice'){
   const title=r.outcome==='touchdown'?`${owner} 터치다운 · 6점!`:r.outcome==='safety'?`세이프티 · ${next} 2점`:m.endReason==='out'?'밖으로 나가 이번 플레이 끝':off?'잡힌 자리에서 플레이 끝':'상대의 이번 플레이가 끝났어';
   return {title,text:off?'공격 한 플레이 완료! 이제 수비도 해보자.':'수비 한 플레이 완료! 이제 호두의 강점을 키워보자.',detail:`${progress} · 연습이라 한 번씩 교대해. 실제 경기는 한 번 잡혀도 공격이 이어질 수 있어.`};
  }

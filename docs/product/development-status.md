@@ -29,7 +29,7 @@ The preview connects the existing solo introduction to: **meet teammates → one
 
 139 automated tests pass. Coverage includes short-practice advancement for gains, first downs, touchdowns and safeties; moving teammates/defenders; tackle attribution; both upgrades; full movement-driven practice/training/retry at 15/60 FPS; and the existing full-match, rules and contact regressions.
 
-Browser validation of v21 is pending deployment. Automated checks establish behavior, not enjoyment or understanding. The stage 3 and 4 learning gates still need beginner playtests.
+The v21 preview was verified in-browser: active first offense, direct defense transition, a defensive touchdown still reaching growth, speed selection, retry with the first-run ghost, and the comparison screen. A 390×844 viewport kept growth choices and the retry result within the screen; no console errors were reported. Automated checks establish behavior, not enjoyment or understanding. The stage 3 and 4 learning gates still need beginner playtests.
 
 ## Research foundation
 
