@@ -64,11 +64,11 @@ test('mobile failure camera keeps the committed-position marker above the result
 for(const width of [390,900,1280])test(`[U4] next defender remains discoverable between encounters at ${width}px`,()=>{
  const g=harness({width,height:844});g.click('#start');
  g.run("while(m.active===0&&m.phase==='running'){const d=m.defenders[0];stepJuke(m,{z:-1,x:d.encounter?.commit?1:0},1/120)}");g.frame(.5);
- assert.equal(g.read('m.active'),1);assert.equal(g.elements.get('#defender-cue').hidden,false);
- assert.match(g.elements.get('#defender-cue').textContent,/↑ 다음 수비 · 21번/);assert.match(g.elements.get('#cue').textContent,/앞으로 계속 달려/);
- const x=parseFloat(g.elements.get('#defender-cue').style.left),y=parseFloat(g.elements.get('#defender-cue').style.top);
- assert.ok(x>=100&&x<=width-100&&y>=300&&y<=664);
- g.run("m.active=2;m.hero.z=-14;m.defenders[2].phase='waiting'");g.frame();assert.match(g.elements.get('#defender-cue').textContent,/54번/);
+ assert.equal(g.read('m.active'),1);assert.equal(g.elements.get('#experience').hidden,true);
+ assert.match(g.elements.get('#cue').textContent,/↑ 앞으로 계속 · 다음 수비는 21번/);
+ const y=g.read("(()=>{const d=m.defenders[1];return (1-new THREE.Vector3(d.x,3.2,d.z).project(camera).y)*innerHeight/2})()");
+ assert.ok(y>150&&y<600,`next defender head is below the compact HUD: ${y}`);
+ g.run("m.active=2;m.hero.z=-14;m.defenders[2].phase='waiting'");g.frame();assert.match(g.elements.get('#cue').textContent,/54번/);
 });
 for(const blockedStorage of [false,true])test(`tackled player can continue into the team story without a win, storage blocked=${blockedStorage}`,()=>{
  const previous={version:18,stage:'juke',learning:{seen:{stopped_play:true}},introSeconds:24},hash=S.handoffURL(previous).split('#')[1];

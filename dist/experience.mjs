@@ -12,7 +12,7 @@ export function openingExperience(o,v){
  return experienceView(chapter,goal,{ball:o.hasBall?'공 · 호두':o.defenseLesson?'공 · 상대':'공 · 필드',control:v.controllable?'호두 · 방향키로 이동':v.canAdvance||v.button?'Enter · 이야기 계속':'장면을 보고 있어요',state:v.controllable?'play':'review',hidden:o.phase==='rules_intro'||v.stopped||v.defenseStopped||['touchdown','complete','safety','defense_missed'].includes(o.phase)||o.phase==='memory'&&o.time<1.5}); // [A1-A3]
 }
 export function evasionExperience(m,paused=false){
- return experienceView(2,m.phase==='result'?'이번 달리기를 돌아봐':'수비의 발을 보고, 달려들 때 옆으로!',{control:paused?'잠시 멈춤':m.phase==='running'?(m.config.autoForward?'호두 · ← →로 피하기':'호두 · 방향키로 이동'):m.phase==='ready'?'Enter · 연습 시작':m.context==='lab'?'Enter · 한 번 더':'Enter · 동료 만나기',state:m.phase==='running'&&!paused?'play':'review',hidden:m.phase!=='running'||paused||['windup','lunge','recover'].includes(m.defenders[m.active]?.phase)}); // [A1,A4]
+ return experienceView(2,m.phase==='result'?'이번 달리기를 돌아봐':'수비의 발을 보고, 달려들 때 옆으로!',{control:paused?'잠시 멈춤':m.phase==='running'?(m.config.autoForward?'호두 · ← →로 피하기':'호두 · 방향키로 이동'):m.phase==='ready'?'Enter · 연습 시작':m.context==='lab'?'Enter · 한 번 더':'Enter · 동료 만나기',state:m.phase==='running'&&!paused?'play':'review',hidden:m.phase!=='running'||paused||['windup','lunge','recover'].includes(m.defenders[m.active]?.phase)||m.context!=='lab'&&m.active>0}); // [A1,A4]
 }
 export function teamExperience(m){
  const off=m.rules.direction<0,phase=m.phase;
