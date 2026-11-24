@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import * as Three from '../dist/vendor/three.module.js';
+import * as S from '../dist/story-flow.mjs';
 import * as J from '../dist/juke-model.mjs';
-function harness({width=1360,height=900,reduced=false,blockedStorage=false}={}){
+function harness({width=1360,height=900,reduced=false,blockedStorage=false,search='',hash=''}={}){
  const html=readFileSync(new URL('../dist/juke.html',import.meta.url),'utf8'),elements=new Map(),listeners=new Map(),storage=new Map(),sounds=[];let nextFrame,now=0,focused=null;
  const ctx={fillRect(){},fillText(){},createRadialGradient(){return {addColorStop(){}};}};
  function node(tagName='DIV'){const classes=new Set(),events=new Map();return {tagName,events,children:[],style:{},attrs:{},dataset:{},hidden:false,value:'',textContent:'',classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle(k,on){if(on??!classes.has(k))classes.add(k);else classes.delete(k);}},appendChild(n){this.children.push(n);},remove(){},click(){this.onclick?.();},focus(){focused=this;},setAttribute(k,v){this.attrs[k]=v;},setPointerCapture(){},addEventListener(k,fn){events.set(k,fn);},getContext:()=>ctx};}
@@ -16,9 +17,10 @@ function harness({width=1360,height=900,reduced=false,blockedStorage=false}={}){
  const document={hidden:false,body:node(),querySelector:s=>{assert.ok(elements.has(s),`HTML element ${s} exists`);return elements.get(s);},querySelectorAll:s=>s==='[data-dir]'?directions:[],createElement:tag=>node(tag.toUpperCase()),addEventListener:(name,fn)=>listeners.set(name,fn)};
  class Renderer{constructor(){this.shadowMap={};this.domElement=node('CANVAS');}setPixelRatio(){}setSize(){}render(){}}
  let enabled=true;const audio={unlock(){},play:(...args)=>sounds.push(args),setEnabled:v=>enabled=v,isEnabled:()=>enabled};
- const sandbox={...J,THREE:{...Three,WebGLRenderer:Renderer},createJukeAudio:()=>audio,document,matchMedia:()=>({matches:reduced}),devicePixelRatio:1,innerWidth:width,innerHeight:height,performance:{now:()=>now},requestAnimationFrame:fn=>nextFrame=fn,addEventListener:(name,fn)=>listeners.set(name,fn),localStorage:{getItem:k=>{if(blockedStorage)throw Error('blocked');return storage.get(k)??null;},setItem:(k,v)=>{if(blockedStorage)throw Error('blocked');storage.set(k,v);}},location:{search:''},URLSearchParams,URL,Blob,setTimeout:()=>{},console};
+ const navigation=[];
+ const sandbox={...J,...S,THREE:{...Three,WebGLRenderer:Renderer},createJukeAudio:()=>audio,document,matchMedia:()=>({matches:reduced}),devicePixelRatio:1,innerWidth:width,innerHeight:height,performance:{now:()=>now},requestAnimationFrame:fn=>nextFrame=fn,addEventListener:(name,fn)=>listeners.set(name,fn),localStorage:{getItem:k=>{if(blockedStorage)throw Error('blocked');return storage.get(k)??null;},setItem:(k,v)=>{if(blockedStorage)throw Error('blocked');storage.set(k,v);}},sessionStorage:{getItem:key=>{if(blockedStorage)throw Error('blocked');return storage.get(key)??null;},setItem(key,value){if(blockedStorage)throw Error('blocked');storage.set(key,value);}},location:{search,hash,assign:url=>navigation.push(url)},URLSearchParams,URL,Blob,setTimeout:()=>{},console};
  vm.createContext(sandbox);for(const file of ['characters.mjs','juke.js'])vm.runInContext(readFileSync(new URL('../dist/'+file,import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,''),sandbox,{filename:file});
- const g={read:s=>vm.runInContext(s,sandbox),run:s=>vm.runInContext(s,sandbox),elements,directions,listeners,sounds,storage,click:id=>elements.get(id).onclick(),frame(seconds=1/60){for(let i=0;i<Math.ceil(seconds*60);i++){now+=1000/60;nextFrame(now);}},key(code,type='keydown',repeat=false){listeners.get(type)({code,repeat,target:{tagName:'BODY'},preventDefault(){}});}};g.frame();return g;
+ const g={read:s=>vm.runInContext(s,sandbox),run:s=>vm.runInContext(s,sandbox),elements,directions,listeners,sounds,storage,navigation,click:id=>elements.get(id).onclick(),frame(seconds=1/60){for(let i=0;i<Math.ceil(seconds*60);i++){now+=1000/60;nextFrame(now);}},key(code,type='keydown',repeat=false){listeners.get(type)({code,repeat,target:{tagName:'BODY'},preventDefault(){}});}};g.frame();return g;
 }
 for(const width of [1360,390])test(`experiment starts, moves, tackles and restarts at ${width}px`,()=>{
  const g=harness({width});assert.equal(g.read('m.phase'),'ready');assert.equal(g.elements.get('#welcome').hidden,false);g.click('#start');assert.equal(g.elements.get('#controls').hidden,false);
@@ -56,4 +58,15 @@ test('reduced motion disables camera jitter and flash; blocked storage does not 
 test('mobile failure camera keeps the committed-position marker above the result panel area',()=>{
  const g=harness({width:390,height:844});g.click('#start');g.key('ArrowUp');g.frame(2.5);
  const y=g.read("(-commitRing.position.clone().project(camera).y*.5+.5)");assert.ok(y<.5,`review marker vertical fraction ${y}`);
+});
+for(const blockedStorage of [false,true])test(`tackled player can continue into the team story without a win, storage blocked=${blockedStorage}`,()=>{
+ const previous={version:18,stage:'juke',learning:{seen:{stopped_play:true}},introSeconds:24},hash=S.handoffURL(previous).split('#')[1];
+ const g=harness({blockedStorage,hash:'#'+hash});g.click('#continue-story');assert.equal(g.navigation.length,0);
+ g.click('#start');g.key('ArrowUp');g.frame(2);assert.equal(g.read('m.outcome'),'tackle');assert.equal(g.elements.get('#continue-story').hidden,false);g.click('#continue-story');g.click('#continue-story');
+ assert.equal(g.navigation.length,1);assert.match(g.navigation[0],/^\.\/team\.html#story=/);
+ const data=S.loadHandoff(()=>null,g.navigation[0].slice(g.navigation[0].indexOf('#')));assert.equal(data.learning.seen.stopped_play,true);assert.equal(data.juke.outcome,'tackle');assert.equal(data.juke.attempts,1);assert.equal(data.introSeconds,24);
+});
+test('successful evasion offers team progression; lab variant preserves isolated replay',()=>{
+ const g=harness();g.click('#start');g.run("while(m.phase==='running'){const d=m.defenders[m.active],c=d?.encounter?.commit;const x=c&&m.time-c.sim>=.15?(m.active%2===0?1:-1):!d?.encounter&&Math.abs(m.hero.x)>.15?-Math.sign(m.hero.x):0;stepJuke(m,{x,z:-1},1/60);}");g.frame(.6);assert.equal(g.read('m.outcome'),'finish');g.click('#continue-story');assert.equal(g.navigation.length,1);
+ const lab=harness({search:'?lab=1'});lab.click('#start');lab.key('ArrowUp');lab.frame(2);assert.equal(lab.elements.get('#continue-story').hidden,true);lab.click('#continue-story');assert.equal(lab.navigation.length,0);lab.key('Enter');assert.equal(lab.read('m.phase'),'running');
 });

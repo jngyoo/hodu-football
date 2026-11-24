@@ -3,17 +3,20 @@
 export const PASS={openGap:2.3,laneGap:.85,settle:.18,flight:.65,catchRadius:1.65,readTime:7};
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export function createReceiving(attempt=1){return {stage:'route',attempt,openFor:0,flightTime:0,caught:false,catchZ:null,reason:null,from:null,target:null,catchTime:0};}
-export function isReceiverOpen(q,h,defenders,lineZ){
- if(h.z>lineZ-1||h.z<lineZ-9||Math.abs(h.x)>9)return false;
+export function createReceiving(attempt=1){return {stage:'route',attempt,openFor:0,flightTime:0,caught:false,catchZ:null,reason:null,trace:[],lastBlocked:null,review:null,from:null,target:null,catchTime:0};}
+export function receiverRead(q,h,defenders,lineZ){
+ if(h.z>lineZ-1||h.z<lineZ-9||Math.abs(h.x)>9)return {open:false,reason:'depth'};
  const dx=h.x-q.x,dz=h.z-q.z,length=dx*dx+dz*dz;
- if(length<1)return false;
- return defenders.every(a=>{
-  if(distance(a,h)<PASS.openGap)return false;
+ if(length<1)return {open:false,reason:'depth'};
+ for(const a of defenders){
+  const gap=distance(a,h);
+  if(gap<PASS.openGap)return {open:false,reason:'close',defenderId:a.id,distance:gap};
   const t=((a.x-q.x)*dx+(a.z-q.z)*dz)/length;
-  return t<=.1||t>=.95||distance(a,{x:q.x+dx*t,z:q.z+dz*t})>PASS.laneGap;
- });
+  if(t>.1&&t<.95&&distance(a,{x:q.x+dx*t,z:q.z+dz*t})<=PASS.laneGap)return {open:false,reason:'lane',defenderId:a.id};
+ }
+ return {open:true};
 }
+export function isReceiverOpen(q,h,defenders,lineZ){return receiverRead(q,h,defenders,lineZ).open;}
 export function launchPass(pass,q,h,goalZ){
  if(pass.stage!=='route')return false;
  pass.stage='flight';pass.from={x:q.x,z:q.z};pass.flightTime=0;

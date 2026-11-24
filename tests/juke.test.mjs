@@ -77,3 +77,5 @@ test('records capture settings, timings and actual outcomes; unlike settings are
 test('bounded session history retains monotonic attempt numbers',()=>{
  const s=createSession(),m=running();for(let i=0;i<103;i++)recordRun(s,m);assert.equal(s.runs.length,100);assert.equal(s.runs.at(-1).attempt,103);assert.equal(s.totalAttempts,103);
 });
+
+test('replay timing does not compare a story chapter with an isolated lab run',()=>{const s=createSession();for(const context of ['story','lab']){const m=running();m.context=context;until(m,m=>m.phase==='result',steering(.27));recordRun(s,m);}assert.deepEqual(compareLastRuns(s),[]);});

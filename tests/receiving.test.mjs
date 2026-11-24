@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {PASS,isReceiverOpen,createReceiving,launchPass,advanceFlight,passBallPosition} from '../dist/receiving.mjs';
 import {createTeamMatch,continueTeamMatch,stepTeamMatch,getActor,startReceiving,retryReceiving,finishTeamPlay,resultCopy,train} from '../dist/team-match.mjs';
 const idle={x:0,z:0};
-function practice(){const m=createTeamMatch();m.phase='training';train(m,'speed');continueTeamMatch(m);return m;}
+function practice(){const m=createTeamMatch();m.phase='training';train(m,'speed');startReceiving(m);return m;}
 function live(m){const h=getActor(m,'hodu');h.x=m.ready.x;h.z=m.ready.z;for(let i=0;i<180&&m.phase!=='live';i++)stepTeamMatch(m,idle,1/60);assert.equal(m.phase,'live');}
 function moveToward(m,target,fps=60){const h=getActor(m,'hodu'),dx=target.x-h.x,dz=target.z-h.z,n=Math.hypot(dx,dz);stepTeamMatch(m,n<.1?idle:{x:dx/n,z:dz/n},1/fps);}
 test('only an advanced receiver with separation and a clear throwing lane is open',()=>{
@@ -38,11 +38,11 @@ test('running away from a thrown pass is incomplete and retries without duplicat
  assert.equal(m.receiving.stage,'flight');
  for(let i=0;i<120&&m.phase==='live';i++)stepTeamMatch(m,{x:-1,z:1},1/60);
  assert.equal(m.receiving.reason,'incomplete');assert.ok(m.rules.gain===0);assert.equal(m.receiving.caught,false);assert.equal(m.learning.seen.first_reception,undefined);
- assert.match(resultCopy(m).title,/땅/);const stats={...m.stats};continueTeamMatch(m);assert.equal(m.phase,'formation');assert.equal(m.receiving.attempt,2);assert.deepEqual(m.stats,stats);assert.equal(m.ballOwner,null);
+ assert.match(resultCopy(m).title,/땅/);const stats={...m.stats};for(let i=0;i<65;i++)stepTeamMatch(m,idle,1/60);continueTeamMatch(m);assert.equal(m.phase,'formation');assert.equal(m.receiving.attempt,2);assert.deepEqual(m.stats,stats);assert.equal(m.ballOwner,null);
 });
 test('idle receiver ends with a pressure or coverage explanation instead of hanging',()=>{
  const m=practice();live(m);for(let i=0;i<900&&m.phase==='live';i++)stepTeamMatch(m,idle,1/60);
- assert.equal(m.phase,'result');assert.ok(['covered','sack'].includes(m.receiving.reason));assert.equal(m.receiving.caught,false);assert.ok(m.rules.gain<=0);assert.ok(resultCopy(m).text);continueTeamMatch(m);assert.equal(m.phase,'formation');
+ assert.equal(m.phase,'result');assert.ok(['covered','sack'].includes(m.receiving.reason));assert.equal(m.receiving.caught,false);assert.ok(m.rules.gain<=0);assert.ok(resultCopy(m).text);for(let i=0;i<65;i++)stepTeamMatch(m,idle,1/60);continueTeamMatch(m);assert.equal(m.phase,'formation');
 });
 test('leaving the field before a pass is a drill reset, not a completed reception',()=>{
  const m=practice();live(m);stepTeamMatch(m,idle,1/60);

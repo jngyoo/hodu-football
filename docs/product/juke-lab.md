@@ -2,7 +2,7 @@
 
 Updated: 2026-11-23 (America/Los_Angeles)
 
-An isolated experiment at `/juke.html`: one Hodu, three sequential defenders, one end zone. The existing opening, team game and v23 review branch are preserved. Do not add downs, training rewards, a coach, a season or adaptive AI until the core evasion interaction earns another attempt without prompting.
+The evasion chapter at `/juke.html` now connects the opening to the team game in the v24 candidate. It contains one Hodu, three sequential defenders and one end zone. After any completed attempt, continue to the team or replay. Use `/juke.html?lab=1` for the original isolated experiment. The standalone v23 review branch remains available; the connected candidate includes its fixes. Do not add downs, training rewards, a coach, a season or adaptive AI until the core evasion interaction earns another attempt without prompting.
 
 ## Code review and scope
 
@@ -18,7 +18,7 @@ This experiment reuses the current character geometry and swept-contact utility 
 4. Resolve real swept contact. A missed charge produces a large fallen/recovery pose. A safe wide route is valid; no scripted hit punishes an early successful escape.
 5. A near miss gets JUKE text, a 0.3-active-real-second slow motion at 0.35 simulation speed, procedural crowd sound, brief camera movement and crowd motion. Consecutive near misses build a combo. A wider safe miss gets a brief smaller cue and breaks the near-miss combo. Speed never increases with combo.
 6. A tackle gets impact sound and pose, a restrained screen effect, and 0.5 s of frozen positions before the restart panel. Optional failure feedback shows the committed Hodu position as a ground ring and the committed direction as a short line, not a duplicate body.
-7. Restart immediately after that half-second. No victory or failure condition adds a rule lesson.
+7. After that half-second, continue to meet #07 and #72, or replay. Success is not required. `lab=1` retains the isolated replay-only flow. No victory or failure condition adds a rule lesson.
 
 Defenders are #91, #21 on the opposite side, then #54. #54 has a 0.60 s windup versus 0.38 s for the others and a shoulder feint. He starts the signal farther away by forward speed × extra windup, preserving approach room instead of making the longer cue secretly harder. This is a fixed rhythm variation, not a claim of adaptive learning. In the scripted three-JUKE route, each next encounter begins over one second after the previous resolution.
 
@@ -48,7 +48,7 @@ All movement/contact uses substeps no larger than 1/240 s. Minimum separation is
 
 ## Test controls and records
 
-- `T`, or `/juke.html?tune=1`: show the hidden tuning panel.
+- `T`, or `/juke.html?lab=1&tune=1`: show the hidden tuning panel.
 - `/juke.html?auto=1`: automatic forward movement; steer with left/right only.
 - `/juke.html?feedback=0`: suppress causal failure text and ground review markers.
 - The panel can set both variants and download `hodu-juke-test.json`.
@@ -61,17 +61,17 @@ Each encounter records windup start, commitment position/direction, all lateral 
 
 Failure text is conservative: it distinguishes no turn, a tracked pre-commit turn, insufficient clearance, contact before commitment and a boundary with no room. It does not declare an input “late” solely because its timestamp is positive. Timing and actual outcome remain separate fields.
 
-Simulation time and active real time are separate because slow motion changes their relationship. Paused/hidden time is excluded from both run clocks. Restart latency uses actual elapsed time starting when the restart becomes available, including time away from the tab. Tuning aborts are explicitly recorded and do not count as voluntary restarts. The panel compares recent timing/outcome only when settings match; it does not infer improvement from a smaller number alone.
+Simulation time and active real time are separate because slow motion changes their relationship. Paused/hidden time is excluded from both run clocks. Restart latency uses actual elapsed time starting when the restart becomes available, including time away from the tab. Tuning aborts are explicitly recorded and do not count as voluntary restarts. Records distinguish `story` and `lab` context. The panel compares recent timing/outcome only when both context and settings match; it does not infer improvement from a smaller number alone.
 
 ## Validation and next pilot
 
-177 automated tests pass: 147 existing regressions, 21 new model tests and 9 scene/controller tests. The latter use real Three.js geometry with stubbed DOM/GPU at 1360 px and 390 px configurations. They check the actual entry HTML IDs, input/restart wiring, poses, one-time audio events, feedback variants, touch cancellation, focus-loss pause, storage failure and projected mobile review-marker placement.
+206 automated tests pass in the connected candidate, including the v23 regressions, evasion model/scene checks and complete cross-chapter progression. The latter use real Three.js geometry with stubbed DOM/GPU at 1360 px and 390 px configurations. They check the actual entry HTML IDs, input/restart wiring, poses, one-time audio events, feedback variants, touch cancellation, focus-loss pause, storage failure and projected mobile review-marker placement.
 
 These checks do not verify actual rendered layout, audio quality, device performance or fun. Browser control is unavailable in this development session; desktop/mobile browser QA remains required before promoting the preview. Keep the PR in draft and production unchanged. Authentication remains enabled.
 
 Before human playtesting, check the complete manual and automatic runs, near-miss sound/slow motion, failure framing, touch controls and export in a browser. Confirm that the planted foot and charge are legible without the developer panel.
 
-Then try three beginners without requesting a replay:
+For the original replay-motivation experiment, use `lab=1` so the new onward-progression button does not change the task. Then try three beginners without requesting a replay:
 
 1. Observe whether and when each chooses another run. Keep successful and failed first runs separate.
 2. Ask what happened after the attempt; compare the answer with actual contact, path and timing.
