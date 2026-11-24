@@ -1,11 +1,16 @@
-// All levels are linear gains. No samples, network requests or copyrighted audio.
-// To use a licensed/local sample, add src: './sounds/name.ogg' to a definition
-// (or each variant). Its layers remain the immediate fallback while loading.
+// All levels are linear gains. Recordings live in ./sounds (CC0, see sounds/CREDITS.md).
+// Organic sounds (steps, impacts, crowd) are recordings; timing cues stay synthesized.
+// To swap a recording: change the path in sample(...). To add one: put a sample layer in
+// `layers` and keep a synthesized `fallback`, which plays until the file has loaded or if it fails.
 // Level targets (measured after the limiter with an OfflineAudioContext render):
 //   touchdown/tackle peak about -3 dBFS, commit/whistle/snap about -6,
 //   footsteps about -18, crowd bed about -30 RMS while a play is live.
 // Layer options: attack (s), hold (s at peak), filter ('bandpass'|'highpass'|'lowpass'),
 // cut (tone low-pass Hz), q, bus (route one layer elsewhere, e.g. crowd).
+// Sample options: src (path or list, one picked at random), gain, delay, duration, fade, rate, bus.
+const sample = (src, gain, extra = {}) => ({type:'sample', src, gain, ...extra});
+const clips = (name, n) => Array.from({length:n}, (_, i) => `./sounds/${name}-${i + 1}.m4a`);
+const ROARS = clips('roar', 2), GROANS = clips('groan', 4);
 const tone = (hz, end, duration, gain, delay = 0, wave = 'sine', extra = {}) => ({type:'tone', hz, end, duration, gain, delay, wave, ...extra});
 const noise = (hz, duration, gain, delay = 0, end = hz, extra = {}) => ({type:'noise', hz, end, duration, gain, delay, ...extra});
 // Sharp high transient: what makes a hit read as a hit on laptop speakers and earbuds.
@@ -40,25 +45,34 @@ export const SOUND_CONFIG = {
   // Commit and the beginning of the lunge are one instant: one unambiguous cue.
   commit: {bus:'sfx', gain:1, cooldown:.025, limit:3, duck:.26, layers:[click(3000, .035, 1.3), ...thump(130, 60, .17, 1.1), noise(420, .09, .8)]},
   recover: {bus:'sfx', gain:.7, cooldown:.12, limit:2, layers:[noise(700, .14, .7, 0, 420)]},
-  safe: {bus:'sfx', gain:1, cooldown:.12, limit:2, layers:[noise(900, .18, .6, 0, 450), ...cheer(.9, .8)]},
-  juke: {bus:'sfx', gain:1, cooldown:.12, limit:2, slow:true, layers:[noise(800, .22, .8, 0, 380), click(2200, .05, .7), ...cheer(1.7, 1.5, .25)]},
-  tackle: {bus:'sfx', gain:1, cooldown:.14, limit:2, variants:impact.map(v => ({layers:[...v.layers, ...groan(1.6)]}))},
+  // Missed tackle: the defender's whiff plus a crowd "ooh".
+  safe: {bus:'sfx', gain:1, cooldown:.12, limit:2, layers:[noise(900, .18, .6, 0, 450), sample('./sounds/ooh.m4a', .45, {bus:'crowd', duration:1.6, fade:.6})],
+    fallback:[noise(900, .18, .6, 0, 450), ...cheer(.9, .8)]},
+  juke: {bus:'sfx', gain:1, cooldown:.12, limit:2, slow:true, layers:[noise(800, .22, .8, 0, 380), click(2200, .05, .7), sample(ROARS, 1, {bus:'crowd'})],
+    fallback:[noise(800, .22, .8, 0, 380), click(2200, .05, .7), ...cheer(1.7, 1.5, .25)]},
+  tackle: {bus:'sfx', gain:1, cooldown:.14, limit:2, variants:impact.map((v, i) => ({layers:[sample(`./sounds/tackle-${i + 1}.m4a`, 1), ...thump(92 + i * 8, 50, .18, .6), sample(GROANS, .8, {bus:'crowd', delay:.08, duration:1.8, fade:.7})],
+    fallback:[...v.layers, ...groan(1.6)]}))},
   snap: {bus:'sfx', gain:1, cooldown:.18, limit:1, duck:.25, layers:[click(2600, .03, 1.1), tone(240, 170, .12, 1, 0, 'triangle', {attack:.004}), tone(480, 340, .1, .5, 0, 'sine', {attack:.004}), noise(900, .08, .5)]},
   down_end: {bus:'sfx', gain:.9, cooldown:.16, limit:1, duck:.28, layers:whistle},
-  first_down: {bus:'sfx', gain:1, cooldown:.25, limit:1, layers:[tone(880, 880, .28, .45, 0, 'triangle', {attack:.004}), tone(1318.5, 1318.5, .42, .42, .11, 'triangle', {attack:.004}), ...cheer(.8, .9)]},
-  touchdown: {bus:'sfx', gain:1, cooldown:.5, limit:1, layers:[...cheer(2.2, 2.8, .9), ...fanfare, ...thump(110, 55, .35, 1)]},
-  turnover: {bus:'sfx', gain:1, cooldown:.4, limit:1, layers:[tone(440, 300, .32, .45, 0, 'triangle'), tone(350, 230, .42, .42, .18, 'triangle'), ...groan(1, 1.1)]},
+  first_down: {bus:'sfx', gain:1, cooldown:.25, limit:1, layers:[tone(880, 880, .28, .45, 0, 'triangle', {attack:.004}), tone(1318.5, 1318.5, .42, .42, .11, 'triangle', {attack:.004}), sample(ROARS, .5, {bus:'crowd', duration:1.5, fade:.7})],
+    fallback:[tone(880, 880, .28, .45, 0, 'triangle', {attack:.004}), tone(1318.5, 1318.5, .42, .42, .11, 'triangle', {attack:.004}), ...cheer(.8, .9)]},
+  touchdown: {bus:'sfx', gain:1, cooldown:.5, limit:1, layers:[sample('./sounds/roar-big.m4a', 1.1, {bus:'crowd'}), ...fanfare, ...thump(110, 55, .35, 1)],
+    fallback:[...cheer(2.2, 2.8, .9), ...fanfare, ...thump(110, 55, .35, 1)]},
+  turnover: {bus:'sfx', gain:1, cooldown:.4, limit:1, layers:[tone(440, 300, .32, .45, 0, 'triangle'), tone(350, 230, .42, .42, .18, 'triangle'), sample(GROANS, .5, {bus:'crowd', duration:2, fade:.8})],
+    fallback:[tone(440, 300, .32, .45, 0, 'triangle'), tone(350, 230, .42, .42, .18, 'triangle'), ...groan(1, 1.1)]},
   pass_throw: {bus:'sfx', gain:1, cooldown:.15, limit:1, layers:[noise(700, .32, .9, 0, 2200, {attack:.06}), noise(1400, .26, .4, .04, 3200)]},
-  pass_catch: {bus:'sfx', gain:1, cooldown:.12, limit:2, variants:[0,1,2].map(i => ({layers:[click(2200 + i * 200, .04, 1.3), noise(900 + i * 80, .07, 1), tone(230 + i * 10, 150, .09, .5, 0, 'triangle', {attack:.003})]}))},
-  pass_drop: {bus:'sfx', gain:1, cooldown:.2, limit:1, layers:[click(1800, .03, .8), tone(200, 120, .12, .7, 0, 'triangle', {attack:.003}), click(1600, .025, .45, .17), tone(230, 140, .09, .4, .17, 'triangle', {attack:.003})]},
-  footstep: {bus:'sfx', gain:.6, cooldown:.2, limit:2, variants:[0,1,2,3].map(i => ({layers:[click(1500 + i * 150, .025, .48), noise(300 + i * 40, .06, .45), tone(140 + i * 9, 90, .06, .3, 0, 'triangle', {attack:.003})]}))},
-  // Live-play crowd pulse. Tempo and level rise with progress (audio.mjs); muted while a defender winds up.
-  crowd_clap: {bus:'crowd', gain:1, cooldown:.2, limit:2, variants:[0,1,2].map(i => ({layers:[click(1700 + i * 120, .04, .55), click(2100 + i * 90, .035, .4, .012), click(1500, .04, .35, .024), noise(500, .08, .35, 0, 380)]}))},
+  pass_catch: {bus:'sfx', gain:1, cooldown:.12, limit:2, variants:[0,1,2].map(i => ({layers:[sample(`./sounds/catch-${i + 1}.m4a`, .55)],
+    fallback:[click(2200 + i * 200, .04, 1.3), noise(900 + i * 80, .07, 1), tone(230 + i * 10, 150, .09, .5, 0, 'triangle', {attack:.003})]}))},
+  pass_drop: {bus:'sfx', gain:1, cooldown:.2, limit:1, layers:[sample('./sounds/drop-1.m4a', 1), sample('./sounds/drop-2.m4a', .55, {delay:.17})],
+    fallback:[click(1800, .03, .8), tone(200, 120, .12, .7, 0, 'triangle', {attack:.003}), click(1600, .025, .45, .17), tone(230, 140, .09, .4, .17, 'triangle', {attack:.003})]},
+  // Grass footsteps; the 4th variant alternates two takes so no step repeats predictably.
+  footstep: {bus:'sfx', gain:.6, cooldown:.2, limit:2, variants:[[1],[2],[3],[4,5]].map(takes => ({layers:[sample(takes.map(n => `./sounds/step-grass-${n}.m4a`), 1.4)],
+    fallback:[noise(1800, .07, .35, 0, 900, {attack:.003, q:1}), tone(120, 80, .04, .15)]}))},
   dialogue: {bus:'ui', gain:.8, cooldown:.12, limit:1, voices:{hodu:270, bori:345, rival:175, mond:215}, variants:[0,1,2].map(i => ({layers:[tone(540 + i * 24, 490 + i * 20, .065, .35, 0, 'triangle'), tone(560 + i * 24, 520 + i * 20, .06, .25, .09, 'triangle')]}))},
   ui: {bus:'ui', gain:.8, cooldown:.08, limit:2, layers:[tone(720, 860, .07, .4, 0, 'triangle', {attack:.003})]},
   result: {bus:'ui', gain:.8, cooldown:.25, limit:1, layers:[tone(520, 620, .2, .4, 0, 'triangle'), tone(780, 930, .22, .25, .08, 'triangle')]},
   chapter: {bus:'music', gain:.9, cooldown:.5, limit:1, layers:[tone(392, 392, .5, .3, 0, 'sawtooth', {cut:2200}), tone(523.25, 523.25, .5, .28, .12, 'sawtooth', {cut:2200}), tone(659.25, 659.25, .7, .28, .24, 'sawtooth', {cut:2400, hold:.2})]},
   menu: {bus:'music', gain:.8, cooldown:2, limit:1, layers:[tone(440, 440, .55, .28, 0, 'sawtooth', {cut:2000}), tone(554.37, 554.37, .55, .24, .16, 'sawtooth', {cut:2000}), tone(659.25, 659.25, .8, .24, .32, 'sawtooth', {cut:2200, hold:.2})]},
-  finish: {bus:'sfx', gain:1, cooldown:.3, limit:1, layers:cheer(1.8, 1.6, .3)},
+  finish: {bus:'sfx', gain:1, cooldown:.3, limit:1, layers:[sample('./sounds/roar-big.m4a', .9, {bus:'crowd'})], fallback:cheer(1.8, 1.6, .3)},
   start: {alias:'snap'},
 };

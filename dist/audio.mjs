@@ -16,7 +16,7 @@ export class SoundManager {
     this.assets = new Map(); this.pendingAssets = new Set(); this.logs = []; this.counts = {};
     this.frame = 0; this.playing = false; this.paused = false; this.hidden = false;
     this.slowUntil = 0; this.slowPitch = 1; this.duckUntil = 0; this.activity = 0; this.progress = 0;
-    this.lastStep = null; this.lastBeat = null; this.beat = 0; this.lastMix = ''; this.menuPlayed = false;
+    this.lastStep = null; this.lastMix = ''; this.menuPlayed = false;
   }
   random() {this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0; return this.seed / 4294967296;}
   isEnabled() {return this.enabled;}
@@ -120,13 +120,6 @@ export class SoundManager {
       this.paused = paused; this.playing = playing;
       this.activity = clamp(activity, 0, 1); this.progress = clamp(progress, 0, 1);
       this.mix();
-      // Crowd pulse during live play: speeds up and swells toward the end zone, silent while ducked.
-      if (!playing || paused || this.activity <= 0) this.lastBeat = null;
-      else if (this.lastBeat === null || time < this.lastBeat) this.lastBeat = time;
-      else if (time - this.lastBeat >= .62 - this.progress * .26) {
-        this.lastBeat = time; this.beat = (this.beat + 1) % 4;
-        if (!this.context || this.context.currentTime >= this.duckUntil) this.play('crowd_clap', {intensity:(.45 + this.progress * .55) * (this.beat === 0 ? 1.15 : 1)});
-      }
       if (!playing || paused || speed < .5) this.lastStep = null;
       else if (this.lastStep === null || time < this.lastStep || time - this.lastStep >= clamp(.62 - speed * .06, .27, .5)) {this.lastStep = time; this.play('footstep', {point, intensity:clamp(speed / 6, .35, 1)});}
     } catch {}
@@ -180,13 +173,16 @@ export class SoundManager {
       if (def.slow) this.slowMotion(params.slowDuration ?? .3, params.slowScale ?? .35);
       if (def.duck) {this.duckUntil = Math.max(this.duckUntil, now + def.duck); this.mix(true);}
       const src = variant.src ?? def.src, buffer = src && this.assets.get(src);
-      const layers = buffer ? [{type:'sample', buffer, duration:buffer.duration, gain:1}] : variant.layers ?? def.layers;
+      let layers = buffer ? [{type:'sample', buffer, gain:1}] : variant.layers ?? def.layers;
+      // A recording that has not loaded (or failed) falls back to the synthesized layers.
+      if (layers?.some(l => l.type === 'sample' && !l.buffer && ![].concat(l.src ?? []).some(s => this.assets.has(s)))) layers = variant.fallback ?? def.fallback ?? layers;
       for (const layer of layers ?? []) this.layer(voice, layer, {now, pitch, volume, pan, bus:def.bus});
       if (!voice.remaining) this.dispose(voice);
       this.record(requestedName, params, 'played', {scheduledAt:now, eventAt:params.eventAt, variant:variantIndex, pitch, volume, pan, sample:!!buffer});
     } catch {this.record(name, params, 'failed'); this.stopVoices();}
   }
   layer(voice, layer, {now, pitch, volume, pan, bus}) {
+    if (layer.type === 'sample') return this.sampleLayer(voice, layer, {now, pitch, volume, pan, bus});
     const c = this.context, start = now + (layer.delay ?? 0), duration = layer.duration;
     const source = layer.type === 'tone' ? c.createOscillator() : c.createBufferSource();
     const gain = c.createGain(), filter = c.createBiquadFilter();
@@ -216,6 +212,26 @@ export class SoundManager {
     if (layer.type === 'noise') source.start(start, this.random() * 2); else source.start(start);
     source.stop(start + duration + .02);
   }
+  sampleLayer(voice, layer, {now, pitch, volume, pan, bus}) {
+    const c = this.context, loaded = [].concat(layer.src ?? []).filter(s => this.assets.has(s));
+    const buffer = layer.buffer ?? (loaded.length ? this.assets.get(loaded[Math.floor(this.random() * loaded.length)]) : null);
+    if (!buffer) return;
+    const start = now + (layer.delay ?? 0), rate = pitch * (layer.rate ?? 1);
+    const duration = Math.min(layer.duration ?? Infinity, buffer.duration / rate), fade = layer.fade ?? Math.min(.25, duration * .3);
+    const source = c.createBufferSource(), gain = c.createGain(), panner = c.createStereoPanner?.() ?? c.createGain();
+    source.buffer = buffer; if (panner.pan) panner.pan.value = pan;
+    const slow = start < this.slowUntil ? this.slowPitch : 1;
+    source.playbackRate.setValueAtTime(rate * slow, start);
+    if (slow !== 1) source.playbackRate.setTargetAtTime(rate, this.slowUntil, .03);
+    voice.pitches.push({param:source.playbackRate, base:rate, end:start + duration});
+    const peak = Math.max(.0002, layer.gain * volume);
+    gain.gain.setValueAtTime(peak, start); gain.gain.setValueAtTime(peak, start + Math.max(0, duration - fade));
+    gain.gain.linearRampToValueAtTime(0, start + duration);
+    source.connect(gain).connect(panner).connect(this.buses[layer.bus ?? bus]);
+    voice.nodes.push(source, gain, panner); voice.sources.push(source); voice.remaining++;
+    source.onended = () => {if (--voice.remaining <= 0) this.dispose(voice);};
+    source.start(start); source.stop(start + duration + .02);
+  }
   slowMotion(duration, scale) {
     const c = this.context, now = c.currentTime;
     this.slowUntil = now + clamp(duration, .05, .5); this.slowPitch = .72 + clamp(scale, 0, 1) * .12;
@@ -236,6 +252,7 @@ export class SoundManager {
         this.pendingAssets.add(def.src);
         Promise.resolve().then(() => fetch(def.src)).then(r => {if (!r.ok) throw Error('sample unavailable'); return r.arrayBuffer();}).then(data => this.context.decodeAudioData(data)).then(buffer => this.assets.set(def.src, buffer)).catch(() => {});
       }
+      for (const layer of def.layers ?? []) for (const src of layer.type === 'sample' ? [].concat(layer.src ?? []) : []) visit({src});
       for (const variant of def.variants ?? []) visit(variant);
       for (const override of Object.values(def.defenders ?? {})) visit(override);
     };
