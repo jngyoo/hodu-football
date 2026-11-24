@@ -4,7 +4,11 @@ A football game for beginners, combining a first team story, playable mini match
 
 [Play](https://project-w6d1t.vercel.app/) · Vercel Authentication required. Development workflow: [AGENTS.md](AGENTS.md).
 
-## v18 connected slice
+## v21 review preview
+
+The review branch now runs one offensive and one defensive 3:3 play, then offers growth and a playable retry. Live defenders participate from the first run; the paused lane exercise is removed. See [current development status](docs/product/development-status.md) and [stage 3–4 scope](docs/product/short-team-growth.md). Production remains v18 until feature integration.
+
+## v18 production baseline
 
 Default entry restores tying shoes → solo first touchdown → a complete 1:1 attacking possession → teammate invitation → the team match below. First downs continue the 1:1; scoring or losing possession ends that exercise without requiring failure. First-event lessons transfer into the team match.
 

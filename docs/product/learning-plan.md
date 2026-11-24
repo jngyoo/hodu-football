@@ -1,98 +1,100 @@
-# v18 implementation update
+# Hodu — Product Roadmap
 
-Default progression: tying shoes → solo touchdown → 1:1 possession → team → two possessions per side → one training choice → same-formation retry. See `first-team-match.md`. First-event flags carry from the intro.
+Updated: 2026-11-23 (America/Los_Angeles)
 
-# Hodu — Learning and Product Development Plan
+For implemented features, builds, branches, tests and technical constraints, see [Development status](development-status.md).
 
-**Status — v16 practice remains available. The connected v17 team/match/growth slice is implemented on its feature branch; browser acceptance is in progress. See [v17 scope](first-team-match.md).**
+## Audience and destination
 
-## Product goal
+**Primary audience:** Korean-speaking people who do not understand American football, including people who already enjoy baseball or soccer. International students are an initial use case, not the only audience.
 
-Help football beginners enjoy playing with and developing Hodu while learning to follow the ball, understand game situations, recognize useful contributions, and find players or teams to care about.
+**Goal:** Someone who knows nothing about football grows alongside Hodu and becomes able to watch a real NFL broadcast and explain what is happening.
 
-## Agreed principles
+The experience should feel like a coming-of-age sports story: Hodu struggles, learns to trust teammates, faces a rival, and earns a meaningful place on the team. Learning football enables those moments. Character growth should create a reason to try the next challenge.
 
-- Establish context visually from the beginning: Hodu, the opponent, the field, and immediate direction. Explain the winning condition when the first mini match begins, when it becomes relevant.
-- Pair short explanations with the actions and outcomes they describe. Test the wording, timing, and visual support together.
-- Assess evidence by what participants experienced, requested, or suggested. Set development priority using learning dependencies and the product goal.
-- Teach positions through roles and contributions. Build from recognizing a good play toward understanding the abilities and consistency that make a good player.
-- Make yards tangible through field segments, movement, and a metric reference.
-- Include teams and leagues as part of the learning plan and connect them to the character's story and opportunities to develop a rooting interest.
+### How we will recognize success
 
-## Research foundation
+After the learning journey, show about one minute of unfamiliar NFL footage containing the setup, a complete play and its aftermath. Ask the player to explain, without hints:
 
-| Topic | Evidence | Source |
+1. Which team is attacking and who has the ball.
+2. Why the play ended and what the result means.
+3. Which team acts next, from where, and what it is trying to do.
+
+Include a routine stopped play as well as a scoring or possession-change situation across the selected footage; recognizing a touchdown alone is insufficient. Choose footage whose relevant context is visible.
+
+The initial individual success criterion is a correct explanation of all three points in everyday language; position jargon is unnecessary. Record the number of participants who meet it and the misconceptions that remain. This is a proposed evaluation method, not an achieved result or evidence of understanding every NFL rule.
+
+## Learning through Hodu's story
+
+This is the intended chapter structure. Story beats below are design outlines; Hodu's personal ambition and the characters' personalities still need decisions.
+
+| Stage | What happens to Hodu, and what the player does | One question for a beginner | Evidence that this stage works |
+| --- | --- | --- | --- |
+| 1. Take the field | Hodu steps onto the field for a first chance to belong. Move, find the ball and run toward the end zone. | “Where are you trying to take the ball?” | The player identifies Hodu, the ball and the attacking direction, then reaches the intended area without being steered. |
+| 2. Meet resistance | A rival stops Hodu's solo run. Regroup and try again, learning how progress, attempts and the target connect. | “After you are stopped, where does the next play start?” | In a continuing possession, the player expects the stopped spot rather than the original starting point, and understands the remaining attempts and target. |
+| 3. Discover teammates | Hodu meets #72 and #07 and learns that teammates create opportunities. Try a short 3:3 attack and defense. | “What did your teammate do that helped you?” | The player links an actual block to usable space and identifies whom to stop on defense. |
+| 4. Choose how to grow | Hodu reflects on the encounter with the rival and chooses what to practice. Improve speed or directional response and try the difference. | “What did you improve, and when did it help?” | The player connects the chosen improvement to a concrete movement difference, rather than only an increased number. |
+| 5. Trust #07 | Hodu and #07 connect on a first pass. Move into open space; #07 throws automatically; receive the ball and keep running. | “Why did you run there?” | The player identifies space away from a defender as a receiving opportunity and distinguishes a thrown pass from a handoff. |
+| 6. Contribute in a game | Hodu faces the rival again with teammates. Use running and receiving in a short game, following possession, progress and score. | “What happens next, and why?” | The player explains a result and the resulting situation, and connects a useful individual action to the team's objective. |
+| 7. Have a reason to return | Hodu enters a short season, deepens relationships and develops a team identity. Connect that interest to real NFL players and teams. | “Who would you want to play with or watch again, and why?” | The player voluntarily names a teammate, rival or real team and gives a reason connected to their experience. This is a motivation signal, not a right/wrong answer. |
+
+**Why Hodu plays defense:** “Understanding how they stop you helps you learn how to get past them.” The defense segment lets the player see attacking decisions from the other side. Hodu's main identity need not change; this is a learning exercise.
+
+### Progression and development gates
+
+These questions belong to playtests, not a mandatory in-game quiz. In-game progression follows completion of the playable challenge and its brief outcome. It must not require verbal answers or force a player to fail first.
+
+For development, the evidence column is the acceptance target for each stage. If beginners need prompting or repeatedly misunderstand the outcome, revise that stage before increasing the learning burden. Successful code execution alone does not satisfy these gates. Establish a group-level threshold after the next small pilot rather than inventing a validated pass rate now.
+
+The introductory 3:3 segment ends after one offensive play and one defensive play, regardless of the outcome. A practice shortcut must be clearly presented as practice, without implying that real teams always switch possession after one play.
+
+## Near-term direction
+
+1. **Make the first team encounter active and brief.** Teammates and opponents should visibly contribute. Keep ball-transfer explanations short and tied to the action.
+2. **Advance after experiencing both offense and defense.** The agreed scope is one play per side, followed immediately by a recap and growth choice.
+3. **Bring growth into the immediate next experience.** Let the player choose a useful improvement, then use it.
+4. **Introduce receiving through movement and trust.** The player finds open space and #07 automatically throws. There is no “request pass” button in the agreed design direction.
+5. **Combine learned actions in a short game.** Add complexity when it gives the player a new meaningful decision.
+
+Automatic passing is an agreed interaction direction, not a claim of implementation. Detection of open space, throw timing, catch assistance and failed-pass feedback still need design decisions.
+
+The first growth choice is speed or directional response, followed by a retry from the opening formation. Position demonstrations remain available; live defenders do not wait for a guided lane exercise. Validate whether this pace supports comprehension in the next pilot.
+
+## What stage 7 should become
+
+- **A short season with recurring encounters:** several connected matches provide reasons to train, face the rival again and see Hodu contribute differently. Season length, rewards and difficulty remain open.
+- **Relationships that change through play:** #07, #72 and the rival respond to shared successes and setbacks; later scenes show growing trust and rivalry. Personality and relationship mechanics remain open.
+- **A bridge to real football:** invite the player to explore and optionally choose an NFL team to follow, connecting recognizable roles and game situations to real clips. Real-team selection is an invitation, not a prerequisite to enjoy Hodu's fictional team.
+
+These are long-term design directions, not scheduled features. Earlier stages should build the understanding and emotional attachment needed to make them worthwhile.
+
+## Decisions to make
+
+**Decision owner: Yujin Jeong (product owner).** The assistant prepares concrete options, implementation implications and playtest evidence; Yujin makes the final product and character decisions.
+
+| Decision | What needs to be settled | When it matters |
 | --- | --- | --- |
-| Tracking the ball | Participant reported losing the ball in crowded play and becoming disengaged. | [INT-001](../research/interviews/INT-001.md) |
-| Attempts and yards | Participant reported difficulty understanding one attempt and the unfamiliar distance unit. INT-002 also questioned the meaning of “our chances.” | [INT-001](../research/interviews/INT-001.md), [INT-002](../research/interviews/INT-002.md) |
-| Overall game context | Participant repeatedly requested the winning condition, offense and defense, and the connection between plays. | [INT-002](../research/interviews/INT-002.md) |
-| Positions | Participant suggested adding players gradually to show their roles and importance. | [INT-001](../research/interviews/INT-001.md) |
-| Good players | Recognizing useful plays and understanding decisions were expressed interests. Extending this into player abilities and development is a product hypothesis. | [INT-002](../research/interviews/INT-002.md) |
-| Teams and leagues | Participant linked team attachment to her baseball interest and suggested learning competition structures. | [INT-001](../research/interviews/INT-001.md) |
+| Hodu's appearance | Final visual identity and consistency of face, body, uniform and movement. | Before a broader art pass. |
+| Hodu's ambition | What Hodu wants personally and what the first season means to him. | Before writing the chapter scenes. |
+| #07 and the rival | Their personalities, relationship with Hodu and distinct roles in his growth. | Before expanding teammate/rival dialogue. |
+| Automatic pass details | What qualifies as open, when #07 throws, catch assistance, and the response to a missed pass. Automatic throwing itself is already the agreed direction. | Before building receiving practice. |
+| Short combined game | Its objective, length and how running/receiving opportunities are presented. | After receiving is understandable in play. |
+| Season and real-team connection | Season structure, persistent progress, relationship depth and the NFL discovery experience. | Before designing stage 7 in detail. |
 
-## Agreed learning progression
+## Research and next validation
 
-| Stage | Learning outcome | Product experience |
-| --- | --- | --- |
-| Opening | Meet Hodu and recognize the field and opponent. | One greeting, a brief field view, and one start button; introduce the immediate objective through play. |
-| First play | Follow the ball and connect the attacking objective, a single attempt, and distance. | Play in a simplified setting with clear starts, stops, field distances, and contextual explanations. |
-| Playing with teammates | Understand positions, recognize contributions, and connect each result to the next situation. | Add meaningful roles gradually. Show how individual actions help the team and later integrate them into a short fictional game. |
-| After the game | Understand the result and develop interest in player growth, teams, and leagues. | Reflect on contributions, introduce role-relevant development, and explain team and league context, including the NFL. |
+The research foundation currently contains **two interviews**: [INT-001](../research/interviews/INT-001.md) and [INT-002](../research/interviews/INT-002.md). They identify useful problems but cannot establish how common those problems are across the audience. Owner feedback is another input and must remain distinct from independent beginner evidence. Detailed findings are in [Development status](development-status.md#research-foundation).
 
-Game context develops across all stages. The opening provides visual orientation; the later mini match introduces winning and connects plays into a whole game.
+**Next proposed pilot:** recruit 3–5 people who have not played this prototype and do not understand football. Run individual sessions of about 20 minutes, focused on the opening and team encounter.
 
-## First implementation slice — Opening through the next attempt
+- Let them play without coaching. Observe where they stop, need help, lose the ball or disengage.
+- Ask the relevant stage question after the action, using neutral wording.
+- Record whether they connect the teammate's action to its result and whether they choose to continue.
+- Separate active play time, explanation/reading time and presentation time.
+- Compare recurring problems before expanding the next stage. This pilot is not yet scheduled or completed.
 
-**Purpose — Establish the big picture, then make one unit of play and its consequence understandable.**
+When the combined learning journey is playable, run the NFL-footage evaluation above. Use comparable unfamiliar clips before and after play to look for transfer beyond memorizing the game's own scenes.
 
-The implemented storyboard and test protocol are maintained in [Opening through the next attempt](onboarding-first-play.md).
+## Keeping the plan useful
 
-| Moment | What the user sees or does | Intended understanding |
-| --- | --- | --- |
-| Meet Hodu | One greeting, a brief view of the opponent and both end zones, then “함께 뛰기.” | “I am helping Hodu.” |
-| Warm up | Enter the field directly, pick up the ball, and run toward the end zone. | “I can move, follow the ball, and reach a scoring area.” |
-| Meet the first defender | Blue start, yellow target, `1번째 시도 / 최대 4번`, and `10야드 ≈ 9.1m`. One rule line. | “This is my first attempt; I can see the distance.” |
-| First stop | Actual gain and remaining distance stay visible; Hodu reacts. The first stopped-play event waits for acknowledgement, whenever it first occurs in either role. | “That run was one attempt, and its progress is retained.” |
-| Next attempt | Regroup at the stopping point, preserve the target, and show the next attempt. No second start button. | “I continue from here with fewer attempts.” |
-| Later stops | For an already acknowledged event, show a short result for 1.5 seconds, then continue automatically; a fresh tap skips the wait. | “The same rule applies without repeated explanation.” |
-
-### Behavior requirements
-
-- Keep team identity, possession, ball location, and direction understandable during movement and transitions.
-- Anchor distance feedback to the field and the actual result of the user's movement.
-- Count the first attack against a defender as attempt one. Tie indicators and copy to the same state; use “시도” consistently. A completed attempt stays labeled as completed until the transition to the next one.
-- Show a coherent outcome for short gains, no gain, backward movement, target achievement, scoring, and exhausted attempts.
-- Explain the next situation using the outcome that actually occurred.
-- Label transitions between attack practice and defense practice clearly, and preserve the agreed bounded practice endings.
-- In the later game experience, connect possession changes to their game causes.
-- Let onboarding progress when the user succeeds immediately. Deliver relevant explanations at the next suitable event.
-- Keep rules in field markers, numbers, and short situational labels; Hodu provides emotional reactions.
-- Require fresh movement after a restart. A held key or pointer must not consume another attempt.
-- Target under three minutes from opening through the next attempt (or immediate success). Record actual foreground time and separate play, input/reading waits, and presentation time. Never force the player to finish reading.
-- Treat detailed copy, timing, camera behavior, and metric presentation as design decisions to test.
-
-### Validation
-
-Observe a new participant playing independently and record whether they can identify:
-
-- Hodu's team and the objective.
-- The ball carrier and attacking direction.
-- What started and ended one attempt.
-- The distance traveled and the remaining target.
-- What happens next and why.
-
-Also record where help was needed, where attention was lost, and whether the participant chooses to continue. Use the first test to establish a baseline and identify revisions.
-
-## Current improvement slice
-
-Replace scene-specific short-result flags with a session learning record for stopped plays, first downs, and turnover on downs. Preserve the v15 field cues and continuous offense. Give gain, no gain, retreat, and fourth-attempt failure distinct feedback. Keep scenes 5 and 6 synchronized with actual event and resume behavior in the storyboard. These changes precede the mini match and progression work below.
-
-## Subsequent development
-
-1. **Teammate roles and contribution** — Introduce a small set of roles through meaningful actions. Connect useful plays to the abilities needed to perform them consistently.
-2. **A connected game** — Carry the opening context through possession, score changes, decisions, and the final result. Check whether users can explain why a play helped a team.
-3. **Growth, teams, and leagues** — Connect Hodu's development to role-relevant abilities. Explain the relationship between the fictional setting and real football, and provide entry points into team and league interest.
-
-## Decision maintenance
-
-Use this document as the agreed baseline when planning subsequent changes. Record changes to learning scope or sequence with their reason and supporting research. Update execution details as testing supplies new evidence.
+Update this roadmap when goals, story beats, stage gates or product decisions change. Update [Development status](development-status.md) when implementation, testing or deployment changes. Keep detailed version specifications linked from that status document.

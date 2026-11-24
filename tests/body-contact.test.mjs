@@ -2,7 +2,7 @@ import {advancePositionIntro} from '../dist/position-intro.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createTeamMatch,continueTeamMatch,formation,getActor,stepTeamMatch,separateBodies,BODY_DIAMETER,roleLesson,CAST} from '../dist/team-match.mjs';
-const match=()=>{const m=createTeamMatch();m.learning.seen.first_team_play=true;for(let i=0;i<3;i++)continueTeamMatch(m);while(m.roleIntro)advancePositionIntro(m);return m;};
+const match=()=>{const m=createTeamMatch({mode:'match'});for(let i=0;i<3;i++)continueTeamMatch(m);while(m.roleIntro)advancePositionIntro(m);return m;};
 const step=(m,n,input={x:0,z:0})=>{for(let i=0;i<n*120;i++)stepTeamMatch(m,input,1/120);};
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 test('all six role lessons explain a job and a next action, including switched practice roles',()=>{const m=match();for(const c of CAST){const l=roleLesson(m,c.id);assert.ok(l.title&&l.name&&l.copy&&l.action);assert.match(l.context,/11명.*3대3/);}m.rules.direction=1;assert.equal(roleLesson(m,'rival').name,'러닝백 · RB');assert.equal(roleLesson(m,'hodu').name,'라인배커 · LB');assert.match(roleLesson(m,'hodu').context,/러닝백/);});
