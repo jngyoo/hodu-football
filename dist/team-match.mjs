@@ -1,3 +1,4 @@
+import {PASS,createReceiving,isReceiverOpen,launchPass,advanceFlight} from './receiving.mjs';
 import {openPositionIntro} from './position-intro.mjs';
 import {createPossession,resolvePlay,resumePossession,YARD} from './rules.mjs';
 import {createLearning} from './learning.mjs';
@@ -16,13 +17,17 @@ export const CAST=[
 // Teach the action first; position names are secondary vocabulary.
 export const ROLE_LESSONS={
  hodu:{title:'공을 들고 달리는 선수',name:'러닝백 · RB',label:'공 들고 달리기',copy:'동료에게 공을 받아 빈 공간으로 달려. 공을 가진 선수가 상대 끝 구역에 들어가면 터치다운이야.',action:'길을 열어주는 동료 뒤로 달리고, 다가오는 수비를 피해 봐.'},
- qb:{title:'공을 받아 작전을 시작하는 선수',name:'쿼터백 · QB',label:'공 건네기',copy:'플레이 시작 때 공을 받아 동료에게 건네거나 던져. 이번 연습에서는 호두에게 건네 달리는 작전을 써. 패스 조작은 아직 없어.',action:'노란 준비 원으로 이동해. 공을 건네받은 뒤 방향키를 다시 눌러 달려 봐.'},
+ qb:{title:'공을 받아 작전을 시작하는 선수',name:'쿼터백 · QB',label:'공 건네기',copy:'플레이 시작 때 공을 받아 동료에게 건네거나 던져. 이번 연습에서는 호두에게 건네 달리는 작전을 써. 지금은 공을 직접 건네는 작전이야.',action:'노란 준비 원으로 이동해. 공을 건네받은 뒤 방향키를 다시 눌러 달려 봐.'},
  block:{title:'몸으로 막아 길을 열어주는 선수',name:'공격 라인 · OL',label:'센터 · 길 열기',copy:'공격 라인은 수비를 몸으로 막아 동료가 달릴 공간을 만들어. 이렇게 상대를 막는 행동이 블로킹이야.',action:'왼쪽에서 수비를 막는 동료를 찾아봐. 그 옆 빈 공간으로 달릴 수 있어.'},
  rival:{title:'공을 가진 선수를 쫓아 막는 수비',name:'라인배커 · LB',label:'달리는 선수 막기',copy:'앞줄 뒤에서 플레이를 읽고 달리는 선수를 막아. 공을 가진 선수를 붙잡아 멈추는 행동을 태클이라고 해.',action:'라이벌이 다가오다 몸을 낮추면 옆으로 방향을 바꿔 피해 봐.'},
  edge:{title:'앞줄에서 길을 막는 수비',name:'수비 라인 · DL',label:'앞쪽 길 막기',copy:'공격 라인과 앞에서 맞서 달릴 길을 막고, 공을 가진 선수에게 접근해. 패스할 때는 쿼터백을 압박하기도 해.',action:'왼쪽에서 우리 동료와 맞붙는 선수를 찾아봐. 막힌 곳을 뚫기보다 빈 쪽을 골라 봐.'},
  safety:{title:'뒤쪽의 넓은 공간을 지키는 수비',name:'세이프티 · S',label:'뒤쪽 지키기',copy:'앞의 수비를 지나온 선수를 막는 마지막 방어선이야. 실제 경기에서는 멀리 던지는 패스도 경계해.',action:'첫 수비를 피했어도 앞을 살펴봐. 뒤에서 기다리는 수비까지 피해 달려야 해.'}
 };
 export function roleLesson(m,id){
+ if(m.receiving&&['hodu','qb','block'].includes(id)){
+  const lesson={hodu:{title:'빈 곳에서 공을 받고 달려!',name:'러닝백 · RB',label:'패스 받기',copy:'러닝백도 패스를 받을 수 있어. 이번에는 공 없이 먼저 뛰어가 7번이 던지는 공을 받아.',action:'수비와 거리를 만들고, 공이 날아오면 착지 표시 근처로 가봐.'},qb:{title:'빈 공간의 동료에게 던져줘',name:'쿼터백 · QB',label:'패스 던지기',copy:'센터에게 공을 받은 뒤 호두가 수비와 떨어지면 앞으로 던져줘.',action:'공을 달라는 버튼은 없어. 호두가 빈 공간으로 움직이면 돼.'},block:{title:'공을 던질 시간을 벌어줘',name:'센터 · C / 공격 라인',label:'쿼터백 보호',copy:'스냅 뒤에는 수비를 막아 7번이 패스할 시간을 벌어줘.',action:'72번이 막아주는 동안 앞으로, 옆으로 움직여 빈 곳을 찾아봐.'}}[id];
+  return {...lesson,context:'이번에는 같은 3대3으로 패스 받기를 연습해. 캐치는 가까이 가면 자동이야.'};
+ }
  const homeRole=ROLE_LESSONS[id];
  if(m.rules.direction<0)return {...homeRole,context:'정식 경기는 한 팀 11명. 여기서는 공 전달·달리기·막기를 익히는 3대3 연습이야.'};
  const practiceRole=({hodu:'rival',qb:'safety',block:'edge',rival:'hodu',edge:'qb',safety:'block'})[id];
@@ -56,7 +61,7 @@ export function separateBodies(m,old=[]){
 }
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const actor=(id,x,z)=>({id,x,z,vx:0,vz:0,facing:Math.PI,clock:0,mode:'track'});
-export function createTeamMatch({learning=createLearning(),mode='practice'}={}){const m={mode,phase:'story',story:0,clock:0,elapsed:0,matchSeconds:0,score:[0,0],drive:0,stats:{...BASE},training:null,learning,selected:null,needsRelease:true,history:[],plays:0,firstDowns:0,yards:0,blocks:0,tackles:0,baseline:null,trial:false,trialResult:null};formation(m);m.phase='story';return m;}
+export function createTeamMatch({learning=createLearning(),mode='practice'}={}){const m={mode,phase:'story',story:0,clock:0,elapsed:0,matchSeconds:0,score:[0,0],drive:0,stats:{...BASE},training:null,learning,selected:null,needsRelease:true,history:[],plays:0,firstDowns:0,yards:0,blocks:0,tackles:0,baseline:null,trial:false,trialResult:null,receiving:null};formation(m);m.phase='story';return m;}
 export function formation(m){
  const dir=m.drive%2===0?-1:1;
  if(!m.rules||m.newDrive){m.rules=createPossession({team:dir<0?'hodu':'opponent',direction:dir,spotZ:0,goalZ:dir*20,ownGoalZ:-dir*20});m.newDrive=false;}
@@ -73,6 +78,7 @@ export function closeCard(m){m.selected=null;m.needsRelease=true;}
 export function continueTeamMatch(m){
  if(m.phase==='story'){m.story++;if(m.story>=3){formation(m);if(!m.learning.seen.offense_positions)openPositionIntro(m);}return true;}
  if(m.phase==='result'){
+  if(m.receiving){if(m.receiving.caught){m.learning.seen.first_reception=true;m.phase='receiving_done';}else startReceiving(m,m.receiving.attempt+1);return true;}
   if(m.lesson)m.learning.seen[m.lesson]=true;
   if(m.trial){m.trialResult={gain:m.rules.gain,outcome:m.rules.outcome};m.phase='trial_done';return true;}
   // Intro completion is independent of football possession rules.
@@ -82,11 +88,62 @@ export function continueTeamMatch(m){
  }
  if(m.phase==='change'){m.newDrive=true;formation(m);const side=m.rules.direction<0?'offense':'defense';if(!m.learning.seen[`${side}_positions`])openPositionIntro(m);return true;}
  if(m.phase==='summary'){m.phase=m.training?'trained':'training';return true;}
- if(m.phase==='trained'){m.trial=true;m.drive=0;m.rules=null;formation(m);return true;}
+ if(m.phase==='trained'){if(m.mode==='practice'){startReceiving(m);return true;}m.trial=true;m.drive=0;m.rules=null;formation(m);return true;}
  return false;
 }
 export function train(m,key){if(m.phase!=='training'||m.training||!TRAINING[key])return false;const t=TRAINING[key];m.stats[t.key]=t.value;m.training=key;m.phase='trained';return true;}
-export function replayMatch(m){if(m.phase!=='trial_done')return false;const stats=m.stats,training=m.training,learning=m.learning;Object.assign(m,createTeamMatch({mode:m.mode}));Object.assign(m,{stats,training,learning});formation(m);return true;}
+export function replayMatch(m){if(!['trial_done','receiving_done'].includes(m.phase))return false;const stats=m.stats,training=m.training,learning=m.learning;Object.assign(m,createTeamMatch({mode:m.mode}));Object.assign(m,{stats,training,learning});formation(m);return true;}
+export function startReceiving(m,attempt=1){
+ m.trial=true;m.drive=0;m.rules=createPossession({team:'hodu',direction:-1,spotZ:-10,goalZ:-20,ownGoalZ:20});
+ formation(m);m.receiving=createReceiving(attempt);
+ const places={hodu:[3,-7.8],qb:[0,-7.8],block:[0,-10],rival:[1,-13],edge:[-3,-12],safety:[-2,-18]};
+ for(const a of m.actors){[a.x,a.z]=places[a.id];}
+ m.ready={x:4,z:-8.5};m.snapshot=m.actors.map(a=>({...a}));
+}
+export function retryReceiving(m){if(m.phase!=='receiving_done')return false;startReceiving(m,m.receiving.attempt+1);return true;}
+function endReceiving(m,reason){
+ const p=m.receiving;p.reason=reason;
+ // An incomplete pass earns no yardage. Timeout/out-of-route are drill resets.
+ resolvePlay(m.rules,reason==='sack'?getActor(m,'qb').z-.32:m.rules.playStartZ);m.phase='result';m.clock=0;m.needsRelease=true;m.lesson=null;
+ for(const a of m.actors)a.vx=a.vz=0;
+}
+function tickReceiving(m,i,dt){
+ const p=m.receiving,h=getActor(m,'hodu'),q=getActor(m,'qb'),old=m.actors.map(a=>({...a}));
+ m.elapsed+=dt;m.playTime+=dt;move(h,i.x,i.z,m.stats.speed,m.stats.turn,dt);
+ const engaged=updateBlocking(m,dt);
+ // QB stays behind the line and follows Hodu with his throwing stance.
+ q.facing=Math.atan2(h.x-q.x,h.z-q.z);q.vx=q.vz=0;
+ const defenders=['rival','edge','safety'].map(id=>getActor(m,id));
+ for(const a of defenders){
+  if(a.id==='edge'&&engaged)continue;
+  if(p.stage==='caught')pursue(a,h,a.id==='safety'?2.7:2.4,dt);
+  else if(a.id==='edge')pursue(a,q,1.55,dt);
+  else pursue(a,{x:h.x,z:a.id==='safety'?Math.min(h.z-3,-16):h.z-1},a.id==='safety'?1:1.35,dt);
+ }
+ if(p.stage==='route'){
+  if(defenders.some(a=>Math.hypot(a.x-q.x,a.z-q.z)<=BODY_DIAMETER)){endReceiving(m,'sack');}
+  else if(Math.abs(h.x)>=FIELD.width/2-.41||h.z<=m.rules.goalZ){endReceiving(m,'route_out');}
+  else{
+   const open=isReceiverOpen(q,h,defenders,m.rules.playStartZ);
+   p.openFor=open?p.openFor+dt:0;
+   if(p.openFor>=PASS.settle){launchPass(p,q,h,m.rules.goalZ);m.ballOwner=null;}
+   else if(m.playTime>=PASS.readTime)endReceiving(m,'covered');
+  }
+ }else if(p.stage==='flight'){
+  const result=advanceFlight(p,h,defenders,dt);
+  if(result==='caught'){m.ballOwner='hodu';m.learning.seen.pass_caught=true;}
+  else if(result==='incomplete'){m.ballOwner=null;endReceiving(m,'incomplete');}
+ }else if(p.stage==='caught'){
+  p.catchTime+=dt;
+  const h0=old.find(a=>a.id==='hodu');let hit=null,tackler=null;
+  for(const a of defenders){const t=sweepHit(h0,h,old.find(b=>b.id===a.id),a,BODY_DIAMETER);if(t!==null&&(hit===null||t<hit)){hit=t;tackler=a.id;}}
+  const before=h0.z-.32,after=h.z-.32,goal=after<=m.rules.goalZ?(before<=m.rules.goalZ?0:(m.rules.goalZ-before)/(after-before)):null;
+  if(goal!==null&&(hit===null||goal<=hit)){h.z=h0.z+(h.z-h0.z)*goal;finishTeamPlay(m,m.rules.goalZ,'touchdown');p.reason='touchdown';}
+  else if(hit!==null){h.x=h0.x+(h.x-h0.x)*hit;h.z=h0.z+(h.z-h0.z)*hit;finishTeamPlay(m,h.z-.32,'tackle',tackler);p.reason='tackle';}
+  else if(Math.abs(h.x)>=FIELD.width/2-.41){finishTeamPlay(m,h.z-.32,'out');p.reason='out';}
+ }
+ separateBodies(m,old);
+}
 function move(a,x,z,speed,turn,dt){const n=Math.max(1,Math.hypot(x,z)),vx=x/n*speed;const change=clamp(vx-a.vx,-turn*dt,turn*dt);a.vx=x===0?0:a.vx+change;a.vz=z/n*speed;a.x=clamp(a.x+a.vx*dt,-FIELD.width/2+.4,FIELD.width/2-.4);a.z=clamp(a.z+a.vz*dt,-23.4,23.4);if(Math.hypot(a.vx,a.vz)>.1)a.facing=Math.atan2(a.vx,a.vz);}
 export function pursue(a,b,speed,dt){const dx=b.x-a.x,dz=b.z-a.z,n=Math.hypot(dx,dz);if(n<.06){a.vx=a.vz=0;return;}const capped=Math.min(speed,n/dt);move(a,dx/n,dz/n,capped,40,dt);}
 function updateBlocking(m, dt) {
@@ -116,7 +173,7 @@ function updateQuarterback(m, dt) {
  }
 }
 export function finishTeamPlay(m,spot,reason='tackle',tackler=null){
- if(m.phase!=='live')return false;
+ if(m.phase!=='live'||(m.receiving&&!m.receiving.caught))return false;
  const result=resolvePlay(m.rules,spot),off=m.rules.direction<0;
  m.endReason=reason;m.phase='result';m.clock=0;m.needsRelease=true;
  m.lesson=({continue:'stopped_play',first_down:'first_down',turnover:'turnover_on_downs'})[result]??null;
@@ -138,7 +195,7 @@ export function stepTeamMatch(m,input,dt){
  let left=Math.min(dt,.1);while(left>1e-8){const s=Math.min(left,1/120);tick(m,input,s);left-=s;}
 }
 function tick(m,input,dt){
- if(m.selected||['story','summary','training','trained','trial_done','change'].includes(m.phase))return;
+ if(m.selected||['story','summary','training','trained','trial_done','receiving_done','change'].includes(m.phase))return;
  m.clock+=dt;
  const x=Number.isFinite(input.x)?clamp(input.x,-1,1):0,z=Number.isFinite(input.z)?clamp(input.z,-1,1):0;
  let i={x,z};if(m.needsRelease){if(Math.hypot(x,z)<.05)m.needsRelease=false;i={x:0,z:0};}
@@ -154,7 +211,7 @@ function tick(m,input,dt){
  if(m.phase==='snap'){
   if(m.clock>=.55){const old=m.actors.map(a=>({...a}));updateBlocking(m,dt);separateBodies(m,old);}
   m.ballOwner=m.clock<.55?'line':off?'qb':'edge';
-  if(m.clock>=.8){m.phase='handoff';m.clock=0;}
+  if(m.clock>=.8){m.phase=m.receiving?'live':'handoff';m.clock=0;if(m.receiving){m.ballOwner='qb';m.needsRelease=true;}}
   return;
  }
  if(m.phase==='handoff'){
@@ -169,6 +226,7 @@ function tick(m,input,dt){
   return;
  }
  if(m.phase!=='live')return;
+ if(m.receiving){tickReceiving(m,i,dt);return;}
  m.elapsed+=dt;m.playTime+=dt;
  const old=m.actors.map(a=>({...a}));
  move(h,i.x,i.z,m.stats.speed,m.stats.turn,dt);
@@ -204,6 +262,12 @@ export function resultCopy(m){
  const r=m.rules,off=r.direction<0,owner=off?'우리':'상대',next=off?'상대':'우리',gain=Math.round(r.gain*10)/10;
  const progress=gain===0?'전진 없음':`${Math.abs(gain)}야드 ${gain<0?'후퇴':'전진'}`;
  const remaining=Math.max(.1,Math.round(Math.max(0,(r.targetZ-r.spotZ)*r.direction/YARD)*10)/10);
+ if(m.receiving){
+  const p=m.receiving;
+  if(p.caught)return {title:r.outcome==='touchdown'?'패스 받고 터치다운!':'7번과 첫 패스 성공!',text:'직접 건네는 핸드오프와 달리, 떨어진 동료에게 던져준 공을 받았어.',detail:`${progress} · ${m.endReason==='tackle'?'수비에게 잡혀 이번 플레이가 끝났어.':m.endReason==='out'?'밖으로 나가 이번 플레이가 끝났어.':'끝 구역 도착 · 터치다운은 6점!'}`};
+  const copy={incomplete:['공이 땅에 떨어졌어','패스가 날아오면 표시된 곳 가까이에 있어봐.'],sack:['7번이 공을 든 채 잡혔어','72번이 시간을 벌어줄 때, 더 일찍 빈 공간으로 뛰어봐.'],covered:['이번엔 던질 틈을 못 찾았어','앞으로만 달리기보다 옆으로 벌려 수비와 거리를 만들어봐.'],route_out:['필드 안에서 공을 기다려봐','공을 받기 전에는 끝 구역보다 앞쪽 빈 공간을 찾아봐.']}[p.reason];
+  return {title:copy[0],text:copy[1],detail:p.reason==='incomplete'?'패스 실패 · 전진한 야드 없음. 같은 배치에서 다시 연습하자.':'짧은 연습을 같은 배치에서 다시 시작해.'};
+ }
  if(m.trial)return {title:r.outcome==='touchdown'?'재도전 터치다운!':m.endReason==='out'?'밖으로 나가 재도전 끝':'이번 재도전이 끝났어',text:'처음 달렸을 때와 이번 결과를 비교해보자.',detail:progress};
  if(m.mode==='practice'){
   const title=r.outcome==='touchdown'?`${owner} 터치다운 · 6점!`:r.outcome==='safety'?`세이프티 · ${next} 2점`:m.endReason==='out'?'밖으로 나가 이번 플레이 끝':off?'잡힌 자리에서 플레이 끝':'상대의 이번 플레이가 끝났어';
@@ -219,7 +283,7 @@ export function resultCopy(m){
 // Pre-snap distance starts at the line of scrimmage, not the RB's backfield position.
 export function teamSituation(m){
  const r=m.rules,last=r.history.at(-1);
- const spot=m.phase==='live'?runner(m).z+r.direction*.32:m.phase==='result'?r.spotZ:r.playStartZ;
+ const spot=m.phase==='live'&&(!m.receiving||m.receiving.caught)?runner(m).z+r.direction*.32:m.phase==='result'?r.spotZ:r.playStartZ;
  return {attempt:m.phase==='result'&&last?5-last.chances:5-r.chances,
   remaining:Math.max(0,Math.ceil((r.targetZ-spot)*r.direction/YARD))};
 }

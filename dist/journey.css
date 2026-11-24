@@ -40,3 +40,8 @@ body.introducing header a {pointer-events:none}
 }
 
 #training-context{white-space:pre-line}
+
+#pass-heading{position:absolute;top:26px;left:50%;transform:translateX(-50%);background:#fffaf1;padding:15px 24px;border-radius:18px;color:#385346;font-size:14px;font-weight:700;z-index:15;white-space:nowrap}
+#coach-invitation{margin:22px 0;color:#385346;font-size:17px;line-height:1.6}#coach-invitation small{display:block;margin-top:10px;font-size:12px;font-weight:400}
+#pass-result-copy{white-space:pre-line}#pass-result .secondary{display:block;margin:14px auto 0}
+@media(max-width:650px){#pass-heading{top:70px;font-size:12px;padding:12px 18px}#coach-invitation{font-size:15px}}

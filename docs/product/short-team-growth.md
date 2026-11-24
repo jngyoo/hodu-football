@@ -4,7 +4,7 @@
 
 Hodu meets #72 and #07, sees each role demonstrated, and tries one offensive play. A brief result explicitly identifies the one-play rotation as a practice convention. Hodu then tries one defensive play: understanding how opponents stop a runner helps him learn how to evade them. Both success and failure lead to growth.
 
-The growth screen recalls actual offensive gain and defensive outcome. Choose speed or lateral response, run again from the opening formation, and compare gains on the result screen. Replaying preserves the chosen upgrade without stacking rewards.
+The growth screen recalls actual offensive gain and defensive outcome. Choose speed or lateral response, then apply it in [first receiving practice](first-reception.md). v22 replaces the repetitive speed trial with this new interaction. Replaying preserves the chosen upgrade without stacking rewards.
 
 ## Implementation boundaries
 
@@ -12,7 +12,7 @@ The growth screen recalls actual offensive gain and defensive outcome. Choose sp
 
 The old first-play controller, paused coaching dialogs and frozen defenders are removed. Position cards remain user-paced; snap/handoff captions accompany continuous action. Centers and QBs retain their actual play behavior. Tackle attribution records the contacting defender before body separation.
 
-The v21.1 visual fix removes the translucent first-run character and its prompts. Owner feedback identified it as a detached body/soul, so only the current Hodu appears during play. Numeric result comparison remains.
+The v21.1 visual fix removes the translucent first-run character and its prompts. Owner feedback identified it as a detached body/soul, so only the current Hodu appears during play. That release retained numeric comparison; v22 replaces the default comparison trial with first receiving practice.
 
 ## Acceptance and limits
 
@@ -24,4 +24,4 @@ The v21.1 visual fix removes the translucent first-run character and its prompts
 - Browser validation must check the entire transition and narrow-screen controls.
 - Beginner understanding and enjoyment are unvalidated. Ask the stage 3 and 4 questions from the roadmap in the next pilot.
 
-No passing or new career persistence is included. Stage 5 remains next.
+Stage 5 receiving is now connected after growth in the v22 review branch. Career persistence is not included.

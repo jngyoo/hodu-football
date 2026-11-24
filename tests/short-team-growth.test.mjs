@@ -14,9 +14,9 @@ for(const [spot,result] of [[-1,'continue'],[-5,'first_down'],[-20,'touchdown'],
  finishTeamPlay(m,1,'tackle','hodu');continueTeamMatch(m);
  assert.equal(m.phase,'training');assert.equal(m.history.length,2);assert.equal(m.plays,1);assert.equal(m.tackles,1);
  assert.equal(train(m,'speed'),true);assert.equal(train(m,'turn'),false);
- continueTeamMatch(m);prepare(m);finishTeamPlay(m,-2);continueTeamMatch(m);
- assert.equal(m.phase,'trial_done');assert.match(resultCopy(m).text,/비교/);assert.doesNotMatch(resultCopy(m).text,/공격 계속/);assert.equal(m.history.length,2);assert.equal(m.baseline.gain,spot/-0.4);
- const learning=m.learning;assert.equal(replayMatch(m),true);assert.equal(m.mode,'practice');assert.equal(m.stats.speed,4.32);assert.equal(m.learning,learning);
+ continueTeamMatch(m);assert.equal(m.phase,'formation');assert.equal(m.receiving.stage,'route');
+ assert.equal(m.history.length,2);assert.equal(m.baseline.gain,spot/-0.4);assert.equal(m.stats.speed,4.32);
+
 });
 test('first live play has moving QB and defenders, without a frozen lane exercise',()=>{
  const m=start();prepare(m);const before=structuredClone(m.actors);
@@ -27,9 +27,9 @@ test('first live play has moving QB and defenders, without a frozen lane exercis
 test('a teammate tackle is not counted as Hodu making a tackle',()=>{
  const m=start();prepare(m);finishTeamPlay(m,-1);continueTeamMatch(m);continueTeamMatch(m);prepare(m);finishTeamPlay(m,1,'tackle','qb');assert.equal(m.tackles,0);assert.equal(m.history.at(-1).tackler,'qb');
 });
-for(const fps of [15,60])for(const choice of ['speed','turn'])test(`actual movement completes practice, ${choice} training and retry at ${fps} FPS`,()=>{
+for(const fps of [15,60])for(const choice of ['speed','turn'])test(`actual movement completes practice, ${choice} training and first pass at ${fps} FPS`,()=>{
  const m=start();let released=false,lastPhase=m.phase;
- for(let i=0;i<fps*120&&m.phase!=='trial_done';i++){
+ for(let i=0;i<fps*120&&m.phase!=='receiving_done';i++){
   if(m.roleIntro){advancePositionIntro(m);continue;}
   if(m.phase==='training'){assert.equal(m.history.length,2);assert.equal(train(m,choice),true);continue;}
   if(['result','change','trained'].includes(m.phase)){continueTeamMatch(m);continue;}
@@ -37,13 +37,14 @@ for(const fps of [15,60])for(const choice of ['speed','turn'])test(`actual movem
   let input=idle;
   if(released){
    const h=getActor(m,'hodu'),r=runner(m),off=m.rules.direction<0;
-   const target=m.phase==='formation'?{x:m.ready.x,z:off?m.ready.z:4}:off?{x:-4,z:h.z-6}:r;
+   const target=m.phase==='formation'?{x:m.ready.x,z:off?m.ready.z:4}:m.receiving?(m.receiving.stage==='flight'?m.receiving.target:m.receiving.caught?{x:h.x,z:-21}:{x:6,z:-15}):off?{x:-4,z:h.z-6}:r;
    const dx=target.x-h.x,dz=target.z-h.z,n=Math.hypot(dx,dz);
    if(n>.15)input={x:dx/n,z:dz/n};
   }
   stepTeamMatch(m,input,1/fps);released=true;
  }
- assert.equal(m.phase,'trial_done');assert.equal(m.history.length,2);assert.ok(m.baseline.trace.length>0);
+ assert.equal(m.phase,'receiving_done');assert.equal(m.history.length,2);assert.ok(m.baseline.trace.length>0);
  assert.equal(m.stats.speed,choice==='speed'?4.32:BASE.speed);assert.equal(m.stats.turn,choice==='turn'?18:BASE.turn);
- assert.ok(Number.isFinite(m.trialResult.gain));
+ assert.equal(m.receiving.caught,true);assert.equal(m.learning.seen.first_reception,true);assert.ok(Number.isFinite(m.rules.gain));
+ const stats={...m.stats};assert.equal(replayMatch(m),true);assert.deepEqual(m.stats,stats);assert.equal(m.receiving,null);
 });

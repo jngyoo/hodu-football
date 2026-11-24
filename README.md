@@ -4,9 +4,9 @@ A football game for beginners, combining a first team story, playable mini match
 
 [Play](https://project-w6d1t.vercel.app/) · Vercel Authentication required. Development workflow: [AGENTS.md](AGENTS.md).
 
-## v21 review preview
+## v22 review preview
 
-The review branch now runs one offensive and one defensive 3:3 play, then offers growth and a playable retry. Live defenders participate from the first run; the paused lane exercise is removed. See [current development status](docs/product/development-status.md) and [stage 3–4 scope](docs/product/short-team-growth.md). Production remains v18 until feature integration.
+The review branch now runs one offensive and one defensive 3:3 play, then offers growth and a first automatic-pass receiving exercise. Hodu runs into space, #07 throws, and an assisted catch leads into running with the ball. A short coach invitation replaces the repeated speed trial. Live defenders participate from the first run; the paused lane exercise is removed. See [current development status](docs/product/development-status.md) and [stage 3–4 scope](docs/product/short-team-growth.md). Production remains v18 until feature integration.
 
 ## v18 production baseline
 

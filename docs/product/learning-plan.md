@@ -56,9 +56,9 @@ The introductory 3:3 segment ends after one offensive play and one defensive pla
 4. **Introduce receiving through movement and trust.** The player finds open space and #07 automatically throws. There is no “request pass” button in the agreed design direction.
 5. **Combine learned actions in a short game.** Add complexity when it gives the player a new meaningful decision.
 
-Automatic passing is an agreed interaction direction, not a claim of implementation. Detection of open space, throw timing, catch assistance and failed-pass feedback still need design decisions.
+First receiving practice uses automatic throwing when Hodu advances into space with separation and a clear lane. The ball has a fixed landing target and assisted automatic reception nearby. A miss or lack of a passing opportunity leads to a brief explanation and another practice attempt. Tune these assistance levels through beginner playtests; implementation status belongs in the linked status document.
 
-The first growth choice is speed or directional response, followed by a retry from the opening formation. Position demonstrations remain available; live defenders do not wait for a guided lane exercise. Validate whether this pace supports comprehension in the next pilot.
+The first growth choice is speed or directional response, followed immediately by the first receiving challenge, using the chosen improvement. Position demonstrations remain available; live defenders do not wait for a guided lane exercise. Validate whether this pace supports comprehension in the next pilot.
 
 ## What stage 7 should become
 
@@ -77,7 +77,7 @@ These are long-term design directions, not scheduled features. Earlier stages sh
 | Hodu's appearance | Final visual identity and consistency of face, body, uniform and movement. | Before a broader art pass. |
 | Hodu's ambition | What Hodu wants personally and what the first season means to him. | Before writing the chapter scenes. |
 | #07 and the rival | Their personalities, relationship with Hodu and distinct roles in his growth. | Before expanding teammate/rival dialogue. |
-| Automatic pass details | What qualifies as open, when #07 throws, catch assistance, and the response to a missed pass. Automatic throwing itself is already the agreed direction. | Before building receiving practice. |
+| Receiving difficulty | Tune separation, throw timing and catch assistance using beginner playtests. Decide when to introduce interceptions and less assistance. | Before expanding receiving into a game. |
 | Short combined game | Its objective, length and how running/receiving opportunities are presented. | After receiving is understandable in play. |
 | Season and real-team connection | Season structure, persistent progress, relationship depth and the NFL discovery experience. | Before designing stage 7 in detail. |
 
