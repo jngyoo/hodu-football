@@ -79,3 +79,21 @@ test('bounded session history retains monotonic attempt numbers',()=>{
 });
 
 test('replay timing does not compare a story chapter with an isolated lab run',()=>{const s=createSession();for(const context of ['story','lab']){const m=running();m.context=context;until(m,m=>m.phase==='result',steering(.27));recordRun(s,m);}assert.deepEqual(compareLastRuns(s),[]);});
+
+// [D2,V4] Five frame cadences use a 0.2-second active-real-time reaction.
+test('[D2,V4] first story defender allows a 0.2-second response in at least three of five trials',()=>{
+ let successes=0;
+ for(const fps of [30,45,60,90,120]){
+  const m=createJuke();m.context='story';startJuke(m);const d=m.defenders[0];
+  until(m,()=>d.encounter?.resolved,()=>({z:-1,x:d.encounter?.commit&&m.wall-d.encounter.commit.wall>=.2?1:0}),fps);
+  assert.ok(Math.abs(d.encounter.commit.sim-d.encounter.startSim-.6)<.006);
+  if(['safe','juke'].includes(d.encounter.result))successes++;
+ }
+ assert.ok(successes>=3,`${successes}/5 successful evasions`);
+});
+test('[D2] second and third defenders retain exact lab timing and collision outcomes',()=>{
+ for(const index of [1,2]){
+  const runs=['lab','story'].map(context=>{const m=createJuke();m.context=context;m.active=index;const d=m.defenders[index];m.hero.x=d.x;m.hero.z=d.z+12;startJuke(m);until(m,()=>d.encounter?.resolved,()=>({z:-1,x:d.encounter?.commit&&m.wall-d.encounter.commit.wall>=.2?1:0}));return d.encounter;});
+  assert.deepEqual(runs[1],runs[0]);
+ }
+});

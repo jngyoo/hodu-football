@@ -22,7 +22,7 @@ function harness({width=1360,height=900,reduced=false,blockedStorage=false,searc
  const navigation=[];
  const sandbox={...Experience,releaseLabel,...J,...S,THREE:{...Three,WebGLRenderer:Renderer},createJukeAudio:()=>audio,document,matchMedia:()=>({matches:reduced}),devicePixelRatio:1,innerWidth:width,innerHeight:height,performance:{now:()=>now},requestAnimationFrame:fn=>nextFrame=fn,addEventListener:(name,fn)=>listeners.set(name,fn),localStorage:{getItem:k=>{if(blockedStorage)throw Error('blocked');return storage.get(k)??null;},setItem:(k,v)=>{if(blockedStorage)throw Error('blocked');storage.set(k,v);}},sessionStorage:{getItem:key=>{if(blockedStorage)throw Error('blocked');return storage.get(key)??null;},setItem(key,value){if(blockedStorage)throw Error('blocked');storage.set(key,value);}},location:{search,hash,assign:url=>navigation.push(url)},URLSearchParams,URL,Blob,setTimeout:()=>{},console};
  vm.createContext(sandbox);for(const file of ['characters.mjs','grounded-poses.mjs','juke.js'])vm.runInContext(readFileSync(new URL('../dist/'+file,import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,''),sandbox,{filename:file});
- const g={read:s=>vm.runInContext(s,sandbox),run:s=>vm.runInContext(s,sandbox),elements,directions,listeners,sounds,storage,navigation,click:id=>elements.get(id).onclick(),frame(seconds=1/60){for(let i=0;i<Math.ceil(seconds*60);i++){now+=1000/60;nextFrame(now);}},key(code,type='keydown',repeat=false){listeners.get(type)({code,repeat,target:{tagName:'BODY'},preventDefault(){}});}};g.frame();return g;
+ const g={read:s=>vm.runInContext(s,sandbox),run:s=>vm.runInContext(s,sandbox),elements,directions,listeners,sounds,storage,navigation,focused:()=>focused,click:id=>elements.get(id).onclick(),frame(seconds=1/60){for(let i=0;i<Math.ceil(seconds*60);i++){now+=1000/60;nextFrame(now);}},key(code,type='keydown',repeat=false){listeners.get(type)({code,repeat,target:{tagName:'BODY'},preventDefault(){}});}};g.frame();return g;
 }
 for(const width of [1360,390])test(`experiment starts, moves, tackles and restarts at ${width}px`,()=>{
  const g=harness({width});assert.equal(g.read('m.phase'),'ready');assert.equal(g.elements.get('#welcome').hidden,false);g.click('#start');assert.equal(g.elements.get('#controls').hidden,false);
@@ -37,7 +37,7 @@ test('windup, committed plant and missed tackle use distinct actual model poses'
  g.run("m.defenders[0].phase='recover';m.defenders[0].clock=.8");g.frame();assert.ok(g.read('defenders[0].body.rotation.x')>1);assert.ok(g.read('new THREE.Box3().setFromObject(defenders[0].body).min.y')>=.139);
 });
 test('JUKE triggers one sound/flash event, slow motion and combo without duplicate character',()=>{
- const g=harness();g.click('#start');g.run("while(!m.jukes&&m.phase==='running'){const d=m.defenders[m.active];stepJuke(m,{z:-1,x:d?.encounter?.commit&&m.time-d.encounter.commit.sim>=.27?1:0},1/120)}");g.frame();assert.equal(g.read('m.jukes'),1);assert.equal(g.elements.get('#burst').textContent,'JUKE!');assert.equal(g.elements.get('#combo').textContent,'1 COMBO');assert.equal(g.sounds.filter(s=>s[0]==='juke').length,1);
+ const g=harness();g.click('#start');g.run("while(!m.jukes&&m.phase==='running'){const d=m.defenders[m.active];stepJuke(m,{z:-1,x:d?.encounter?.commit&&m.time-d.encounter.commit.sim>=.2?1:0},1/120)}");g.frame();assert.equal(g.read('m.jukes'),1);assert.equal(g.elements.get('#burst').textContent,'JUKE!');assert.equal(g.elements.get('#combo').textContent,'1 COMBO');assert.equal(g.sounds.filter(s=>s[0]==='juke').length,1);
  g.frame(.1);assert.equal(g.sounds.filter(s=>s[0]==='juke').length,1);assert.equal(g.read('defenders.length'),3);assert.equal(g.read('hero.root.visible'),true);
 });
 test('blur clears input and pauses until explicit resume',()=>{
@@ -90,4 +90,15 @@ test('shared pause and information menu stop evasion without changing the curren
  const g=harness();g.click('#start');g.frame(.2);g.click('#experience-info');const before=g.read('m.time');g.frame(2);assert.equal(g.read('m.time'),before);
  g.click('#experience-close');g.frame(.1);assert.ok(g.read('m.time')>before);assert.equal(g.read('chapterAttempts'),0);
  assert.equal(g.read('playerRing.material.color.getHexString()'),'73ded0');
+});
+
+// [D1-D6] Camera and result behavior are story-only.
+test('[D1,D3,D4,D5,D6] cue stages, side camera and retry-first zero-evasion result',()=>{
+ const g=harness({width:900,height:640});assert.equal(g.elements.get('#welcome-title').textContent,'달려드는 순간, 옆으로!');g.click('#start');
+ g.run("while(m.defenders[0].phase!=='windup')stepJuke(m,{z:-1},1/120)");g.frame();assert.match(g.elements.get('#defender-cue').textContent,/준비…/);
+ const angle=g.read('Math.atan2(camera.position.x-look.x,camera.position.z-look.z)*180/Math.PI');assert.ok(angle>=15&&angle<=20);assert.equal(g.read('camera.position.y-look.y'),20);
+ g.run("m.defenders[0].clock=.14");g.frame();assert.match(g.elements.get('#defender-cue').textContent,/곧!/);
+ g.run("while(m.defenders[0].phase!=='lunge')stepJuke(m,{z:-1},1/120)");g.frame();assert.equal(g.elements.get('#defender-cue').textContent,'지금!');
+ g.run("while(m.phase==='running')stepJuke(m,{z:-1},1/120)");g.frame(.6);assert.equal(g.focused(),g.elements.get('#restart'));assert.equal(g.elements.get('#continue-story').hidden,false);
+ assert.match(g.elements.get('#result-stats').textContent,/^수비 0명 통과 · 아슬아슬 회피 0번 · [0-9.]+초$/);g.key('Enter');assert.equal(g.read('m.phase'),'running');assert.equal(g.navigation.length,0);
 });
