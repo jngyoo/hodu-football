@@ -167,6 +167,8 @@ export function stepOnboarding(o,input,dt,elapsed=dt){
     for(const key of ['hero','defender']){
       const from=o.lineupFrom[key],to=o.lineupTo[key],a=o[key],old={...a};
       a.x=from.x+(to.x-from.x)*e;a.z=from.z+(to.z-from.z)*e;
+      // [U2] Walk around the opponent while swapping places; keep the same endpoints and duration.
+      if(key==='hero')a.x+=(o.lineupFrom.hero.x<=o.lineupFrom.defender.x?-1:1)*2.6*Math.sin(Math.PI*e);
       a.vx=dt?(a.x-old.x)/dt:0;a.vz=dt?(a.z-old.z)/dt:0;
       if(Math.hypot(a.vx,a.vz)>.01)a.facing=Math.atan2(a.vx,a.vz);
     }

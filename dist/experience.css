@@ -40,6 +40,7 @@ body #pause{display:none!important}#experience-details .primary{margin:15px auto
 #experience[data-state=play] #experience-goal{font-size:12px;line-height:18px;white-space:nowrap;margin:0}
 body:has(#experience-paused:not([hidden])) #experience,body:has(#experience-details:not([hidden])) #experience{display:none}
 .onboarding #move-hint{left:16px;bottom:20px;transform:none;padding:9px 12px}
+body .onboarding #controls{width:142px} /* [U1] Do not center a full-width touch pad over the dialogue. */
 body .onboarding.stopped-review #chances-hud{top:68px;left:16px;transform:none;min-width:0;width:210px;padding:7px 10px}
 .onboarding.stopped-review .chance-icons{margin:6px 0;gap:7px}
 .onboarding.stopped-review #chance-count{font-size:11px}

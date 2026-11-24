@@ -241,6 +241,7 @@ test('the first opponent arrives at Hodu before both walk to the starting line',
  for(let i=0;i<190&&o.phase==='lineup';i++){
   stepOnboarding(o,{x:0,z:-1},1/60);
   assert.ok(Math.hypot(o.hero.x-previous.x,o.hero.z-previous.z)<.2,'walk must remain continuous');
+  assert.ok(Math.hypot(o.hero.x-o.defender.x,o.hero.z-o.defender.z)>=1.65,'[U2] lineup bodies must not cross');
   previous={...o.hero};
  }
  assert.equal(o.phase,'rules_intro');assert.equal(o.rules.history.length,0);assert.equal(o.chances,4);
