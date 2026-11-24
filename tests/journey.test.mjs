@@ -74,3 +74,13 @@ test('common pause freezes the whole team and the player ring stays on Hodu duri
  g.click('#experience-pause');const before=g.read('JSON.stringify(m.actors)');for(let i=0;i<120;i++)g.frame();assert.equal(g.read('JSON.stringify(m.actors)'),before);
  g.click('#experience-resume');g.frame();assert.notEqual(g.read('JSON.stringify(m.actors)'),before);
 });
+
+// [A5] Render every defender and its tag inside the clear formation area.
+for(const [width,height] of [[1280,800],[900,640],[390,844]])test(`[A5] complete formation is framed at ${width}x${height}`,()=>{
+ const g=harness(width,height);g.run('while(m.roleIntro)advancePositionIntro(m);continueTeamMatch(m);');g.frame();
+ for(const id of ['rival','edge','safety']){
+  const p=g.read(`(()=>{const a=getActor(m,'${id}'),v=new THREE.Vector3(a.x,2.8,a.z).project(camera);return {x:(v.x+1)*innerWidth/2,y:(1-v.y)*innerHeight/2};})()`);
+  assert.ok(p.y>=210&&p.y<height-135,`${id}: ${JSON.stringify(p)}`);
+  assert.equal(g.read(`tags.get('${id}').classList.contains('hidden')`),false);
+ }
+});

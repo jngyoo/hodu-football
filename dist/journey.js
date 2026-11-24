@@ -158,6 +158,8 @@ addEventListener('keydown', event => {
 });
 function ui(){
 
+ document.body.classList.toggle('formation-view',m.phase==='formation'&&!m.roleIntro); // [A5]
+ document.body.classList.toggle('awaiting-run',!!m.awaitingRun); // [A5]
  const p=m.phase,off=p==='change'?m.drive%2===0:m.rules.direction<0,isStory=p==='story',modal=['summary','training','trained','trial_done','receiving_done'].includes(p),playing=!isStory&&!modal&&!m.roleIntro;
  if(p!==lastPhase||m.selected!==lastSelected){clearInput();lastPhase=p;lastSelected=m.selected;try{sessionStorage.setItem('hodu-team-v21',JSON.stringify({phase:p,score:m.score,drive:m.drive,stats:m.stats,training:m.training,learning:m.learning,history:m.history,matchSeconds:m.matchSeconds,liveSeconds:m.elapsed}));}catch{}}
  show('#story',isStory&&!m.roleIntro);renderExperience(document,teamExperience(m));show('#run-start',!!m.awaitingRun&&!teamPaused);show('#scoreboard',playing&&!m.receiving);show('#pass-heading',playing&&!!m.receiving);show('#situation',playing);show('#mini',playing);show('#summary',p==='summary');show('#training',p==='training');show('#growth',p==='trained');show('#trial-result',p==='trial_done');show('#pass-result',p==='receiving_done');
@@ -222,6 +224,17 @@ function render(dt){
  const size=story?8:mobile?20:18;
  const aspect=innerWidth/innerHeight;camera.left=-size*aspect/2;camera.right=size*aspect/2;camera.top=size/2;camera.bottom=-size/2;camera.updateProjectionMatrix();
  camera.position.copy(look).add(story?new THREE.Vector3(3,3,8):new THREE.Vector3(0,22,22));camera.lookAt(look);camera.updateMatrixWorld();
+ // [A5] Fit the complete formation below its guidance, without moving any actor.
+ if(p==='formation'&&!m.roleIntro){
+  const points=m.actors.flatMap(a=>[0,3.5].map(y=>new THREE.Vector3(a.x,y,a.z).project(camera)));
+  const minX=Math.min(...points.map(v=>v.x)),maxX=Math.max(...points.map(v=>v.x)),minY=Math.min(...points.map(v=>v.y)),maxY=Math.max(...points.map(v=>v.y));
+  const top=mobile?245:220,bottom=innerHeight-145,left=55,right=innerWidth-(mobile?85:120);
+  const scale=Math.min(1,2*(right-left)/innerWidth/(maxX-minX),2*(bottom-top)/innerHeight/(maxY-minY));
+  camera.projectionMatrix.elements[0]*=scale;camera.projectionMatrix.elements[5]*=scale;
+  camera.projectionMatrix.elements[12]=(left+right)/innerWidth-1-(minX+maxX)*scale/2;
+  camera.projectionMatrix.elements[13]=1-(top+bottom)/innerHeight-(minY+maxY)*scale/2;
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+ }
  for(const a of m.actors){const c=models[a.id];c.root.visible=!story||a.id===stories[m.story].focus;c.root.position.set(a.x,.12,a.z);c.face=story?0:a.facing;c.football.visible=m.ballOwner===a.id;const moved=c.lastPosition&&dt>0?Math.hypot(a.x-c.lastPosition.x,a.z-c.lastPosition.z)/dt:0;c.lastPosition={x:a.x,z:a.z};const actualSpeed=['live','formation','snap','handoff'].includes(p)?Math.min(moved,6):0;animateCharacter(c,dt,actualSpeed,absolute,p==='result'&&m.rules.outcome==='touchdown'&&a.id===r.id,reduced);if(a.mode==='windup'&&p==='live'){c.body.rotation.x=.5;c.body.position.y=-.3;c.arms.forEach(arm=>arm.rotation.x=-.8);groundPose(c);}
   if(a.mode==='lunge'&&p==='live'){c.body.rotation.x=.85;c.arms.forEach(arm=>arm.rotation.x=-1.5);groundPose(c);}
   if(a.mode==='recover'&&p==='live')missedTacklePose(c,a.clock,(m.mode==='practice' && off) ? .65 : .8);
@@ -278,6 +291,8 @@ function render(dt){
  laneGlow.visible=off&&!m.receiving&&m.blockEngaged&&p==='live';
  const block=getActor(m,'block');laneGlow.position.set(block.x+1.25,.14,block.z-1);
  position($('#lane-tag'),block.x+1.25,.35,block.z-2,laneGlow.visible);
+ // [A5] Separate the lane caption from the blocker's projected player tag.
+ if(laneGlow.visible){const lane=$('#lane-tag'),tag=tags.get('block'),a=lane.getBoundingClientRect(),b=tag.getBoundingClientRect();if(a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)lane.style.top=`${b.bottom+a.height+8}px`;}
  attackArrow.visible=off&&!m.receiving&&['formation','live'].includes(p)&&!m.selected&&!m.roleIntro;
  attackArrow.position.set(r.x+1.5,.2,r.z-.5);
  $('#mini-dots').innerHTML=m.actors.map(a=>`<circle cx="${40+a.x/FIELD.width*80}" cy="${90+a.z/48*180}" r="${a.id==='hodu'?3:2}" fill="${CAST.find(c=>c.id===a.id).team==='home'?'#f8c1a5':'#c8e0df'}"/>`).join('');$('#mini-target').setAttribute('visibility',m.receiving?'hidden':'visible');$('#mini-target').setAttribute('d',`M0 ${90+m.rules.targetZ/48*180}H80`);const tracked=m.receiving?.stage==='flight'?passBallPosition(m.receiving):carrier??center;$('#mini-ball').setAttribute('cx',40+tracked.x/FIELD.width*80);$('#mini-ball').setAttribute('cy',90+tracked.z/48*180);

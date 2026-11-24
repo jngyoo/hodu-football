@@ -360,6 +360,7 @@ function updateOnboarding(dt,elapsed=dt){
   const o=onboarding;stepOnboarding(o,playerInput(),dt,elapsed);
   if(o.phase==='team_departure'){if(!storyNavigating){storyNavigating=true;const handoff=storyHandoff(o);try{sessionStorage.setItem(STORY_KEY,JSON.stringify(handoff));}catch{}location.assign(handoffURL(handoff,location.search));}return;}
   const v=onboardingView(o),phase=o.phase,t=o.time;renderExperience(document,openingExperience(o,v));
+  $('#app').classList.toggle('stopped-review',v.stopped||v.defenseStopped); // [A3]
   if(phase!==lastOnboardPhase){
     // Input from a cutscene must not spill into the next controllable scene.
     const continuous=['greeting','move','ready'].includes(lastOnboardPhase)&&['greeting','move','ready'].includes(phase);
@@ -539,6 +540,9 @@ function updateLessonUI(o,v){
 function updateFieldLabels(){
   if(state!=='onboarding')return;
   const o=onboarding,v=onboardingView(o),phase=o.phase,t=o.time,defense=o.defenseLesson;
+  // [A3] Position the gain above the actual dialogue height, including wrapped mobile copy.
+  const dialogue=$('#onboard-dialogue').getBoundingClientRect?.();
+  if(v.showGain&&dialogue?.height)$('#gain-note').style.bottom=`${innerHeight-dialogue.top+10}px`;
   if(phase==='team_join'||v.contactFocus){for(const id of ['#target-label','#start-label','#measure-label','#end-label','#home-label','#carrier-label'])show(id,false);targetMark.visible=lessonMarks.visible=false;return;}
   const mapping=['measure','defense_new_goal'].includes(phase)||phase==='regroup'&&o.afterRegroup==='defense_new_goal';
   function label(id,text,x,z,visible,opacity=1,height=.36){
