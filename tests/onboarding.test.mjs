@@ -327,6 +327,15 @@ test('touchdown does not falsely mark the unexperienced first-down lesson as lea
  advance(o,.3,{x:0,z:-1});assert.equal(o.phase,'touchdown');assert.deepEqual(o.learning.seen,{});
 });
 
+// [B5] The fourth tackle also gets the same 1.2-second feedback window.
+test('fourth tackle briefly counts zero remaining chances before explaining turnover',()=>{
+ const o=drive();o.learning.seen.stopped_play=true;o.chances=1;catchAt(o,o.hero.z-1);
+ o.time=.49;assert.match(onboardingView(o).feedback.status,/이 자리에서 상대 공격/);
+ for(const time of [.5,1,1.69]){o.time=time;assert.equal(onboardingView(o).feedback.status,'4번째 시도 끝 · 남은 기회 0번');}
+ o.time=1.7;assert.match(onboardingView(o).feedback.status,/이 자리에서 상대 공격/);
+ o.defenseLesson=true;o.time=1;assert.doesNotMatch(onboardingView(o).feedback.status,/남은 기회 0번/);
+});
+
 // [B1,B4,B5] Presentation is sequential without consuming or changing a down.
 test('[B1] rules introduction needs three deliberate advances',()=>{
  const o=createOnboarding();o.phase='memory';advanceOnboarding(o);advanceOnboarding(o);advance(o,1.5);beginOnboarding(o);advance(o,3.1);

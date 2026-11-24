@@ -24,6 +24,7 @@ export function resultFeedback(o) {
     detail=`${defense?'상대 ':''}${progress} · 목표 달성`;
   } else {
     status=first?`4번 안에 목표에 닿지 못했어. 이 자리에서 ${nextOwner} 공격이야.`:`공격권 변경 · 이제 ${nextOwner} 공격`;
+    if(!defense&&o.learning.seen.stopped_play&&o.time>=.5&&o.time<1.7)status='4번째 시도 끝 · 남은 기회 0번'; // [B5] Keep the last consumed chance visible before the turnover explanation.
     detail=`${defense?'상대 ':''}${progress} · 목표까지 ${distance}야드 부족`;
   }
   return {lessonId,first,status,detail};
