@@ -30,7 +30,9 @@ const impact = [0, 1, 2].map(i => ({layers:[click(2400 + i * 300, .045, 2.1), ..
 const whistle = [tone(1900, 1980, .2, .17, 0, 'sine', {attack:.01, hold:.11}), tone(1960, 2040, .2, .07, 0, 'sine', {attack:.01, hold:.11}), {...noise(2400, .2, .12), q:3}];
 const fanfare = [0, 4, 7, 12].map((n, i) => tone(523.25 * 2 ** (n / 12), 523.25 * 2 ** (n / 12), i === 3 ? .7 : .26, .32, i * .11, 'sawtooth', {cut:2600, attack:.01, hold:i === 3 ? .3 : .08}));
 
-export const SOUND_MIX = Object.freeze({master:.9, sfx:1, crowd:.85, ui:.65, music:.45, background:.22, pausedCrowd:.22});
+export const SOUND_MIX = Object.freeze({master:.9, sfx:1, crowd:.85, ui:.65, music:.45, background:.22, pausedCrowd:.22,
+  // Continuous crowd bed. 0 = off (players heard it as static). Raise only with a real crowd sample.
+  bed:0});
 export const SOUND_CONFIG = {
   // windup ducks the crowd until the commit lands, so the timing cue stays clear.
   windup: {bus:'sfx', gain:1, cooldown:.1, limit:3, duck:.7, variants:[0,1,2].map(i => ({layers:[noise(520 + i * 40, .2, .9, 0, 300), tone(150 + i * 8, 110, .14, .55, 0, 'triangle')]})),

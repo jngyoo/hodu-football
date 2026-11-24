@@ -128,7 +128,7 @@ export class SoundManager {
         if (!this.context || this.context.currentTime >= this.duckUntil) this.play('crowd_clap', {intensity:(.45 + this.progress * .55) * (this.beat === 0 ? 1.15 : 1)});
       }
       if (!playing || paused || speed < .5) this.lastStep = null;
-      else if (this.lastStep === null || time < this.lastStep || time - this.lastStep >= .32) {this.lastStep = time; this.play('footstep', {point, intensity:clamp(speed / 6, .35, 1)});}
+      else if (this.lastStep === null || time < this.lastStep || time - this.lastStep >= clamp(.62 - speed * .06, .27, .5)) {this.lastStep = time; this.play('footstep', {point, intensity:clamp(speed / 6, .35, 1)});}
     } catch {}
   }
   mix(force = false) {
@@ -137,7 +137,7 @@ export class SoundManager {
       const c = this.context, duck = c.currentTime < this.duckUntil ? .28 : 1;
       const master = this.enabled ? SOUND_MIX.master * (this.hidden ? SOUND_MIX.background : 1) : 0;
       const crowd = SOUND_MIX.crowd * (this.paused ? SOUND_MIX.pausedCrowd : 1) * duck;
-      const bed = !this.playing ? 0 : this.paused ? .3 : .3 + this.activity * .3 + this.progress * .6;
+      const bed = SOUND_MIX.bed * (!this.playing ? 0 : this.paused ? .3 : .3 + this.activity * .3 + this.progress * .6);
       const key = `${master}:${crowd.toFixed(2)}:${bed.toFixed(2)}:${this.paused}:${this.playing}`;
       if (!force && key === this.lastMix) return;
       this.lastMix = key;
