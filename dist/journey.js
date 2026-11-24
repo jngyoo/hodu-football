@@ -223,7 +223,7 @@ function render(dt){
    c.arms.forEach(arm=>{arm.rotation.x=-1;arm.userData.elbow.rotation.x=-.2;});
   }
   if(['snap','handoff'].includes(p))c.football.visible=false;
-  position(tags.get(a.id),a.x,2.8,a.z,!story&&!modal&&['formation','live','snap','handoff'].includes(p));}
+  position(tags.get(a.id),a.x+(m.firstPlay?.stage==='snap_ready'&&a.id==='qb'?1.1:0),2.8,a.z,!story&&!modal&&['formation','live','snap','handoff'].includes(p));}
  centerLine.position.z=m.rules.playStartZ;targetLine.position.z=m.rules.targetZ;centerLine.visible=targetLine.visible=!story&&!modal&&p!=='change';
  readyRing.visible=p==='formation'&&!m.selected;const rz=off?m.ready.z:m.rules.playStartZ+m.rules.direction*4;readyRing.position.set(m.ready.x,.14,rz);readyRing.scale.setScalar(1+.08*Math.sin(absolute*3));
  position($('#ready-tag'),m.ready.x,.7,rz,readyRing.visible);position($('#target-tag'),4.8,.4,m.rules.targetZ,!story&&!modal);
@@ -237,7 +237,8 @@ function render(dt){
  attackArrow.visible=off&&['formation','live'].includes(p)&&!m.selected&&!m.roleIntro;
  attackArrow.position.set(r.x+1.5,.2,r.z-.5);
  const guide=m.firstPlay, laneVisible=!!guide&&['run_ready','run','success'].includes(guide.stage);
- for(const {id,mesh} of guideRings){const a=getActor(m,id);mesh.visible=!!guide&&!laneVisible;mesh.position.set(a.x,.17,a.z);}
+ const highlighted=['snap_ready','snap'].includes(guide?.stage)?['block','qb']:['qb','hodu'];
+ for(const [index,{mesh}] of guideRings.entries()){const a=getActor(m,highlighted[index]);mesh.visible=!!guide&&!laneVisible;mesh.position.set(a.x,.17,a.z);}
  lanePatch.visible=laneFinish.visible=laneVisible;
  if(laneVisible){lanePatch.position.set(guide.lane.x,.16,guide.lane.z+2.25);laneFinish.position.set(guide.lane.x,.18,guide.lane.z);position($('#lane-tag'),guide.lane.x,.4,guide.lane.z,true);}else show('#lane-tag',false);
  const trail=m.baseline?.trace;ghost.root.visible=m.trial&&p==='live'&&trail?.length>0;
