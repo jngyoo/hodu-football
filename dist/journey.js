@@ -175,12 +175,13 @@ function ui(){
  if(p==='change')$('#down-distance').textContent=m.mode==='practice'?'상대 공으로 시작 · 우리는 수비':'50야드에서 새 공격권 · 시도 4번';
  if(p==='result'&&m.rules.outcome==='first_down')$('#down-distance').textContent='노란 선 통과 · 기회 다시 4번';
  if(p==='result'&&m.rules.outcome==='turnover')$('#down-distance').textContent='네 번의 기회를 모두 썼어';
+ if(p==='result'&&['touchdown','safety'].includes(m.rules.outcome))$('#down-distance').textContent='득점으로 이번 공격권 끝'; // [U9]
  if(m.trial&&!m.receiving)$('#down-distance').textContent='첫 공격과 같은 배치 · 성장 확인';
  // [U8-U9] Chips reflect the actual series; reaching the target refills them.
  show('#team-chances',playing&&m.mode==='practice'&&!m.receiving&&!m.trial);
  const used=p==='result'&&['touchdown','safety'].includes(m.rules.outcome)?situation.attempt:4-m.rules.chances;
  $('#team-chances').innerHTML=[1,2,3,4].map(n=>`<i class="${n<=used?'used':''}">${n}</i>`).join('');
- $('#team-chances').setAttribute('aria-label',`남은 기회 ${4-used}번`);
+ $('#team-chances').setAttribute('aria-label',p==='result'&&['touchdown','turnover','safety'].includes(m.rules.outcome)?'이번 공격권 끝':`남은 기회 ${4-used}번`);
  const control=['formation','live'].includes(p)&&!m.selected&&!m.roleIntro;show('#movement',control);show('#live-cue',control);
  const cue=p==='formation'?(off?'선수를 눌러 역할 확인 · 호두를 노란 원으로 옮겨봐':'공수 교대 연습 · 호두를 노란 원으로 옮겨 수비 준비'):off?(m.trial?(m.training==='speed'?'빨라진 호두로 빈 공간을 찾아봐!':'수비가 다가오면 좌우로 꺾어봐!'):m.blockEngaged?'몬드가 왼쪽을 막았어 · 그 옆 밝은 길로 꺾어봐!':'정면 수비를 봐 · 몬드가 여는 길을 찾아봐!'):'54번(공 든 상대)의 앞길을 막아봐!';
  $('#live-cue').textContent=m.prepared>0&&p==='formation'?`준비 중… 스냅까지 ${Math.max(.1,.65-m.prepared).toFixed(1)}초`:cue;

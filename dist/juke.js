@@ -64,6 +64,7 @@ addEventListener('keydown',e=>{const editing=/INPUT|SELECT|TEXTAREA/.test(e.targ
 // [D4] Zero evasions invites another try; passing a defender keeps the existing next step.
 function retryFirst(){return connected&&m.jukes+m.safe===0&&m.outcome!=='finish';}
 function updateUI(){renderExperience(document,evasionExperience(m,paused));
+ $('#app').classList.toggle('between-defenders',connected&&m.phase==='running'&&m.active>0&&m.defenders[m.active]?.phase==='waiting'); // [U4]
  $('#app').classList.toggle('encounter',m.phase==='running'&&(['windup','lunge','recover'].includes(m.defenders[m.active]?.phase)||connected&&m.active>0)); // [A4]
  const running=m.phase==='running',result=m.phase==='result',active=running&&!paused&&!tuning;
  $('#welcome-kicker').textContent=connected?'보리가 준비한 피하기 연습':"HODU'S JUKE LAB";$('#welcome-lead').innerHTML=connected?'먼저 피하고,<br>그다음 함께 뛰자.':'세 번의 태클.<br>네가 고르는 한순간.';$('#welcome-scope').textContent=connected?'보리: “한 번 부딪혀봐. 끝나면 우리 팀을 소개해줄게.”':'다운·성장 없이, 피하는 순간만 시험하는 짧은 연습.';show('#welcome',m.phase==='ready'&&!tuning);show('#hud',running&&!tuning);show('#controls',active);show('#pause',active);show('#paused',paused&&!tuning);show('#result',result&&canRestart(m)&&!tuning);show('#footer',!result&&!tuning);
@@ -94,7 +95,7 @@ function render(dt){
  const h=m.hero,d=m.defenders[m.active],mobile=innerWidth<650;
  // [U4] Look toward the next waiting defender while the runner crosses the gap.
  const nextDefender=connected&&m.phase==='running'&&m.active>0&&d?.phase==='waiting';
- const target=new THREE.Vector3(h.x*.65,0,m.phase==='result'?h.z+3.5:nextDefender?(h.z+d.z)/2:h.z-3.3);look.lerp(target,reduced?1:1-Math.exp(-dt*7));
+ const target=new THREE.Vector3(h.x*.65,0,m.phase==='result'?h.z+3.5:nextDefender?(h.z+d.z)/2-2.5:h.z-3.3);look.lerp(target,reduced?1:1-Math.exp(-dt*7));
  const size=nextDefender?32:mobile?20:17,aspect=innerWidth/innerHeight;camera.left=-size*aspect/2;camera.right=size*aspect/2;camera.top=size/2;camera.bottom=-size/2;camera.updateProjectionMatrix();
  const jitter=reduced?0:shake*Math.sin(absolute*115);camera.position.copy(look).add(new THREE.Vector3(jitter+(connected?4.6:0),connected?20:18,15));camera.lookAt(look.x,look.y+jitter*.3,look.z);camera.updateMatrixWorld();
  const simDt=paused||tuning||m.phase==='result'?0:dt*(m.slow>0?m.config.slowScale:1);poseCharacter(hero,h,simDt,true);m.defenders.forEach((a,i)=>poseCharacter(defenders[i],a,simDt));
