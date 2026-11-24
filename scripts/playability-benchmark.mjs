@@ -17,7 +17,7 @@ function solo(route){const o=O.createOnboarding({connected:true});o.phase='memor
  for(let i=0;i<1200&&o.phase==='drive';i++)O.stepOnboarding(o,route==='straight'?{x:0,z:-1}:o.hero.x<4?{x:1,z:0}:{x:0,z:-1},1/60);
  return {gain:round(o.gain),outcome:o.rules.outcome,seconds:round(o.practice?.seconds??o.practiceLog.at(-1)?.seconds??0)};}
 function ready(m){while(m.roleIntro)P.advancePositionIntro(m);const h=T.getActor(m,'hodu');h.x=m.ready.x;h.z=m.rules.direction<0?m.ready.z:m.rules.playStartZ+4;for(let i=0;i<500&&m.phase!=='live';i++)T.stepTeamMatch(m,idle,1/60);T.stepTeamMatch(m,idle,1/60);}
-function run(route,training){const m=T.createTeamMatch();for(let i=0;i<3;i++)T.continueTeamMatch(m);if(training)m.stats={...m.stats,...(training==='speed'?{speed:4.32}:{turn:18})};ready(m);
+function run(route,training){const m=T.createTeamMatch();for(let i=0;i<3;i++)T.continueTeamMatch(m);if(training)m.stats={...m.stats,...(training==='speed'?{speed:4.32}:{turn:T.TRAINING.turn.value})};ready(m);
  for(let i=0;i<1800&&m.phase==='live';i++){const h=T.getActor(m,'hodu');const input=route==='straight'?{x:0,z:-1}:toward(h,h.z>-.4?{x:-1.8,z:-.5}:h.z>-4?{x:-1.8,z:-5}:{x:-4,z:h.z-6});T.stepTeamMatch(m,input,1/60);}
  return {gain:round(m.rules.gain),seconds:round(m.playTime),outcome:m.rules.outcome};}
 function defense(route){const m=T.createTeamMatch();m.drive=1;m.newDrive=true;T.formation(m);ready(m);

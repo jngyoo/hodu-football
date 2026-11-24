@@ -18,7 +18,7 @@ function harness(width=1360,height=900,hash=''){
  class Renderer{constructor(){this.shadowMap={};this.domElement=node();}setPixelRatio(){}setSize(){}render(){}setViewport(){}setScissor(){}setScissorTest(){}clearDepth(){}}
  const sandbox={...T,...P,...S,passBallPosition,YARD,THREE:{...Three,WebGLRenderer:Renderer},document:{hidden:false,body:node(),querySelector:el,querySelectorAll:()=>[],createElement:node,addEventListener(){}},HTMLButtonElement:class{},matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:width,innerHeight:height,performance:{now:()=>now},requestAnimationFrame:fn=>callback=fn,addEventListener(){},sessionStorage:{getItem:()=>null,setItem(){}},location:{search:'',hash},URLSearchParams,console};
  vm.createContext(sandbox);
- for(const file of ['characters.mjs','position-demo.mjs','journey.js']){const source=readFileSync(new URL('../dist/'+file,import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');vm.runInContext(source,sandbox,{filename:file});}
+ for(const file of ['characters.mjs','grounded-poses.mjs','position-demo.mjs','journey.js']){const source=readFileSync(new URL('../dist/'+file,import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');vm.runInContext(source,sandbox,{filename:file});}
  return {read:s=>vm.runInContext(s,sandbox),run:s=>vm.runInContext(s,sandbox),elements,click:s=>el(s).onclick(),frame(){now+=1000/60;callback(now);},hidden:s=>el(s).classList.contains('hidden')};
 }
 for(const [width,height] of [[1360,900],[390,844]])test(`team renderer connects practice, growth comparison and pass at ${width}px`,()=>{
@@ -39,5 +39,32 @@ test('failed pass draws its recorded path and coverage snapshot, then reveals re
 });
 test('team arrival acknowledges real evasion results and retains only experienced rule lessons',()=>{
  const data={version:18,stage:'team',learning:{seen:{stopped_play:true,first_down:false}},introSeconds:20,juke:{outcome:'finish',jukes:2,bestCombo:2,attempts:2,seconds:11}};
- const url=S.handoffURL(data),g=harness(1360,900,url.slice(url.indexOf('#')));g.frame();assert.match(g.elements.get('#story-copy').textContent,/2번/);assert.match(g.elements.get('#story-copy').textContent,/72번/);assert.equal(g.read('m.learning.seen.stopped_play'),true);assert.equal(g.read('m.learning.seen.first_down'),undefined);assert.equal(g.read('m.stats.speed'),T.BASE.speed);
+ const url=S.handoffURL(data),g=harness(1360,900,url.slice(url.indexOf('#')));g.frame();assert.match(g.elements.get('#story-copy').textContent,/2번/);assert.match(g.elements.get('#story-copy').textContent,/7번/);assert.doesNotMatch(g.elements.get('#story-copy').textContent,/72번/);assert.equal(g.read('m.learning.seen.stopped_play'),true);assert.equal(g.read('m.learning.seen.first_down'),undefined);assert.equal(g.read('m.stats.speed'),T.BASE.speed);
+});
+
+test('each teammate is introduced by role before jersey number and shown alone',()=>{
+ const g=harness();g.frame();
+ assert.match(g.elements.get('#story-copy').textContent,/쿼터백.*\n.*7번/);
+ assert.doesNotMatch(g.elements.get('#story-copy').textContent,/72번/);
+ assert.equal(g.read("Object.entries(models).filter(([,c])=>c.root.visible).map(([id])=>id).join(',')"),'qb');
+ g.click('#story-next');g.frame();assert.match(g.elements.get('#story-copy').textContent,/센터.*\n.*72번/);
+ assert.equal(g.read("Object.entries(models).filter(([,c])=>c.root.visible).map(([id])=>id).join(',')"),'block');
+ g.click('#story-next');g.frame();assert.match(g.elements.get('#story-copy').textContent,/54번/);
+ assert.equal(g.read("Object.entries(models).filter(([,c])=>c.root.visible).map(([id])=>id).join(',')"),'rival');
+});
+test('defense shows an interception target ahead of the visible ball carrier',()=>{
+ const g=harness();g.run("m.drive=1;m.newDrive=true;formation(m);m.roleIntro=null;m.phase='live';m.needsRelease=false");g.frame();
+ assert.equal(g.read('interceptRing.visible'),true);
+ assert.ok(g.read('interceptRing.position.z>runner(m).z'));
+ assert.match(g.elements.get('#live-cue').textContent,/푸른 원/);
+ g.run("m.phase='result'");g.frame();assert.equal(g.read('interceptRing.visible'),false);
+});
+for(const width of [390,1360])test(`introduced player is framed above the dialogue at ${width}px`,()=>{
+ const g=harness(width,844);g.frame();
+ for(let i=0;i<3;i++){
+  g.run("camera.updateMatrixWorld();models[stories[m.story].focus].root.updateMatrixWorld(true)");
+  const points=g.read("(()=>{const b=new THREE.Box3().setFromObject(models[stories[m.story].focus].body);return [b.min.y,b.max.y].map(y=>{const a=getActor(m,stories[m.story].focus),p=new THREE.Vector3(a.x,y,a.z).project(camera);return {x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2};})})()");
+  for(const point of points){assert.ok(point.y>70&&point.y<450);assert.ok(point.x>20&&point.x<width-20);}
+  if(i<2){g.click('#story-next');g.frame();}
+ }
 });

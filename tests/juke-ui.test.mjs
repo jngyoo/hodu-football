@@ -19,7 +19,7 @@ function harness({width=1360,height=900,reduced=false,blockedStorage=false,searc
  let enabled=true;const audio={unlock(){},play:(...args)=>sounds.push(args),setEnabled:v=>enabled=v,isEnabled:()=>enabled};
  const navigation=[];
  const sandbox={...J,...S,THREE:{...Three,WebGLRenderer:Renderer},createJukeAudio:()=>audio,document,matchMedia:()=>({matches:reduced}),devicePixelRatio:1,innerWidth:width,innerHeight:height,performance:{now:()=>now},requestAnimationFrame:fn=>nextFrame=fn,addEventListener:(name,fn)=>listeners.set(name,fn),localStorage:{getItem:k=>{if(blockedStorage)throw Error('blocked');return storage.get(k)??null;},setItem:(k,v)=>{if(blockedStorage)throw Error('blocked');storage.set(k,v);}},sessionStorage:{getItem:key=>{if(blockedStorage)throw Error('blocked');return storage.get(key)??null;},setItem(key,value){if(blockedStorage)throw Error('blocked');storage.set(key,value);}},location:{search,hash,assign:url=>navigation.push(url)},URLSearchParams,URL,Blob,setTimeout:()=>{},console};
- vm.createContext(sandbox);for(const file of ['characters.mjs','juke.js'])vm.runInContext(readFileSync(new URL('../dist/'+file,import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,''),sandbox,{filename:file});
+ vm.createContext(sandbox);for(const file of ['characters.mjs','grounded-poses.mjs','juke.js'])vm.runInContext(readFileSync(new URL('../dist/'+file,import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,''),sandbox,{filename:file});
  const g={read:s=>vm.runInContext(s,sandbox),run:s=>vm.runInContext(s,sandbox),elements,directions,listeners,sounds,storage,navigation,click:id=>elements.get(id).onclick(),frame(seconds=1/60){for(let i=0;i<Math.ceil(seconds*60);i++){now+=1000/60;nextFrame(now);}},key(code,type='keydown',repeat=false){listeners.get(type)({code,repeat,target:{tagName:'BODY'},preventDefault(){}});}};g.frame();return g;
 }
 for(const width of [1360,390])test(`experiment starts, moves, tackles and restarts at ${width}px`,()=>{
@@ -30,9 +30,9 @@ for(const width of [1360,390])test(`experiment starts, moves, tackles and restar
  assert.equal(g.read('defenders.length'),3);assert.ok(Math.abs(g.read('hero.body.rotation.x'))<.1);assert.ok(Math.abs(g.read('defenders[0].body.rotation.x'))<.1);
 });
 test('windup, committed plant and missed tackle use distinct actual model poses',()=>{
- const g=harness();g.click('#start');g.run("while(m.defenders[0].phase!=='windup')stepJuke(m,{z:-1},1/120)");g.frame();assert.ok(g.read('defenders[0].body.position.y')<-.4);assert.equal(g.read('warningRings[0].visible'),true);
+ const g=harness();g.click('#start');g.run("while(m.defenders[0].phase!=='windup')stepJuke(m,{z:-1},1/120)");g.frame();assert.ok(g.read('defenders[0].body.rotation.x')>.3);assert.equal(g.read('warningRings[0].visible'),true);
  g.run("while(m.defenders[0].phase!=='lunge')stepJuke(m,{z:-1},1/120)");g.frame();assert.equal(g.read('marks[0].visible'),true);assert.equal(g.read('warningRings[0].visible'),false);assert.ok(g.read('defenders[0].body.rotation.x')>1);
- g.run("m.defenders[0].phase='recover';m.defenders[0].clock=.8");g.frame();assert.ok(g.read('defenders[0].body.rotation.x')>1.4);assert.ok(g.read('defenders[0].body.position.y')<-.9);
+ g.run("m.defenders[0].phase='recover';m.defenders[0].clock=.8");g.frame();assert.ok(g.read('defenders[0].body.rotation.x')>1);assert.ok(g.read('new THREE.Box3().setFromObject(defenders[0].body).min.y')>=.139);
 });
 test('JUKE triggers one sound/flash event, slow motion and combo without duplicate character',()=>{
  const g=harness();g.click('#start');g.run("while(!m.jukes&&m.phase==='running'){const d=m.defenders[m.active];stepJuke(m,{z:-1,x:d?.encounter?.commit&&m.time-d.encounter.commit.sim>=.27?1:0},1/120)}");g.frame();assert.equal(g.read('m.jukes'),1);assert.equal(g.elements.get('#burst').textContent,'JUKE!');assert.equal(g.elements.get('#combo').textContent,'1 COMBO');assert.equal(g.sounds.filter(s=>s[0]==='juke').length,1);
@@ -69,4 +69,17 @@ for(const blockedStorage of [false,true])test(`tackled player can continue into 
 test('successful evasion offers team progression; lab variant preserves isolated replay',()=>{
  const g=harness();g.click('#start');g.run("while(m.phase==='running'){const d=m.defenders[m.active],c=d?.encounter?.commit;const x=c&&m.time-c.sim>=.15?(m.active%2===0?1:-1):!d?.encounter&&Math.abs(m.hero.x)>.15?-Math.sign(m.hero.x):0;stepJuke(m,{x,z:-1},1/60);}");g.frame(.6);assert.equal(g.read('m.outcome'),'finish');g.click('#continue-story');assert.equal(g.navigation.length,1);
  const lab=harness({search:'?lab=1'});lab.click('#start');lab.key('ArrowUp');lab.frame(2);assert.equal(lab.elements.get('#continue-story').hidden,true);lab.click('#continue-story');assert.equal(lab.navigation.length,0);lab.key('Enter');assert.equal(lab.read('m.phase'),'running');
+});
+
+test('missed defender stays above grass, gets up and remains present after recovery',()=>{
+ const g=harness();g.click('#start');
+ for(const remaining of [.85,.7,.5,.25,.01]){
+  g.run(`m.defenders[0].phase='recover';m.defenders[0].clock=${remaining};poseCharacter(defenders[0],m.defenders[0],0)`);
+  assert.ok(g.read('new THREE.Box3().setFromObject(defenders[0].body).min.y')>=.139);
+  assert.equal(g.read('defenders[0].root.visible'),true);
+ }
+ assert.ok(g.read('defenders[0].body.rotation.x')<.05);
+ g.run("m.defenders[0].phase='done';poseCharacter(defenders[0],m.defenders[0],0)");
+ assert.equal(g.read('defenders[0].root.visible'),true);assert.equal(g.read('defenders[0].body.rotation.x'),0);
+ assert.ok(g.read('new THREE.Box3().setFromObject(defenders[0].body).max.y')>3);
 });

@@ -4,8 +4,8 @@ import {createPossession,resolvePlay,resumePossession,YARD} from './rules.mjs';
 import {createLearning} from './learning.mjs';
 import {sweepHit} from './physics.mjs';
 export const FIELD={width:160/3*YARD,goal:20,end:24};
-export const BASE={speed:3.6,turn:9};
-export const TRAINING={speed:{name:'빈 공간 질주',key:'speed',value:4.32},turn:{name:'한 번 더 꺾기',key:'turn',value:18}};
+export const BASE={speed:3.6,turn:18};
+export const TRAINING={speed:{name:'빈 공간 질주',key:'speed',value:4.32},turn:{name:'한 번 더 꺾기',key:'turn',value:36}};
 export const CAST=[
  {id:'hodu',name:'호두',number:'13',role:'RB · 러닝백',team:'home',copy:'공을 받아 달리는 우리 팀 신인. 블로커가 연 공간을 찾아봐.',core:'주력 · 방향 전환'},
  {id:'qb',name:'우리 쿼터백',number:'07',role:'QB · 쿼터백',team:'home',copy:'스냅으로 공을 받아 호두에게 건네줘. 오늘은 러닝 작전으로 함께 뛰어.',core:'공 전달 · 판단'},
@@ -69,11 +69,12 @@ export function formation(m){
  m.actors=off?[actor('hodu',2.6,z-d*3.2),actor('qb',0,z-d*1.8),actor('block',0,z),actor('rival',1,z+d*4),actor('edge',-3,z+d*2),actor('safety',4,z+d*9)]
  :[actor('hodu',1,z+d*4),actor('qb',4,z+d*9),actor('block',-3,z+d*2),actor('rival',2.6,z-d*3.2),actor('edge',0,z-d*1.8),actor('safety',0,z)];
  for(const a of m.actors){a.z=clamp(a.z,-22.8,22.8);a.facing=(off===(CAST.find(c=>c.id===a.id).team==='home'))?Math.PI:0;}
- if(m.mode==='practice'&&off){getActor(m,'rival').z=z-1;getActor(m,'safety').x=2.8;getActor(m,'safety').z=z-7;}
+ if(m.mode==='practice'&&off){getActor(m,'rival').z=z-4;getActor(m,'safety').x=2.8;getActor(m,'safety').z=z-10;}
  m.ready={x:off?1.4:2.6,z:z-d*2.7};m.phase='formation';m.clock=0;m.prepared=0;m.needsRelease=true;m.selected=null;m.roleIntro=null;m.ballOwner=null;m.playTime=0;m.defenseCut=null;m.blocked=false;m.blockEngaged=false;m.trace=[];m.snapshot=m.actors.map(a=>({...a}));
 }
 export const getActor=(m,id)=>m.actors.find(a=>a.id===id);
 export const runner=(m)=>getActor(m,m.rules.direction<0?'hodu':'rival');
+export function defenseHintTarget(m){const r=runner(m);return {x:clamp(r.x+r.vx*.25,-9,9),z:Math.min(19,r.z+1.2)};}
 export function choosePlayer(m,id){if(m.phase!=='formation'||m.roleIntro||!CAST.some(c=>c.id===id))return false;m.selected=id;m.prepared=0;m.needsRelease=true;return true;}
 export function closeCard(m){m.selected=null;m.needsRelease=true;}
 export function continueTeamMatch(m){
@@ -178,12 +179,28 @@ function updateDefensiveRunner(m,h,r,dt){
  // Read the controlled defender before committing to a cut. No random lane.
  const threat=h.z>r.z-.5&&h.z-r.z<7;
  if(threat&&(!m.defenseCut||m.defenseCut.until<m.playTime)){
-  m.defenseCut={x:h.x>=r.x?-3.6:3.6,until:m.playTime+1.2,starts:m.playTime+.35};
+  m.defenseCut={x:h.x>=r.x?-3.6:3.6,until:m.playTime+1.8,starts:m.playTime+.35};
  }
  const lane=m.defenseCut?.x??r.x;
  const x=m.defenseCut&&m.playTime<m.defenseCut.starts?0:clamp((lane-r.x)*.7,-1,1);
- move(r,x,1,3.85,6,dt);
+ const cutting=m.defenseCut&&m.playTime>=m.defenseCut.starts&&m.playTime<m.defenseCut.starts+.5;
+ move(r,x,1,cutting?2.7:3.35,6,dt);
 }
+
+export const PRACTICE_DEFENSE={rival:3.65,edge:3.35,safety:3.95,trigger:6,windup:.3,charge:5.2,recovery:.65};
+function practiceDefender(m,a,r,dt){
+ const tune=PRACTICE_DEFENSE;
+ const aim=()=>{const dx=r.x-a.x,dz=r.z-a.z,n=Math.hypot(dx,dz)||1;a.aimX=dx/n;a.aimZ=dz/n;};
+ if(a.mode==='recover'){a.vx=a.vz=0;a.clock-=dt;if(a.clock<=0)a.mode='track';return;}
+ if(a.mode==='windup'){aim();a.vx=a.vz=0;a.clock-=dt;if(a.clock<=0){a.mode='lunge';a.clock=.55;}return;}
+ if(a.mode==='lunge'){move(a,a.aimX,a.aimZ,tune.charge,60,dt);a.clock-=dt;if(a.clock<=0){a.mode='recover';a.clock=tune.recovery;}return;}
+ // The deep defender cuts off the projected route instead of chasing a
+ // permanently faster runner from behind. Numbers do not scale with training.
+ const target=a.id==='safety'?{x:clamp(r.x+r.vx*.65,-9,9),z:r.z-1.8}:r;
+ pursue(a,target,tune[a.id],dt);
+ if(a.z<r.z&&Math.hypot(a.x-r.x,a.z-r.z)<(a.id==='safety'?3.2:tune.trigger)){a.mode='windup';a.clock=a.id==='safety'?.26:tune.windup;aim();}
+}
+
 function updateQuarterback(m, dt) {
  const id = m.rules.direction < 0 ? 'qb' : 'edge';
  const q = getActor(m, id), start = m.snapshot.find(a => a.id === id);
@@ -254,7 +271,7 @@ function tick(m,input,dt){
  move(h,i.x,i.z,m.stats.speed,m.stats.turn,dt);
  updateQuarterback(m,dt);
  if(!off){
-  // The rival follows a reproducible left lane, so the same formation is learnable.
+  // The carrier reads the defender, but slows through a committed cut.
   updateDefensiveRunner(m,h,r,dt);
  }
  const edge=getActor(m,off?'edge':'block');
@@ -262,6 +279,7 @@ function tick(m,input,dt){
  const defenders=off?['rival','edge','safety']:['hodu','block','qb'];
  for(const id of defenders){
   const a=getActor(m,id);if(id==='hodu'||(a===edge&&engaged))continue;
+  if(m.mode==='practice'&&off){practiceDefender(m,a,r,dt);continue;}
   if(a.mode==='recover'){a.vx=a.vz=0;a.clock-=dt;if(a.clock<=0)a.mode='track';continue;}
   const dist=Math.hypot(a.x-r.x,a.z-r.z);
   if(a.mode==='windup'){

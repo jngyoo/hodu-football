@@ -44,7 +44,7 @@ for(const fps of [15,60])for(const choice of ['speed','turn'])test(`actual movem
   stepTeamMatch(m,input,1/fps);released=true;
  }
  assert.equal(m.phase,'receiving_done');assert.equal(m.history.length,2);assert.ok(m.baseline.trace.length>0);
- assert.equal(m.stats.speed,choice==='speed'?4.32:BASE.speed);assert.equal(m.stats.turn,choice==='turn'?18:BASE.turn);
+ assert.equal(m.stats.speed,choice==='speed'?4.32:BASE.speed);assert.equal(m.stats.turn,choice==='turn'?36:BASE.turn);
  assert.equal(m.receiving.caught,true);assert.equal(m.learning.seen.first_reception,true);assert.ok(Number.isFinite(m.rules.gain));
  const stats={...m.stats};assert.equal(replayMatch(m),true);assert.deepEqual(m.stats,stats);assert.equal(m.receiving,null);
 });

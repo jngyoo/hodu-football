@@ -475,7 +475,7 @@ function updateLessonUI(o,v){
   const mapping=phase==='measure'||phase==='defense_new_goal'||phase==='regroup'&&o.afterRegroup==='defense_new_goal';
   yardMarks.visible=false;
   $('#chapter-label span').textContent=defense?'03 / DEFEND YOUR END ZONE':o.round===2?'02 / FOUR ATTEMPTS':o.round===1?'02 / KEEP YOUR GROUND':'01 / FIRST DAY';
-  $('#chapter-label strong').textContent=phase==='team_join'?'07이 건넨 첫 연습':phase==='opponent_arrival'||phase==='lineup'?'몸풀기 끝 · 상대와 연습':phase==='practice_done'?'공격·수비 연습 완료':defense?'수비 연습':o.round===2?'상대와 공격 연습':o.round===1?'잡혀도, 여기서 다시':'경기 전, 몸풀기';
+  $('#chapter-label strong').textContent=phase==='team_join'?'동료가 건넨 첫 연습':phase==='opponent_arrival'||phase==='lineup'?'몸풀기 끝 · 상대와 연습':phase==='practice_done'?'공격·수비 연습 완료':defense?'수비 연습':o.round===2?'상대와 공격 연습':o.round===1?'잡혀도, 여기서 다시':'경기 전, 몸풀기';
   const orient=['enter','move','pickup','reveal','ready','lineup','rules_intro','drive','drive_caught','earned','measure','regroup','defense_pan','defense_intro','defend','defense_caught','defense_earned','defense_new_goal'].includes(phase);
   show('#field-orientation',orient&&!v.contactFocus&&!v.showChances);
   $('#field-orientation').textContent=defense?'↓ 상대 공격 · 우리 끝 구역을 지켜요':o.round>=2?'↑ 우리 공격 · 상대 끝 구역으로':'↑ 몸풀기 · 공을 들고 상대 끝 구역으로';

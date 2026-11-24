@@ -261,7 +261,7 @@ export function onboardingView(o){
   const stopped=['drive_caught','earned','exhausted','safety'].includes(o.phase);
   const defenseStopped=['defense_caught','defense_earned','defense_exhausted'].includes(o.phase);
   const contactFocus=(stopped||defenseStopped)&&o.time<.5;
-  return {feedback,line:contactFocus?'':line,controllable,button:contactFocus?false:button,buttonLabel,stopped,defenseStopped,contactFocus,speaker:o.phase==='team_join'?'QB 07 · 우리 쿼터백':'HODU 13',
+  return {feedback,line:contactFocus?'':line,controllable,button:contactFocus?false:button,buttonLabel,stopped,defenseStopped,contactFocus,speaker:o.phase==='team_join'?'공을 건네줄 동료 · 등번호 7':'HODU 13',
     canAdvance:['reveal','memory','defense_intro','defense_new_goal'].includes(o.phase)||(o.phase==='pickup'&&o.hasBall),
     celebrating:['touchdown','memory','complete'].includes(o.phase),
     showChances:!contactFocus&&o.round>=2&&!['team_join','team_departure','touchdown','complete','lineup','reset','turnover','return_ball','role_switch','practice_restart','practice_done','defense_pan','defense_missed','safety'].includes(o.phase)&&!(o.phase==='regroup'&&o.afterRegroup==='rules_intro'),

@@ -19,14 +19,14 @@ test('two possessions per team end with score, draw/win information and training
 test('safety awards two points to the other team and ends that possession',()=>{const m=match();finish(m,20,'tackle');assert.equal(m.rules.outcome,'safety');assert.deepEqual(m.score,[0,2]);continueTeamMatch(m);assert.equal(m.drive,1);});
 test('training changes exactly one ability and cannot be stacked or selected prematurely',()=>{const m=match();assert.equal(train(m,'speed'),false);m.phase='training';assert.equal(train(m,'speed'),true);assert.equal(m.stats.speed,4.32);assert.equal(m.stats.turn,BASE.turn);assert.equal(train(m,'turn'),false);assert.equal(m.training,'speed');});
 test('speed and turn training have measurable movement effects',()=>{
- const base=match(),speed=match(),turn=match();speed.stats.speed=4.32;turn.stats.turn=18;
+ const base=match(),speed=match(),turn=match();speed.stats.speed=4.32;turn.stats.turn=36;
  for(const m of [base,speed,turn]){prepare(m);m.actors.filter(a=>['rival','edge','safety'].includes(a.id)).forEach(a=>{a.x=9;a.z=-18;});}
  const zs=[base,speed].map(m=>getActor(m,'hodu').z);step(base,.5,{x:0,z:-1});step(speed,.5,{x:0,z:-1});
  assert.ok((zs[1]-getActor(speed,'hodu').z)>(zs[0]-getActor(base,'hodu').z)*1.19);
  for(const m of [base,turn]){getActor(m,'hodu').vx=3.6;step(m,.2,{x:-1,z:0});}
  assert.ok(getActor(turn,'hodu').vx<getActor(base,'hodu').vx-1.7);
 });
-test('growth trial reuses opening formation, retains score and does not add a second reward',()=>{const m=match();finish(m,-2);const baseline=m.baseline;const score=[...m.score];m.phase='training';train(m,'turn');continueTeamMatch(m);assert.equal(m.trial,true);assert.equal(m.rules.playStartZ,0);assert.equal(m.baseline,baseline);finish(m,-5);continueTeamMatch(m);assert.equal(m.phase,'trial_done');assert.deepEqual(m.score,score);assert.equal(m.trialResult.gain,12.5);assert.equal(replayMatch(m),true);assert.equal(m.stats.turn,18);m.phase='summary';continueTeamMatch(m);assert.equal(m.phase,'trained');});
+test('growth trial reuses opening formation, retains score and does not add a second reward',()=>{const m=match();finish(m,-2);const baseline=m.baseline;const score=[...m.score];m.phase='training';train(m,'turn');continueTeamMatch(m);assert.equal(m.trial,true);assert.equal(m.rules.playStartZ,0);assert.equal(m.baseline,baseline);finish(m,-5);continueTeamMatch(m);assert.equal(m.phase,'trial_done');assert.deepEqual(m.score,score);assert.equal(m.trialResult.gain,12.5);assert.equal(replayMatch(m),true);assert.equal(m.stats.turn,36);m.phase='summary';continueTeamMatch(m);assert.equal(m.phase,'trained');});
 test('directional input is normalized and invalid frame durations do not corrupt state',()=>{const m=match();prepare(m);stepTeamMatch(m,{x:NaN,z:Infinity},NaN);assert.ok(Number.isFinite(runner(m).z));});
 for(const fps of [15,60])test(`actual movement and collisions complete the whole loop at ${fps} FPS`,()=>{
  const m=match();let frames=0,blocks=0;

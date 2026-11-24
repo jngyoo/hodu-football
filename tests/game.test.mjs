@@ -184,7 +184,7 @@ test('first contact gives both players half a second free of labels and result o
 });
 test('the invitation has QB 07 as the speaker and a visible waving teammate',()=>{
  const g=harness();g.run("onboarding.phase='team_join'");g.advance(.5);
- assert.match(g.elements.get('#onboard-dialogue .speaker').textContent,/QB 07/);assert.equal(g.read('teammate.root.visible'),true);
+ assert.match(g.elements.get('#onboard-dialogue .speaker').textContent,/공을 건네줄 동료/);assert.equal(g.read('teammate.root.visible'),true);
  assert.ok(g.read('teammate.arms[0].rotation.z')<-1.5);
 });
 test('the first short result explicitly defines one attempt',()=>{

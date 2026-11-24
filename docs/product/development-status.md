@@ -4,11 +4,13 @@ Updated: 2026-11-23 (America/Los_Angeles)
 
 For goals, story and learning gates, see the [Product roadmap](learning-plan.md).
 
-## v24 connected candidate
+## v25 connected candidate
 
 [PR #9](https://github.com/jngyoo/hodu-football/pull/9) now combines the v23 feedback fixes with Juke Lab in a continuous journey: **opening → 1:1 → evasion → role introductions → one team attack and defense → growth retry → first receiving**. Use the preview root `/`; `/juke.html` also offers onward progression after any completed attempt. `/juke.html?lab=1` preserves isolated testing.
 
-206 automated tests pass, including movement-driven full journeys at 15/60 FPS for both evasion success and failure, and page-controller navigation/progress checks with storage blocked. These do not replace rendered browser QA or human playtesting. Production remains v22. See [connected progression](connected-journey.md).
+215 automated tests pass, including movement-driven full journeys at 15/60 FPS for both evasion success and failure, and page-controller navigation/progress checks with storage blocked. These do not replace rendered browser QA or human playtesting. Production remains v22. See [connected progression](connected-journey.md).
+
+v25 adds grounded fall/get-up poses, role-first single-player introductions, responsive lateral movement, committed defensive lunges and recoverable defensive pursuit. Scripted lane running now earns 10.28 yards instead of an automatic touchdown; a second dodge can score. See [v25 findings and before/after measurements](v25-playability.md).
 
 ## Current build
 

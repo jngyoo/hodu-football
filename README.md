@@ -4,16 +4,16 @@ A football game for beginners, combining a first team story, playable mini match
 
 [Play](https://project-w6d1t.vercel.app/) · Vercel Authentication required. Development workflow: [AGENTS.md](AGENTS.md).
 
-## v24 connected review candidate
+## v25 connected review candidate
 
-Production remains v22. The connected candidate combines the v23 feedback fixes with the evasion chapter. Start at `/` for the complete game; see [connected progression](docs/product/connected-journey.md) for handoffs and verification.
+Production remains v22. The connected candidate combines the feedback fixes with the evasion chapter. v25 fixes grounded recovery, introduces teammates by role before number, and makes team running routes and defensive reactions produce different outcomes. See [v25 validation](docs/product/v25-playability.md). Start at `/` for the complete game; see [connected progression](docs/product/connected-journey.md) for handoffs and verification.
 
 The candidate opening allows movement during the greeting and automatic ball pickup. It leads from tying shoes and a solo first touchdown to a 1:1 possession, then #07 invites Hodu to a short evasion chapter before introducing the team. The team sequence is **solo opening → 1:1 possession → evasion → meet teammates → one offensive and one defensive 3:3 play → growth choice → same-formation retry and comparison → first automatic pass → reception and run → teammate feedback**.
 
 - The evasion chapter offers both “meet the team” and replay after a finish, tackle or timeout. Winning is not required to continue. Only experienced rule lessons and a small evasion recap transfer; no score or upgrade is invented. The old isolated experiment remains at `/juke.html?lab=1`.
 - Position demonstrations show center/OL → QB → Hodu/RB. Select players in formation to review their roles. The center snaps and blocks, the QB hands off and clears the runner's path, and defenders actively pursue.
 - Use arrows/WASD or the on-screen directional pad. The short team exercise rotates after one play per side, regardless of outcome. This practice convention is explained separately from real possession rules.
-- Choose speed (9 → 10.8 yards/second) or lateral response (about 0.8 → 0.4 seconds). Retry the actual first-snap setup once, compare gain and running time, then apply the upgrade in receiving. There is no ghost runner.
+- Choose speed (9 → 10.8 yards/second) or lateral response (about 0.4 → 0.2 seconds). Retry the actual first-snap setup once, compare gain and running time, then apply the upgrade in receiving. There is no ghost runner.
 - Following a brief teammate invitation, run without the ball into right-forward open space. #07 automatically throws when separation and the passing lane allow it. Follow the yellow landing marker for an assisted automatic catch, then run toward the end zone.
 - Incompletion, QB pressure and a covered route explain what happened, show the actual route, and allow retry after a one-second review. Later attempts add a faint open-space hint. Successful reception ends with teammate feedback and another receiving attempt. Growth and acknowledged lessons last within the page session; reload resets progress.
 

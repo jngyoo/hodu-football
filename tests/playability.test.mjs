@@ -14,7 +14,7 @@ function attack(route,removeBlocker=false){const m=T.createTeamMatch();T.formati
 test('choosing the actual block lane changes outcome; the same route needs the blocker',()=>{
  const straight=attack('straight'),lane=attack('lane'),unblocked=attack('lane',true);
  assert.equal(straight.endReason,'tackle');assert.ok(straight.rules.gain<3);
- assert.equal(lane.rules.outcome,'touchdown');assert.ok(lane.rules.gain-straight.rules.gain>10);
+ assert.equal(lane.rules.outcome,'first_down');assert.ok(lane.rules.gain-straight.rules.gain>7);
  assert.equal(unblocked.endReason,'tackle');assert.ok(unblocked.rules.gain<5);
 });
 test('live target distance stays measured from the line even with Hodu behind it',()=>{
@@ -34,8 +34,8 @@ test('growth retries the recorded snap setup and adds no extra match reward',()=
 function defense(offset){const m=T.createTeamMatch();m.drive=1;m.newDrive=true;T.formation(m);ready(m);const h=T.getActor(m,'hodu'),r=T.runner(m);
  Object.assign(h,{x:r.x,z:r.z+offset});T.getActor(m,'qb').x=10;T.getActor(m,'block').x=-10;
  for(let i=0;i<1200&&m.phase==='live';i++)T.stepTeamMatch(m,toward(h,r),1/60);return m;}
-test('a trailing defender cannot simply outrun the carrier; getting ahead permits a tackle',()=>{
- const behind=defense(-2),ahead=defense(4);assert.equal(behind.rules.outcome,'touchdown');assert.equal(ahead.history.at(-1).tackler,'hodu');assert.ok(ahead.rules.gain<5);
+test('trailing Hodu can recover, while getting ahead concedes fewer yards',()=>{
+ const behind=defense(-2),ahead=defense(4);assert.equal(behind.history.at(-1).tackler,'hodu');assert.ok(behind.rules.gain>ahead.rules.gain);assert.equal(ahead.history.at(-1).tackler,'hodu');assert.ok(ahead.rules.gain<5);
 });
 test('carrier reads Hodu and telegraphs opposite cuts instead of always running left',()=>{
  const lanes=[];for(const side of [-1,1]){const m=T.createTeamMatch();m.drive=1;m.newDrive=true;T.formation(m);ready(m);m.defenseCut=null;
