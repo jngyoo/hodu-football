@@ -237,7 +237,7 @@ function render(dt){
  if(p==='formation'&&!m.roleIntro){
   const points=m.actors.flatMap(a=>[0,3.5].map(y=>new THREE.Vector3(a.x,y,a.z).project(camera)));
   const minX=Math.min(...points.map(v=>v.x)),maxX=Math.max(...points.map(v=>v.x)),minY=Math.min(...points.map(v=>v.y)),maxY=Math.max(...points.map(v=>v.y));
-  const top=mobile?(m.receiving?305:245):220,bottom=innerHeight-145,left=55,right=innerWidth-(mobile?85:120);
+  const top=mobile?(m.receiving?305:260):220,bottom=innerHeight-145,left=55,right=innerWidth-(mobile?85:120); // [A5] Leave room for the full mobile tag above its anchor.
   const scale=Math.min(1,2*(right-left)/innerWidth/(maxX-minX),2*(bottom-top)/innerHeight/(maxY-minY));
   camera.projectionMatrix.elements[0]*=scale;camera.projectionMatrix.elements[5]*=scale;
   camera.projectionMatrix.elements[12]=(left+right)/innerWidth-1-(minX+maxX)*scale/2;

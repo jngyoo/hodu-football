@@ -80,7 +80,7 @@ for(const [width,height] of [[1280,800],[900,640],[390,844]])test(`[A5] complete
  const g=harness(width,height);g.run('while(m.roleIntro)advancePositionIntro(m);continueTeamMatch(m);');g.frame();
  for(const id of ['rival','edge','safety']){
   const p=g.read(`(()=>{const a=getActor(m,'${id}'),v=new THREE.Vector3(a.x,2.8,a.z).project(camera);return {x:(v.x+1)*innerWidth/2,y:(1-v.y)*innerHeight/2};})()`);
-  assert.ok(p.y>=210&&p.y<height-135,`${id}: ${JSON.stringify(p)}`);
+  assert.ok(p.y>=(width<600?261:210)&&p.y<height-135,`${id}: ${JSON.stringify(p)}`); // [A5] 24px mobile tag plus clearance below the 241px situation banner.
   assert.equal(g.read(`tags.get('${id}').classList.contains('hidden')`),false);
  }
 });
