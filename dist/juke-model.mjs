@@ -1,3 +1,4 @@
+import {sound} from './audio.mjs';
 import {sweptDistance} from './evasion.mjs';
 export {sweptDistance} from './evasion.mjs';
 import {EVASION} from './experience.mjs';
@@ -18,15 +19,16 @@ export function startJuke(m){if(m.phase!=='ready')return false;m.phase='running'
 function emit(m,type,extra={}){const e={id:++m.sequence,type,sim:m.time,wall:m.wall,...extra};m.events.push(e);return e;}
 function aim(d,h){const x=h.x-d.x,z=h.z-d.z,n=Math.hypot(x,z)||1;d.aimX=x/n;d.aimZ=z/n;}
 
-function encounter(m,d){d.encounter={defender:d.id,startSim:m.time,startWall:m.wall,commit:null,minDistance:null,result:null,inputs:m.lastX!==0&&m.inputs.length?[{...m.inputs.at(-1)}]:[],resolved:false};d.phase='windup';d.clock=(m.context==='story'&&d.id==='91'?.6:m.config.windup)+(d.id==='54'?m.config.rivalDelay:0);aim(d,m.hero);emit(m,'windup',{defender:d.id});}
+function encounter(m,d){d.encounter={defender:d.id,startSim:m.time,startWall:m.wall,commit:null,minDistance:null,result:null,inputs:m.lastX!==0&&m.inputs.length?[{...m.inputs.at(-1)}]:[],resolved:false};d.phase='windup';d.clock=(m.context==='story'&&d.id==='91'?.6:m.config.windup)+(d.id==='54'?m.config.rivalDelay:0);aim(d,m.hero);emit(m,'windup',{defender:d.id});sound.play('windup',{defender:d.id,point:d,sim:m.time,wall:m.wall,id:m.sequence});}
 function commit(m,d){if(m.context==='story'&&d.id==='91')m.slow=m.config.slowDuration; // [D2] First defender only.
- aim(d,m.hero);d.phase='lunge';d.clock=m.config.lungeDuration;d.encounter.commit={sim:m.time,wall:m.wall,hero:point(m.hero),defender:point(d),direction:{x:d.aimX,z:d.aimZ},heroVelocity:{x:m.hero.vx,z:m.hero.vz}};emit(m,'commit',{defender:d.id,point:point(d)});}
+ aim(d,m.hero);d.phase='lunge';d.clock=m.config.lungeDuration;d.encounter.commit={sim:m.time,wall:m.wall,hero:point(m.hero),defender:point(d),direction:{x:d.aimX,z:d.aimZ},heroVelocity:{x:m.hero.vx,z:m.hero.vz}};emit(m,'commit',{defender:d.id,point:point(d)});sound.play('commit',{defender:d.id,point:d,sim:m.time,wall:m.wall,id:m.sequence,eventAt:globalThis.performance?.now()});}
 function timing(e){if(!e?.commit)return null;const changes=e.inputs.filter(i=>i.x!==0),after=changes.find(i=>i.sim>=e.commit.sim),input=after??changes.at(-1);return input?{sim:input.sim-e.commit.sim,wall:input.wall-e.commit.wall,direction:input.x}:null;}
 function resolveMiss(m,d){const e=d.encounter;if(!e||e.resolved)return;
  e.resolved=true;e.timing=timing(e);e.result=e.minDistance!==null&&e.minDistance<=m.config.collisionRadius+m.config.nearMargin?'juke':'safe';e.endSim=m.time;e.endWall=m.wall;
  if(e.result==='juke'){m.jukes++;m.combo++;m.bestCombo=Math.max(m.bestCombo,m.combo);m.slow=m.config.slowDuration;emit(m,'juke',{defender:d.id,combo:m.combo,minDistance:e.minDistance});}
  else{m.safe++;m.combo=0;emit(m,'safe',{defender:d.id,minDistance:e.minDistance});}
  m.active++;d.phase='recover';d.clock=m.config.recovery;d.vx=d.vz=0;
+ sound.play('recover',{defender:d.id,point:d,sim:m.time,wall:m.wall});
 }
 function end(m,outcome,d=null){m.phase='result';m.outcome=outcome;m.resultAt=m.wall;m.slow=0;m.impact=outcome==='tackle'?.5:0;m.hero.vx=m.hero.vz=0;
  if(d){const e=d.encounter;if(e){e.resolved=true;e.result='tackle';e.timing=timing(e);e.endSim=m.time;e.endWall=m.wall;}m.review={defender:d.id,commit:e?.commit??null,timing:e?.timing??null,contact:{hero:point(m.hero),defender:point(d)},nearEdge:Math.abs(m.hero.x)>6.2};}

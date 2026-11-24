@@ -1,11 +1,18 @@
 import * as THREE from './vendor/three.module.js';
 import {animateCharacter} from './characters.mjs';
 import {currentPositionIntro} from './position-intro.mjs';
+import {sound} from './audio.mjs';
+
+let lastSoundDemo = null, lastSoundTime = 0;
 
 // Only rendered transforms change here. Formation, possession and stats stay frozen.
 export function renderPositionDemo({match, models, camera, renderer, scene, ring, ball, attackArrow, dt, reduced}) {
   const lesson = currentPositionIntro(match);
   const time = reduced ? 5 : match.roleIntro.elapsed;
+  if (lastSoundDemo !== match.roleIntro || time < lastSoundTime) {lastSoundDemo = match.roleIntro; lastSoundTime = 0;}
+  if (!reduced && lesson.demo === 'snap_block' && lastSoundTime < .3 && time >= .3) sound.play('snap', {point:models.block.root.position});
+  if (!reduced && ((lesson.demo === 'snap_block' && lastSoundTime < 1.6 && time >= 1.6) || (lesson.demo === 'handoff' && lastSoundTime < 2.4 && time >= 2.4))) sound.play('pass_catch', {point:models[lesson.demo === 'handoff' ? 'hodu' : 'qb'].root.position});
+  lastSoundTime = time;
   const progress = THREE.MathUtils.smoothstep(time, .45, 2.4);
   const poses = {};
   let ballPosition = null;

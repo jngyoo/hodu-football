@@ -1,3 +1,4 @@
+import {sound} from './audio.mjs';
 import {EVASION} from './experience.mjs';
 import {sweptDistance} from './evasion.mjs';
 import {PASS,createReceiving,isReceiverOpen,receiverRead,launchPass,advanceFlight} from './receiving.mjs';
@@ -115,6 +116,8 @@ export function startReceiving(m,attempt=1){
 }
 export function retryReceiving(m){if(m.phase!=='receiving_done')return false;startReceiving(m,m.receiving.attempt+1);return true;}
 function endReceiving(m,reason){
+ sound.play(reason==='incomplete'?'pass_drop':reason==='sack'?'tackle':'down_end',{point:getActor(m,'qb'),sim:m.playTime});
+ if(reason==='incomplete'||reason==='sack')sound.play('down_end',{point:getActor(m,'qb'),sim:m.playTime});
  const p=m.receiving;p.reason=reason;p.review={trace:p.trace.map(a=>({...a})),actors:m.actors.map(a=>({id:a.id,x:a.x,z:a.z})),blocked:['covered','route_out'].includes(reason)?p.lastBlocked:null};
  // An incomplete pass earns no yardage. Timeout/out-of-route are drill resets.
  resolvePlay(m.rules,reason==='sack'?getActor(m,'qb').z-.32:m.rules.playStartZ);m.phase='result';m.clock=0;m.needsRelease=true;m.lesson=null;
@@ -141,12 +144,12 @@ function tickReceiving(m,i,dt){
    const read=receiverRead(q,h,defenders,m.rules.playStartZ),open=read.open;
    if(read.defenderId){const a=defenders.find(a=>a.id===read.defenderId);p.lastBlocked={...read,point:{x:h.x,z:h.z},defender:{x:a.x,z:a.z},actors:m.actors.map(a=>({id:a.id,x:a.x,z:a.z}))};}
    p.openFor=open?p.openFor+dt:0;
-   if(p.openFor>=PASS.settle){launchPass(p,q,h,m.rules.goalZ);m.ballOwner=null;}
+   if(p.openFor>=PASS.settle){launchPass(p,q,h,m.rules.goalZ);m.ballOwner=null;sound.play('pass_throw',{point:q,sim:m.playTime});}
    else if(m.playTime>=PASS.readTime)endReceiving(m,'covered');
   }
  }else if(p.stage==='flight'){
   const result=advanceFlight(p,h,defenders,dt);
-  if(result==='caught'){m.ballOwner='hodu';m.learning.seen.pass_caught=true;}
+  if(result==='caught'){m.ballOwner='hodu';m.learning.seen.pass_caught=true;sound.play('pass_catch',{point:h,sim:m.playTime});}
   else if(result==='incomplete'){m.ballOwner=null;endReceiving(m,'incomplete');}
  }else if(p.stage==='caught'){
   p.catchTime+=dt;
@@ -195,13 +198,13 @@ function practiceDefender(m,a,r,dt){
  const tune=PRACTICE_DEFENSE;
  const aim=()=>{const dx=r.x-a.x,dz=r.z-a.z,n=Math.hypot(dx,dz)||1;a.aimX=dx/n;a.aimZ=dz/n;};
  if(a.mode==='recover'){a.vx=a.vz=0;a.clock-=dt;if(a.clock<=0)a.mode='track';return;}
- if(a.mode==='windup'){aim();a.vx=a.vz=0;a.clock-=dt;if(a.clock<=0){a.mode='lunge';a.clock=.55;a.evasion={minDistance:Infinity,resolved:false};}return;}
- if(a.mode==='lunge'){move(a,a.aimX,a.aimZ,tune.charge,60,dt);a.clock-=dt;if(a.clock<=0){a.mode='recover';a.clock=tune.recovery;}return;}
+ if(a.mode==='windup'){aim();a.vx=a.vz=0;a.clock-=dt;if(a.clock<=0){a.mode='lunge';a.clock=.55;a.evasion={minDistance:Infinity,resolved:false};sound.play('commit',{point:a,defender:CAST.find(c=>c.id===a.id)?.number,sim:m.playTime,eventAt:globalThis.performance?.now()});}return;}
+ if(a.mode==='lunge'){move(a,a.aimX,a.aimZ,tune.charge,60,dt);a.clock-=dt;if(a.clock<=0){a.mode='recover';a.clock=tune.recovery;sound.play('recover',{point:a,sim:m.playTime});}return;}
  // The deep defender cuts off the projected route instead of chasing a
  // permanently faster runner from behind. Numbers do not scale with training.
  const target=a.id==='safety'?{x:clamp(r.x+r.vx*.65,-9,9),z:r.z-1.8}:r;
  pursue(a,target,tune[a.id],dt);
- if(a.z<r.z&&Math.hypot(a.x-r.x,a.z-r.z)<(a.id==='safety'?4.3:tune.trigger)){a.mode='windup';a.clock=tune.windup;aim();}
+ if(a.z<r.z&&Math.hypot(a.x-r.x,a.z-r.z)<(a.id==='safety'?4.3:tune.trigger)){a.mode='windup';a.clock=tune.windup;aim();sound.play('windup',{point:a,defender:CAST.find(c=>c.id===a.id)?.number,sim:m.playTime});}
 }
 
 function updateQuarterback(m, dt) {
@@ -218,6 +221,9 @@ export function finishTeamPlay(m,spot,reason='tackle',tackler=null){
  if(m.phase!=='live'||(m.receiving&&!m.receiving.caught))return false;
  const result=resolvePlay(m.rules,spot),off=m.rules.direction<0;
  m.endReason=reason;m.phase='result';m.clock=0;m.needsRelease=true;
+ if(reason==='tackle')sound.play('tackle',{point:runner(m),intensity:Math.hypot(runner(m).vx,runner(m).vz)/m.stats.speed,sim:m.playTime});
+ sound.play('down_end',{point:runner(m),sim:m.playTime});
+ sound.play(({first_down:'first_down',turnover:'turnover'})[result],{sim:m.playTime});
  m.lesson=({continue:'stopped_play',first_down:'first_down',turnover:'turnover_on_downs'})[result]??null;
  m.firstLesson=!!m.lesson&&!m.learning.seen[m.lesson];
  if(!m.trial){
@@ -248,10 +254,11 @@ function tick(m,input,dt){
   move(h,i.x,i.z,2.8,40,dt);separateBodies(m,old);
   const ready=off?m.ready:{x:m.ready.x,z:m.rules.playStartZ+d*4};
   m.prepared=Math.hypot(h.x-ready.x,h.z-ready.z)<.9?m.prepared+dt:0;
-  if(m.prepared>=.65){m.phase='snap';m.clock=0;m.needsRelease=true;m.ballOwner='line';m.snapshot=m.actors.map(a=>({...a}));if(off&&!m.trial)m.openingSetup={actors:structuredClone(m.actors),ready:{...m.ready},rules:{team:'hodu',direction:-1,spotZ:m.rules.playStartZ,goalZ:m.rules.goalZ,ownGoalZ:m.rules.ownGoalZ}};}
+  if(m.prepared>=.65){sound.play('snap',{point:getActor(m,off?'block':'safety')});m.phase='snap';m.clock=0;m.needsRelease=true;m.ballOwner='line';m.snapshot=m.actors.map(a=>({...a}));if(off&&!m.trial)m.openingSetup={actors:structuredClone(m.actors),ready:{...m.ready},rules:{team:'hodu',direction:-1,spotZ:m.rules.playStartZ,goalZ:m.rules.goalZ,ownGoalZ:m.rules.ownGoalZ}};}
   return;
  }
  if(m.phase==='snap'){
+  if(m.clock-dt<.55&&m.clock>=.55)sound.play('pass_catch',{point:getActor(m,off?'qb':'edge')});
   if(m.clock>=.55){const old=m.actors.map(a=>({...a}));updateBlocking(m,dt);separateBodies(m,old);}
   m.ballOwner=m.clock<.55?'line':off?'qb':'edge';
   if(m.clock>=.8){m.phase=m.receiving?'live':'handoff';m.awaitingRun=!!m.receiving&&m.mode==='practice';m.clock=0;if(m.receiving){m.ballOwner='qb';m.needsRelease=true;}}
@@ -261,7 +268,7 @@ function tick(m,input,dt){
   const old=m.actors.map(a=>({...a}));
   const q=getActor(m,off?'qb':'edge'),start=m.snapshot.find(a=>a.id===r.id),t=clamp(m.clock/1,0,1);
   r.x=start.x+(q.x+1-start.x)*t;r.z=start.z+(q.z-start.z)*t;r.facing=d<0?Math.PI:0;updateBlocking(m,dt);separateBodies(m,old);
-  if(m.clock>=1.2){m.phase='live';m.awaitingRun=m.mode==='practice';m.clock=0;m.ballOwner=r.id;m.needsRelease=true;}
+  if(m.clock>=1.2){sound.play('pass_catch',{point:r});m.phase='live';m.awaitingRun=m.mode==='practice';m.clock=0;m.ballOwner=r.id;m.needsRelease=true;}
   return;
  }
  if(m.phase==='result'){
@@ -288,11 +295,11 @@ function tick(m,input,dt){
   if(a.mode==='recover'){a.vx=a.vz=0;a.clock-=dt;if(a.clock<=0)a.mode='track';continue;}
   const dist=Math.hypot(a.x-r.x,a.z-r.z);
   if(a.mode==='windup'){
-   a.vx=a.vz=0;a.clock-=dt;if(a.clock<=0){a.mode='lunge';a.clock=.3;}continue;
+   a.vx=a.vz=0;a.clock-=dt;if(a.clock<=0){a.mode='lunge';a.clock=.3;sound.play('commit',{point:a,defender:CAST.find(c=>c.id===a.id)?.number,sim:m.playTime,eventAt:globalThis.performance?.now()});}continue;
   }
-  if(a.mode==='lunge'){move(a,a.aimX,a.aimZ,5,40,dt);a.clock-=dt;if(a.clock<=0){a.mode='recover';a.clock=.8;}continue;}
+  if(a.mode==='lunge'){move(a,a.aimX,a.aimZ,5,40,dt);a.clock-=dt;if(a.clock<=0){a.mode='recover';a.clock=.8;sound.play('recover',{point:a,sim:m.playTime});}continue;}
   if(m.playTime>.35){const target=m.mode==='practice'&&off&&id==='safety'?{x:r.x,z:r.z-1.3}:r;
-   const speed=m.mode==='practice'?(off?(id==='safety'?3.15:2.9):2.45):(id==='safety'||id==='qb'?2.65:2.45);pursue(a,target,speed,dt);if(dist<2.2){a.mode='windup';a.clock=.38;a.aimX=(r.x-a.x)/(dist||1);a.aimZ=(r.z-a.z)/(dist||1);}}
+   const speed=m.mode==='practice'?(off?(id==='safety'?3.15:2.9):2.45):(id==='safety'||id==='qb'?2.65:2.45);pursue(a,target,speed,dt);if(dist<2.2){a.mode='windup';a.clock=.38;a.aimX=(r.x-a.x)/(dist||1);a.aimZ=(r.z-a.z)/(dist||1);sound.play('windup',{point:a,defender:CAST.find(c=>c.id===a.id)?.number,sim:m.playTime});}}
  }
  const r0=old.find(a=>a.id===r.id),before=r0.z+d*.32,after=r.z+d*.32;
  let hit=null,tackler=null;
