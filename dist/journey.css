@@ -53,3 +53,6 @@ body.introducing header a {pointer-events:none}
 #team-chances i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#edc45d;color:#30483e;font:700 11px Arial}
 #team-chances i.used{background:#d4d5c9;color:#858c7c;text-decoration:line-through}
 #play-note #note-copy{white-space:pre-line}
+/* [C1,A5] Keep chips beside the score when the situation banner is underneath. */
+#scoreboard #team-chances{top:0;left:calc(100% + 8px)}
+@media(min-width:651px){body.formation-view #scoreboard #team-chances{top:calc(100% + 5px);left:0}}
