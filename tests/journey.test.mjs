@@ -105,3 +105,13 @@ test('[E3,E4,E6,E7] named teammates lead into a reachable recap',()=>{
  const html=readFileSync(new URL('../dist/team.html',import.meta.url),'utf8');for(const text of ['터치다운 = 끝 구역 + 6점','태클 = 시도 끝','4번 안에 10야드','스냅 → 핸드오프','공격·수비 교대','핸드오프 vs 패스','응. 이번엔 우리 팀이랑.','처음부터 다시'])assert.ok(html.includes(text),text);
  assert.ok(html.includes('id="pass-again"'));assert.ok(html.includes('id="pass-replay"'));assert.ok(html.includes('id="recap-home" class="primary" href="./"'));
 });
+
+// [F4-F9] These messages depend on the actual side and ball holder.
+test('[F4-F9] defense handoff, interception hint, result lesson and caught-pass goal',()=>{
+ const g=harness();g.run("m.drive=1;m.newDrive=true;formation(m);m.roleIntro=null;m.phase='handoff'");g.frame();assert.equal(g.elements.get('#note-copy').textContent,'91번이 54번에게 건네는 중 · 받자마자 막으러 출발!');
+ g.run("m.phase='live';m.awaitingRun=false;m.ballOwner='rival'");g.frame();assert.match(g.elements.get('#live-cue').textContent,/54번이 달려가는 방향 앞, 파란 삼각형으로 먼저 가서 몸을 부딪쳐봐./);assert.equal(g.elements.get('#experience-ball').textContent,'공 · 54번');assert.equal(g.read("tags.get('rival').innerHTML"),'<b>54번(공 든 상대)</b>');
+ g.run("finishTeamPlay(m,20,'touchdown')");g.frame();assert.match(g.elements.get('#note-copy').textContent,/54번 옆으로 가면 늦어. 진행 방향 앞을 먼저 막아야 해./);
+ g.run("m.phase='change'");g.frame();assert.equal(g.elements.get('#experience-ball').textContent,'공 · 상대 팀');
+ g.run("startReceiving(m);m.phase='live';m.awaitingRun=false;m.receiving.caught=true");g.frame();assert.equal(g.elements.get('#experience-goal').textContent,'공을 받았어 · ↑ 끝 구역까지!');
+ g.run("m.receiving=null;m.phase='story';m.story=3");g.frame();assert.equal(g.elements.get('#experience-goal').textContent,'상대 팀을 만나봐');assert.equal(g.elements.get('#experience-control').textContent,'Enter · 공격 준비');
+});

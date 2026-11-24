@@ -20,7 +20,7 @@ test('pickup flows into a single touchdown, explains six points, then offers the
  const o=withBall();assert.equal(onboardingView(o).button,false);
  advance(o,2,{x:0,z:-1});assert.equal(o.phase,'touchdown');assert.equal(o.scoreCount,1);
  advance(o,2);assert.equal(o.phase,'memory');assert.match(onboardingView(o).line,/해낸 거야/);
- advance(o,6);assert.equal(o.phase,'memory');advanceOnboarding(o);advance(o,1.5);beginOnboarding(o);advance(o,3.1);
+ advance(o,6);assert.equal(o.phase,'memory');advanceOnboarding(o);assert.equal(onboardingView(o).line,"공을 들고 끝 구역에 들어가면 '터치다운'. 6점이래!");advanceOnboarding(o);advance(o,1.5);beginOnboarding(o);advance(o,3.1);
  assert.equal(o.phase,'rules_intro');assert.equal(o.scoreCount,1);assert.equal(attemptNumber(o),1);
  advanceOnboarding(o);advanceOnboarding(o);advanceOnboarding(o);assert.equal(o.phase,'drive');assert.equal(o.hasBall,true);
 });
@@ -60,7 +60,7 @@ test('movement starts, reverses and stops on the next frame with equal diagonal 
 });
 
 function drive(){
- const o=createOnboarding();o.phase='memory';advanceOnboarding(o);advance(o,1.5);beginOnboarding(o);advance(o,3.1);
+ const o=createOnboarding();o.phase='memory';advanceOnboarding(o);advanceOnboarding(o);advance(o,1.5);beginOnboarding(o);advance(o,3.1);
  assert.equal(o.phase,'rules_intro');advanceOnboarding(o);advanceOnboarding(o);advanceOnboarding(o);return o;
 }
 function catchAt(o,z,x=0){
@@ -222,7 +222,7 @@ test('timing accounts for slow frames once and marks opening-through-next-attemp
  assert.equal(o.metrics.totalSeconds,2);assert.equal(o.metrics.presentationSeconds,2);
  advance(o,4);beginOnboarding(o);advance(o,2);advanceOnboarding(o);
  o.hero.x=PRACTICE_BALL.x;o.hero.z=PRACTICE_BALL.z;advance(o,2);advanceOnboarding(o);
- advance(o,2,{x:0,z:-1});advance(o,2);advanceOnboarding(o);advance(o,1.5);beginOnboarding(o);advance(o,3.1);advanceOnboarding(o);advanceOnboarding(o);advanceOnboarding(o);
+ advance(o,2,{x:0,z:-1});advance(o,2);advanceOnboarding(o);advanceOnboarding(o);advance(o,1.5);beginOnboarding(o);advance(o,3.1);advanceOnboarding(o);advanceOnboarding(o);advanceOnboarding(o);
  for(let i=0;i<300&&o.phase==='drive';i++)stepOnboarding(o,{x:0,z:-1},1/60);
  advance(o,2);beginOnboarding(o);advance(o,1.1);
  assert.equal(o.phase,'drive');assert.equal(attemptNumber(o),2);
@@ -232,7 +232,7 @@ test('timing accounts for slow frames once and marks opening-through-next-attemp
 
 test('the first opponent arrives at Hodu before both walk to the starting line',()=>{
  const o=withBall();advance(o,2,{x:0,z:-1});advance(o,2);assert.equal(o.phase,'memory');
- const celebrationZ=o.hero.z-.65,celebrationX=o.hero.x;advanceOnboarding(o);
+ const celebrationZ=o.hero.z-.65,celebrationX=o.hero.x;advanceOnboarding(o);advanceOnboarding(o);
  assert.equal(o.phase,'opponent_arrival');assert.equal(o.hero.z,celebrationZ);assert.equal(o.hero.x,celebrationX);
  const arrivalX=o.defender.x;advance(o,.5);assert.ok(o.defender.x<arrivalX);assert.equal(o.hero.z,celebrationZ);
  assert.equal(beginOnboarding(o),false);advance(o,1);assert.equal(beginOnboarding(o),true);
@@ -329,7 +329,7 @@ test('touchdown does not falsely mark the unexperienced first-down lesson as lea
 
 // [B1,B4,B5] Presentation is sequential without consuming or changing a down.
 test('[B1] rules introduction needs three deliberate advances',()=>{
- const o=createOnboarding();o.phase='memory';advanceOnboarding(o);advance(o,1.5);beginOnboarding(o);advance(o,3.1);
+ const o=createOnboarding();o.phase='memory';advanceOnboarding(o);advanceOnboarding(o);advance(o,1.5);beginOnboarding(o);advance(o,3.1);
  const before=structuredClone(o.rules);
  assert.equal(onboardingView(o).line,'저 노란 선까지 10야드야. 거기까지만 가도 성공이야!');assert.equal(onboardingView(o).showChances,false);
  advanceOnboarding(o);assert.equal(onboardingView(o).line,'기회는 4번. 잡히면 한 번이 끝나고, 잡힌 자리에서 다시 시작해.');assert.equal(onboardingView(o).showChances,true);

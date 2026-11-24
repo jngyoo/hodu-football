@@ -203,6 +203,7 @@ let match=createMatch(), tackleTime=0, impact=0, lastFootstep=0,celebrationTime=
 let viewSize=10,camTarget=new THREE.Vector3(),camPos=new THREE.Vector3();
 const keys=new Set(),padInput=new THREE.Vector2();let touchBoost=false;
 let audio=null, soundOn=false;
+try{soundOn=localStorage.getItem('hodu-sound-enabled')==='true';}catch{} // [F12]
 function tone(freq,duration=.1,type='sine',vol=.035){if(!soundOn)return;audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+duration);}
 function cheer(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.055),i*110));}
 function show(selector,yes){$(selector).classList.toggle('hidden',!yes);}
@@ -216,12 +217,13 @@ function finish(success){state='result';hodu.face=0;hodu.body.rotation.z=0;won=s
 $('#watch').onclick=()=>start('demo');$('#play').onclick=()=>start('play');$('#again').onclick=()=>start('play');$('#rewatch').onclick=()=>start('demo');$('#back').onclick=intro;
 function pauseToggle(){if(!['onboarding','running','celebrating','tackled'].includes(state))return;paused=!paused;keys.clear();releaseDirections();syncExperiencePause();$('#pause').textContent=paused?'▶':'Ⅱ';$('#pause').setAttribute('aria-label',paused?'계속하기':'일시 정지');}
 $('#pause').onclick=pauseToggle;
-$('#sound').onclick=()=>{soundOn=!soundOn;$('#sound span').textContent=soundOn?'ON':'OFF';$('#sound').setAttribute('aria-label',soundOn?'소리 끄기':'소리 켜기');if(soundOn)tone(660,.1);};
+$('#sound').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('hodu-sound-enabled',String(soundOn));}catch{}$('#sound span').textContent=soundOn?'ON':'OFF';$('#sound').setAttribute('aria-label',soundOn?'소리 끄기':'소리 켜기');if(soundOn)tone(660,.1);};
+$('#sound span').textContent=soundOn?'ON':'OFF';$('#sound').setAttribute('aria-label',soundOn?'소리 끄기':'소리 켜기');
 function advanceDialogue(){
   if(state!=='onboarding'||paused)return false;
   if(!advanceOnboarding(onboarding))return false;
   keys.clear();releaseDirections();updateOnboarding(0);
-  if(!audio){try{audio=new (window.AudioContext||window.webkitAudioContext)();audio.resume();soundOn=true;}catch{}}
+  if(soundOn&&!audio){try{audio=new (window.AudioContext||window.webkitAudioContext)();audio.resume();}catch{}}
   return true;
 }
 addEventListener('keydown',e=>{
@@ -471,7 +473,7 @@ function updateOnboarding(dt,elapsed=dt){
   pickupRing.scale.setScalar(1+(reduced?0:Math.sin(absolute*2)*.08));
   endGlow.material.opacity=phase==='reveal'?.7*smooth(t/.5):['ready','dodge','reset','opponent','touchdown','memory','complete','drive','rules_intro','earned','measure','new_goal'].includes(phase)?(.65+(v.nudge&&!reduced?.12*Math.sin(absolute*3):0)):0;
   ring.visible=(v.controllable||o.hasBall||o.defenseLesson)&&!['turnover','return_ball','role_switch','practice_restart','practice_done','tying','establish'].includes(phase);
-  ring.material.color.set(o.defenseLesson?'#438ac5':'#cc684f');
+  ring.material.color.set(SIGNALS.player); // [F3] The controlled Hodu ring keeps one meaning.
 }
 function updateLessonUI(o,v){
   const phase=o.phase,t=o.time,hasSpot=o.playStartZ!==null,defense=o.defenseLesson;

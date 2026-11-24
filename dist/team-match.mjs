@@ -12,7 +12,7 @@ export const CAST=[
  {id:'hodu',name:'호두',number:'13',role:'RB · 러닝백',team:'home',copy:'공을 받아 달리는 우리 팀 신인. 블로커가 연 공간을 찾아봐.',core:'주력 · 방향 전환'},
  {id:'qb',name:'우리 쿼터백',number:'7',role:'QB · 쿼터백',team:'home',copy:'스냅으로 공을 받아 호두에게 건네줘. 오늘은 러닝 작전으로 함께 뛰어.',core:'공 전달 · 판단'},
  {id:'block',name:'우리 블로커',number:'72',role:'OL · 공격 라인',team:'home',copy:'왼쪽 수비를 잠시 막아줄게. 내가 연 공간을 지나가 봐!',core:'블로킹 · 힘'},
- {id:'rival',name:'첫 라이벌',number:'54',role:'LB · 라인배커',team:'away',copy:'호두가 고르는 길을 따라오는 수비수. 몸을 낮추고 발을 딛는 순간을 봐.',core:'판단 · 태클'},
+ {id:'rival',name:'54번',number:'54',role:'LB · 라인배커',team:'away',copy:'호두가 고르는 길을 따라오는 수비수. 몸을 낮추고 발을 딛는 순간을 봐.',core:'판단 · 태클'},
  {id:'edge',name:'상대 라인',number:'91',role:'DL · 수비 라인',team:'away',copy:'왼쪽 길을 지켜. 우리 블로커와 맞붙는 선수야.',core:'힘 · 태클'},
  {id:'safety',name:'마지막 수비',number:'21',role:'S · 세이프티',team:'away',copy:'뒤에서 넓은 공간을 지켜. 첫 수비를 피한 뒤에도 살펴봐.',core:'주력 · 판단'}
 ];
@@ -21,7 +21,7 @@ export const ROLE_LESSONS={
  hodu:{title:'공을 들고 달리는 선수',name:'러닝백 · RB',label:'공 들고 달리기',copy:'동료에게 공을 받아 빈 공간으로 달려. 공을 가진 선수가 상대 끝 구역에 들어가면 터치다운이야.',action:'길을 열어주는 동료 뒤로 달리고, 다가오는 수비를 피해 봐.'},
  qb:{title:'공을 받아 작전을 시작하는 선수',name:'쿼터백 · QB',label:'공 건네기',copy:'플레이 시작 때 공을 받아 동료에게 건네거나 던져. 이번 연습에서는 호두에게 건네 달리는 작전을 써. 지금은 공을 직접 건네는 작전이야.',action:'노란 준비 원으로 이동해. 공을 건네받은 뒤 방향키를 다시 눌러 달려 봐.'},
  block:{title:'몸으로 막아 길을 열어주는 선수',name:'공격 라인 · OL',label:'센터 · 길 열기',copy:'공격 라인은 수비를 몸으로 막아 동료가 달릴 공간을 만들어. 이렇게 상대를 막는 행동이 블로킹이야.',action:'왼쪽에서 수비를 막는 동료를 찾아봐. 그 옆 빈 공간으로 달릴 수 있어.'},
- rival:{title:'공을 가진 선수를 쫓아 막는 수비',name:'라인배커 · LB',label:'달리는 선수 막기',copy:'앞줄 뒤에서 플레이를 읽고 달리는 선수를 막아. 공을 가진 선수를 붙잡아 멈추는 행동을 태클이라고 해.',action:'라이벌이 다가오다 발을 딛고 달려들면 옆으로 방향을 바꿔 피해 봐.'},
+ rival:{title:'공을 가진 선수를 쫓아 막는 수비',name:'라인배커 · LB',label:'달리는 선수 막기',copy:'앞줄 뒤에서 플레이를 읽고 달리는 선수를 막아. 공을 가진 선수를 붙잡아 멈추는 행동을 태클이라고 해.',action:'54번이 다가오다 발을 딛고 달려들면 옆으로 방향을 바꿔 피해 봐.'},
  edge:{title:'앞줄에서 길을 막는 수비',name:'수비 라인 · DL',label:'앞쪽 길 막기',copy:'공격 라인과 앞에서 맞서 달릴 길을 막고, 공을 가진 선수에게 접근해. 패스할 때는 쿼터백을 압박하기도 해.',action:'왼쪽에서 우리 동료와 맞붙는 선수를 찾아봐. 막힌 곳을 뚫기보다 빈 쪽을 골라 봐.'},
  safety:{title:'뒤쪽의 넓은 공간을 지키는 수비',name:'세이프티 · S',label:'뒤쪽 지키기',copy:'앞의 수비를 지나온 선수를 막는 마지막 방어선이야. 실제 경기에서는 멀리 던지는 패스도 경계해.',action:'첫 수비를 피했어도 앞을 살펴봐. 뒤에서 기다리는 수비까지 피해 달려야 해.'}
 };
@@ -34,7 +34,7 @@ export function roleLesson(m,id){
  if(m.rules.direction<0)return {...homeRole,context:'정식 경기는 한 팀 11명. 여기서는 공 전달·달리기·막기를 익히는 3대3 연습이야.'};
  const practiceRole=({hodu:'rival',qb:'safety',block:'edge',rival:'hodu',edge:'qb',safety:'block'})[id];
  const lesson=ROLE_LESSONS[practiceRole];
- return {...lesson,context:`원래 소개한 포지션: ${homeRole.name}. 지금은 같은 6명이 공수를 바꾸는 3대3 연습이야.`,action:id==='hodu'?'공을 들고 달리는 라이벌의 앞길로 이동해. 몸이 닿으면 태클로 이번 시도를 막아.':'지금 맡은 역할의 움직임을 보고, 공을 든 라이벌을 막으러 가 봐.'};
+ return {...lesson,context:`원래 소개한 포지션: ${homeRole.name}. 지금은 같은 6명이 공수를 바꾸는 3대3 연습이야.`,action:id==='hodu'?'54번(공 든 상대)의 앞길로 이동해. 몸이 닿으면 태클로 이번 시도를 막아.':'지금 맡은 역할의 움직임을 보고, 54번(공 든 상대)을 막으러 가 봐.'};
 }
 export const BODY_DIAMETER=1;
 // Substeps are at most 1/120 s. Resolve bodies after movement; never bounce or

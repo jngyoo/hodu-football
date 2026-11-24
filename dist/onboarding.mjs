@@ -10,7 +10,7 @@ const actor=(x,z,facing=Math.PI)=>({x,z,vx:0,vz:0,facing});
 const centerAt=(spot,direction)=>spot-(direction*.69-.22);
 export function createOnboarding({learning=createLearning(),connected=false}={}) {
   const o={connected,phase:'tying',time:0,hero:actor(0,11.2),defender:actor(0,-1),
-    movedFor:0,idle:0,hasBall:false,rulesStep:0,round:0,scoreCount:0,crossed:false,firstDowns:0,rookie:ROOKIE,
+    movedFor:0,idle:0,hasBall:false,memoryStep:0,rulesStep:0,round:0,scoreCount:0,crossed:false,firstDowns:0,rookie:ROOKIE,
     startLearned:false,learning,defenseLesson:false,practiceLog:[],practice:null,
     metrics:{totalSeconds:0,playSeconds:0,waitSeconds:0,presentationSeconds:0,firstLoopSeconds:null,offenseSeconds:null},
     rules:{chances:4,targetZ:null,playStartZ:null,spotZ:null,gain:0}};
@@ -114,7 +114,7 @@ export function advanceOnboarding(o){
   if(o.phase==='rules_intro'&&(o.rulesStep??0)<2){o.rulesStep=(o.rulesStep??0)+1;return true;} // [B1]
   const following={reveal:'ready',
     rules_intro:'drive',defense_intro:'defend',defense_new_goal:'defend'};
-  if(o.phase==='memory'){meetOpponent(o);return true;}
+  if(o.phase==='memory'){if(!o.memoryStep){o.memoryStep=1;return true;}meetOpponent(o);return true;} // [F2]
   if(following[o.phase]){o.idle=0;next(o,following[o.phase]);return true;}
   if(o.phase==='pickup'&&o.hasBall){next(o,'reveal');return true;}
   return beginOnboarding(o);
@@ -237,11 +237,11 @@ export function stepOnboarding(o,input,dt,elapsed=dt){
 export function onboardingView(o){
   const feedback=resultFeedback(o);
   let line='',button=false,buttonLabel='함께 뛰기';
-  if(o.phase==='establish'||o.phase==='greeting')line='난 호두야! 방향키로 움직여서 앞에 있는 공을 주워봐.';
+  if(o.phase==='establish'||o.phase==='greeting')line='난 호두야! 방향키로 반짝이는 공까지 가서 주워봐.';
   if(o.phase==='ready'&&o.time<2.5)line='잡았다! 공을 들고 끝 구역까지 달려봐.';
   if(o.phase==='pickup'&&o.hasBall)line='잡았다!';
   if(o.phase==='reveal')line='이걸 들고 저 끝까지 가면 돼.';
-  if(o.phase==='memory')line='……나 해낸 거야?';
+  if(o.phase==='memory')line=o.memoryStep?"공을 들고 끝 구역에 들어가면 '터치다운'. 6점이래!":'……나 해낸 거야?';
   if(o.phase==='opponent_arrival'){line='저 54번은 상대 팀 수비야. 공 든 나를 잡으러 올 거야. 다시 해볼까?';button=o.time>=1.4;buttonLabel='상대와 연습하기';}
   // [B1] One idea per Enter: distance, attempts, then start.
   if(o.phase==='rules_intro'){line=['저 노란 선까지 10야드야. 거기까지만 가도 성공이야!','기회는 4번. 잡히면 한 번이 끝나고, 잡힌 자리에서 다시 시작해.',''][o.rulesStep??0];button=(o.rulesStep??0)===2;buttonLabel='첫 번째 시도 시작';}
