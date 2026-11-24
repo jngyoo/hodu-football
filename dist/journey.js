@@ -183,7 +183,7 @@ function ui(){
  $('#team-chances').innerHTML=[1,2,3,4].map(n=>`<i class="${n<=used?'used':''}">${n}</i>`).join('');
  $('#team-chances').setAttribute('aria-label',p==='result'&&['touchdown','turnover','safety'].includes(m.rules.outcome)?'이번 공격권 끝':`남은 기회 ${4-used}번`);
  const control=['formation','live'].includes(p)&&!m.selected&&!m.roleIntro;show('#movement',control);show('#live-cue',control);
- const cue=p==='formation'?(off?'선수를 눌러 역할 확인 · 호두를 노란 원으로 옮겨봐':'공수 교대 연습 · 호두를 노란 원으로 옮겨 수비 준비'):off?(m.trial?(m.training==='speed'?'빨라진 호두로 빈 공간을 찾아봐!':'수비가 다가오면 좌우로 꺾어봐!'):m.blockEngaged?'몬드가 왼쪽을 막았어 · 그 옆 밝은 길로 꺾어봐!':'정면 수비를 봐 · 몬드가 여는 길을 찾아봐!'):'54번(공 든 상대)의 앞길을 막아봐!';
+ const cue=p==='formation'?(off?'선수를 눌러 역할 확인 · 호두를 노란 원으로 옮겨봐':'호두를 노란 원으로 옮겨 수비 준비'):off?(m.trial?(m.training==='speed'?'빨라진 호두로 빈 공간을 찾아봐!':'수비가 다가오면 좌우로 꺾어봐!'):m.blockEngaged?'몬드가 왼쪽을 막았어 · 그 옆 밝은 길로 꺾어봐!':'정면 수비를 봐 · 몬드가 여는 길을 찾아봐!'):'54번(공 든 상대)의 앞길을 막아봐!';
  $('#live-cue').textContent=m.prepared>0&&p==='formation'?`준비 중… 스냅까지 ${Math.max(.1,.65-m.prepared).toFixed(1)}초`:cue;
  if(p==='live'&&!m.awaitingRun&&!m.receiving){const h=getActor(m,'hodu');const threat=m.actors.filter(a=>['rival','edge','safety'].includes(a.id)&&['windup','lunge'].includes(a.mode)).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0];if(off&&threat)$('#live-cue').textContent=threat.mode==='windup'?'수비가 몸을 낮춘다! 옆으로 빠질 곳을 봐.':'달려든다! 바깥쪽으로 꺾어!';if(!off)$('#live-cue').textContent='공 든 상대를 막아! 54번이 달려가는 방향 앞, 파란 삼각형으로 먼저 가서 몸을 부딪쳐봐.';}
  if(m.receiving){

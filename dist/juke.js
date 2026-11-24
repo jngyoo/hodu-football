@@ -95,7 +95,7 @@ function render(dt){
  const h=m.hero,d=m.defenders[m.active],mobile=innerWidth<650;
  // [U4] Look toward the next waiting defender while the runner crosses the gap.
  const nextDefender=connected&&m.phase==='running'&&m.active>0&&d?.phase==='waiting';
- const target=new THREE.Vector3(h.x*.65,0,m.phase==='result'?h.z+3.5:nextDefender?(h.z+d.z)/2-2.5:h.z-3.3);look.lerp(target,reduced?1:1-Math.exp(-dt*7));
+ const target=new THREE.Vector3(h.x*.65,0,m.phase==='result'?h.z+3.5:nextDefender?(h.z+d.z)/2-5:h.z-3.3);look.lerp(target,reduced?1:1-Math.exp(-dt*7));
  const size=nextDefender?32:mobile?20:17,aspect=innerWidth/innerHeight;camera.left=-size*aspect/2;camera.right=size*aspect/2;camera.top=size/2;camera.bottom=-size/2;camera.updateProjectionMatrix();
  const jitter=reduced?0:shake*Math.sin(absolute*115);camera.position.copy(look).add(new THREE.Vector3(jitter+(connected?4.6:0),connected?20:18,15));camera.lookAt(look.x,look.y+jitter*.3,look.z);camera.updateMatrixWorld();
  const simDt=paused||tuning||m.phase==='result'?0:dt*(m.slow>0?m.config.slowScale:1);poseCharacter(hero,h,simDt,true);m.defenders.forEach((a,i)=>poseCharacter(defenders[i],a,simDt));

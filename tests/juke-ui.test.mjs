@@ -67,7 +67,7 @@ for(const width of [390,900,1280])test(`[U4] next defender remains discoverable 
  assert.equal(g.read('m.active'),1);assert.equal(g.elements.get('#experience').hidden,true);
  assert.match(g.elements.get('#cue').textContent,/↑ 앞으로 계속 · 다음 수비는 21번/);
  const y=g.read("(()=>{const d=m.defenders[1];return (1-new THREE.Vector3(d.x,3.2,d.z).project(camera).y)*innerHeight/2})()");
- assert.ok(y>150&&y<600,`next defender head is below the compact HUD: ${y}`);
+ assert.ok(y>200&&y<600,`next defender head is below the compact HUD: ${y}`);
  g.run("m.active=2;m.hero.z=-14;m.defenders[2].phase='waiting'");g.frame();assert.match(g.elements.get('#cue').textContent,/54번/);
 });
 for(const blockedStorage of [false,true])test(`tackled player can continue into the team story without a win, storage blocked=${blockedStorage}`,()=>{
