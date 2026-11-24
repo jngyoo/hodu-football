@@ -1,7 +1,10 @@
+import {sweptDistance} from './evasion.mjs';
+export {sweptDistance} from './evasion.mjs';
+import {EVASION} from './experience.mjs';
 // Isolated feel experiment. No possession, learning gates, rewards or career state.
 import {sweepHit} from './physics.mjs';
 export const BUILD='juke-1';
-export const DEFAULTS=Object.freeze({forwardSpeed:5,lateralSpeed:7,lateralAccel:60,triggerDistance:8.8,chargeSpeed:8,windup:.38,rivalDelay:.22,lungeDuration:.75,recovery:.85,collisionRadius:1,nearMargin:.45,slowDuration:.3,slowScale:.35,autoForward:false,feedback:true});
+export const DEFAULTS=Object.freeze({forwardSpeed:5,lateralSpeed:7,lateralAccel:60,triggerDistance:8.8,chargeSpeed:8,windup:EVASION.windup,rivalDelay:.22,lungeDuration:.75,recovery:.85,collisionRadius:1,nearMargin:EVASION.nearMargin,slowDuration:EVASION.slowDuration,slowScale:EVASION.slowScale,autoForward:false,feedback:true});
 export const LIMITS=Object.freeze({forwardSpeed:[3,7],lateralSpeed:[5,10],lateralAccel:[30,100],triggerDistance:[5.5,10],chargeSpeed:[6,12],windup:[.25,.6],rivalDelay:[.1,.4],lungeDuration:[.5,1],recovery:[.6,1.2],collisionRadius:[.8,1.2],nearMargin:[.15,.8],slowDuration:[.1,.4],slowScale:[.2,.7]});
 export const COURSE=Object.freeze({left:-6.5,right:6.5,start:14,goal:-41,back:18});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -14,7 +17,7 @@ export function createJuke(config={}){
 export function startJuke(m){if(m.phase!=='ready')return false;m.phase='running';m.started=true;emit(m,'start');return true;}
 function emit(m,type,extra={}){const e={id:++m.sequence,type,sim:m.time,wall:m.wall,...extra};m.events.push(e);return e;}
 function aim(d,h){const x=h.x-d.x,z=h.z-d.z,n=Math.hypot(x,z)||1;d.aimX=x/n;d.aimZ=z/n;}
-export function sweptDistance(a0,a1,b0,b1){const x=a0.x-b0.x,z=a0.z-b0.z,dx=a1.x-b1.x-x,dz=a1.z-b1.z-z,n=dx*dx+dz*dz,t=n>1e-12?clamp(-(x*dx+z*dz)/n,0,1):0;return Math.hypot(x+t*dx,z+t*dz);}
+
 function encounter(m,d){d.encounter={defender:d.id,startSim:m.time,startWall:m.wall,commit:null,minDistance:null,result:null,inputs:m.lastX!==0&&m.inputs.length?[{...m.inputs.at(-1)}]:[],resolved:false};d.phase='windup';d.clock=m.config.windup+(d.id==='54'?m.config.rivalDelay:0);aim(d,m.hero);emit(m,'windup',{defender:d.id});}
 function commit(m,d){aim(d,m.hero);d.phase='lunge';d.clock=m.config.lungeDuration;d.encounter.commit={sim:m.time,wall:m.wall,hero:point(m.hero),defender:point(d),direction:{x:d.aimX,z:d.aimZ},heroVelocity:{x:m.hero.vx,z:m.hero.vz}};emit(m,'commit',{defender:d.id,point:point(d)});}
 function timing(e){if(!e?.commit)return null;const changes=e.inputs.filter(i=>i.x!==0),after=changes.find(i=>i.sim>=e.commit.sim),input=after??changes.at(-1);return input?{sim:input.sim-e.commit.sim,wall:input.wall-e.commit.wall,direction:input.x}:null;}

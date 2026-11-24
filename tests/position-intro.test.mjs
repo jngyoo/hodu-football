@@ -4,15 +4,15 @@ import {createTeamMatch,continueTeamMatch,stepTeamMatch,choosePlayer,finishTeamP
 import {currentPositionIntro,advancePositionIntro,openPositionIntro,replayPositionDemo} from '../dist/position-intro.mjs';
 function start() {
   const match = createTeamMatch();
-  for (let i = 0; i < 3; i++) continueTeamMatch(match);
   return match;
 }
 function finishIntroduction(match) {
   while (match.roleIntro) advancePositionIntro(match);
+  if(match.phase==='story')continueTeamMatch(match);
 }
 test('normal team entry teaches center/blocking, QB and Hodu in order and waits for the user', () => {
   const match = start();
-  assert.equal(match.phase, 'formation');
+  assert.equal(match.phase, 'story');
   for (const role of ['센터 · C / 공격 라인','쿼터백 · QB','러닝백 호두 · RB']) {
     assert.equal(currentPositionIntro(match).role, role);
     const actors = structuredClone(match.actors);

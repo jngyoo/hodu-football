@@ -1,6 +1,6 @@
-# v24 — One Connected Journey
+# One Connected Journey
 
-The owner requested a playable whole rather than a separate mechanic demo. This candidate combines the v23 playability changes and Juke Lab on the existing `feature/juke-lab` preview branch. Production is unchanged while browser QA remains pending.
+The owner requested a playable whole rather than a separate mechanic demo. The current interaction contract is documented in [Experience consistency](experience-contract.md); the original connection below remains intact. This candidate combines the v23 playability changes and Juke Lab on the existing `feature/juke-lab` preview branch. Production is unchanged while browser QA remains pending.
 
 ## Player flow
 
@@ -25,16 +25,16 @@ The mechanics of evasion stay focused on timing. No downs, upgrades, score or se
 - Opening produces stage `juke`; a completed evasion produces stage `team`.
 - Only recognized, actually acknowledged opening lessons transfer. Position/reception lessons are not silently marked complete.
 - The evasion recap contains its actual final outcome, JUKE count, best combo, completed attempt count within this page visit, and game time. It does not grant team points or a movement upgrade.
-- #07 references successful JUKEs when they occurred. If none occurred, he acknowledges facing defenders alone and explains that #72 will now help. Failure never gets falsely described as a success.
+- The first teammate greeting references successful JUKEs only when they occurred; otherwise it acknowledges facing defenders alone. The center, QB and Hodu are each introduced alongside their role card and demonstration. Failure never gets falsely described as a success.
 - Transfers use session storage and a small validated URL fragment fallback. Fragments are not sent to the server. The current URL takes precedence over stale session data. Only recognized stages and fields survive validation; arbitrary destinations are never accepted.
-- Old version-18 team handoffs remain readable. Reloading an intermediate page retains the incoming handoff, not the current live match simulation. Permanent career saving is still outside scope.
+- Old version-18 team handoffs remain readable. New handoffs use `schemaVersion: 1`, independent of product/build versions. Reloading an intermediate page retains the incoming handoff, not the current live match simulation. Permanent career saving is still outside scope.
 - Navigation is guarded against duplicate clicks/frames. Returning via browser back restores a usable invitation/result rather than leaving the departure guard stuck.
 
 Normal `/juke.html` now has an exit into the team. `/juke.html?lab=1` is the explicit isolated testing route; it has no progression button. Records distinguish the two contexts so their replay behavior is not compared as the same task.
 
 ## Validation
 
-206 tests pass. New coverage includes:
+The original connection passed 206 tests. The current candidate passes 231; new coverage and pending review are recorded in the experience contract. Original connection coverage includes:
 
 - Real movement from initial onboarding through evasion, team attack/defense, growth retry and successful reception at 15 and 60 FPS.
 - Both an evasion tackle and a successful evasion run progress all the way to receiving.

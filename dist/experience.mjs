@@ -1,0 +1,49 @@
+// One vocabulary for the full journey. Progress describes experienced chapters,
+// never dialogue pages, local retry counts or software versions.
+export const CHAPTERS=['첫 터치다운','상대와 첫 대결','피하는 순간','동료와 함께','공격과 수비','첫 성장','첫 패스'];
+export const SIGNALS=Object.freeze({player:'#73ded0',ball:'#ffcf68',warning:'#ef946c'});
+export const EVASION=Object.freeze({windup:.38,slowDuration:.3,slowScale:.35,nearMargin:.45});
+export function experienceView(chapter,goal,{ball='공 · 호두',control='호두 · 방향키로 이동',state='play'}={}){
+ return {chapter,heading:`${chapter+1} / ${CHAPTERS.length} · ${CHAPTERS[chapter]}`,goal,ball,control,state};
+}
+export function openingExperience(o,v){
+ const chapter=o.round>=1?1:0;
+ const goal=o.phase==='team_join'?'동료와 피하기 연습으로':v.stopped||v.defenseStopped?'잡힌 자리와 다음 공격을 확인해봐':['touchdown','memory','complete','exhausted','safety'].includes(o.phase)?'이번 플레이의 결과를 확인해봐':o.defenseLesson?'공 든 상대를 막아봐':o.hasBall?'공을 들고 ↑ 끝 구역으로':'필드의 공을 향해 움직여봐';
+ return experienceView(chapter,goal,{ball:o.hasBall?'공 · 호두':o.defenseLesson?'공 · 상대':'공 · 필드',control:v.controllable?'호두 · 방향키로 이동':v.canAdvance||v.button?'Enter · 이야기 계속':'장면을 보고 있어요',state:v.controllable?'play':'review'});
+}
+export function evasionExperience(m,paused=false){
+ return experienceView(2,m.phase==='result'?'이번 달리기를 돌아봐':'수비의 발을 보고, 달려들 때 옆으로!',{control:paused?'잠시 멈춤':m.phase==='running'?(m.config.autoForward?'호두 · ← →로 피하기':'호두 · 방향키로 이동'):m.phase==='ready'?'Enter · 연습 시작':m.context==='lab'?'Enter · 한 번 더':'Enter · 동료 만나기',state:m.phase==='running'&&!paused?'play':'review'});
+}
+export function teamExperience(m){
+ const off=m.rules.direction<0,phase=m.phase;
+ const chapter=m.receiving?6:m.trial||['training','trained','trial_done'].includes(phase)?5:phase==='story'?3:4;
+ const reviewGoal={training:'방금 연습에서 키울 강점을 골라봐',trained:'같은 배치에서 달라진 호두를 확인해봐',trial_done:'처음 달리기와 이번 결과를 비교해봐',result:'방금 플레이의 결과를 확인해봐',receiving_done:'동료와 첫 패스를 돌아봐',summary:'이번 경기를 돌아봐'}[phase];
+ const goal=reviewGoal??(m.roleIntro?'선수의 역할과 동작을 함께 봐':phase==='story'?'함께 뛸 선수들을 만나봐':phase==='change'?'연습 교대 · 이번엔 호두가 막을 차례':m.receiving&&!m.receiving.caught?'오른쪽 앞 빈 곳에서 패스를 받아봐':off?'동료가 연 길로, ↑ 끝 구역까지':'공 든 상대를 막아봐');
+ const owner=m.roleIntro?'공 · 동작 시범':phase==='handoff'?(off?'공 · 쿼터백 → 호두':'공 · 쿼터백 → 상대 주자'):m.receiving?.stage==='flight'?'공 · 날아오는 중':m.ballOwner==='hodu'?'공 · 호두':m.ballOwner==='rival'?'공 · 상대 주자':m.ballOwner==='qb'||m.ballOwner==='edge'?'공 · 쿼터백':['formation','snap'].includes(phase)||m.ballOwner==='line'?'공 · 센터':'공 · 전달 준비';
+ const control=m.roleIntro?'Enter · 다음 선수':phase==='formation'?'방향키 · 준비 원으로':m.awaitingRun?'연습 잠깐 멈춤 · 방향키로 이어서':phase==='live'?'호두 · 방향키로 이동':['snap','handoff'].includes(phase)?'공 전달 중 · 잠시 기다려봐':['training'].includes(phase)?'키울 능력을 골라봐':'결과를 보고 계속';
+ return experienceView(chapter,goal,{ball:owner,control,state:phase==='live'&&!m.awaitingRun?'play':'review'});
+}
+export function renderExperience(doc,view){
+ for(const [id,value] of Object.entries({'experience-stage':view.heading,'experience-goal':view.goal,'experience-ball':view.ball,'experience-control':view.control})){
+  const el=doc.querySelector('#'+id);if(el.textContent!==value)el.textContent=value;
+ }
+ doc.querySelector('#experience').setAttribute('data-state',view.state);
+}
+export function wireExperience(doc,{isPaused,setPaused,release}){
+ const pause=doc.querySelector('#experience-pause'),resume=doc.querySelector('#experience-resume'),info=doc.querySelector('#experience-info'),panel=doc.querySelector('#experience-details'),close=doc.querySelector('#experience-close'),overlay=doc.querySelector('#experience-paused');
+ let wasPaused=false,previousFocus=null;
+ const sync=()=>{const p=isPaused();overlay.hidden=!p||!panel.hidden;pause.setAttribute('aria-label',p?'계속하기':'일시정지');pause.textContent=p?'▶':'Ⅱ';};
+ pause.onclick=()=>{previousFocus=doc.activeElement;setPaused(!isPaused());sync();if(isPaused())resume.focus?.();};
+ resume.onclick=()=>{setPaused(false);sync();previousFocus?.focus?.();};
+ info.onclick=()=>{const opening=panel.hidden;
+  if(opening){previousFocus=doc.activeElement;wasPaused=isPaused();setPaused(true);}else setPaused(wasPaused);
+  panel.hidden=!opening;sync();if(opening)close.focus?.();else previousFocus?.focus?.();
+ };
+ close.onclick=()=>{if(!panel.hidden)info.onclick();};
+ for(const [surface,button] of [[panel,close],[overlay,resume]])surface.addEventListener('keydown',e=>{
+  if(e.code==='Tab'){e.preventDefault();button.focus?.();}
+  if(e.code==='Escape'){e.preventDefault();e.stopPropagation?.();button.onclick();}
+ });
+ doc.querySelector('#experience-build').textContent=release;
+ return sync;
+}

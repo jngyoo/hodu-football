@@ -1,6 +1,6 @@
 import * as T from '../dist/team-match.mjs';
 const idle={x:0,z:0},round=n=>Math.round(n*100)/100;
-export function ready(m){m.roleIntro=null;const h=T.getActor(m,'hodu');h.x=m.ready.x;h.z=m.rules.direction<0?m.ready.z:4;for(let i=0;i<300&&m.phase!=='live';i++)T.stepTeamMatch(m,idle,1/60);T.stepTeamMatch(m,idle,1/60);}
+export function ready(m){m.roleIntro=null;const h=T.getActor(m,'hodu');h.x=m.ready.x;h.z=m.rules.direction<0?m.ready.z:4;for(let i=0;i<300&&m.phase!=='live';i++)T.stepTeamMatch(m,idle,1/60);T.beginTeamRun(m);T.stepTeamMatch(m,idle,1/60);}
 const toward=(a,b)=>{const x=b.x-a.x,z=b.z-a.z,n=Math.hypot(x,z);return n>.12?{x:x/n,z:z/n}:idle;};
 export function attack(route,{upgrade=null,fps=60,noBlock=false}={}){const m=T.createTeamMatch();T.formation(m);if(upgrade)m.stats[T.TRAINING[upgrade].key]=T.TRAINING[upgrade].value;ready(m);let side=null,readCompleted=false;
  for(let i=0;i<fps*30&&m.phase==='live';i++){const h=T.runner(m),s=T.getActor(m,'safety');if(noBlock)Object.assign(T.getActor(m,'block'),{x:10,z:10});let input;

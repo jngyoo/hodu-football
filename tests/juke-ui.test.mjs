@@ -1,3 +1,5 @@
+import * as Experience from '../dist/experience.mjs';
+import {releaseLabel} from '../dist/release.mjs';
 // Headless controller/scene tests: real Three.js geometry, stubbed DOM/GPU.
 // No claim of rendered browser visual quality or perceived sound quality.
 import test from 'node:test';
@@ -18,7 +20,7 @@ function harness({width=1360,height=900,reduced=false,blockedStorage=false,searc
  class Renderer{constructor(){this.shadowMap={};this.domElement=node('CANVAS');}setPixelRatio(){}setSize(){}render(){}}
  let enabled=true;const audio={unlock(){},play:(...args)=>sounds.push(args),setEnabled:v=>enabled=v,isEnabled:()=>enabled};
  const navigation=[];
- const sandbox={...J,...S,THREE:{...Three,WebGLRenderer:Renderer},createJukeAudio:()=>audio,document,matchMedia:()=>({matches:reduced}),devicePixelRatio:1,innerWidth:width,innerHeight:height,performance:{now:()=>now},requestAnimationFrame:fn=>nextFrame=fn,addEventListener:(name,fn)=>listeners.set(name,fn),localStorage:{getItem:k=>{if(blockedStorage)throw Error('blocked');return storage.get(k)??null;},setItem:(k,v)=>{if(blockedStorage)throw Error('blocked');storage.set(k,v);}},sessionStorage:{getItem:key=>{if(blockedStorage)throw Error('blocked');return storage.get(key)??null;},setItem(key,value){if(blockedStorage)throw Error('blocked');storage.set(key,value);}},location:{search,hash,assign:url=>navigation.push(url)},URLSearchParams,URL,Blob,setTimeout:()=>{},console};
+ const sandbox={...Experience,releaseLabel,...J,...S,THREE:{...Three,WebGLRenderer:Renderer},createJukeAudio:()=>audio,document,matchMedia:()=>({matches:reduced}),devicePixelRatio:1,innerWidth:width,innerHeight:height,performance:{now:()=>now},requestAnimationFrame:fn=>nextFrame=fn,addEventListener:(name,fn)=>listeners.set(name,fn),localStorage:{getItem:k=>{if(blockedStorage)throw Error('blocked');return storage.get(k)??null;},setItem:(k,v)=>{if(blockedStorage)throw Error('blocked');storage.set(k,v);}},sessionStorage:{getItem:key=>{if(blockedStorage)throw Error('blocked');return storage.get(key)??null;},setItem(key,value){if(blockedStorage)throw Error('blocked');storage.set(key,value);}},location:{search,hash,assign:url=>navigation.push(url)},URLSearchParams,URL,Blob,setTimeout:()=>{},console};
  vm.createContext(sandbox);for(const file of ['characters.mjs','grounded-poses.mjs','juke.js'])vm.runInContext(readFileSync(new URL('../dist/'+file,import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,''),sandbox,{filename:file});
  const g={read:s=>vm.runInContext(s,sandbox),run:s=>vm.runInContext(s,sandbox),elements,directions,listeners,sounds,storage,navigation,click:id=>elements.get(id).onclick(),frame(seconds=1/60){for(let i=0;i<Math.ceil(seconds*60);i++){now+=1000/60;nextFrame(now);}},key(code,type='keydown',repeat=false){listeners.get(type)({code,repeat,target:{tagName:'BODY'},preventDefault(){}});}};g.frame();return g;
 }
@@ -82,4 +84,10 @@ test('missed defender stays above grass, gets up and remains present after recov
  g.run("m.defenders[0].phase='done';poseCharacter(defenders[0],m.defenders[0],0)");
  assert.equal(g.read('defenders[0].root.visible'),true);assert.equal(g.read('defenders[0].body.rotation.x'),0);
  assert.ok(g.read('new THREE.Box3().setFromObject(defenders[0].body).max.y')>3);
+});
+
+test('shared pause and information menu stop evasion without changing the current run',()=>{
+ const g=harness();g.click('#start');g.frame(.2);g.click('#experience-info');const before=g.read('m.time');g.frame(2);assert.equal(g.read('m.time'),before);
+ g.click('#experience-close');g.frame(.1);assert.ok(g.read('m.time')>before);assert.equal(g.read('chapterAttempts'),0);
+ assert.equal(g.read('playerRing.material.color.getHexString()'),'73ded0');
 });

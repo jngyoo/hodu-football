@@ -25,7 +25,7 @@ for(const fps of [15,60])for(const jukeOutcome of ['tackle','finish'])test(`comp
  assert.equal(j.outcome,jukeOutcome);assert.equal(S.jukeHandoff(before,j),null);
  for(let i=0;i<fps;i++)J.stepJuke(j,idle,1/fps);
  const after=transfer(S.jukeHandoff(before,j,1));assert.equal(after.stage,'team');assert.deepEqual(after.learning,before.learning);assert.equal(after.juke.outcome,jukeOutcome);
- const m=T.createTeamMatch({learning:S.readStory(after)});for(let i=0;i<3;i++)T.continueTeamMatch(m);
+ const m=T.createTeamMatch({learning:S.readStory(after)});for(let i=0;i<4;i++)T.continueTeamMatch(m);
  let released=false,lastPhase=m.phase;const visited=new Set();
  for(let i=0;i<fps*130&&m.phase!=='receiving_done';i++){
   visited.add(m.phase);if(m.roleIntro){advancePositionIntro(m);continue;}

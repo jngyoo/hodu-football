@@ -4,7 +4,13 @@ Updated: 2026-11-23 (America/Los_Angeles)
 
 For goals, story and learning gates, see the [Product roadmap](learning-plan.md).
 
-## v25 connected candidate
+## Experience consistency candidate
+
+The existing [PR #9](https://github.com/jngyoo/hodu-football/pull/9) now preserves every playable chapter while applying a shared player/ball/goal display, integrated greetings and full required position cards, deliberate readiness after transfer, common pause controls and evasion feedback in team practice. The actual journey stage replaces dialogue-index progress. Old links remain compatible with a separately named handoff schema.
+
+231 automated tests pass, including end-to-end model journeys and real-geometry/stubbed-controller checks. Rendered browser QA and beginner validation remain outstanding. Source commits identify previews; no v26 or unvalidated Alpha release is declared. See the [experience contract](experience-contract.md) and [release policy](release-policy.md). Production remains unchanged.
+
+## v25 connected candidate (historical)
 
 [PR #9](https://github.com/jngyoo/hodu-football/pull/9) now combines the v23 feedback fixes with Juke Lab in a continuous journey: **opening → 1:1 → evasion → role introductions → one team attack and defense → growth retry → first receiving**. Use the preview root `/`; `/juke.html` also offers onward progression after any completed attempt. `/juke.html?lab=1` preserves isolated testing.
 

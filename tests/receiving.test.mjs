@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PASS,isReceiverOpen,createReceiving,launchPass,advanceFlight,passBallPosition} from '../dist/receiving.mjs';
-import {createTeamMatch,continueTeamMatch,stepTeamMatch,getActor,startReceiving,retryReceiving,finishTeamPlay,resultCopy,train} from '../dist/team-match.mjs';
+import {beginTeamRun,createTeamMatch,continueTeamMatch,stepTeamMatch,getActor,startReceiving,retryReceiving,finishTeamPlay,resultCopy,train} from '../dist/team-match.mjs';
 const idle={x:0,z:0};
 function practice(){const m=createTeamMatch();m.phase='training';train(m,'speed');startReceiving(m);return m;}
-function live(m){const h=getActor(m,'hodu');h.x=m.ready.x;h.z=m.ready.z;for(let i=0;i<180&&m.phase!=='live';i++)stepTeamMatch(m,idle,1/60);assert.equal(m.phase,'live');}
+function live(m){const h=getActor(m,'hodu');h.x=m.ready.x;h.z=m.ready.z;for(let i=0;i<180&&m.phase!=='live';i++)stepTeamMatch(m,idle,1/60);assert.equal(m.phase,'live');beginTeamRun(m);}
 function moveToward(m,target,fps=60){const h=getActor(m,'hodu'),dx=target.x-h.x,dz=target.z-h.z,n=Math.hypot(dx,dz);stepTeamMatch(m,n<.1?idle:{x:dx/n,z:dz/n},1/fps);}
 test('only an advanced receiver with separation and a clear throwing lane is open',()=>{
  const q={x:0,z:2},h={x:5,z:-3};assert.equal(isReceiverOpen(q,h,[],0),true);

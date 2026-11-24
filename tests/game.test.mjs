@@ -1,3 +1,5 @@
+import * as Experience from '../dist/experience.mjs';
+import {releaseLabel} from '../dist/release.mjs';
 // Headless integration checks: real Three.js geometry + game loop, stubbed GPU/DOM.
 // This verifies runtime/state wiring, not visual quality or browser rendering.
 import test from 'node:test';
@@ -14,7 +16,7 @@ function harness({blockedStorage=false}={}){
  const element=key=>{if(!elements.has(key)){const set=new Set(),events=new Map();elements.set(key,{events,style:{},textContent:'',classList:{add:x=>set.add(x),remove:x=>set.delete(x),toggle(x,force){if(force===undefined? !set.has(x):force)set.add(x);else set.delete(x);},contains:x=>set.has(x)},appendChild(){},setAttribute(){},setPointerCapture(){},addEventListener(name,fn){events.set(name,fn);},getContext:()=>ctx});}return elements.get(key);};
  class Renderer{constructor(){this.shadowMap={};this.domElement={};}setPixelRatio(){}setSize(){}render(){} }
  const navigation=[],storage=new Map();
- const sandbox={...S,location:{search:'',assign:url=>navigation.push(url)},sessionStorage:{getItem:key=>storage.get(key)??null,setItem(key,value){if(blockedStorage)throw Error('storage blocked');storage.set(key,value);}},THREE:{...Three,WebGLRenderer:Renderer},createMatch,stepMatch,demoInput,createOnboarding,beginOnboarding,advanceOnboarding,stepOnboarding,onboardingView,attemptNumber,canSkipResult,PRACTICE_BALL,YARD,document:{querySelector:element,createElement:()=>({getContext:()=>ctx})},matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:1360,innerHeight:900,performance:{now:()=>now},requestAnimationFrame:fn=>callback=fn,addEventListener:(name,fn)=>listeners.set(name,fn),window:{addEventListener(){}},setTimeout:()=>{},console};
+ const sandbox={...Experience,releaseLabel,...S,location:{search:'',assign:url=>navigation.push(url)},sessionStorage:{getItem:key=>storage.get(key)??null,setItem(key,value){if(blockedStorage)throw Error('storage blocked');storage.set(key,value);}},THREE:{...Three,WebGLRenderer:Renderer},createMatch,stepMatch,demoInput,createOnboarding,beginOnboarding,advanceOnboarding,stepOnboarding,onboardingView,attemptNumber,canSkipResult,PRACTICE_BALL,YARD,document:{querySelector:element,createElement:()=>({getContext:()=>ctx})},matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:1360,innerHeight:900,performance:{now:()=>now},requestAnimationFrame:fn=>callback=fn,addEventListener:(name,fn)=>listeners.set(name,fn),window:{addEventListener(){}},setTimeout:()=>{},console};
  sandbox.introRecorder=()=>()=>{};vm.createContext(sandbox);const code=readFileSync(new URL('../dist/game.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');vm.runInContext(code,sandbox);
  return {read:s=>vm.runInContext(s,sandbox),run:s=>vm.runInContext(s,sandbox),click:id=>element(id).onclick(),advance(seconds){for(let i=0;i<Math.ceil(seconds*60);i++){now+=1000/60;callback(now);}},elements,listeners,navigation,storage};
 }
@@ -193,14 +195,14 @@ test('the first short result explicitly defines one attempt',()=>{
  assert.match(g.elements.get('#chance-count').textContent,/1번째 시도 끝/);
 });
 
-test('possession marker follows the opponent while direction identifies the defended end',()=>{
+test('Hodu marker stays on Hodu and a separate diamond follows opponent possession',()=>{
  const g=harness();startDrive(g);
  assert.match(g.elements.get('#field-orientation').textContent,/↑ 우리 공격/);
  assert.equal(g.elements.get('#carrier-label').textContent,'공 · 호두');
  g.run("onboarding.phase='complete';onboarding.time=2;updateOnboarding(0)");g.click('#begin');g.advance(4);
  assert.match(g.elements.get('#field-orientation').textContent,/↓ 상대 공격/);
  assert.equal(g.elements.get('#carrier-label').textContent,'공 · 상대');
- assert.equal(g.read('ring.position.z'),g.read('defenders[0].root.position.z'));
+ assert.equal(g.read('ring.position.z'),g.read('hodu.root.position.z'));assert.equal(g.read('carrierDiamond.position.z'),g.read('defenders[0].root.position.z'));
  assert.equal(g.read('ring.visible'),true);
 });
 
@@ -218,4 +220,17 @@ for(const blockedStorage of [false,true])test(`opening enters the juke chapter w
  assert.equal(g.navigation.length,1);assert.match(g.navigation[0],/^\.\/juke\.html#story=/);
  const hash=g.navigation[0].slice(g.navigation[0].indexOf('#')),data=S.loadHandoff(()=>null,hash);assert.equal(data.stage,'juke');assert.equal(data.learning.seen.stopped_play,true);
  g.listeners.get('pageshow')({persisted:true});assert.equal(g.read('onboarding.phase'),'team_join');g.click('#begin');g.advance(.05);assert.equal(g.navigation.length,2);
+});
+
+test('shared pause freezes the opening and Enter cannot skip its dialogue behind the overlay',()=>{
+ const g=harness();g.advance(1);g.click('#experience-pause');const before=g.read('onboarding.phase'),seconds=g.read('onboarding.time');
+ g.listeners.get('keydown')({code:'Enter',preventDefault(){}});g.advance(3);
+ assert.equal(g.read('onboarding.phase'),before);assert.equal(g.read('onboarding.time'),seconds);
+ g.click('#experience-resume');g.advance(.1);assert.ok(g.read('onboarding.time')>seconds);
+});
+
+test('before pickup the player ring identifies Hodu and the diamond identifies the separate field ball',()=>{
+ const g=harness();g.advance(.8);assert.equal(g.read('onboarding.hasBall'),false);assert.equal(g.read('ring.visible'),true);
+ assert.equal(g.read('ring.position.x'),g.read('hodu.root.position.x'));assert.equal(g.read('carrierDiamond.visible'),true);
+ assert.equal(g.read('carrierDiamond.position.x'),g.read('practiceBall.position.x'));assert.notEqual(g.read('carrierDiamond.position.x'),g.read('ring.position.x'));
 });

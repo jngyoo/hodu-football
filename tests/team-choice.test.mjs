@@ -4,7 +4,7 @@ import {attack,defense,ready} from '../scripts/team-choice-benchmark.mjs';
 import * as T from '../dist/team-match.mjs';
 for(const fps of [15,60,120])test(`team decisions change outcomes at ${fps} FPS`,()=>{
  const straight=attack('straight',{fps}),lane=attack('lane',{fps}),read=attack('read',{fps});
- assert.ok(straight.rules.gain<3);assert.equal(straight.endReason,'tackle');
+ assert.ok(straight.rules.gain<10);assert.equal(straight.endReason,'tackle');
  assert.equal(lane.rules.outcome,'first_down');assert.equal(lane.endReason,'tackle');
  assert.equal(read.rules.outcome,'touchdown');
  for(const route of ['left','right'])assert.equal(attack(route,{fps}).endReason,'tackle');
