@@ -8,13 +8,13 @@ For goals, story and learning gates, see the [Product roadmap](learning-plan.md)
 
 | Location | State | Reference |
 | --- | --- | --- |
-| Production / main | v18: connected opening, team match with two possessions per side, growth and retry. | [Play](https://project-w6d1t.vercel.app/) |
-| Review branch | v22: short active practice → growth → first automatic pass, assisted reception and run. | [Preview](https://hodu-football-git-feature-position-introduction-ppang.vercel.app/team.html) · [PR #5](https://github.com/jngyoo/hodu-football/pull/5) |
-| Integration | PR #5 builds on draft PR #4; gameplay is not merged into main. Vercel authentication settings are unchanged. | [PR #4](https://github.com/jngyoo/hodu-football/pull/4) |
+| Production / main | v22: connected opening, short active practice, growth and first automatic reception. | [Play](https://project-w6d1t.vercel.app/) |
+| Release branch | v22: short active practice → growth → first automatic pass, assisted reception and run. | [Preview](https://hodu-football-git-feature-position-introduction-ppang.vercel.app/team.html) · [PR #5](https://github.com/jngyoo/hodu-football/pull/5) |
+| Integration | PR #5 integrates the position/contact work from PR #4 and the complete v22 sequence into main. Vercel authentication settings are unchanged. | [PR #4](https://github.com/jngyoo/hodu-football/pull/4) |
 
 ## Playable scope
 
-The preview connects the existing solo introduction to: **meet teammates → one 3:3 offensive play → one defensive play → growth choice → coach invitation → run into space → receive #07's pass → run after catch → teammate feedback**.
+The v22 release connects the existing solo introduction to: **meet teammates → one 3:3 offensive play → one defensive play → growth choice → coach invitation → run into space → receive #07's pass → run after catch → teammate feedback**.
 
 - Center/OL → QB → Hodu/RB demonstrations introduce ball transfer and blocking. Defensive demonstrations explain the same cast's practice roles; cards remain reviewable.
 - The center snaps and blocks, the QB clears the runner's path after the handoff, and defenders track and tackle. The previous frozen-defender lane exercise and its pause screens are removed.
@@ -26,7 +26,7 @@ The preview connects the existing solo introduction to: **meet teammates → one
 - This is a near-end-zone 3:3 receiving exercise, not a complete passing simulation. Interceptions, pass interference, contested catch battles and stage 6 combined games are not implemented. The coach appears as brief dialogue, not a new controllable character.
 - Retry preserves the chosen upgrade and acknowledged lessons within the page session; reload resets progress.
 - Hodu's tackle count credits Hodu, not a teammate's tackle.
-- Stage 5 is implemented in preview; stages 6 and 7 remain future work.
+- Stage 5 is implemented in v22; stages 6 and 7 remain future work.
 
 ## Validation
 
