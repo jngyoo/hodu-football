@@ -71,7 +71,8 @@ export function formation(m){
  m.actors=off?[actor('hodu',2.6,z-d*3.2),actor('qb',0,z-d*1.8),actor('block',0,z),actor('rival',1,z+d*4),actor('edge',-3,z+d*2),actor('safety',4,z+d*9)]
  :[actor('hodu',1,z+d*4),actor('qb',4,z+d*9),actor('block',-3,z+d*2),actor('rival',2.6,z-d*3.2),actor('edge',0,z-d*1.8),actor('safety',0,z)];
  for(const a of m.actors){a.z=clamp(a.z,-22.8,22.8);a.facing=(off===(CAST.find(c=>c.id===a.id).team==='home'))?Math.PI:0;}
- if(m.mode==='practice'&&off){getActor(m,'rival').z=z-7;getActor(m,'safety').x=2.8;getActor(m,'safety').z=z-10;}
+ // [U9] Continued possessions use the existing field bounds near an end zone.
+ if(m.mode==='practice'&&off){getActor(m,'rival').z=clamp(z-7,-22.8,22.8);getActor(m,'safety').x=2.8;getActor(m,'safety').z=clamp(z-10,-22.8,22.8);}
  m.ready={x:off?1.4:2.6,z:z-d*2.7};m.phase='formation';m.clock=0;m.prepared=0;m.needsRelease=true;m.selected=null;m.roleIntro=null;m.ballOwner=null;m.playTime=0;m.defenseCut=null;m.blocked=false;m.blockEngaged=false;m.trace=[];m.awaitingRun=false;m.evasion={events:[],combo:0,bestCombo:0,slow:0};m.snapshot=m.actors.map(a=>({...a}));
 }
 export const getActor=(m,id)=>m.actors.find(a=>a.id===id);
@@ -85,8 +86,8 @@ export function continueTeamMatch(m){
   if(m.receiving){if(!m.receiving.caught&&m.clock<1)return false;if(m.receiving.caught){m.learning.seen.first_reception=true;m.phase='receiving_done';}else startReceiving(m,m.receiving.attempt+1);return true;}
   if(m.lesson)m.learning.seen[m.lesson]=true;
   if(m.trial){m.trialResult={gain:m.rules.gain,outcome:m.rules.outcome};m.phase='trial_done';return true;}
-  // Intro completion is independent of football possession rules.
-  if(m.mode==='practice'){m.drive++;m.phase=m.drive===2?(m.training?'trained':'training'):'change';m.clock=0;return true;}
+  // [U8-U9] Practice keeps the existing downs and first downs until possession ends.
+  if(m.mode==='practice'&&['touchdown','turnover','safety'].includes(m.rules.outcome)){m.drive++;m.phase=m.drive===2?(m.training?'trained':'training'):'change';m.clock=0;return true;}
   if(['touchdown','turnover','safety'].includes(m.rules.outcome)){m.drive++;if(m.drive===4){m.phase='summary';return true;}m.phase='change';m.clock=0;return true;}
   resumePossession(m.rules);formation(m);return true;
  }
@@ -329,10 +330,13 @@ export function resultCopy(m){
  }
  if(m.trial)return {title:r.outcome==='touchdown'?'재도전 터치다운!':m.endReason==='out'?'밖으로 나가 재도전 끝':'이번 재도전이 끝났어',text:'처음 달렸을 때와 이번 결과를 비교해보자.',detail:progress};
  if(m.mode==='practice'){
-  const title=r.outcome==='touchdown'?`${owner} 터치다운 · 6점!`:r.outcome==='safety'?`세이프티 · ${next} 2점`:m.endReason==='out'?'밖으로 나가 이번 플레이 끝':off?'잡힌 자리에서 플레이 끝':'상대의 이번 플레이가 끝났어';
-  // [C2] A short stop uses one attempt; scoring/first-down results keep their own rule outcome.
-  const detail=r.outcome==='continue'?`${progress} · 실제 경기라면 여기서 ${off?'':'상대의 '}2번째 시도야.`:progress;
-  return {title,text:off?'공격 연습 완료! 이번엔 상대의 앞길을 막아보자.\n호두: “오늘은 수비도 해봐야 하니까, 여기서 교대!”':'수비 연습 완료! 이제 호두의 강점을 키워보자.\n호두: “오늘은 수비도 해봤으니까, 이제 훈련하러 가자!”',detail};
+  // [U8-U9] Explain who still has the ball and what the player actually does next.
+  const after=off?'이제 공이 상대 팀으로 넘어가. 이번엔 우리가 막아보자!':'공격과 수비를 모두 해봤어. 이제 호두의 강점을 키워보자!';
+  if(r.outcome==='touchdown')return {title:`${owner} 터치다운 · 6점!`,text:`공을 들고 끝 구역에 도착했어. ${after}`,detail:progress};
+  if(r.outcome==='safety')return {title:`세이프티 · ${next} 2점`,text:`공을 가진 채 자기 끝 구역에서 잡혔어. ${after}`,detail:progress};
+  if(r.outcome==='turnover')return {title:off?'네 번의 기회를 모두 썼어':'상대의 네 번을 모두 막았어!',text:`${owner} 팀이 네 번 안에 노란 목표선에 닿지 못했어. ${after}`,detail:`${progress} · 목표까지 ${remaining}야드 부족`};
+  if(r.outcome==='first_down')return {title:off?'노란 선 통과! 기회가 다시 4번이야':'상대가 노란 선을 넘었어',text:off?'우리 공으로 계속해! 잡힌 자리에서 새 목표까지 다시 달려보자.':'상대에게 기회가 다시 4번 생겼어. 우린 계속 수비야. 다음 달리기를 막아보자.',detail:`${progress} · 다음 목표까지 시도 4번`};
+  return {title:m.endReason==='out'?'밖으로 나가 이번 시도 끝':off?'잡혔지만, 우리 공격은 계속돼':'공 든 상대를 멈췄어!',text:off?`${m.endReason==='out'?'필드 밖으로 나가':'태클로'} 이번 시도는 끝났어. 공은 아직 우리 팀에게 있어. 잡힌 자리에서 ${5-r.chances}번째 시도를 시작하자.`:`이번 달리기는 끝났지만, 공은 아직 상대 팀에게 있어. 남은 기회는 ${r.chances}번. 우린 같은 자리에서 다시 막아보자.`,detail:`${progress} · 노란 목표선까지 ${remaining}야드 · 남은 기회 ${r.chances}번`};
  }
  if(r.outcome==='touchdown')return {title:`${owner} 터치다운!`,text:'끝 구역에 공이 들어갔어. 6점!',detail:progress};
  if(r.outcome==='safety')return {title:`세이프티 · ${next} 2점`,text:'공을 가진 채 자기 끝 구역에서 잡혔어.',detail:progress};

@@ -27,8 +27,8 @@ for(const [width,height] of [[1360,900],[390,844]])test(`team renderer connects 
  const g=harness(width,height);g.frame();assert.equal(g.hidden('#position-intro'),false);
  g.run('while(m.roleIntro)advancePositionIntro(m);continueTeamMatch(m);');g.frame();assert.match(g.elements.get('#down-distance').textContent,/10야드/);
  g.run("m.phase='live';m.needsRelease=false;finishTeamPlay(m,-1,'tackle','rival')");g.frame();assert.equal(g.hidden('#play-note'),true);assert.equal(g.read('targetLine.visible'),false);
- g.run('m.clock=.6');g.frame();assert.match(g.elements.get('#down-distance').textContent,/연습 완료/);assert.doesNotMatch(g.elements.get('#down-distance').textContent,/번째 시도/);
- g.click('#note-next');g.click('#note-next');g.run("while(m.roleIntro)advancePositionIntro(m);m.phase='live';finishTeamPlay(m,1,'tackle','hodu')");g.click('#note-next');g.frame();assert.equal(g.hidden('#training'),false);
+ g.run('m.clock=.6');g.frame();assert.match(g.elements.get('#down-distance').textContent,/1번째 시도/);assert.match(g.elements.get('#note-copy').textContent,/공은 아직 우리 팀에게/);
+ g.click('#note-next');g.run("m.phase='live';finishTeamPlay(m,-20,'touchdown')");g.click('#note-next');g.click('#note-next');g.run("while(m.roleIntro)advancePositionIntro(m);m.phase='live';finishTeamPlay(m,20,'touchdown')");g.click('#note-next');g.frame();assert.equal(g.hidden('#training'),false);
  g.click('#train-speed');g.frame();g.click('#try-growth');g.frame();assert.equal(g.read('m.trial'),true);assert.equal(g.read('m.receiving'),null);
  g.run("m.phase='live';finishTeamPlay(m,-2,'tackle','rival')");g.click('#note-next');g.frame();assert.equal(g.hidden('#trial-result'),false);assert.equal(g.hidden('#trial-next'),false);
  g.click('#trial-next');g.frame();assert.equal(g.read('m.receiving.attempt'),1);assert.equal(g.read('attackArrow.visible'),false);assert.equal(g.read('openRing.visible'),false);assert.match(g.elements.get('#live-cue').textContent,/오른쪽 앞/);
@@ -88,18 +88,22 @@ for(const [width,height] of [[1280,800],[900,640],[390,844]])test(`[A5] complete
 // [C1-C3] Practice display does not consume extra rule-engine attempts.
 test('[C1-C3] practice keeps four chips with one used at the attack result',()=>{
  const g=harness();g.run('while(m.roleIntro)advancePositionIntro(m);continueTeamMatch(m)');g.frame();
- assert.equal(g.elements.get('#down-distance').textContent,'1번째 시도 · 목표까지 10야드 (연습은 한 번씩 교대)');
+ assert.equal(g.elements.get('#down-distance').textContent,'1번째 시도 · 목표까지 10야드');
  g.run("m.phase='live';finishTeamPlay(m,-1,'tackle','rival');m.clock=.6");g.frame();
  assert.equal(g.hidden('#team-chances'),false);assert.equal((g.elements.get('#team-chances').innerHTML.match(/class="used"/g)||[]).length,1);
- assert.match(g.elements.get('#note-detail').textContent,/실제 경기라면 여기서 2번째 시도야/);assert.match(g.elements.get('#note-copy').textContent,/오늘은 수비도 해봐야 하니까, 여기서 교대!/);
+ assert.match(g.elements.get('#note-detail').textContent,/남은 기회 3번/);assert.match(g.elements.get('#note-copy').textContent,/잡힌 자리에서 2번째 시도를 시작하자/);
  assert.equal(g.read('m.rules.chances'),3);assert.equal(g.read('m.rules.history.length'),1);
+ // [U8-U9] Continuing really starts the next attempt, and a new first down refills the chips.
+ g.click('#note-next');g.frame();assert.equal(g.read('m.drive'),0);assert.match(g.elements.get('#down-distance').textContent,/2번째 시도/);
+ g.run("m.phase='live';finishTeamPlay(m,-5);m.clock=.6");g.frame();
+ assert.match(g.elements.get('#down-distance').textContent,/기회 다시 4번/);assert.equal((g.elements.get('#team-chances').innerHTML.match(/class="used"/g)||[]).length,0);
 });
 
 // [E3-E7] Reintroductions and the recap use the existing match and replay paths.
 test('[E3,E4,E6,E7] named teammates lead into a reachable recap',()=>{
  const g=harness();g.frame();assert.match(g.elements.get('#intro-copy').textContent,/보리\(쿼터백\)에게/);
  g.click('#intro-next');g.frame();assert.equal(g.elements.get('#intro-greeting').textContent,'아까 너를 불렀던 보리야! 나는 쿼터백. 몬드가 보낸 공을 너한테 건네줄게.');assert.match(g.elements.get('#intro-cue').textContent,/^보리 ·/);
- g.click('#intro-next');g.click('#intro-next');g.frame();assert.match(g.elements.get('#story-copy').textContent,/또 만났네, 호두! 나 54번/);assert.match(g.elements.get('#story-copy').textContent,/공격 한 번, 수비 한 번/);
+ g.click('#intro-next');g.click('#intro-next');g.frame();assert.match(g.elements.get('#story-copy').textContent,/또 만났네, 호두! 나 54번/);assert.match(g.elements.get('#story-copy').textContent,/잡혀도 기회가 남으면 계속/);
  g.run('startReceiving(m)');g.frame();assert.match(g.elements.get('#pass-heading').textContent,/끝 구역 가까이 왔어. 이번엔 패스로 끝내자!/);
  g.run("m.receiving.caught=true;m.receiving.catchZ=-12;m.phase='receiving_done'");g.frame();assert.equal(g.hidden('#pass-result'),false);g.click('#day-recap-open');g.frame();assert.equal(g.hidden('#day-recap'),false);assert.equal(g.hidden('#pass-result'),true);assert.equal(g.read('m.phase'),'receiving_done');
  const html=readFileSync(new URL('../dist/team.html',import.meta.url),'utf8');for(const text of ['터치다운 = 끝 구역 + 6점','태클 = 시도 끝','4번 안에 10야드','스냅 → 핸드오프','공격·수비 교대','핸드오프 vs 패스','응. 이번엔 우리 팀이랑.','처음부터 다시'])assert.ok(html.includes(text),text);

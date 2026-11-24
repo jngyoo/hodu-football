@@ -65,7 +65,7 @@ const stories=[
  {speaker:'몬드 · 수비를 막아줄 동료',title:'달릴 길은 내가 열어줄게.',copy:'난 몬드야. 오늘 센터를 맡았어. 네가 달릴 수 있도록 수비를 막아줄게.',focus:'block'},
  {speaker:'보리 · 공을 건네줄 동료',title:'내가 공을 건네줄게.',copy:'아까 너를 불렀던 보리야! 나는 쿼터백. 몬드가 보낸 공을 너한테 건네줄게.',focus:'qb'},
  {speaker:'호두 · 함께 달릴 러닝백',title:'이번엔 우리 셋이 함께!',copy:'호두: “몬드가 길을 열고, 보리가 공을 주면… 내가 달리는 거구나!”',focus:'hodu'},
- {speaker:'공을 가진 선수를 막는 상대',title:'이번엔 내가 길을 막을 거야.',copy:'또 만났네, 호두! 나 54번. 오늘 너희 셋 상대는 우리 셋 — 54·91·21번이야.\n공격 한 번, 수비 한 번. 서로 역할을 바꿔 연습해보자!',button:'공격 준비하기 →',focus:'rival'}
+ {speaker:'공을 가진 선수를 막는 상대',title:'이번엔 내가 길을 막을 거야.',copy:'또 만났네, 호두! 나 54번. 오늘 너희 셋 상대는 우리 셋 — 54·91·21번이야.\n네 번 안에 노란 선까지 가봐. 잡혀도 기회가 남으면 계속이야. 득점하거나 기회를 다 쓰면 공수를 바꿔보자!',button:'공격 준비하기 →',focus:'rival'}
 ];
 if(inheritedHandoff?.juke){const j=inheritedHandoff.juke;stories[0].copy=(j.jukes>0?`방금 ${j.jukes}번 아슬아슬하게 피했네!\n`:'혼자 수비를 상대해봤지?\n')+stories[0].copy;}
 function clearInput(){keys.clear();touch.clear();}
@@ -172,14 +172,15 @@ function ui(){
  $('#home-score').textContent=m.score[0];$('#away-score').textContent=m.score[1];$('#possession-count').textContent=m.trial?'훈련 후 · 같은 배치로 재도전':m.mode==='practice'?`3대3 연습 · ${m.drive===0?'1/2 공격':'2/2 수비'}`:`공격권 ${Math.floor(m.drive/2)+1}/2 · 양 팀 두 차례씩`;
  const situation=teamSituation(m);
  $('#ownership').textContent=off?'↑ 우리 공격':'↓ 상대 공격 · 호두는 수비 연습';$('#down-distance').textContent=`${situation.attempt}번째 시도 · 목표까지 ${situation.remaining}야드`;
- if(p==='change')$('#down-distance').textContent=m.mode==='practice'?'공격 완료 · 이번엔 수비 한 플레이':'50야드에서 새 공격권 · 시도 4번';
- if(p==='result'&&m.mode!=='practice'&&m.rules.outcome==='first_down')$('#down-distance').textContent='공격 계속 · 시도 다시 4번';
- if(p==='result'&&m.mode!=='practice'&&m.rules.outcome==='turnover')$('#down-distance').textContent='네 번의 시도 끝';
- if(m.mode==='practice'&&!m.receiving){$('#down-distance').textContent=p==='result'?'연습 완료 · 다음 역할로':p==='change'?'이번엔 공 든 상대 막기':m.trial?'첫 공격과 같은 배치 · 성장 확인':`1번째 시도 · 목표까지 ${situation.remaining}야드 (연습은 한 번씩 교대)`;}
- // [C1] Display the single practice attempt without changing possession rules.
+ if(p==='change')$('#down-distance').textContent=m.mode==='practice'?'상대 공으로 시작 · 우리는 수비':'50야드에서 새 공격권 · 시도 4번';
+ if(p==='result'&&m.rules.outcome==='first_down')$('#down-distance').textContent='노란 선 통과 · 기회 다시 4번';
+ if(p==='result'&&m.rules.outcome==='turnover')$('#down-distance').textContent='네 번의 기회를 모두 썼어';
+ if(m.trial&&!m.receiving)$('#down-distance').textContent='첫 공격과 같은 배치 · 성장 확인';
+ // [U8-U9] Chips reflect the actual series; reaching the target refills them.
  show('#team-chances',playing&&m.mode==='practice'&&!m.receiving&&!m.trial);
- $('#team-chances').innerHTML=[1,2,3,4].map(n=>`<i class="${p==='result'&&n===1?'used':''}">${n}</i>`).join('');
- $('#team-chances').setAttribute('aria-label',p==='result'?'1번째 시도 끝 · 남은 기회 3번':'시도 4번');
+ const used=p==='result'&&['touchdown','safety'].includes(m.rules.outcome)?situation.attempt:4-m.rules.chances;
+ $('#team-chances').innerHTML=[1,2,3,4].map(n=>`<i class="${n<=used?'used':''}">${n}</i>`).join('');
+ $('#team-chances').setAttribute('aria-label',`남은 기회 ${4-used}번`);
  const control=['formation','live'].includes(p)&&!m.selected&&!m.roleIntro;show('#movement',control);show('#live-cue',control);
  const cue=p==='formation'?(off?'선수를 눌러 역할 확인 · 호두를 노란 원으로 옮겨봐':'공수 교대 연습 · 호두를 노란 원으로 옮겨 수비 준비'):off?(m.trial?(m.training==='speed'?'빨라진 호두로 빈 공간을 찾아봐!':'수비가 다가오면 좌우로 꺾어봐!'):m.blockEngaged?'몬드가 왼쪽을 막았어 · 그 옆 밝은 길로 꺾어봐!':'정면 수비를 봐 · 몬드가 여는 길을 찾아봐!'):'54번(공 든 상대)의 앞길을 막아봐!';
  $('#live-cue').textContent=m.prepared>0&&p==='formation'?`준비 중… 스냅까지 ${Math.max(.1,.65-m.prepared).toFixed(1)}초`:cue;
@@ -195,11 +196,11 @@ function ui(){
 
  const note=['snap','handoff','result','change'].includes(p);show('#play-note',note&&!m.selected&&!(p==='result'&&m.clock<.5&&!m.receiving));show('#note-next',false);$('#note-detail').textContent='';
  if(p==='snap'||p==='handoff'){$('#note-kicker').textContent=p==='snap'?'지금, 플레이 시작!':'플레이 진행 중';$('#note-title').textContent=p==='snap'?'스냅 · 센터 → 쿼터백':'핸드오프 · 쿼터백 → 러닝백';$('#note-copy').textContent=p==='snap'?'센터가 뒤로 공을 보내고 수비를 막으러 가.':off?'공을 직접 건네는 중… 받은 다음 방향키로 출발!':'91번이 54번에게 건네는 중 · 받자마자 막으러 출발!';}
- if(p==='result'){const f=resultCopy(m);$('#note-kicker').textContent=m.receiving?'FIRST PASS':m.trial?'TRAINING RUN':m.mode==='practice'?'3대3 연습 결과':m.firstLesson?'처음 만난 경기 규칙':'PLAY RESULT';$('#note-title').textContent=f.title;$('#note-copy').textContent=f.text+(!off&&m.mode==='practice'&&m.rules.outcome==='touchdown'?'\n54번 옆으로 가면 늦어. 진행 방향 앞을 먼저 막아야 해.':'');$('#note-detail').textContent=f.detail;show('#note-next',(!m.receiving||m.receiving.caught||m.clock>=1)&&(m.mode==='practice'||m.firstLesson||!m.lesson||m.trial));$('#note-next').textContent=m.receiving?(m.receiving.caught?'보리와 이야기하기 →':'다시 패스 받아보기 →'):m.trial?'성장 결과 보기 →':m.mode==='practice'?(off?'수비도 해보기 →':'호두 성장시키기 →'):'계속 →';}
+ if(p==='result'){const f=resultCopy(m);$('#note-kicker').textContent=m.receiving?'FIRST PASS':m.trial?'TRAINING RUN':m.mode==='practice'?'3대3 연습 결과':m.firstLesson?'처음 만난 경기 규칙':'PLAY RESULT';$('#note-title').textContent=f.title;$('#note-copy').textContent=f.text+(!off&&m.mode==='practice'&&m.rules.outcome==='touchdown'?'\n54번 옆으로 가면 늦어. 진행 방향 앞을 먼저 막아야 해.':'');$('#note-detail').textContent=f.detail;show('#note-next',(!m.receiving||m.receiving.caught||m.clock>=1)&&(m.mode==='practice'||m.firstLesson||!m.lesson||m.trial));$('#note-next').textContent=m.receiving?(m.receiving.caught?'보리와 이야기하기 →':'다시 패스 받아보기 →'):m.trial?'성장 결과 보기 →':m.mode==='practice'?(['continue','first_down'].includes(m.rules.outcome)?(off?`${5-m.rules.chances}번째 시도 준비 →`:'계속 수비하기 →'):(off?'수비로 교대하기 →':'호두 성장시키기 →')):'계속 →';}
  if(m.awaitingRun){$('#live-cue').textContent='방향키를 누르면 멈춘 연습이 이어져.';$('#run-start').textContent=m.receiving?'빈 곳으로 뛰기 →':off?'공 받았어 · 달리기 →':'공 든 상대 막기 →';}
  if(p==='change'){$('#note-kicker').textContent='MINI MATCH';$('#note-title').textContent=m.drive%2===0?'다시, 우리 공격!':'이번엔 호두가 막을 차례';$('#note-copy').textContent=m.mode==='practice'?'막는 쪽을 알아야 잘 피하거든. 이번엔 54번(공 든 상대)의 앞길을 막아봐!':'미니경기 규칙: 새 공격권은 양 팀 모두 50야드에서 시작해.';$('#note-detail').textContent='같은 선수들이 공수를 바꿔 연습해요';show('#note-next',true);$('#note-next').textContent=m.mode==='practice'?'수비 준비 →':'다음 공격권으로 →';}
  if(p==='summary'){$('#summary-title').textContent=m.score[0]>m.score[1]?'우리 팀의 첫 승리!':m.score[0]===m.score[1]?'팽팽했던 첫 경기.':'다음엔, 한 발 더.';$('#summary-copy').textContent=`우리 ${m.score[0]} : ${m.score[1]} 상대 · 양 팀 공격권 두 차례 종료 · ${Math.floor(m.matchSeconds/60)}분 ${Math.round(m.matchSeconds%60)}초`;$('#stat-yards').textContent=Math.round(m.yards);$('#stat-firsts').textContent=m.firstDowns;$('#stat-blocks').textContent=m.blocks;$('#team-response').textContent=m.blocks?'쿼터백: “내가 건넨 공을 네가 옮겼어. 다음에도 함께 뛰자.”':'호두: “어디로 달려야 할지, 조금은 알 것 같아.”';$('#summary-next').textContent=m.training?'훈련 효과 다시 확인 →':'다음 경기를 위한 훈련 →';}
- if(p==='training')$('#training-context').textContent=m.mode==='practice'?`공격 · ${Math.round(m.yards*10)/10}야드 이동. ${m.blocks?'몬드가 수비를 막아줬어.':''}\n수비 · ${m.tackles?'호두가 직접 54번(공 든 상대)을 멈췄어!':m.history.at(-1)?.result==='touchdown'?'54번(공 든 상대)이 끝 구역에 도착했어. 다음엔 앞길을 막아보자.':'팀과 함께 수비 한 플레이를 해봤어.'}\n어떤 강점을 키워 다시 달릴까?`:`${Math.floor(m.elapsed/60)}분 ${Math.round(m.elapsed%60)}초의 실제 달리기에서 ${m.plays}번 달려 ${Math.round(m.yards)}야드 전진했어. ${m.firstDowns}번 공격 기회를 이어갔고. 다음에는 어떤 강점을 키울까?`;
+ if(p==='training')$('#training-context').textContent=m.mode==='practice'?`공격 · ${Math.round(m.yards*10)/10}야드 이동. ${m.blocks?'몬드가 수비를 막아줬어.':''}\n수비 · ${m.tackles?'호두가 직접 54번(공 든 상대)을 멈췄어!':m.history.at(-1)?.result==='touchdown'?'54번(공 든 상대)이 끝 구역에 도착했어. 다음엔 앞길을 막아보자.':'팀과 함께 상대의 공격을 막아봤어.'}\n어떤 강점을 키워 다시 달릴까?`:`${Math.floor(m.elapsed/60)}분 ${Math.round(m.elapsed%60)}초의 실제 달리기에서 ${m.plays}번 달려 ${Math.round(m.yards)}야드 전진했어. ${m.firstDowns}번 공격 기회를 이어갔고. 다음에는 어떤 강점을 키울까?`;
  if(p==='trained'){show('#coach-invitation',true);$('#try-growth').textContent='같은 공격에서 성장 확인하기 →';const speed=m.training==='speed';$('#growth-title').textContent=speed?'호두의 발걸음이 빨라졌어.':'호두의 발끝이 가벼워졌어.';$('#growth-copy').textContent=speed?'주력 훈련 완료 · 빈 공간에서 속도를 내봐.':'방향 전환 훈련 완료 · 수비 앞에서 좌우로 꺾어봐.';$('#growth-value').textContent=speed?'9 → 10.8 야드/초':'좌우 전환 0.4 → 0.2초';}
  show('#trial-next',p==='trial_done'&&m.mode==='practice');show('#replay',p==='trial_done'&&m.mode!=='practice');
  if(p==='trial_done'){$('#trial-copy').textContent=(m.training==='speed'?'주력 +20%를 적용한 호두로 뛰었어.':'좌우 전환 반응이 빨라진 호두로 뛰었어.')+` 실제 달린 시간 ${(m.baseline?.seconds??0).toFixed(1)}초 → ${m.playTime.toFixed(1)}초. 경로에 따라 달라져.`;$('#before-gain').textContent=`${Math.round((m.baseline?.gain??0)*10)/10}야드`;$('#after-gain').textContent=`${Math.round(m.trialResult.gain*10)/10}야드`;}
