@@ -63,6 +63,8 @@ export class SoundManager {
   bind({document: doc = globalThis.document, button, project} = {}) {
     // Called once per page. Keep existing button markup and layout intact.
     this.doc = doc; this.button = button ?? doc?.querySelector?.('#sound'); this.project = project;
+    // The card makes its sibling header inert. Keep the existing toggle usable.
+    if (this.button) doc?.querySelector?.('#experience-actions')?.prepend?.(this.button);
     this.syncButton();
     if (this.button) this.button.onclick = () => {this.setEnabled(!this.enabled); if (this.enabled) this.play('ui');};
     let lastEnter = -Infinity;
