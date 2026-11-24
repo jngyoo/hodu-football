@@ -1,4 +1,4 @@
-import {SOUND_CONFIG, SOUND_MIX} from './sound-config.mjs';
+import {SOUND_CONFIG, SOUND_MIX, MUSIC} from './sound-config.mjs';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const storageKey = 'hodu-sound-enabled';
@@ -16,7 +16,7 @@ export class SoundManager {
     this.assets = new Map(); this.pendingAssets = new Set(); this.logs = []; this.counts = {};
     this.frame = 0; this.playing = false; this.paused = false; this.hidden = false;
     this.slowUntil = 0; this.slowPitch = 1; this.duckUntil = 0; this.activity = 0; this.progress = 0;
-    this.lastStep = null; this.lastBeat = null; this.beat = 0; this.lastMix = ''; this.menuPlayed = false;
+    this.lastStep = null; this.lastMix = ''; this.menuPlayed = false; this.started = false; this.tracks = {};
   }
   random() {this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0; return this.seed / 4294967296;}
   isEnabled() {return this.enabled;}
@@ -37,7 +37,7 @@ export class SoundManager {
       }
       const ready = () => {
         this.mix(true);
-        if (this.enabled && !this.playing && !this.menuPlayed) {this.menuPlayed = true; this.play('menu');}
+        if (this.enabled && !this.playing && !this.menuPlayed && !MUSIC.menu) {this.menuPlayed = true; this.play('menu');}
       };
       if (this.context.state === 'suspended' && !this.resuming) {this.resuming = true; Promise.resolve(this.context.resume()).then(() => {this.resuming = false; ready();}).catch(() => {this.resuming = false; this.stopVoices();});}
       else ready();
@@ -120,15 +120,8 @@ export class SoundManager {
       this.paused = paused; this.playing = playing;
       this.activity = clamp(activity, 0, 1); this.progress = clamp(progress, 0, 1);
       this.mix();
-      // Crowd pulse during live play: speeds up and swells toward the end zone, silent while ducked.
-      if (!playing || paused || this.activity <= 0) this.lastBeat = null;
-      else if (this.lastBeat === null || time < this.lastBeat) this.lastBeat = time;
-      else if (time - this.lastBeat >= .62 - this.progress * .26) {
-        this.lastBeat = time; this.beat = (this.beat + 1) % 4;
-        if (!this.context || this.context.currentTime >= this.duckUntil) this.play('crowd_clap', {intensity:(.45 + this.progress * .55) * (this.beat === 0 ? 1.15 : 1)});
-      }
       if (!playing || paused || speed < .5) this.lastStep = null;
-      else if (this.lastStep === null || time < this.lastStep || time - this.lastStep >= .32) {this.lastStep = time; this.play('footstep', {point, intensity:clamp(speed / 6, .35, 1)});}
+      else if (this.lastStep === null || time < this.lastStep || time - this.lastStep >= clamp(.62 - speed * .06, .27, .5)) {this.lastStep = time; this.play('footstep', {point, intensity:clamp(speed / 6, .35, 1)});}
     } catch {}
   }
   mix(force = false) {
@@ -137,15 +130,22 @@ export class SoundManager {
       const c = this.context, duck = c.currentTime < this.duckUntil ? .28 : 1;
       const master = this.enabled ? SOUND_MIX.master * (this.hidden ? SOUND_MIX.background : 1) : 0;
       const crowd = SOUND_MIX.crowd * (this.paused ? SOUND_MIX.pausedCrowd : 1) * duck;
-      const bed = !this.playing ? 0 : this.paused ? .3 : .3 + this.activity * .3 + this.progress * .6;
-      const key = `${master}:${crowd.toFixed(2)}:${bed.toFixed(2)}:${this.paused}:${this.playing}`;
+      const bed = SOUND_MIX.bed * (!this.playing ? 0 : this.paused ? .3 : .3 + this.activity * .3 + this.progress * .6);
+      // Music: the menu loop until the first play starts, then the play loop for the rest of the page.
+      // It sits under dialogue and pause, and ducks with the crowd whenever a timing cue sounds.
+      this.ensureTracks();
+      if (this.playing) this.started = true;
+      const scene = !this.started ? 'menu' : 'play', level = this.paused ? .35 : scene === 'menu' || this.playing ? 1 : .6;
+      const music = SOUND_MIX.music * (duck < 1 ? .35 : 1);
+      const key = `${master}:${crowd.toFixed(2)}:${bed.toFixed(2)}:${this.paused}:${this.playing}:${scene}:${Object.keys(this.tracks).length}`;
       if (!force && key === this.lastMix) return;
       this.lastMix = key;
       this.master.gain.setTargetAtTime(master, c.currentTime, .04);
       this.buses.crowd.gain.setTargetAtTime(crowd, c.currentTime, .055);
       this.bedGain.gain.setTargetAtTime(bed, c.currentTime, .3);
       this.buses.sfx.gain.setTargetAtTime(this.paused ? 0 : SOUND_MIX.sfx, c.currentTime, .015);
-      this.buses.music.gain.setTargetAtTime(this.paused || this.playing ? 0 : SOUND_MIX.music, c.currentTime, .03);
+      this.buses.music.gain.setTargetAtTime(music, c.currentTime, duck < 1 ? .02 : .12);
+      for (const [name, track] of Object.entries(this.tracks)) track.gain.gain.setTargetAtTime(name === scene ? (MUSIC[name].gain ?? 1) * level : 0, c.currentTime, .5);
     } catch {}
   }
   record(name, params, status, extra = {}) {
@@ -180,13 +180,16 @@ export class SoundManager {
       if (def.slow) this.slowMotion(params.slowDuration ?? .3, params.slowScale ?? .35);
       if (def.duck) {this.duckUntil = Math.max(this.duckUntil, now + def.duck); this.mix(true);}
       const src = variant.src ?? def.src, buffer = src && this.assets.get(src);
-      const layers = buffer ? [{type:'sample', buffer, duration:buffer.duration, gain:1}] : variant.layers ?? def.layers;
+      let layers = buffer ? [{type:'sample', buffer, gain:1}] : variant.layers ?? def.layers;
+      // A recording that has not loaded (or failed) falls back to the synthesized layers.
+      if (layers?.some(l => l.type === 'sample' && !l.buffer && ![].concat(l.src ?? []).some(s => this.assets.has(s)))) layers = variant.fallback ?? def.fallback ?? layers;
       for (const layer of layers ?? []) this.layer(voice, layer, {now, pitch, volume, pan, bus:def.bus});
       if (!voice.remaining) this.dispose(voice);
       this.record(requestedName, params, 'played', {scheduledAt:now, eventAt:params.eventAt, variant:variantIndex, pitch, volume, pan, sample:!!buffer});
     } catch {this.record(name, params, 'failed'); this.stopVoices();}
   }
   layer(voice, layer, {now, pitch, volume, pan, bus}) {
+    if (layer.type === 'sample') return this.sampleLayer(voice, layer, {now, pitch, volume, pan, bus});
     const c = this.context, start = now + (layer.delay ?? 0), duration = layer.duration;
     const source = layer.type === 'tone' ? c.createOscillator() : c.createBufferSource();
     const gain = c.createGain(), filter = c.createBiquadFilter();
@@ -216,6 +219,26 @@ export class SoundManager {
     if (layer.type === 'noise') source.start(start, this.random() * 2); else source.start(start);
     source.stop(start + duration + .02);
   }
+  sampleLayer(voice, layer, {now, pitch, volume, pan, bus}) {
+    const c = this.context, loaded = [].concat(layer.src ?? []).filter(s => this.assets.has(s));
+    const buffer = layer.buffer ?? (loaded.length ? this.assets.get(loaded[Math.floor(this.random() * loaded.length)]) : null);
+    if (!buffer) return;
+    const start = now + (layer.delay ?? 0), rate = pitch * (layer.rate ?? 1);
+    const duration = Math.min(layer.duration ?? Infinity, buffer.duration / rate), fade = layer.fade ?? Math.min(.25, duration * .3);
+    const source = c.createBufferSource(), gain = c.createGain(), panner = c.createStereoPanner?.() ?? c.createGain();
+    source.buffer = buffer; if (panner.pan) panner.pan.value = pan;
+    const slow = start < this.slowUntil ? this.slowPitch : 1;
+    source.playbackRate.setValueAtTime(rate * slow, start);
+    if (slow !== 1) source.playbackRate.setTargetAtTime(rate, this.slowUntil, .03);
+    voice.pitches.push({param:source.playbackRate, base:rate, end:start + duration});
+    const peak = Math.max(.0002, layer.gain * volume);
+    gain.gain.setValueAtTime(peak, start); gain.gain.setValueAtTime(peak, start + Math.max(0, duration - fade));
+    gain.gain.linearRampToValueAtTime(0, start + duration);
+    source.connect(gain).connect(panner).connect(this.buses[layer.bus ?? bus]);
+    voice.nodes.push(source, gain, panner); voice.sources.push(source); voice.remaining++;
+    source.onended = () => {if (--voice.remaining <= 0) this.dispose(voice);};
+    source.start(start); source.stop(start + duration + .02);
+  }
   slowMotion(duration, scale) {
     const c = this.context, now = c.currentTime;
     this.slowUntil = now + clamp(duration, .05, .5); this.slowPitch = .72 + clamp(scale, 0, 1) * .12;
@@ -236,12 +259,25 @@ export class SoundManager {
         this.pendingAssets.add(def.src);
         Promise.resolve().then(() => fetch(def.src)).then(r => {if (!r.ok) throw Error('sample unavailable'); return r.arrayBuffer();}).then(data => this.context.decodeAudioData(data)).then(buffer => this.assets.set(def.src, buffer)).catch(() => {});
       }
+      for (const layer of def.layers ?? []) for (const src of layer.type === 'sample' ? [].concat(layer.src ?? []) : []) visit({src});
       for (const variant of def.variants ?? []) visit(variant);
       for (const override of Object.values(def.defenders ?? {})) visit(override);
     };
     for (const def of Object.values(this.config)) visit(def);
+    for (const def of Object.values(MUSIC)) visit(def);
   }
-  destroy() {this.stopVoices(); try {for (const bed of this.bedSources ?? []) bed.stop(); for (const n of this.bedNodes ?? []) n.disconnect(); Promise.resolve(this.context?.close()).catch(() => {});} catch {} this.context = null;}
+  ensureTracks() {
+    // Start each loop once its file has decoded; crossfades happen by gain only, so positions are kept.
+    for (const [name, def] of Object.entries(MUSIC)) {
+      if (this.tracks[name] || !this.assets.has(def.src)) continue;
+      const c = this.context, source = c.createBufferSource(), gain = c.createGain();
+      source.buffer = this.assets.get(def.src); source.loop = true;
+      source.loopStart = def.loopStart ?? 0; source.loopEnd = def.loopEnd ?? source.buffer.duration;
+      gain.gain.value = 0; source.connect(gain).connect(this.buses.music); source.start(0, source.loopStart);
+      this.tracks[name] = {source, gain};
+    }
+  }
+  destroy() {this.stopVoices(); try {for (const t of Object.values(this.tracks)) {t.source.stop(); t.source.disconnect(); t.gain.disconnect();} this.tracks = {}; for (const bed of this.bedSources ?? []) bed.stop(); for (const n of this.bedNodes ?? []) n.disconnect(); Promise.resolve(this.context?.close()).catch(() => {});} catch {} this.context = null;}
 }
 
 export const sound = new SoundManager();
