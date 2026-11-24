@@ -94,3 +94,14 @@ test('[C1-C3] practice keeps four chips with one used at the attack result',()=>
  assert.match(g.elements.get('#note-detail').textContent,/실제 경기라면 여기서 2번째 시도야/);assert.match(g.elements.get('#note-copy').textContent,/오늘은 수비도 해봐야 하니까, 여기서 교대!/);
  assert.equal(g.read('m.rules.chances'),3);assert.equal(g.read('m.rules.history.length'),1);
 });
+
+// [E3-E7] Reintroductions and the recap use the existing match and replay paths.
+test('[E3,E4,E6,E7] named teammates lead into a reachable recap',()=>{
+ const g=harness();g.frame();assert.match(g.elements.get('#intro-copy').textContent,/7번\(쿼터백\)에게/);
+ g.click('#intro-next');g.frame();assert.equal(g.elements.get('#intro-greeting').textContent,'아까 너를 불렀던 7번이야! 나는 쿼터백. 72번이 보낸 공을 너한테 건네줄게.');assert.match(g.elements.get('#intro-cue').textContent,/^#7 ·/);
+ g.click('#intro-next');g.click('#intro-next');g.frame();assert.match(g.elements.get('#story-copy').textContent,/또 만났네, 호두! 나 54번/);assert.match(g.elements.get('#story-copy').textContent,/공격 한 번, 수비 한 번/);
+ g.run('startReceiving(m)');g.frame();assert.match(g.elements.get('#pass-heading').textContent,/끝 구역 가까이 왔어. 이번엔 패스로 끝내자!/);
+ g.run("m.receiving.caught=true;m.receiving.catchZ=-12;m.phase='receiving_done'");g.frame();assert.equal(g.hidden('#pass-result'),false);g.click('#day-recap-open');g.frame();assert.equal(g.hidden('#day-recap'),false);assert.equal(g.hidden('#pass-result'),true);assert.equal(g.read('m.phase'),'receiving_done');
+ const html=readFileSync(new URL('../dist/team.html',import.meta.url),'utf8');for(const text of ['터치다운 = 끝 구역 + 6점','태클 = 시도 끝','4번 안에 10야드','스냅 → 핸드오프','공격·수비 교대','핸드오프 vs 패스','응. 이번엔 우리 팀이랑.','처음부터 다시'])assert.ok(html.includes(text),text);
+ assert.ok(html.includes('id="pass-again"'));assert.ok(html.includes('id="pass-replay"'));assert.ok(html.includes('id="recap-home" class="primary" href="./"'));
+});

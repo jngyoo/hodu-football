@@ -56,3 +56,13 @@ body.introducing header a {pointer-events:none}
 /* [C1,A5] Keep chips beside the score when the situation banner is underneath. */
 #scoreboard #team-chances{top:0;left:calc(100% + 8px)}
 @media(min-width:651px){body.formation-view #scoreboard #team-chances{top:calc(100% + 5px);left:0}}
+
+/* [E6,A5] Pass setup dialogue stays outside the three opponent tags. */
+body.receiving-formation #pass-heading{left:16px;top:162px;transform:none;max-width:235px;padding:8px 10px;font-size:11px;line-height:1.5;white-space:pre-line;text-align:left}
+body.receiving-formation #situation{left:270px}
+@media(max-width:650px){body.receiving-formation #pass-heading{top:162px;max-width:calc(100% - 105px)}body.receiving-formation #situation{top:239px;left:16px}}
+/* [E7] A short recap, below the existing replay choices. */
+#day-recap-open{display:block;margin:12px auto 0}
+#day-recap ul{padding:0;margin:18px auto;list-style:none;text-align:left;width:max-content;max-width:100%;font-size:14px;line-height:2}
+#day-recap blockquote{margin:18px 0}
+#recap-home{display:inline-block;text-decoration:none}

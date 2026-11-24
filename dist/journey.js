@@ -13,7 +13,8 @@ import {YARD} from './rules.mjs';
 const $=s=>document.querySelector(s),show=(s,yes)=>$(s).classList.toggle('hidden',!yes);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const inheritedHandoff=loadHandoff(key=>sessionStorage.getItem(key),location.hash),inheritedLearning=readStory(inheritedHandoff);
-let teamPaused=false;const teamSound=createJukeAudio();
+let teamPaused=false,dayRecap=false; // [E7] Presentation-only closing card.
+const teamSound=createJukeAudio();
 const m=createTeamMatch({learning:inheritedLearning}),keys=new Set(),touch=new Map();let lastPhase='',lastSelected=null,absolute=0,last=performance.now(),cardId=null;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#eeecdf');scene.fog=new THREE.Fog('#eeecdf',65,130);
 let renderer;
@@ -62,9 +63,9 @@ const looseBall=models.hodu.football.clone();looseBall.scale.setScalar(.65);scen
 const tags=new Map();for(const c of CAST){const el=document.createElement('button');el.className='player-tag '+(c.team==='away'?'away':'');el.setAttribute('aria-label',`${c.name} ${c.role} 보기`);el.innerHTML=`<b>${c.number}</b>${c.name}`;$('#player-tags').appendChild(el);tags.set(c.id,el);el.onclick=()=>{if(choosePlayer(m,c.id))clearInput();};}
 const stories=[
  {speaker:'수비를 막아줄 동료',title:'달릴 길은 내가 열어줄게.',copy:'내 등번호는 72번. 네가 달릴 수 있도록 수비를 막아줄게.',focus:'block'},
- {speaker:'공을 건네줄 동료',title:'내가 공을 건네줄게.',copy:'내 등번호는 7번이야. 센터에게 받은 공을 너에게 이어줄게.',focus:'qb'},
+ {speaker:'공을 건네줄 동료',title:'내가 공을 건네줄게.',copy:'아까 너를 불렀던 7번이야! 나는 쿼터백. 72번이 보낸 공을 너한테 건네줄게.',focus:'qb'},
  {speaker:'호두 · 함께 달릴 러닝백',title:'이번엔 우리 셋이 함께!',copy:'호두: “72번이 길을 열고, 7번이 공을 주면… 내가 달리는 거구나!”',focus:'hodu'},
- {speaker:'공을 가진 선수를 막는 상대',title:'이번엔 내가 길을 막을 거야.',copy:'내 등번호는 54번이야. 공을 가진 너를 쫓아가 멈출 거야.\n공격 한 번, 수비 한 번. 서로 역할을 바꿔 연습해보자!',button:'공격 준비하기 →',focus:'rival'}
+ {speaker:'공을 가진 선수를 막는 상대',title:'이번엔 내가 길을 막을 거야.',copy:'또 만났네, 호두! 나 54번. 오늘 너희 셋 상대는 우리 셋 — 54·91·21번이야.\n공격 한 번, 수비 한 번. 서로 역할을 바꿔 연습해보자!',button:'공격 준비하기 →',focus:'rival'}
 ];
 if(inheritedHandoff?.juke){const j=inheritedHandoff.juke;stories[0].copy=(j.jukes>0?`방금 ${j.jukes}번 아슬아슬하게 피했네!\n`:'혼자 수비를 상대해봤지?\n')+stories[0].copy;}
 function clearInput(){keys.clear();touch.clear();}
@@ -73,6 +74,7 @@ const syncExperiencePause=wireExperience(document,{isPaused:()=>teamPaused,setPa
 $('#run-start').onclick=()=>{clearInput();teamSound.unlock();beginTeamRun(m);};
 $('#sound').onclick=()=>{teamSound.unlock();teamSound.setEnabled(!teamSound.isEnabled());$('#sound').textContent=teamSound.isEnabled()?'소리 켜짐':'소리 꺼짐';};
 $('#trial-next').onclick=act;
+$('#day-recap-open').onclick=()=>{dayRecap=true;clearInput();ui();$('#recap-home').focus();};
 $('#pass-again').onclick=()=>{clearInput();retryReceiving(m);};$('#pass-replay').onclick=()=>{clearInput();replayMatch(m);};
 $('#story-next').onclick=act;$('#note-next').onclick=act;$('#summary-next').onclick=act;$('#try-growth').onclick=act;
 $('#close-card').onclick=()=>{closeCard(m);clearInput();};
@@ -160,9 +162,11 @@ function ui(){
 
  document.body.classList.toggle('formation-view',m.phase==='formation'&&!m.roleIntro); // [A5]
  document.body.classList.toggle('awaiting-run',!!m.awaitingRun); // [A5]
+ if(m.phase!=='receiving_done')dayRecap=false;
+ document.body.classList.toggle('receiving-formation',m.phase==='formation'&&!!m.receiving); // [E6,A5]
  const p=m.phase,off=p==='change'?m.drive%2===0:m.rules.direction<0,isStory=p==='story',modal=['summary','training','trained','trial_done','receiving_done'].includes(p),playing=!isStory&&!modal&&!m.roleIntro;
  if(p!==lastPhase||m.selected!==lastSelected){clearInput();lastPhase=p;lastSelected=m.selected;try{sessionStorage.setItem('hodu-team-v21',JSON.stringify({phase:p,score:m.score,drive:m.drive,stats:m.stats,training:m.training,learning:m.learning,history:m.history,matchSeconds:m.matchSeconds,liveSeconds:m.elapsed}));}catch{}}
- show('#story',isStory&&!m.roleIntro);renderExperience(document,teamExperience(m));show('#run-start',!!m.awaitingRun&&!teamPaused);show('#scoreboard',playing&&!m.receiving);show('#pass-heading',playing&&!!m.receiving);show('#situation',playing);show('#mini',playing);show('#summary',p==='summary');show('#training',p==='training');show('#growth',p==='trained');show('#trial-result',p==='trial_done');show('#pass-result',p==='receiving_done');
+ show('#story',isStory&&!m.roleIntro);renderExperience(document,teamExperience(m));show('#run-start',!!m.awaitingRun&&!teamPaused);show('#scoreboard',playing&&!m.receiving);show('#pass-heading',playing&&!!m.receiving);show('#situation',playing);show('#mini',playing);show('#summary',p==='summary');show('#training',p==='training');show('#growth',p==='trained');show('#trial-result',p==='trial_done');show('#pass-result',p==='receiving_done'&&!dayRecap);show('#day-recap',p==='receiving_done'&&dayRecap);
  if(isStory){const s=stories[m.story];$('#story-speaker').textContent=s.speaker;$('#story-title').textContent=s.title;$('#story-copy').textContent=s.copy;$('#story-next').textContent=s.button;document.querySelectorAll('.comic-beats span').forEach((el,i)=>el.classList.toggle('active',i===0));}
  $('#home-score').textContent=m.score[0];$('#away-score').textContent=m.score[1];$('#possession-count').textContent=m.trial?'훈련 후 · 같은 배치로 재도전':m.mode==='practice'?`3대3 연습 · ${m.drive===0?'1/2 공격':'2/2 수비'}`:`공격권 ${Math.floor(m.drive/2)+1}/2 · 양 팀 두 차례씩`;
  const situation=teamSituation(m);
@@ -180,7 +184,7 @@ function ui(){
  $('#live-cue').textContent=m.prepared>0&&p==='formation'?`준비 중… 스냅까지 ${Math.max(.1,.65-m.prepared).toFixed(1)}초`:cue;
  if(p==='live'&&!m.awaitingRun&&!m.receiving){const h=getActor(m,'hodu');const threat=m.actors.filter(a=>['rival','edge','safety'].includes(a.id)&&['windup','lunge'].includes(a.mode)).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0];if(off&&threat)$('#live-cue').textContent=threat.mode==='windup'?'수비가 몸을 낮춘다! 옆으로 빠질 곳을 봐.':'달려든다! 바깥쪽으로 꺾어!';if(!off)$('#live-cue').textContent='공 든 상대를 막아! 앞쪽 파란 삼각형으로 가서 몸을 부딪쳐봐.';}
  if(m.receiving){
-  $('#pass-heading').textContent=`7번과 첫 패스 · ${m.receiving.attempt}번째 연습`;
+  $('#pass-heading').textContent=`7번과 첫 패스 · ${m.receiving.attempt}번째 연습${p==='formation'?'\n7번: “끝 구역 가까이 왔어. 이번엔 패스로 끝내자!”':''}`;
   $('#down-distance').textContent=p==='result'?'이번 플레이 종료':m.receiving.stage==='flight'?'공이 날아오는 중 · 노란 표시로!':m.receiving.caught?'공을 받았어 · 이제 끝 구역으로!':'공은 7번에게 · 호두는 빈 공간으로';
   if(p==='formation')$('#live-cue').textContent='노란 원에서 준비 · 시작하면 오른쪽 앞 빈 곳으로!';
   else if(m.receiving.stage==='flight')$('#live-cue').textContent='패스가 온다! 노란 착지 표시 가까이!';
@@ -232,7 +236,7 @@ function render(dt){
  if(p==='formation'&&!m.roleIntro){
   const points=m.actors.flatMap(a=>[0,3.5].map(y=>new THREE.Vector3(a.x,y,a.z).project(camera)));
   const minX=Math.min(...points.map(v=>v.x)),maxX=Math.max(...points.map(v=>v.x)),minY=Math.min(...points.map(v=>v.y)),maxY=Math.max(...points.map(v=>v.y));
-  const top=mobile?245:220,bottom=innerHeight-145,left=55,right=innerWidth-(mobile?85:120);
+  const top=mobile?(m.receiving?305:245):220,bottom=innerHeight-145,left=55,right=innerWidth-(mobile?85:120);
   const scale=Math.min(1,2*(right-left)/innerWidth/(maxX-minX),2*(bottom-top)/innerHeight/(maxY-minY));
   camera.projectionMatrix.elements[0]*=scale;camera.projectionMatrix.elements[5]*=scale;
   camera.projectionMatrix.elements[12]=(left+right)/innerWidth-1-(minX+maxX)*scale/2;

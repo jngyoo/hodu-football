@@ -8,7 +8,7 @@ export function experienceView(chapter,goal,{ball='공 · 호두',control='호�
 }
 export function openingExperience(o,v){
  const chapter=o.round>=1?1:0;
- const goal=o.phase==='team_join'?'동료와 피하기 연습으로':v.stopped||v.defenseStopped?'잡힌 자리와 다음 공격을 확인해봐':['touchdown','memory','complete','exhausted','safety'].includes(o.phase)?'이번 플레이의 결과를 확인해봐':o.defenseLesson?'공 든 상대를 막아봐':o.phase==='drive'?`노란 선까지 · 4번 중 ${5-o.chances}번째`:o.hasBall?'공을 들고 ↑ 끝 구역으로':'필드의 공을 향해 움직여봐';
+ const goal=o.phase==='opponent_arrival'?'54번을 피해 끝 구역으로':o.phase==='team_join'?'동료와 피하기 연습으로':v.stopped||v.defenseStopped?'잡힌 자리와 다음 공격을 확인해봐':['touchdown','memory','complete','exhausted','safety'].includes(o.phase)?'이번 플레이의 결과를 확인해봐':o.defenseLesson?'공 든 상대를 막아봐':o.phase==='drive'?`노란 선까지 · 4번 중 ${5-o.chances}번째`:o.hasBall?'공을 들고 ↑ 끝 구역으로':'필드의 공을 향해 움직여봐';
  return experienceView(chapter,goal,{ball:o.hasBall?'공 · 호두':o.defenseLesson?'공 · 상대':'공 · 필드',control:v.controllable?'호두 · 방향키로 이동':v.canAdvance||v.button?'Enter · 이야기 계속':'장면을 보고 있어요',state:v.controllable?'play':'review',hidden:o.phase==='rules_intro'||v.stopped||v.defenseStopped||['touchdown','complete','safety','defense_missed'].includes(o.phase)||o.phase==='memory'&&o.time<1.5}); // [A1-A3]
 }
 export function evasionExperience(m,paused=false){

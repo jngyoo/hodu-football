@@ -242,7 +242,7 @@ export function onboardingView(o){
   if(o.phase==='pickup'&&o.hasBall)line='잡았다!';
   if(o.phase==='reveal')line='이걸 들고 저 끝까지 가면 돼.';
   if(o.phase==='memory')line='……나 해낸 거야?';
-  if(o.phase==='opponent_arrival'){line='이번엔 나를 막는 상대도 있네. 다시 해볼까?';button=o.time>=1.4;buttonLabel='상대와 연습하기';}
+  if(o.phase==='opponent_arrival'){line='저 54번은 상대 팀 수비야. 공 든 나를 잡으러 올 거야. 다시 해볼까?';button=o.time>=1.4;buttonLabel='상대와 연습하기';}
   // [B1] One idea per Enter: distance, attempts, then start.
   if(o.phase==='rules_intro'){line=['저 노란 선까지 10야드야. 거기까지만 가도 성공이야!','기회는 4번. 잡히면 한 번이 끝나고, 잡힌 자리에서 다시 시작해.',''][o.rulesStep??0];button=(o.rulesStep??0)===2;buttonLabel='첫 번째 시도 시작';}
   if(o.phase==='drive_caught'&&o.time>=.6){line=o.gain>0?'조금 더 가까워졌어!':o.gain<0?'뒤로 밀렸네. 다시 앞으로!':'이번엔 빈 곳으로 가보자.';button=!o.learning.seen.stopped_play;buttonLabel='다음 시도';}
@@ -259,12 +259,12 @@ export function onboardingView(o){
   if(o.phase==='practice_done'){line=o.defenseResult==='turnover'?'공을 되찾았다! 나도 수비할 수 있네.':'이번엔 놓쳤지만, 어디를 지켜야 하는지 알겠어.';button=true;buttonLabel='공격·수비 다시 연습';}
   if(feedback&&!feedback.first){button=false;line='';}
   if(o.connected&&['complete','exhausted','safety'].includes(o.phase)){line=o.phase==='complete'?'해냈다! 저쪽에서 누가 부르는데?':'혼자서는 쉽지 않네. 저쪽에서 누가 부르는데?';button=o.time>=1.2;buttonLabel='돌아보기';}
-  if(o.phase==='team_join'){line='“호두! 먼저 수비가 달려드는 순간을 피해봐. 그다음엔 우리랑 같이 뛰자.”';button=true;buttonLabel='회피 연습하러 가기';}
+  if(o.phase==='team_join'){line='호두! 나 7번이야. 진짜 경기에선 상대 수비가 여러 명 달려들어. 피하는 법부터 연습하고, 그다음 우리 팀이랑 같이 뛰자!';button=true;buttonLabel='회피 연습하러 가기';}
   const controllable=['greeting','move','ready','drive','defend'].includes(o.phase);
   const stopped=['drive_caught','earned','exhausted','safety'].includes(o.phase);
   const defenseStopped=['defense_caught','defense_earned','defense_exhausted'].includes(o.phase);
   const contactFocus=(stopped||defenseStopped)&&o.time<.5;
-  return {feedback,line:contactFocus?'':line,controllable,button:contactFocus?false:button,buttonLabel,stopped,defenseStopped,contactFocus,speaker:o.phase==='team_join'?'공을 건네줄 동료 · 등번호 7':'HODU 13',
+  return {feedback,line:contactFocus?'':line,controllable,button:contactFocus?false:button,buttonLabel,stopped,defenseStopped,contactFocus,speaker:o.phase==='team_join'?'7번 · 우리 팀':'HODU 13',
     canAdvance:o.phase==='rules_intro'&&(o.rulesStep??0)<2||['reveal','memory','defense_intro','defense_new_goal'].includes(o.phase)||(o.phase==='pickup'&&o.hasBall),
     celebrating:['touchdown','memory','complete'].includes(o.phase),
     showChances:!contactFocus&&!(o.phase==='rules_intro'&&(o.rulesStep??0)===0)&&o.round>=2&&!['team_join','team_departure','touchdown','complete','lineup','reset','turnover','return_ball','role_switch','practice_restart','practice_done','defense_pan','defense_missed','safety'].includes(o.phase)&&!(o.phase==='regroup'&&o.afterRegroup==='rules_intro'),
