@@ -93,3 +93,13 @@ test('review screens describe the current decision rather than continuing to ins
  m.phase='result';assert.match(teamExperience(m).goal,/결과/);
  const j=J.createJuke();j.context='lab';j.phase='result';assert.match(evasionExperience(j).control,/한 번 더/);assert.doesNotMatch(evasionExperience(j).control,/동료/);
 });
+
+// [A1,A4] Results/modals leave the action visible, while ordinary review keeps its card.
+test('[A1,A4] goal visibility follows the actual scene and encounter',()=>{
+ const j=J.createJuke();assert.equal(evasionExperience(j).hidden,true);J.startJuke(j);
+ assert.equal(evasionExperience(j).hidden,false);j.defenders[0].phase='windup';assert.equal(evasionExperience(j).hidden,true);
+ j.phase='result';assert.equal(evasionExperience(j).hidden,true);
+ const m=T.createTeamMatch();assert.equal(teamExperience(m).hidden,true);
+ while(m.roleIntro)P.advancePositionIntro(m);assert.equal(teamExperience(m).hidden,false);
+ T.continueTeamMatch(m);assert.equal(teamExperience(m).hidden,false);m.phase='result';assert.equal(teamExperience(m).hidden,true);
+});

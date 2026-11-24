@@ -1,0 +1,43 @@
+{
+  "baseline": "9d2af2dc90e87846fa39cce67b1b688b951a1561",
+  "runtime": "2d347793c958634ea695dcad155e2c803365e313",
+  "source": "GitHub Git trees",
+  "files": [
+    {
+      "path": "dist/rules.mjs",
+      "baselineBlob": "39024d6fc8cb16a2e433aed21f8b0de8a1385051",
+      "currentBlob": "39024d6fc8cb16a2e433aed21f8b0de8a1385051",
+      "unchanged": true
+    },
+    {
+      "path": "dist/physics.mjs",
+      "baselineBlob": "54b373e531a93b74c1ad1daaf88b98e16c1ce6bb",
+      "currentBlob": "54b373e531a93b74c1ad1daaf88b98e16c1ce6bb",
+      "unchanged": true
+    },
+    {
+      "path": "dist/evasion.mjs",
+      "baselineBlob": "61b49916f4a9ea161ccebaf310a32bc19ebcf230",
+      "currentBlob": "61b49916f4a9ea161ccebaf310a32bc19ebcf230",
+      "unchanged": true
+    },
+    {
+      "path": "dist/characters.mjs",
+      "baselineBlob": "51835c332a610a992f67ff751f4ec51fc19060a9",
+      "currentBlob": "51835c332a610a992f67ff751f4ec51fc19060a9",
+      "unchanged": true
+    },
+    {
+      "path": "dist/vendor/three.module.js",
+      "baselineBlob": "6bc781491ae24ffd29ee22c8f019cdb67c2c61b7",
+      "currentBlob": "6bc781491ae24ffd29ee22c8f019cdb67c2c61b7",
+      "unchanged": true
+    },
+    {
+      "path": "vercel.json",
+      "baselineBlob": "d645a16e1fb02ff48299ad2b773b0264e609a98c",
+      "currentBlob": "d645a16e1fb02ff48299ad2b773b0264e609a98c",
+      "unchanged": true
+    }
+  ]
+}

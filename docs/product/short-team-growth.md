@@ -1,8 +1,8 @@
-# Stage 3–4: Short Team Practice and First Growth
+# Stage 3–4: Team Practice and First Growth
 
 ## Player experience
 
-Hodu meets #72 and #07, sees each role demonstrated, and tries one offensive play. A brief result explicitly identifies the one-play rotation as a practice convention. Hodu then tries one defensive play: understanding how opponents stop a runner helps him learn how to evade them. Both success and failure lead to growth.
+[U3,U6,U8,U9] Hodu meets Mond (center, #72) and Bori (QB, #7), sees each role demonstrated, and plays one full offensive possession followed by one defensive possession. Stops consume an attempt; reaching the target renews four attempts. Scoring or exhausting the attempts ends possession. Each result waits for acknowledgement and explains who retains the ball. Both success and failure lead to growth after the two possessions.
 
 The growth screen recalls actual offensive gain and defensive outcome. Choose speed or lateral response, replay the recorded first-snap setup once, and compare actual gain and running time. Then apply the upgrade in [first receiving practice](first-reception.md). v23 restores this short comparison because the upgrade was otherwise hard to experience. A different route may also change the result; the comparison is not a controlled proof of improvement. Replaying preserves the chosen upgrade without stacking rewards.
 
@@ -16,9 +16,9 @@ The v21.1 visual fix removes the translucent first-run character and its prompts
 
 ## Acceptance and limits
 
-- One attack and one defense reach growth regardless of scoring, gain or loss.
+- One offensive possession and one defensive possession reach growth after their actual rule outcomes.
 - Real defenders react during the first live play; blocking opens temporary space.
-- Results wait for input and explain practice rotation without teaching a false possession rule.
+- Results wait for input and continue actual attempts/first downs; they no longer force a one-play rotation.
 - Both growth choices change movement, survive replay and do not stack.
 - Full movement-driven practice/retry tests pass at 15/60 FPS, alongside ordinary football-rule regressions.
 - Browser validation must check the entire transition and narrow-screen controls.

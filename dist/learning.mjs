@@ -17,13 +17,14 @@ export function resultFeedback(o) {
   const progress=gain===0?'전진 없음':`${Math.abs(gain)}야드 ${gain<0?'후퇴':'전진'}`;
   let status,detail;
   if(lessonId==='stopped_play') {
-    status=first?(defense?'한 시도를 막았어! 상대 공격 계속 · 공은 상대에게 있어.':'잡히면 한 번의 시도가 끝나. 우리 공격은 계속돼.'):`${owner} 공격 계속 · 남은 시도 ${o.chances}번`;
+    status=first?(defense?'한 시도를 막았어! 상대 공격 계속 · 공은 상대에게 있어.':"잡히는 걸 '태클'이라고 해. 한 번의 시도가 끝나. 우리 공격은 계속돼."):defense?`${owner} 공격 계속 · 남은 시도 ${o.chances}번`:`${5-(o.rules.history?.at(-1)?.chances??o.chances+1)}번째 시도 끝 · 남은 기회 ${o.chances}번`; // [B4,B5]
     detail=`${defense?'상대 ':''}${progress} · ${distance}야드 남음`;
   } else if(lessonId==='first_down') {
     status=first?`목표 달성! 시도 다시 4번. 여기서 ${owner} 공격을 계속해.`:`${owner} 공격 계속 · 새로운 시도 4번`;
     detail=`${defense?'상대 ':''}${progress} · 목표 달성`;
   } else {
     status=first?`4번 안에 목표에 닿지 못했어. 이 자리에서 ${nextOwner} 공격이야.`:`공격권 변경 · 이제 ${nextOwner} 공격`;
+    if(!defense&&o.learning.seen.stopped_play&&o.time>=.5&&o.time<1.7)status='4번째 시도 끝 · 남은 기회 0번'; // [B5] Keep the last consumed chance visible before the turnover explanation.
     detail=`${defense?'상대 ':''}${progress} · 목표까지 ${distance}야드 부족`;
   }
   return {lessonId,first,status,detail};

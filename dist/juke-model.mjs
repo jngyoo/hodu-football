@@ -18,8 +18,9 @@ export function startJuke(m){if(m.phase!=='ready')return false;m.phase='running'
 function emit(m,type,extra={}){const e={id:++m.sequence,type,sim:m.time,wall:m.wall,...extra};m.events.push(e);return e;}
 function aim(d,h){const x=h.x-d.x,z=h.z-d.z,n=Math.hypot(x,z)||1;d.aimX=x/n;d.aimZ=z/n;}
 
-function encounter(m,d){d.encounter={defender:d.id,startSim:m.time,startWall:m.wall,commit:null,minDistance:null,result:null,inputs:m.lastX!==0&&m.inputs.length?[{...m.inputs.at(-1)}]:[],resolved:false};d.phase='windup';d.clock=m.config.windup+(d.id==='54'?m.config.rivalDelay:0);aim(d,m.hero);emit(m,'windup',{defender:d.id});}
-function commit(m,d){aim(d,m.hero);d.phase='lunge';d.clock=m.config.lungeDuration;d.encounter.commit={sim:m.time,wall:m.wall,hero:point(m.hero),defender:point(d),direction:{x:d.aimX,z:d.aimZ},heroVelocity:{x:m.hero.vx,z:m.hero.vz}};emit(m,'commit',{defender:d.id,point:point(d)});}
+function encounter(m,d){d.encounter={defender:d.id,startSim:m.time,startWall:m.wall,commit:null,minDistance:null,result:null,inputs:m.lastX!==0&&m.inputs.length?[{...m.inputs.at(-1)}]:[],resolved:false};d.phase='windup';d.clock=(m.context==='story'&&d.id==='91'?.6:m.config.windup)+(d.id==='54'?m.config.rivalDelay:0);aim(d,m.hero);emit(m,'windup',{defender:d.id});}
+function commit(m,d){if(m.context==='story'&&d.id==='91')m.slow=m.config.slowDuration; // [D2] First defender only.
+ aim(d,m.hero);d.phase='lunge';d.clock=m.config.lungeDuration;d.encounter.commit={sim:m.time,wall:m.wall,hero:point(m.hero),defender:point(d),direction:{x:d.aimX,z:d.aimZ},heroVelocity:{x:m.hero.vx,z:m.hero.vz}};emit(m,'commit',{defender:d.id,point:point(d)});}
 function timing(e){if(!e?.commit)return null;const changes=e.inputs.filter(i=>i.x!==0),after=changes.find(i=>i.sim>=e.commit.sim),input=after??changes.at(-1);return input?{sim:input.sim-e.commit.sim,wall:input.wall-e.commit.wall,direction:input.x}:null;}
 function resolveMiss(m,d){const e=d.encounter;if(!e||e.resolved)return;
  e.resolved=true;e.timing=timing(e);e.result=e.minDistance!==null&&e.minDistance<=m.config.collisionRadius+m.config.nearMargin?'juke':'safe';e.endSim=m.time;e.endWall=m.wall;
@@ -76,9 +77,17 @@ function tick(m,input,dt){
  if(h.z<=COURSE.goal)end(m,'finish');else if(m.time>=45)end(m,'timeout');
 }
 export function failureCopy(m){
- if(m.outcome==='finish')return {title:'끝까지 빠져나왔어!',detail:`JUKE ${m.jukes}회 · 최고 ${m.bestCombo}콤보`};
+ if(m.outcome==='finish')return {title:'끝까지 빠져나왔어!',detail:m.context==='story'?'':`JUKE ${m.jukes}회 · 최고 ${m.bestCombo}콤보`}; // [D5] Stats appear once in the story result.
  if(m.outcome==='timeout')return {title:'다시 리듬을 잡아보자',detail:'앞으로 달리며 수비의 발을 봐. 발을 딛고 달려들 때 옆으로!'};
  const r=m.review,t=r?.timing;
+ // [U5] Explain the visible event in everyday language; lab diagnostics stay intact.
+ if(m.context==='story'){
+  if(!r?.commit)return {title:'수비에게 너무 가까이 갔어',detail:'수비가 몸을 낮추면 잠깐 거리를 둬. “지금!”이 보일 때 옆으로 빠져봐.'};
+  if(r.nearEdge)return {title:'옆으로 피할 공간이 부족했어',detail:'가장자리까지 가지 말고, 옆으로 움직일 공간을 남겨봐.'};
+  if(!t)return {title:'달려오는 길에서 잡혔어',detail:'수비는 한 번 달려들면 방향을 바꾸지 못해. “지금!”에 옆으로 피하자.'};
+  if(t.sim<0)return {title:'조금 일찍 옆으로 움직였어',detail:'수비가 아직 너를 보고 있었어. “지금!”이 보이면 옆으로 빠져봐.'};
+  return {title:'피하는 도중에 잡혔어',detail:'옆으로 더 빠져야 했어. “곧!”부터 빈 쪽을 보고 움직여봐.'};
+ }
  if(!r?.commit)return {title:'돌진하기 전에 닿았어',detail:'몸을 낮추는 동안 거리를 두고, 발을 딛는 순간을 봐.'};
  if(r.nearEdge)return {title:'옆으로 빠질 공간이 부족했어',detail:'가장자리에 몰리기 전에 안쪽 공간을 남겨봐.'};
  if(!t)return {title:'돌진 경로에 그대로 있었어',detail:'수비가 발을 딛고 달려들면 옆으로 빠져봐.'};

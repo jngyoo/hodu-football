@@ -10,9 +10,9 @@ export const BASE={speed:3.6,turn:18};
 export const TRAINING={speed:{name:'빈 공간 질주',key:'speed',value:4.32},turn:{name:'한 번 더 꺾기',key:'turn',value:36}};
 export const CAST=[
  {id:'hodu',name:'호두',number:'13',role:'RB · 러닝백',team:'home',copy:'공을 받아 달리는 우리 팀 신인. 블로커가 연 공간을 찾아봐.',core:'주력 · 방향 전환'},
- {id:'qb',name:'우리 쿼터백',number:'07',role:'QB · 쿼터백',team:'home',copy:'스냅으로 공을 받아 호두에게 건네줘. 오늘은 러닝 작전으로 함께 뛰어.',core:'공 전달 · 판단'},
- {id:'block',name:'우리 블로커',number:'72',role:'OL · 공격 라인',team:'home',copy:'왼쪽 수비를 잠시 막아줄게. 내가 연 공간을 지나가 봐!',core:'블로킹 · 힘'},
- {id:'rival',name:'첫 라이벌',number:'54',role:'LB · 라인배커',team:'away',copy:'호두가 고르는 길을 따라오는 수비수. 몸을 낮추고 발을 딛는 순간을 봐.',core:'판단 · 태클'},
+ {id:'qb',name:'보리',number:'7',role:'QB · 쿼터백',team:'home',copy:'스냅으로 공을 받아 호두에게 건네줘. 오늘은 러닝 작전으로 함께 뛰어.',core:'공 전달 · 판단'},
+ {id:'block',name:'몬드',number:'72',role:'OL · 공격 라인',team:'home',copy:'왼쪽 수비를 잠시 막아줄게. 내가 연 공간을 지나가 봐!',core:'블로킹 · 힘'},
+ {id:'rival',name:'54번',number:'54',role:'LB · 라인배커',team:'away',copy:'호두가 고르는 길을 따라오는 수비수. 몸을 낮추고 발을 딛는 순간을 봐.',core:'판단 · 태클'},
  {id:'edge',name:'상대 라인',number:'91',role:'DL · 수비 라인',team:'away',copy:'왼쪽 길을 지켜. 우리 블로커와 맞붙는 선수야.',core:'힘 · 태클'},
  {id:'safety',name:'마지막 수비',number:'21',role:'S · 세이프티',team:'away',copy:'뒤에서 넓은 공간을 지켜. 첫 수비를 피한 뒤에도 살펴봐.',core:'주력 · 판단'}
 ];
@@ -21,20 +21,20 @@ export const ROLE_LESSONS={
  hodu:{title:'공을 들고 달리는 선수',name:'러닝백 · RB',label:'공 들고 달리기',copy:'동료에게 공을 받아 빈 공간으로 달려. 공을 가진 선수가 상대 끝 구역에 들어가면 터치다운이야.',action:'길을 열어주는 동료 뒤로 달리고, 다가오는 수비를 피해 봐.'},
  qb:{title:'공을 받아 작전을 시작하는 선수',name:'쿼터백 · QB',label:'공 건네기',copy:'플레이 시작 때 공을 받아 동료에게 건네거나 던져. 이번 연습에서는 호두에게 건네 달리는 작전을 써. 지금은 공을 직접 건네는 작전이야.',action:'노란 준비 원으로 이동해. 공을 건네받은 뒤 방향키를 다시 눌러 달려 봐.'},
  block:{title:'몸으로 막아 길을 열어주는 선수',name:'공격 라인 · OL',label:'센터 · 길 열기',copy:'공격 라인은 수비를 몸으로 막아 동료가 달릴 공간을 만들어. 이렇게 상대를 막는 행동이 블로킹이야.',action:'왼쪽에서 수비를 막는 동료를 찾아봐. 그 옆 빈 공간으로 달릴 수 있어.'},
- rival:{title:'공을 가진 선수를 쫓아 막는 수비',name:'라인배커 · LB',label:'달리는 선수 막기',copy:'앞줄 뒤에서 플레이를 읽고 달리는 선수를 막아. 공을 가진 선수를 붙잡아 멈추는 행동을 태클이라고 해.',action:'라이벌이 다가오다 발을 딛고 달려들면 옆으로 방향을 바꿔 피해 봐.'},
+ rival:{title:'공을 가진 선수를 쫓아 막는 수비',name:'라인배커 · LB',label:'달리는 선수 막기',copy:'앞줄 뒤에서 플레이를 읽고 달리는 선수를 막아. 공을 가진 선수를 붙잡아 멈추는 행동을 태클이라고 해.',action:'54번이 다가오다 발을 딛고 달려들면 옆으로 방향을 바꿔 피해 봐.'},
  edge:{title:'앞줄에서 길을 막는 수비',name:'수비 라인 · DL',label:'앞쪽 길 막기',copy:'공격 라인과 앞에서 맞서 달릴 길을 막고, 공을 가진 선수에게 접근해. 패스할 때는 쿼터백을 압박하기도 해.',action:'왼쪽에서 우리 동료와 맞붙는 선수를 찾아봐. 막힌 곳을 뚫기보다 빈 쪽을 골라 봐.'},
  safety:{title:'뒤쪽의 넓은 공간을 지키는 수비',name:'세이프티 · S',label:'뒤쪽 지키기',copy:'앞의 수비를 지나온 선수를 막는 마지막 방어선이야. 실제 경기에서는 멀리 던지는 패스도 경계해.',action:'첫 수비를 피했어도 앞을 살펴봐. 뒤에서 기다리는 수비까지 피해 달려야 해.'}
 };
 export function roleLesson(m,id){
  if(m.receiving&&['hodu','qb','block'].includes(id)){
-  const lesson={hodu:{title:'빈 곳에서 공을 받고 달려!',name:'러닝백 · RB',label:'패스 받기',copy:'러닝백도 패스를 받을 수 있어. 이번에는 공 없이 먼저 뛰어가 7번이 던지는 공을 받아.',action:'수비와 거리를 만들고, 공이 날아오면 착지 표시 근처로 가봐.'},qb:{title:'빈 공간의 동료에게 던져줘',name:'쿼터백 · QB',label:'패스 던지기',copy:'센터에게 공을 받은 뒤 호두가 수비와 떨어지면 앞으로 던져줘.',action:'공을 달라는 버튼은 없어. 호두가 빈 공간으로 움직이면 돼.'},block:{title:'공을 던질 시간을 벌어줘',name:'센터 · C / 공격 라인',label:'쿼터백 보호',copy:'스냅 뒤에는 수비를 막아 7번이 패스할 시간을 벌어줘.',action:'72번이 막아주는 동안 앞으로, 옆으로 움직여 빈 곳을 찾아봐.'}}[id];
+  const lesson={hodu:{title:'빈 곳에서 공을 받고 달려!',name:'러닝백 · RB',label:'패스 받기',copy:'러닝백도 패스를 받을 수 있어. 이번에는 공 없이 먼저 뛰어가 보리가 던지는 공을 받아.',action:'수비와 거리를 만들고, 공이 날아오면 착지 표시 근처로 가봐.'},qb:{title:'빈 공간의 동료에게 던져줘',name:'쿼터백 · QB',label:'패스 던지기',copy:'센터에게 공을 받은 뒤 호두가 수비와 떨어지면 앞으로 던져줘.',action:'공을 달라는 버튼은 없어. 호두가 빈 공간으로 움직이면 돼.'},block:{title:'공을 던질 시간을 벌어줘',name:'센터 · C / 공격 라인',label:'쿼터백 보호',copy:'스냅 뒤에는 수비를 막아 보리가 패스할 시간을 벌어줘.',action:'몬드가 막아주는 동안 앞으로, 옆으로 움직여 빈 곳을 찾아봐.'}}[id];
   return {...lesson,context:'이번에는 같은 3대3으로 패스 받기를 연습해. 캐치는 가까이 가면 자동이야.'};
  }
  const homeRole=ROLE_LESSONS[id];
  if(m.rules.direction<0)return {...homeRole,context:'정식 경기는 한 팀 11명. 여기서는 공 전달·달리기·막기를 익히는 3대3 연습이야.'};
  const practiceRole=({hodu:'rival',qb:'safety',block:'edge',rival:'hodu',edge:'qb',safety:'block'})[id];
  const lesson=ROLE_LESSONS[practiceRole];
- return {...lesson,context:`원래 소개한 포지션: ${homeRole.name}. 지금은 같은 6명이 공수를 바꾸는 3대3 연습이야.`,action:id==='hodu'?'공을 들고 달리는 라이벌의 앞길로 이동해. 몸이 닿으면 태클로 이번 시도를 막아.':'지금 맡은 역할의 움직임을 보고, 공을 든 라이벌을 막으러 가 봐.'};
+ return {...lesson,context:`원래 소개한 포지션: ${homeRole.name}. 지금은 같은 6명이 공수를 바꾸는 3대3 연습이야.`,action:id==='hodu'?'54번(공 든 상대)의 앞길로 이동해. 몸이 닿으면 태클로 이번 시도를 막아.':'지금 맡은 역할의 움직임을 보고, 54번(공 든 상대)을 막으러 가 봐.'};
 }
 export const BODY_DIAMETER=1;
 // Substeps are at most 1/120 s. Resolve bodies after movement; never bounce or
@@ -71,7 +71,8 @@ export function formation(m){
  m.actors=off?[actor('hodu',2.6,z-d*3.2),actor('qb',0,z-d*1.8),actor('block',0,z),actor('rival',1,z+d*4),actor('edge',-3,z+d*2),actor('safety',4,z+d*9)]
  :[actor('hodu',1,z+d*4),actor('qb',4,z+d*9),actor('block',-3,z+d*2),actor('rival',2.6,z-d*3.2),actor('edge',0,z-d*1.8),actor('safety',0,z)];
  for(const a of m.actors){a.z=clamp(a.z,-22.8,22.8);a.facing=(off===(CAST.find(c=>c.id===a.id).team==='home'))?Math.PI:0;}
- if(m.mode==='practice'&&off){getActor(m,'rival').z=z-7;getActor(m,'safety').x=2.8;getActor(m,'safety').z=z-10;}
+ // [U9] Continued possessions use the existing field bounds near an end zone.
+ if(m.mode==='practice'&&off){getActor(m,'rival').z=clamp(z-7,-22.8,22.8);getActor(m,'safety').x=2.8;getActor(m,'safety').z=clamp(z-10,-22.8,22.8);}
  m.ready={x:off?1.4:2.6,z:z-d*2.7};m.phase='formation';m.clock=0;m.prepared=0;m.needsRelease=true;m.selected=null;m.roleIntro=null;m.ballOwner=null;m.playTime=0;m.defenseCut=null;m.blocked=false;m.blockEngaged=false;m.trace=[];m.awaitingRun=false;m.evasion={events:[],combo:0,bestCombo:0,slow:0};m.snapshot=m.actors.map(a=>({...a}));
 }
 export const getActor=(m,id)=>m.actors.find(a=>a.id===id);
@@ -85,8 +86,8 @@ export function continueTeamMatch(m){
   if(m.receiving){if(!m.receiving.caught&&m.clock<1)return false;if(m.receiving.caught){m.learning.seen.first_reception=true;m.phase='receiving_done';}else startReceiving(m,m.receiving.attempt+1);return true;}
   if(m.lesson)m.learning.seen[m.lesson]=true;
   if(m.trial){m.trialResult={gain:m.rules.gain,outcome:m.rules.outcome};m.phase='trial_done';return true;}
-  // Intro completion is independent of football possession rules.
-  if(m.mode==='practice'){m.drive++;m.phase=m.drive===2?(m.training?'trained':'training'):'change';m.clock=0;return true;}
+  // [U8-U9] Practice keeps the existing downs and first downs until possession ends.
+  if(m.mode==='practice'&&['touchdown','turnover','safety'].includes(m.rules.outcome)){m.drive++;m.phase=m.drive===2?(m.training?'trained':'training'):'change';m.clock=0;return true;}
   if(['touchdown','turnover','safety'].includes(m.rules.outcome)){m.drive++;if(m.drive===4){m.phase='summary';return true;}m.phase='change';m.clock=0;return true;}
   resumePossession(m.rules);formation(m);return true;
  }
@@ -321,16 +322,21 @@ export function resultCopy(m){
  const remaining=Math.max(.1,Math.round(Math.max(0,(r.targetZ-r.spotZ)*r.direction/YARD)*10)/10);
  if(m.receiving){
   const p=m.receiving;
-  if(p.caught)return {title:r.outcome==='touchdown'?'패스 받고 터치다운!':'7번과 첫 패스 성공!',text:'직접 건네는 핸드오프와 달리, 떨어진 동료에게 던져준 공을 받았어.',detail:`${progress} · ${m.endReason==='tackle'?'수비에게 잡혀 이번 플레이가 끝났어.':m.endReason==='out'?'밖으로 나가 이번 플레이가 끝났어.':'끝 구역 도착 · 터치다운은 6점!'}`};
-  const copy={incomplete:['공이 땅에 떨어졌어','패스가 날아오면 표시된 곳 가까이에 있어봐.'],sack:['7번이 공을 든 채 잡혔어','72번이 시간을 벌어줄 때, 더 일찍 빈 공간으로 뛰어봐.'],covered:['이번엔 던질 틈을 못 찾았어','앞으로만 달리기보다 옆으로 벌려 수비와 거리를 만들어봐.'],route_out:['공을 받기 전에 너무 멀리 갔어','오른쪽으로 먼저 벌린 뒤, 출발선 앞의 빈 곳에서 공을 받아봐.']}[p.reason];
+  if(p.caught)return {title:r.outcome==='touchdown'?'패스 받고 터치다운!':'보리와 첫 패스 성공!',text:'직접 건네는 핸드오프와 달리, 떨어진 동료에게 던져준 공을 받았어.',detail:`${progress} · ${m.endReason==='tackle'?'수비에게 잡혀 이번 플레이가 끝났어.':m.endReason==='out'?'밖으로 나가 이번 플레이가 끝났어.':'끝 구역 도착 · 터치다운은 6점!'}`};
+  const copy={incomplete:['공이 땅에 떨어졌어','패스가 날아오면 표시된 곳 가까이에 있어봐.'],sack:['보리가 공을 든 채 잡혔어','몬드가 시간을 벌어줄 때, 더 일찍 빈 공간으로 뛰어봐.'],covered:['이번엔 던질 틈을 못 찾았어','앞으로만 달리기보다 옆으로 벌려 수비와 거리를 만들어봐.'],route_out:['공을 받기 전에 너무 멀리 갔어','오른쪽으로 먼저 벌린 뒤, 출발선 앞의 빈 곳에서 공을 받아봐.']}[p.reason];
   const blocked=p.lastBlocked,number=CAST.find(a=>a.id===blocked?.defenderId)?.number;
   const why=number&&['covered','route_out'].includes(p.reason)?`${number}번이 ${blocked.reason==='lane'?'공이 지나갈 길을 막고 있었어':'호두에게 너무 가까웠어'}. 오른쪽으로 벌려 거리를 만들어봐.`:copy[1];
   return {title:copy[0],text:why,detail:p.reason==='incomplete'?'패스 실패 · 전진한 야드 없음. 같은 배치에서 다시 연습하자.':'짧은 연습을 같은 배치에서 다시 시작해.'};
  }
  if(m.trial)return {title:r.outcome==='touchdown'?'재도전 터치다운!':m.endReason==='out'?'밖으로 나가 재도전 끝':'이번 재도전이 끝났어',text:'처음 달렸을 때와 이번 결과를 비교해보자.',detail:progress};
  if(m.mode==='practice'){
-  const title=r.outcome==='touchdown'?`${owner} 터치다운 · 6점!`:r.outcome==='safety'?`세이프티 · ${next} 2점`:m.endReason==='out'?'밖으로 나가 이번 플레이 끝':off?'잡힌 자리에서 플레이 끝':'상대의 이번 플레이가 끝났어';
-  return {title,text:off?'공격 연습 완료! 이번엔 상대의 앞길을 막아보자.':'수비 연습 완료! 이제 호두의 강점을 키워보자.',detail:`${progress} · 연습이라 한 번씩 교대해. 실제 경기는 시도가 남으면 공격을 이어가.`};
+  // [U8-U9] Explain who still has the ball and what the player actually does next.
+  const after=off?'이제 공이 상대 팀으로 넘어가. 이번엔 우리가 막아보자!':'공격과 수비를 모두 해봤어. 이제 호두의 강점을 키워보자!';
+  if(r.outcome==='touchdown')return {title:`${owner} 터치다운 · 6점!`,text:`공을 들고 끝 구역에 도착했어. ${after}`,detail:progress};
+  if(r.outcome==='safety')return {title:`세이프티 · ${next} 2점`,text:`공을 가진 채 자기 끝 구역에서 잡혔어. ${after}`,detail:progress};
+  if(r.outcome==='turnover')return {title:off?'네 번의 기회를 모두 썼어':'상대의 네 번을 모두 막았어!',text:`${owner} 팀이 네 번 안에 노란 목표선에 닿지 못했어. ${after}`,detail:`${progress} · 목표까지 ${remaining}야드 부족`};
+  if(r.outcome==='first_down')return {title:off?'노란 선 통과! 기회가 다시 4번이야':'상대가 노란 선을 넘었어',text:off?'전진한 자리로 파란 출발선을 옮겼어. 호두는 그 뒤에서 다시 공을 받아. 우리 공격은 계속이야!':'상대에게 기회가 다시 4번 생겼어. 우린 계속 수비야. 다음 달리기를 막아보자.',detail:`${progress} · 다음 목표까지 시도 4번`}; // [U10]
+  return {title:m.endReason==='out'?'밖으로 나가 이번 시도 끝':off?'잡혔지만, 우리 공격은 계속돼':'공 든 상대를 멈췄어!',text:off?`공은 아직 우리 팀에게 있어. ${m.endReason==='out'?'나간':'잡힌'} 자리로 파란 출발선을 옮겼어. 호두는 그 뒤에서 다시 공을 받아. 전진한 거리는 그대로야.`:`이번 달리기는 끝났지만, 공은 아직 상대 팀에게 있어. 남은 기회는 ${r.chances}번. 우린 같은 자리에서 다시 막아보자.`,detail:`${progress} · 노란 목표선까지 ${remaining}야드 · 남은 기회 ${r.chances}번`}; // [U10]
  }
  if(r.outcome==='touchdown')return {title:`${owner} 터치다운!`,text:'끝 구역에 공이 들어갔어. 6점!',detail:progress};
  if(r.outcome==='safety')return {title:`세이프티 · ${next} 2점`,text:'공을 가진 채 자기 끝 구역에서 잡혔어.',detail:progress};
@@ -344,5 +350,6 @@ export function teamSituation(m){
  const r=m.rules,last=r.history.at(-1);
  const spot=m.phase==='result'?r.spotZ:r.playStartZ;
  return {attempt:m.phase==='result'&&last?5-last.chances:5-r.chances,
+  spotZ:spot,toGoal:Math.round(Math.max(0,(r.goalZ-spot)*r.direction/YARD)*10)/10, // [U10] Field reference survives the backfield reset.
   remaining:Math.max(0,Math.ceil((r.targetZ-spot)*r.direction/YARD))};
 }

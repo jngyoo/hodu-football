@@ -32,3 +32,23 @@ body .comic-beats .active{border-color:#bf624b;color:#b95843}
 body #pause{display:none!important}#experience-details .primary{margin:15px auto;max-width:280px}body #experience-paused p{color:#fffaf1}
 
 @media(min-width:801px){body.introducing #experience{right:auto;width:calc(100% - 440px)}body.introducing #position-intro{right:24px;width:350px}}
+
+/* [U7] The role card hides the goal card, so its caption can sit directly below the header. */
+@media(max-width:800px){body.introducing #intro-cue{top:76px}body.introducing #position-intro{max-height:min(55dvh,calc(100dvh - 300px))}}
+
+/* [A1-A6] Reserve the field for action; scope opening/team adjustments to their scenes. */
+#experience[hidden]{display:none!important}
+#experience[data-state=play]{left:16px;right:auto;max-width:calc(100% - 32px);height:34px;margin:0;padding:7px 12px;border-radius:12px}
+#experience[data-state=play] #experience-stage,#experience[data-state=play] .experience-meta{display:none}
+#experience[data-state=play] #experience-goal{font-size:12px;line-height:18px;white-space:nowrap;margin:0}
+body:has(#experience-paused:not([hidden])) #experience,body:has(#experience-details:not([hidden])) #experience{display:none}
+.onboarding #move-hint{left:16px;bottom:20px;transform:none;padding:9px 12px}
+body .onboarding #controls{width:142px} /* [U1] Do not center a full-width touch pad over the dialogue. */
+body .onboarding.stopped-review #chances-hud{top:68px;left:16px;transform:none;min-width:0;width:210px;padding:7px 10px}
+.onboarding.stopped-review .chance-icons{margin:6px 0;gap:7px}
+.onboarding.stopped-review #chance-count{font-size:11px}
+body .onboarding.stopped-review #lesson-status{top:160px;left:16px;transform:none;max-width:min(340px,calc(100% - 32px));padding:8px 12px;font-size:12px;text-align:left}
+body.formation-view #scoreboard{top:162px;min-width:0}
+body.formation-view #situation{top:162px;left:195px;max-width:calc(100% - 300px);white-space:normal}
+body.awaiting-run #live-cue{bottom:92px}
+@media(max-width:650px){body.formation-view #scoreboard{top:162px;padding:5px 9px 18px;gap:6px}body.formation-view #scoreboard>div{gap:6px}body.formation-view #situation{top:214px;left:16px;max-width:calc(100% - 96px)}body.awaiting-run #live-cue{left:auto;right:12px;transform:none;bottom:105px;max-width:calc(100% - 180px);padding:8px}}

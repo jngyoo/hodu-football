@@ -8,13 +8,14 @@ A football game for beginners, combining a first team story, playable mini match
 
 The connected development build is promoted to the existing production URL at the owner’s request. It preserves the full journey and adds a shared player/ball/goal vocabulary, integrated greeting/cards/demos, deliberate readiness after ball transfer, and common pause and evasion feedback. See the [experience contract and validation](docs/product/experience-contract.md). Start at `/` for the complete game. This development build is identified by commit, not a new numbered Alpha release; see the [release policy](docs/product/release-policy.md).
 
-The candidate opening allows movement during the greeting and automatic ball pickup. It leads from tying shoes and a solo first touchdown to a 1:1 possession, then #07 invites Hodu to a short evasion chapter before introducing the team. The team sequence is **solo opening → 1:1 possession → evasion → meet teammates → one offensive and one defensive 3:3 play → growth choice → same-formation retry and comparison → first automatic pass → reception and run → teammate feedback**.
+The candidate opening allows movement during the greeting and automatic ball pickup. It leads from tying shoes and a solo first touchdown to a 1:1 possession, then Bori (#7) invites Hodu to a short evasion chapter before introducing the team. The team sequence is **solo opening → 1:1 possession → evasion → meet teammates → one offensive and one defensive 3:3 possession → growth choice → same-formation retry and comparison → first automatic pass → reception and run → teammate feedback**.
 
 - The evasion chapter offers both “meet the team” and replay after a finish, tackle or timeout. Winning is not required to continue. Only experienced rule lessons and a small evasion recap transfer; no score or upgrade is invented. The old isolated experiment remains at `/juke.html?lab=1`.
 - Arrival combines each greeting with its full position card and demonstration: center/OL → QB → Hodu/RB, then the rival. Defensive cards remain before the defensive play. Select players in formation to review their roles. The center snaps and blocks, the QB hands off and clears the runner's path, and defenders actively pursue.
-- Use arrows/WASD or the on-screen directional pad. The short team exercise rotates after one play per side, regardless of outcome. This practice convention is explained separately from real possession rules.
+- Use arrows/WASD or the on-screen directional pad. [U9] Each side keeps the ball across attempts: four chances to reach the target, a fresh set after a first down, and rotation after a score or turnover. Each result waits for the player.
+- [U10] The blue starting line and minimap retain the earned field position between attempts; Hodu prepares behind that line for another handoff. See [field-position validation](docs/product/team-field-progress.md).
 - Choose speed (9 → 10.8 yards/second) or lateral response (about 0.4 → 0.2 seconds). Retry the actual first-snap setup once, compare gain and running time, then apply the upgrade in receiving. There is no ghost runner.
-- Following a brief teammate invitation, run without the ball into right-forward open space. #07 automatically throws when separation and the passing lane allow it. Follow the yellow landing marker for an assisted automatic catch, then run toward the end zone.
+- Following a brief teammate invitation, run without the ball into right-forward open space. Bori automatically throws when separation and the passing lane allow it. Follow the yellow landing marker for an assisted automatic catch, then run toward the end zone.
 - Incompletion, QB pressure and a covered route explain what happened, show the actual route, and allow retry after a one-second review. Later attempts add a faint open-space hint. Successful reception ends with teammate feedback and another receiving attempt. Growth and acknowledged lessons last within the page session; reload resets progress.
 
 See [development status](docs/product/development-status.md), [the roadmap](docs/product/learning-plan.md), [short practice and growth](docs/product/short-team-growth.md), and [first reception](docs/product/first-reception.md).
@@ -23,7 +24,7 @@ See [development status](docs/product/development-status.md), [the roadmap](docs
 
 This is reduced-team practice, not an 11v11 NFL simulation. Six featured players switch roles for defense. Receiving is a near-end-zone exercise, not a full passing game. Interceptions, contested catches, kicks, penalties, quarters, seasons and persistent career saves are not implemented.
 
-The opening uses a shortened practice field. Team play at `team.html` uses regulation proportions with a 100-yard field, 10-yard end zones and a minimap. Optional `practice.html` preserves the older separate exercise. The original multi-possession team simulation remains covered by tests, but the default team experience is the short practice above.
+The opening uses a shortened practice field. Team play at `team.html` uses regulation proportions with a 100-yard field, 10-yard end zones and a minimap. Optional `practice.html` preserves the older separate exercise. The original four-possession team simulation remains covered by tests; the default team experience uses one full possession per side before growth.
 
 ## Validation
 

@@ -96,6 +96,9 @@
 @media(max-width:580px){#field-orientation{top:61px;font-size:10px;padding:4px 9px}#target-label{max-width:88px;font-size:10px}#end-label{font-size:9px}#line-feedback{top:232px;font-size:22px}}
 
 /* Keep playable dialogue clear of the ball, players and directional controls. */
-.onboarding.practice #onboard-dialogue.moving-dialogue{bottom:24px;left:auto;right:24px;transform:none;max-width:calc(100% - 205px);padding:12px 18px;pointer-events:none}
+.onboarding #onboard-dialogue.moving-dialogue{bottom:24px;left:auto;right:24px;transform:none;max-width:calc(100% - 205px);padding:12px 18px;pointer-events:none} /* [U1] Greeting also reserves the direction-pad lane. */
 #gain-note{top:auto;bottom:205px;white-space:normal;max-width:90%;text-align:center}
-@media(max-width:580px){.onboarding.practice #onboard-dialogue.moving-dialogue{right:12px;bottom:28px;max-width:calc(100% - 172px);padding:10px;width:auto}.moving-dialogue .speaker{display:none}#gain-note{bottom:195px;font-size:11px}}
+@media(max-width:580px){.onboarding #onboard-dialogue.moving-dialogue{right:12px;bottom:28px;max-width:calc(100% - 172px);padding:10px;width:auto}.moving-dialogue .speaker{display:none}#gain-note{bottom:195px;font-size:11px}}
+
+/* [B6] Wrap the near-end-zone explanation within the measured field label. */
+#measure-label{white-space:pre-line;max-width:min(270px,calc(100vw - 32px));text-align:center}

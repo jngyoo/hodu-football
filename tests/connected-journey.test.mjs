@@ -27,16 +27,16 @@ for(const fps of [15,60])for(const jukeOutcome of ['tackle','finish'])test(`comp
  const after=transfer(S.jukeHandoff(before,j,1));assert.equal(after.stage,'team');assert.deepEqual(after.learning,before.learning);assert.equal(after.juke.outcome,jukeOutcome);
  const m=T.createTeamMatch({learning:S.readStory(after)});for(let i=0;i<4;i++)T.continueTeamMatch(m);
  let released=false,lastPhase=m.phase;const visited=new Set();
- for(let i=0;i<fps*130&&m.phase!=='receiving_done';i++){
+ for(let i=0;i<fps*300&&m.phase!=='receiving_done';i++){
   visited.add(m.phase);if(m.roleIntro){advancePositionIntro(m);continue;}
   if(m.phase==='training'){T.train(m,fps===15?'speed':'turn');continue;}
   if(['result','change','trained','trial_done'].includes(m.phase)){if(m.receiving&&!m.receiving.caught&&m.phase==='result')T.stepTeamMatch(m,idle,1/fps);T.continueTeamMatch(m);continue;}
   if(lastPhase!==m.phase){released=false;lastPhase=m.phase;}
   let input=idle;
-  if(released){const h=T.getActor(m,'hodu'),off=m.rules.direction<0,target=m.phase==='formation'?{x:m.ready.x,z:off?m.ready.z:4}:m.receiving?(m.receiving.stage==='flight'?m.receiving.target:m.receiving.caught?{x:h.x,z:-21}:T.receivingHintTarget(m)):off?{x:-4,z:h.z-6}:T.runner(m);input=toward(h,target);}
+  if(released){const h=T.getActor(m,'hodu'),off=m.rules.direction<0,target=m.phase==='formation'?{x:m.ready.x,z:off?m.ready.z:m.rules.playStartZ+4}:m.receiving?(m.receiving.stage==='flight'?m.receiving.target:m.receiving.caught?{x:h.x,z:-21}:T.receivingHintTarget(m)):off?{x:-4,z:h.z-6}:T.runner(m);input=toward(h,target);}
   T.stepTeamMatch(m,input,1/fps);released=true;
  }
- assert.equal(m.phase,'receiving_done');assert.ok(visited.has('change'));assert.ok(visited.has('training'));assert.ok(visited.has('trial_done'));assert.equal(m.history.length,2);assert.equal(m.receiving.caught,true);assert.equal(m.learning.seen.first_reception,true);
+ assert.equal(m.phase,'receiving_done');assert.ok(visited.has('change'));assert.ok(visited.has('training'));assert.ok(visited.has('trial_done'));assert.ok(m.history.length>2);assert.equal(new Set(m.history.map(p=>p.drive)).size,2);assert.equal(m.receiving.caught,true);assert.equal(m.learning.seen.first_reception,true);
 });
 test('transfer validates stage, limits metadata and favors the current URL over stale storage',()=>{
  assert.equal(S.handoffURL({stage:'https://example.com'}),'./');assert.equal(S.readHandoff('bad'),null);
