@@ -33,7 +33,7 @@ test('cooldown, polyphony, variants, jitter and screen-space panning are bounded
   for(let i=0;i<40;i++){m.play('footstep',{point:{x:-5}});c.advance(.4);}
   const steps=m.logs.filter(e=>e.event==='footstep');
   assert.equal(new Set(steps.map(e=>e.variant)).size,4);
-  assert.ok(steps.every(e=>e.pitch>=.935&&e.pitch<=1.065&&e.volume>=.54&&e.volume<=.66&&e.pan===-.55));
+  assert.ok(steps.every(e=>e.pitch>=.935&&e.pitch<=1.065&&e.volume>=SOUND_CONFIG.footstep.gain*.9-1e-9&&e.volume<=SOUND_CONFIG.footstep.gain*1.1+1e-9&&e.pan===-.55));
   assert.equal(m.logs.find(e=>e.event==='tackle').pan,.55);
 });
 test('pause stops one-shots, leaves quiet crowd, and playback never starts menu music', () => {
@@ -48,7 +48,7 @@ test('pause stops one-shots, leaves quiet crowd, and playback never starts menu 
 });
 test('near-evasion lowers the whole mix and restores all pitches; commit ducks crowd', () => {
   const {manager:m, context:c}=setup(); m.play('pass_throw');m.play('juke',{slowDuration:.3,slowScale:.35});
-  assert.equal(m.slowUntil,.3);assert.ok(m.filter.frequency.events.some(e=>e[0]==='target'&&e[1]===7000&&e[2]===.3));
+  assert.equal(m.slowUntil,.3);assert.ok(m.filter.frequency.events.some(e=>e[0]==='target'&&e[1]===16000&&e[2]===.3));
   assert.ok(m.bed.playbackRate.events.some(e=>e[1]===1&&e[2]===.3));
   assert.ok([...m.voices].every(v=>v.pitches.length>0));
   m.play('commit');assert.equal(m.duckUntil,.26);

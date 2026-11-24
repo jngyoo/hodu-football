@@ -2,6 +2,7 @@ import {SOUND_CONFIG, SOUND_MIX} from './sound-config.mjs';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const storageKey = 'hodu-sound-enabled';
+const OPEN = 16000; // master low-pass at rest; only slow motion closes it
 const clock = () => globalThis.performance?.now?.() ?? Date.now();
 
 // Audio owns its randomness, clocks and resources. It never writes game state.
@@ -15,7 +16,7 @@ export class SoundManager {
     this.assets = new Map(); this.pendingAssets = new Set(); this.logs = []; this.counts = {};
     this.frame = 0; this.playing = false; this.paused = false; this.hidden = false;
     this.slowUntil = 0; this.slowPitch = 1; this.duckUntil = 0; this.activity = 0; this.progress = 0;
-    this.lastStep = null; this.lastMix = ''; this.menuPlayed = false;
+    this.lastStep = null; this.lastBeat = null; this.beat = 0; this.lastMix = ''; this.menuPlayed = false;
   }
   random() {this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0; return this.seed / 4294967296;}
   isEnabled() {return this.enabled;}
@@ -44,21 +45,32 @@ export class SoundManager {
   }
   buildGraph() {
     const c = this.context;
+    // buses -> slow-motion filter -> master -> glue compressor -> limiter -> out
     this.master = c.createGain(); this.master.gain.value = 0;
-    this.filter = c.createBiquadFilter(); this.filter.type = 'lowpass'; this.filter.frequency.value = 7000; this.filter.Q.value = .4;
+    this.filter = c.createBiquadFilter(); this.filter.type = 'lowpass'; this.filter.frequency.value = OPEN; this.filter.Q.value = .4;
     this.compressor = c.createDynamicsCompressor();
-    this.compressor.threshold.value = -15; this.compressor.knee.value = 18; this.compressor.ratio.value = 4;
-    this.compressor.attack.value = .006; this.compressor.release.value = .18;
-    this.filter.connect(this.compressor).connect(this.master).connect(c.destination);
+    this.compressor.threshold.value = -20; this.compressor.knee.value = 10; this.compressor.ratio.value = 3.5;
+    this.compressor.attack.value = .004; this.compressor.release.value = .2;
+    this.limiter = c.createDynamicsCompressor();
+    this.limiter.threshold.value = -3; this.limiter.knee.value = 0; this.limiter.ratio.value = 20;
+    this.limiter.attack.value = .001; this.limiter.release.value = .1;
+    this.filter.connect(this.master).connect(this.compressor).connect(this.limiter).connect(c.destination);
     this.buses = {};
     for (const name of ['sfx', 'crowd', 'ui', 'music']) {const bus = c.createGain(); bus.gain.value = SOUND_MIX[name]; bus.connect(this.filter); this.buses[name] = bus;}
     this.noise = c.createBuffer(1, c.sampleRate * 4, c.sampleRate);
     const data = this.noise.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = (this.random() * 2 - 1) * .7;
-    const bed = c.createBufferSource(), filter = c.createBiquadFilter(), gain = c.createGain();
-    bed.buffer = this.noise; bed.loop = true; filter.type = 'bandpass'; filter.frequency.value = 420; filter.Q.value = .45;
-    gain.gain.value = .09; bed.connect(filter).connect(gain).connect(this.buses.crowd); bed.start();
-    this.bed = bed; this.bedNodes = [bed, filter, gain];
+    // Crowd bed: three vowel-like bands from the shared noise buffer, level set by mix().
+    this.bedGain = c.createGain(); this.bedGain.gain.value = 0; this.bedGain.connect(this.buses.crowd);
+    this.bedSources = []; this.bedNodes = [this.bedGain];
+    for (const [hz, q, level, rate] of [[480, .8, .28, 1], [1150, 1, .17, .97], [2500, 1.2, .08, 1.04]]) {
+      const bed = c.createBufferSource(), filter = c.createBiquadFilter(), gain = c.createGain();
+      bed.buffer = this.noise; bed.loop = true; bed.playbackRate.value = rate; bed.baseRate = rate;
+      filter.type = 'bandpass'; filter.frequency.value = hz; filter.Q.value = q; gain.gain.value = level;
+      bed.connect(filter).connect(gain).connect(this.bedGain); bed.start(0, this.random() * 3);
+      this.bedSources.push(bed); this.bedNodes.push(bed, filter, gain);
+    }
+    this.bed = this.bedSources[0];
   }
   bind({document: doc = globalThis.document, button, project} = {}) {
     // Called once per page. Keep existing button markup and layout intact.
@@ -108,6 +120,13 @@ export class SoundManager {
       this.paused = paused; this.playing = playing;
       this.activity = clamp(activity, 0, 1); this.progress = clamp(progress, 0, 1);
       this.mix();
+      // Crowd pulse during live play: speeds up and swells toward the end zone, silent while ducked.
+      if (!playing || paused || this.activity <= 0) this.lastBeat = null;
+      else if (this.lastBeat === null || time < this.lastBeat) this.lastBeat = time;
+      else if (time - this.lastBeat >= .62 - this.progress * .26) {
+        this.lastBeat = time; this.beat = (this.beat + 1) % 4;
+        if (!this.context || this.context.currentTime >= this.duckUntil) this.play('crowd_clap', {intensity:(.45 + this.progress * .55) * (this.beat === 0 ? 1.15 : 1)});
+      }
       if (!playing || paused || speed < .5) this.lastStep = null;
       else if (this.lastStep === null || time < this.lastStep || time - this.lastStep >= .32) {this.lastStep = time; this.play('footstep', {point, intensity:clamp(speed / 6, .35, 1)});}
     } catch {}
@@ -117,12 +136,14 @@ export class SoundManager {
       if (!this.buses) return;
       const c = this.context, duck = c.currentTime < this.duckUntil ? .28 : 1;
       const master = this.enabled ? SOUND_MIX.master * (this.hidden ? SOUND_MIX.background : 1) : 0;
-      const crowd = SOUND_MIX.crowd * (this.paused ? SOUND_MIX.pausedCrowd : .45 + this.activity * .3 + this.progress * .35) * duck;
-      const key = `${master}:${crowd.toFixed(2)}:${this.paused}:${this.playing}`;
+      const crowd = SOUND_MIX.crowd * (this.paused ? SOUND_MIX.pausedCrowd : 1) * duck;
+      const bed = this.paused ? .5 : .35 + this.activity * .25 + this.progress * .6;
+      const key = `${master}:${crowd.toFixed(2)}:${bed.toFixed(2)}:${this.paused}:${this.playing}`;
       if (!force && key === this.lastMix) return;
       this.lastMix = key;
       this.master.gain.setTargetAtTime(master, c.currentTime, .04);
       this.buses.crowd.gain.setTargetAtTime(crowd, c.currentTime, .055);
+      this.bedGain.gain.setTargetAtTime(bed, c.currentTime, .3);
       this.buses.sfx.gain.setTargetAtTime(this.paused ? 0 : SOUND_MIX.sfx, c.currentTime, .015);
       this.buses.music.gain.setTargetAtTime(this.paused || this.playing ? 0 : SOUND_MIX.music, c.currentTime, .03);
     } catch {}
@@ -171,8 +192,8 @@ export class SoundManager {
     const gain = c.createGain(), filter = c.createBiquadFilter();
     const panner = c.createStereoPanner?.() ?? c.createGain();
     if (panner.pan) panner.pan.value = pan;
-    filter.type = layer.type === 'noise' ? 'bandpass' : 'lowpass'; filter.Q.value = layer.q ?? .6;
-    filter.frequency.setValueAtTime(layer.type === 'noise' ? layer.hz : 4500, start);
+    filter.type = layer.filter ?? (layer.type === 'noise' ? 'bandpass' : 'lowpass'); filter.Q.value = layer.q ?? .6;
+    filter.frequency.setValueAtTime(layer.type === 'noise' ? layer.hz : layer.cut ?? 4500, start);
     if (layer.type === 'noise') filter.frequency.exponentialRampToValueAtTime(layer.end ?? layer.hz, start + duration);
     if (layer.type === 'tone') {source.type = layer.wave ?? 'sine'; source.frequency.setValueAtTime(layer.hz * pitch, start);}
     else {source.buffer = layer.buffer ?? this.noise; source.playbackRate.value = pitch;}
@@ -184,8 +205,10 @@ export class SoundManager {
     if (slow !== 1 && this.slowUntil < start + duration) {param.exponentialRampToValueAtTime(to * slow, this.slowUntil); param.exponentialRampToValueAtTime(to, Math.min(start + duration, this.slowUntil + .08));}
     else param.exponentialRampToValueAtTime(to * slow, start + duration);
     voice.pitches.push({param, base:to, end:start + duration});
+    const attack = layer.attack ?? Math.min(.025, duration * .22), peak = Math.max(.0002, layer.gain * volume);
     gain.gain.setValueAtTime(.0001, start);
-    gain.gain.exponentialRampToValueAtTime(Math.max(.0002, layer.gain * volume), start + Math.min(.025, duration * .22));
+    gain.gain.exponentialRampToValueAtTime(peak, start + attack);
+    if (layer.hold) gain.gain.setValueAtTime(peak, start + Math.min(attack + layer.hold, duration * .8));
     gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
     source.connect(filter).connect(gain).connect(panner).connect(this.buses[layer.bus ?? bus]);
     voice.nodes.push(source, filter, gain, panner); voice.sources.push(source); voice.remaining++;
@@ -198,14 +221,12 @@ export class SoundManager {
     this.slowUntil = now + clamp(duration, .05, .5); this.slowPitch = .72 + clamp(scale, 0, 1) * .12;
     this.filter.frequency.cancelScheduledValues(now);
     this.filter.frequency.setTargetAtTime(1050, now, .015);
-    this.filter.frequency.setTargetAtTime(7000, this.slowUntil, .04);
+    this.filter.frequency.setTargetAtTime(OPEN, this.slowUntil, .04);
     for (const v of this.voices) for (const p of v.pitches) if (p.end > now) {p.param.cancelScheduledValues(now); p.param.setTargetAtTime(p.base * this.slowPitch, now, .015); p.param.setTargetAtTime(p.base, this.slowUntil, .03);}
-    this.bed.playbackRate.cancelScheduledValues(now);
-    this.bed.playbackRate.setTargetAtTime(this.slowPitch, now, .015);
-    this.bed.playbackRate.setTargetAtTime(1, this.slowUntil, .03);
+    for (const bed of this.bedSources) {bed.playbackRate.cancelScheduledValues(now); bed.playbackRate.setTargetAtTime(bed.baseRate * this.slowPitch, now, .015); bed.playbackRate.setTargetAtTime(bed.baseRate, this.slowUntil, .03);}
   }
   restore() {
-    try {const now = this.context.currentTime; this.slowUntil = this.duckUntil = 0; this.filter.frequency.cancelScheduledValues(now); this.filter.frequency.setTargetAtTime(7000, now, .025); this.bed.playbackRate.cancelScheduledValues(now); this.bed.playbackRate.setTargetAtTime(1, now, .025);} catch {}
+    try {const now = this.context.currentTime; this.slowUntil = this.duckUntil = 0; this.filter.frequency.cancelScheduledValues(now); this.filter.frequency.setTargetAtTime(OPEN, now, .025); for (const bed of this.bedSources) {bed.playbackRate.cancelScheduledValues(now); bed.playbackRate.setTargetAtTime(bed.baseRate, now, .025);}} catch {}
   }
   dispose(voice) {for (const node of voice.nodes) {try {node.disconnect();} catch {}} this.voices.delete(voice);}
   stopVoices(bus) {for (const voice of [...this.voices]) if (!bus || voice.bus === bus) {for (const source of voice.sources) {try {source.stop();} catch {}} this.dispose(voice);}}
@@ -220,7 +241,7 @@ export class SoundManager {
     };
     for (const def of Object.values(this.config)) visit(def);
   }
-  destroy() {this.stopVoices(); try {this.bed?.stop(); for (const n of this.bedNodes ?? []) n.disconnect(); Promise.resolve(this.context?.close()).catch(() => {});} catch {} this.context = null;}
+  destroy() {this.stopVoices(); try {for (const bed of this.bedSources ?? []) bed.stop(); for (const n of this.bedNodes ?? []) n.disconnect(); Promise.resolve(this.context?.close()).catch(() => {});} catch {} this.context = null;}
 }
 
 export const sound = new SoundManager();
