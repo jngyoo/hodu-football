@@ -32,7 +32,7 @@ The preview connects the existing solo introduction to: **meet teammates → one
 
 147 automated tests pass. New coverage checks open-space and throwing-lane decisions, fixed flight targets and arc, catch assistance and genuine misses, zero gain on incompletion, no touchdown before receiving, recovery from pressure/coverage/out-of-field attempts, upgrade retention, and touchdown completion at 15/60 FPS. Existing core rules and the complete short-practice-to-growth flow remain covered.
 
-Browser validation of the v22 receiving sequence is pending. Tests establish behavior, not enjoyment or beginner comprehension. The roadmap's stage gates still require playtesting.
+Desktop browser validation completed the short practice and growth choice, automatic pass, reception and touchdown. Coverage failure and incompletion both offered a working retry. The receiving exercise hides the first-down target so that its yellow landing marker is unambiguous. Tests establish behavior, not enjoyment or beginner comprehension. The roadmap's stage gates still require playtesting.
 
 ## Latest owner feedback
 

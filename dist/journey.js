@@ -153,7 +153,7 @@ function ui(){
  $('#live-cue').textContent=m.prepared>0&&p==='formation'?`준비 중… 스냅까지 ${Math.max(.1,.65-m.prepared).toFixed(1)}초`:cue;
  if(m.receiving){
   $('#pass-heading').textContent=`7번과 첫 패스 · ${m.receiving.attempt}번째 연습`;
-  $('#down-distance').textContent=p==='result'?'이번 플레이 종료':m.receiving.caught?'공을 받았어 · 이제 끝 구역으로!':'공은 7번에게 · 호두는 빈 공간으로';
+  $('#down-distance').textContent=p==='result'?'이번 플레이 종료':m.receiving.stage==='flight'?'공이 날아오는 중 · 노란 표시로!':m.receiving.caught?'공을 받았어 · 이제 끝 구역으로!':'공은 7번에게 · 호두는 빈 공간으로';
   if(p==='formation')$('#live-cue').textContent='노란 원에서 준비 · 이번엔 공 없이 먼저 뛰어!';
   else if(m.receiving.stage==='flight')$('#live-cue').textContent='패스가 온다! 노란 착지 표시 가까이!';
   else if(m.receiving.caught)$('#live-cue').textContent=m.receiving.catchTime<1.4?'7번: “거기로 갈 줄 알았어!” · 계속 달려!':'캐치 성공! ↑ 끝 구역까지 달려!';
@@ -194,9 +194,9 @@ function render(dt){
   }
   if(['snap','handoff'].includes(p))c.football.visible=false;
   position(tags.get(a.id),a.x,2.8,a.z,!story&&!modal&&['formation','live','snap','handoff'].includes(p));}
- centerLine.position.z=m.rules.playStartZ;targetLine.position.z=m.rules.targetZ;centerLine.visible=targetLine.visible=!story&&!modal&&p!=='change';
+ centerLine.position.z=m.rules.playStartZ;targetLine.position.z=m.rules.targetZ;centerLine.visible=!story&&!modal&&p!=='change';targetLine.visible=centerLine.visible&&!m.receiving;
  readyRing.visible=p==='formation'&&!m.selected;const rz=off?m.ready.z:m.rules.playStartZ+m.rules.direction*4;readyRing.position.set(m.ready.x,.14,rz);readyRing.scale.setScalar(1+.08*Math.sin(absolute*3));
- position($('#ready-tag'),m.ready.x,.7,rz,readyRing.visible);position($('#target-tag'),4.8,.4,m.rules.targetZ,!story&&!modal);
+ position($('#ready-tag'),m.ready.x,.7,rz,readyRing.visible);position($('#target-tag'),4.8,.4,m.rules.targetZ,!story&&!modal&&!m.receiving);
  const center=getActor(m,off?'block':'safety');
  const ballPos=new THREE.Vector3(center.x,.45,center.z);
  if(p==='snap'){const q=getActor(m,off?'qb':'edge'),t=Math.min(1,m.clock/.55);ballPos.lerp(new THREE.Vector3(q.x,1.2,q.z),t);}
@@ -220,7 +220,7 @@ function render(dt){
 
  attackArrow.visible=off&&['formation','live'].includes(p)&&!m.selected&&!m.roleIntro;
  attackArrow.position.set(r.x+1.5,.2,r.z-.5);
- $('#mini-dots').innerHTML=m.actors.map(a=>`<circle cx="${40+a.x/FIELD.width*80}" cy="${90+a.z/48*180}" r="${a.id==='hodu'?3:2}" fill="${CAST.find(c=>c.id===a.id).team==='home'?'#f8c1a5':'#c8e0df'}"/>`).join('');$('#mini-target').setAttribute('d',`M0 ${90+m.rules.targetZ/48*180}H80`);const tracked=m.receiving?.stage==='flight'?passBallPosition(m.receiving):carrier??center;$('#mini-ball').setAttribute('cx',40+tracked.x/FIELD.width*80);$('#mini-ball').setAttribute('cy',90+tracked.z/48*180);
+ $('#mini-dots').innerHTML=m.actors.map(a=>`<circle cx="${40+a.x/FIELD.width*80}" cy="${90+a.z/48*180}" r="${a.id==='hodu'?3:2}" fill="${CAST.find(c=>c.id===a.id).team==='home'?'#f8c1a5':'#c8e0df'}"/>`).join('');$('#mini-target').setAttribute('visibility',m.receiving?'hidden':'visible');$('#mini-target').setAttribute('d',`M0 ${90+m.rules.targetZ/48*180}H80`);const tracked=m.receiving?.stage==='flight'?passBallPosition(m.receiving):carrier??center;$('#mini-ball').setAttribute('cx',40+tracked.x/FIELD.width*80);$('#mini-ball').setAttribute('cy',90+tracked.z/48*180);
  if(m.roleIntro) {
   centerLine.visible=targetLine.visible=readyRing.visible=false;
   for(const element of tags.values())element.classList.add('hidden');
