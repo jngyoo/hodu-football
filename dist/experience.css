@@ -33,6 +33,9 @@ body #pause{display:none!important}#experience-details .primary{margin:15px auto
 
 @media(min-width:801px){body.introducing #experience{right:auto;width:calc(100% - 440px)}body.introducing #position-intro{right:24px;width:350px}}
 
+/* [U7] The role card hides the goal card, so its caption can sit directly below the header. */
+@media(max-width:800px){body.introducing #intro-cue{top:76px}body.introducing #position-intro{max-height:min(55dvh,calc(100dvh - 300px))}}
+
 /* [A1-A6] Reserve the field for action; scope opening/team adjustments to their scenes. */
 #experience[hidden]{display:none!important}
 #experience[data-state=play]{left:16px;right:auto;max-width:calc(100% - 32px);height:34px;margin:0;padding:7px 12px;border-radius:12px}

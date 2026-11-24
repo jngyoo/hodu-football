@@ -186,7 +186,7 @@ test('first contact gives both players half a second free of labels and result o
 });
 test('the invitation has QB 7 as the speaker and a visible waving teammate',()=>{
  const g=harness();g.run("onboarding.phase='team_join'");g.advance(.5);
- assert.equal(g.elements.get('#onboard-dialogue .speaker').textContent,'7번 · 우리 팀');assert.equal(g.read('teammate.root.visible'),true);
+ assert.equal(g.elements.get('#onboard-dialogue .speaker').textContent,'보리 · 우리 팀 쿼터백 #7');assert.equal(g.read('teammate.root.visible'),true);
  assert.ok(g.read('teammate.arms[0].rotation.z')<-1.5);
 });
 test('the first short result explicitly defines one attempt',()=>{
@@ -239,8 +239,8 @@ test('before pickup the player ring identifies Hodu and the diamond identifies t
 test('[E1,E2] first defender label and the teammate facing the camera',()=>{
  const g=harness();g.run("onboarding.phase='opponent_arrival';onboarding.hasBall=true;onboarding.time=2");g.advance(.1);
  assert.equal(g.elements.get('#opponent-label').textContent,'54 · 상대 수비');assert.equal(g.elements.get('#experience-goal').textContent,'54번을 피해 끝 구역으로');assert.equal(g.elements.get('#onboard-line').textContent,'저 54번은 상대 팀 수비야. 공 든 나를 잡으러 올 거야. 다시 해볼까?');
- g.run("onboarding.phase='team_join';onboarding.time=2");g.advance(2);assert.equal(g.elements.get('#onboard-dialogue .speaker').textContent,'7번 · 우리 팀');
- assert.equal(g.elements.get('#onboard-line').textContent,'호두! 나 7번이야. 진짜 경기에선 상대 수비가 여러 명 달려들어. 피하는 법부터 연습하고, 그다음 우리 팀이랑 같이 뛰자!');
+ g.run("onboarding.phase='team_join';onboarding.time=2");g.advance(2);assert.equal(g.elements.get('#onboard-dialogue .speaker').textContent,'보리 · 우리 팀 쿼터백 #7');
+ assert.equal(g.elements.get('#onboard-line').textContent,'호두! 난 보리야. 우리 팀 쿼터백이야. 진짜 경기에선 상대 수비가 여러 명 달려들어. 피하는 법부터 연습하고, 그다음 우리 팀이랑 같이 뛰자!');
  assert.ok(Math.abs(g.read('teammate.face-Math.atan2(camera.position.x-teammate.root.position.x,camera.position.z-teammate.root.position.z)'))<.02);
 });
 

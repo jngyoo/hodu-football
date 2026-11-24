@@ -70,8 +70,9 @@ export function renderPositionDemo({match, models, camera, renderer, scene, ring
   const mobile = innerWidth <= 800;
   const card = document.querySelector('#position-intro').getBoundingClientRect();
   const width = mobile ? innerWidth : Math.max(1, card.left - 12);
-  const height = mobile ? Math.max(1, card.top - 205) : innerHeight - 240;
-  const bottom = mobile ? innerHeight - card.top : 35;
+  // [U7] Use the space below the caption instead of leaving a 205px blank header.
+  const height = mobile ? Math.max(1, card.top - 122) : innerHeight - 240;
+  const bottom = mobile ? innerHeight - card.top + 12 : 35;
   const size = lesson.demo === 'handoff' ? 4.8 : 6;
   camera.left = -size * width / height / 2;
   camera.right = -camera.left;

@@ -27,7 +27,7 @@ function harness({width=1360,height=900,reduced=false,blockedStorage=false,searc
 for(const width of [1360,390])test(`experiment starts, moves, tackles and restarts at ${width}px`,()=>{
  const g=harness({width});assert.equal(g.read('m.phase'),'ready');assert.equal(g.elements.get('#welcome').hidden,false);g.click('#start');assert.equal(g.elements.get('#controls').hidden,false);
  g.key('ArrowUp');g.frame(1.5);assert.equal(g.read('m.outcome'),'tackle');assert.equal(g.read('session.runs.length'),1);assert.equal(g.read('commitRing.visible'),true);assert.equal(g.read('reviewLine.visible'),true);
- g.frame(.6);assert.equal(g.elements.get('#result').hidden,false);assert.match(g.elements.get('#result-title').textContent,/그대로/);assert.equal(g.read('keys.size'),0);
+ g.frame(.6);assert.equal(g.elements.get('#result').hidden,false);assert.match(g.elements.get('#result-title').textContent,/달려오는 길/);assert.equal(g.read('keys.size'),0);
  g.click('#restart');g.frame();assert.equal(g.read('m.phase'),'running');assert.equal(g.read('session.restarts.length'),1);assert.equal(g.read('m.hero.z'),14);assert.equal(g.read('commitRing.visible'),false);assert.equal(g.read('hero.football.visible'),true);
  assert.equal(g.read('defenders.length'),3);assert.ok(Math.abs(g.read('hero.body.rotation.x'))<.1);assert.ok(Math.abs(g.read('defenders[0].body.rotation.x'))<.1);
 });
@@ -60,6 +60,15 @@ test('reduced motion disables camera jitter and flash; blocked storage does not 
 test('mobile failure camera keeps the committed-position marker above the result panel area',()=>{
  const g=harness({width:390,height:844});g.click('#start');g.key('ArrowUp');g.frame(2.5);
  const y=g.read("(-commitRing.position.clone().project(camera).y*.5+.5)");assert.ok(y<.5,`review marker vertical fraction ${y}`);
+});
+for(const width of [390,900,1280])test(`[U4] next defender remains discoverable between encounters at ${width}px`,()=>{
+ const g=harness({width,height:844});g.click('#start');
+ g.run("while(m.active===0&&m.phase==='running'){const d=m.defenders[0];stepJuke(m,{z:-1,x:d.encounter?.commit?1:0},1/120)}");g.frame(.5);
+ assert.equal(g.read('m.active'),1);assert.equal(g.elements.get('#defender-cue').hidden,false);
+ assert.match(g.elements.get('#defender-cue').textContent,/↑ 다음 수비 · 21번/);assert.match(g.elements.get('#cue').textContent,/앞으로 계속 달려/);
+ const x=parseFloat(g.elements.get('#defender-cue').style.left),y=parseFloat(g.elements.get('#defender-cue').style.top);
+ assert.ok(x>=100&&x<=width-100&&y>=300&&y<=664);
+ g.run("m.active=2;m.hero.z=-14;m.defenders[2].phase='waiting'");g.frame();assert.match(g.elements.get('#defender-cue').textContent,/54번/);
 });
 for(const blockedStorage of [false,true])test(`tackled player can continue into the team story without a win, storage blocked=${blockedStorage}`,()=>{
  const previous={version:18,stage:'juke',learning:{seen:{stopped_play:true}},introSeconds:24},hash=S.handoffURL(previous).split('#')[1];
@@ -100,5 +109,5 @@ test('[D1,D3,D4,D5,D6] cue stages, side camera and retry-first zero-evasion resu
  g.run("m.defenders[0].clock=.14");g.frame();assert.match(g.elements.get('#defender-cue').textContent,/곧!/);
  g.run("while(m.defenders[0].phase!=='lunge')stepJuke(m,{z:-1},1/120)");g.frame();assert.equal(g.elements.get('#defender-cue').textContent,'지금!');
  g.run("while(m.phase==='running')stepJuke(m,{z:-1},1/120)");g.frame(.6);assert.equal(g.focused(),g.elements.get('#restart'));assert.equal(g.elements.get('#continue-story').hidden,false);
- assert.match(g.elements.get('#result-stats').textContent,/^수비 0명 통과 · 아슬아슬 회피 0번 · [0-9.]+초$/);g.key('Enter');assert.equal(g.read('m.phase'),'running');assert.equal(g.navigation.length,0);
+ assert.match(g.elements.get('#result-stats').textContent,/^수비 0\/3명 통과 · 달린 시간 [0-9.]+초$/);g.key('Enter');assert.equal(g.read('m.phase'),'running');assert.equal(g.navigation.length,0);
 });

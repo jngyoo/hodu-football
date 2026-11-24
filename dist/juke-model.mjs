@@ -80,6 +80,14 @@ export function failureCopy(m){
  if(m.outcome==='finish')return {title:'끝까지 빠져나왔어!',detail:m.context==='story'?'':`JUKE ${m.jukes}회 · 최고 ${m.bestCombo}콤보`}; // [D5] Stats appear once in the story result.
  if(m.outcome==='timeout')return {title:'다시 리듬을 잡아보자',detail:'앞으로 달리며 수비의 발을 봐. 발을 딛고 달려들 때 옆으로!'};
  const r=m.review,t=r?.timing;
+ // [U5] Explain the visible event in everyday language; lab diagnostics stay intact.
+ if(m.context==='story'){
+  if(!r?.commit)return {title:'수비에게 너무 가까이 갔어',detail:'수비가 몸을 낮추면 잠깐 거리를 둬. “지금!”이 보일 때 옆으로 빠져봐.'};
+  if(r.nearEdge)return {title:'옆으로 피할 공간이 부족했어',detail:'가장자리까지 가지 말고, 옆으로 움직일 공간을 남겨봐.'};
+  if(!t)return {title:'달려오는 길에서 잡혔어',detail:'수비는 한 번 달려들면 방향을 바꾸지 못해. “지금!”에 옆으로 피하자.'};
+  if(t.sim<0)return {title:'조금 일찍 옆으로 움직였어',detail:'수비가 아직 너를 보고 있었어. “지금!”이 보이면 옆으로 빠져봐.'};
+  return {title:'피하는 도중에 잡혔어',detail:'옆으로 더 빠져야 했어. “곧!”부터 빈 쪽을 보고 움직여봐.'};
+ }
  if(!r?.commit)return {title:'돌진하기 전에 닿았어',detail:'몸을 낮추는 동안 거리를 두고, 발을 딛는 순간을 봐.'};
  if(r.nearEdge)return {title:'옆으로 빠질 공간이 부족했어',detail:'가장자리에 몰리기 전에 안쪽 공간을 남겨봐.'};
  if(!t)return {title:'돌진 경로에 그대로 있었어',detail:'수비가 발을 딛고 달려들면 옆으로 빠져봐.'};

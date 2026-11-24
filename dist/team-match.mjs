@@ -10,8 +10,8 @@ export const BASE={speed:3.6,turn:18};
 export const TRAINING={speed:{name:'빈 공간 질주',key:'speed',value:4.32},turn:{name:'한 번 더 꺾기',key:'turn',value:36}};
 export const CAST=[
  {id:'hodu',name:'호두',number:'13',role:'RB · 러닝백',team:'home',copy:'공을 받아 달리는 우리 팀 신인. 블로커가 연 공간을 찾아봐.',core:'주력 · 방향 전환'},
- {id:'qb',name:'우리 쿼터백',number:'7',role:'QB · 쿼터백',team:'home',copy:'스냅으로 공을 받아 호두에게 건네줘. 오늘은 러닝 작전으로 함께 뛰어.',core:'공 전달 · 판단'},
- {id:'block',name:'우리 블로커',number:'72',role:'OL · 공격 라인',team:'home',copy:'왼쪽 수비를 잠시 막아줄게. 내가 연 공간을 지나가 봐!',core:'블로킹 · 힘'},
+ {id:'qb',name:'보리',number:'7',role:'QB · 쿼터백',team:'home',copy:'스냅으로 공을 받아 호두에게 건네줘. 오늘은 러닝 작전으로 함께 뛰어.',core:'공 전달 · 판단'},
+ {id:'block',name:'몬드',number:'72',role:'OL · 공격 라인',team:'home',copy:'왼쪽 수비를 잠시 막아줄게. 내가 연 공간을 지나가 봐!',core:'블로킹 · 힘'},
  {id:'rival',name:'54번',number:'54',role:'LB · 라인배커',team:'away',copy:'호두가 고르는 길을 따라오는 수비수. 몸을 낮추고 발을 딛는 순간을 봐.',core:'판단 · 태클'},
  {id:'edge',name:'상대 라인',number:'91',role:'DL · 수비 라인',team:'away',copy:'왼쪽 길을 지켜. 우리 블로커와 맞붙는 선수야.',core:'힘 · 태클'},
  {id:'safety',name:'마지막 수비',number:'21',role:'S · 세이프티',team:'away',copy:'뒤에서 넓은 공간을 지켜. 첫 수비를 피한 뒤에도 살펴봐.',core:'주력 · 판단'}
@@ -27,7 +27,7 @@ export const ROLE_LESSONS={
 };
 export function roleLesson(m,id){
  if(m.receiving&&['hodu','qb','block'].includes(id)){
-  const lesson={hodu:{title:'빈 곳에서 공을 받고 달려!',name:'러닝백 · RB',label:'패스 받기',copy:'러닝백도 패스를 받을 수 있어. 이번에는 공 없이 먼저 뛰어가 7번이 던지는 공을 받아.',action:'수비와 거리를 만들고, 공이 날아오면 착지 표시 근처로 가봐.'},qb:{title:'빈 공간의 동료에게 던져줘',name:'쿼터백 · QB',label:'패스 던지기',copy:'센터에게 공을 받은 뒤 호두가 수비와 떨어지면 앞으로 던져줘.',action:'공을 달라는 버튼은 없어. 호두가 빈 공간으로 움직이면 돼.'},block:{title:'공을 던질 시간을 벌어줘',name:'센터 · C / 공격 라인',label:'쿼터백 보호',copy:'스냅 뒤에는 수비를 막아 7번이 패스할 시간을 벌어줘.',action:'72번이 막아주는 동안 앞으로, 옆으로 움직여 빈 곳을 찾아봐.'}}[id];
+  const lesson={hodu:{title:'빈 곳에서 공을 받고 달려!',name:'러닝백 · RB',label:'패스 받기',copy:'러닝백도 패스를 받을 수 있어. 이번에는 공 없이 먼저 뛰어가 보리가 던지는 공을 받아.',action:'수비와 거리를 만들고, 공이 날아오면 착지 표시 근처로 가봐.'},qb:{title:'빈 공간의 동료에게 던져줘',name:'쿼터백 · QB',label:'패스 던지기',copy:'센터에게 공을 받은 뒤 호두가 수비와 떨어지면 앞으로 던져줘.',action:'공을 달라는 버튼은 없어. 호두가 빈 공간으로 움직이면 돼.'},block:{title:'공을 던질 시간을 벌어줘',name:'센터 · C / 공격 라인',label:'쿼터백 보호',copy:'스냅 뒤에는 수비를 막아 보리가 패스할 시간을 벌어줘.',action:'몬드가 막아주는 동안 앞으로, 옆으로 움직여 빈 곳을 찾아봐.'}}[id];
   return {...lesson,context:'이번에는 같은 3대3으로 패스 받기를 연습해. 캐치는 가까이 가면 자동이야.'};
  }
  const homeRole=ROLE_LESSONS[id];
@@ -321,8 +321,8 @@ export function resultCopy(m){
  const remaining=Math.max(.1,Math.round(Math.max(0,(r.targetZ-r.spotZ)*r.direction/YARD)*10)/10);
  if(m.receiving){
   const p=m.receiving;
-  if(p.caught)return {title:r.outcome==='touchdown'?'패스 받고 터치다운!':'7번과 첫 패스 성공!',text:'직접 건네는 핸드오프와 달리, 떨어진 동료에게 던져준 공을 받았어.',detail:`${progress} · ${m.endReason==='tackle'?'수비에게 잡혀 이번 플레이가 끝났어.':m.endReason==='out'?'밖으로 나가 이번 플레이가 끝났어.':'끝 구역 도착 · 터치다운은 6점!'}`};
-  const copy={incomplete:['공이 땅에 떨어졌어','패스가 날아오면 표시된 곳 가까이에 있어봐.'],sack:['7번이 공을 든 채 잡혔어','72번이 시간을 벌어줄 때, 더 일찍 빈 공간으로 뛰어봐.'],covered:['이번엔 던질 틈을 못 찾았어','앞으로만 달리기보다 옆으로 벌려 수비와 거리를 만들어봐.'],route_out:['공을 받기 전에 너무 멀리 갔어','오른쪽으로 먼저 벌린 뒤, 출발선 앞의 빈 곳에서 공을 받아봐.']}[p.reason];
+  if(p.caught)return {title:r.outcome==='touchdown'?'패스 받고 터치다운!':'보리와 첫 패스 성공!',text:'직접 건네는 핸드오프와 달리, 떨어진 동료에게 던져준 공을 받았어.',detail:`${progress} · ${m.endReason==='tackle'?'수비에게 잡혀 이번 플레이가 끝났어.':m.endReason==='out'?'밖으로 나가 이번 플레이가 끝났어.':'끝 구역 도착 · 터치다운은 6점!'}`};
+  const copy={incomplete:['공이 땅에 떨어졌어','패스가 날아오면 표시된 곳 가까이에 있어봐.'],sack:['보리가 공을 든 채 잡혔어','몬드가 시간을 벌어줄 때, 더 일찍 빈 공간으로 뛰어봐.'],covered:['이번엔 던질 틈을 못 찾았어','앞으로만 달리기보다 옆으로 벌려 수비와 거리를 만들어봐.'],route_out:['공을 받기 전에 너무 멀리 갔어','오른쪽으로 먼저 벌린 뒤, 출발선 앞의 빈 곳에서 공을 받아봐.']}[p.reason];
   const blocked=p.lastBlocked,number=CAST.find(a=>a.id===blocked?.defenderId)?.number;
   const why=number&&['covered','route_out'].includes(p.reason)?`${number}번이 ${blocked.reason==='lane'?'공이 지나갈 길을 막고 있었어':'호두에게 너무 가까웠어'}. 오른쪽으로 벌려 거리를 만들어봐.`:copy[1];
   return {title:copy[0],text:why,detail:p.reason==='incomplete'?'패스 실패 · 전진한 야드 없음. 같은 배치에서 다시 연습하자.':'짧은 연습을 같은 배치에서 다시 시작해.'};

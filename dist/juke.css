@@ -18,3 +18,8 @@ body .encounter #hud{top:68px;left:16px;transform:none;width:min(330px,calc(100%
 #result.connected.retry-first #restart{grid-area:continue;background:var(--ink);color:var(--cream);border:0}
 #result.connected.retry-first #continue-story{grid-area:restart;background:transparent;border:1px solid #c3ccba;color:var(--ink)}
 #welcome.story h1{font-size:clamp(30px,4vw,42px);letter-spacing:-2px}
+
+/* [U4-U5] Keep the next destination visible and make the review explanation readable. */
+#defender-cue.next{background:#fff8e8;color:#284b43;border-color:#d9bc79}
+#result.connected #review-legend{font-size:12px;line-height:1.45}
+#result.connected #result-stats{font-size:13px}

@@ -17,7 +17,7 @@ function harness(width=1360,height=900,hash=''){
  const ctx={fillRect(){},fillText(){},createRadialGradient(){return {addColorStop(){}};}};
  function node(){const classes=new Set();return {children:[],style:{},attrs:{},textContent:'',innerHTML:'',dataset:{},classList:{toggle(k,on){if(on??!classes.has(k))classes.add(k);else classes.delete(k);},add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k)},appendChild(el){this.children.push(el);},setAttribute(k,v){this.attrs[k]=v;},addEventListener(){},focus(){},closest(){return null;},getContext:()=>ctx,querySelectorAll:()=>[],getBoundingClientRect:()=>({top:450,left:0,width,height:250,bottom:700})};}
  const el=s=>{if(!elements.has(s))elements.set(s,node());return elements.get(s);};
- class Renderer{constructor(){this.shadowMap={};this.domElement=node();}setPixelRatio(){}setSize(){}render(){}setViewport(){}setScissor(){}setScissorTest(){}clearDepth(){}}
+ class Renderer{constructor(){this.shadowMap={};this.domElement=node();}setPixelRatio(){}setSize(){}render(){}setViewport(x,y,width,height){this.viewport={x,y,width,height};}setScissor(){}setScissorTest(){}clearDepth(){}}
  const sandbox={...Experience,releaseLabel,createJukeAudio:()=>({unlock(){},play(){},isEnabled:()=>true,setEnabled(){}}),...T,...P,...S,passBallPosition,YARD,THREE:{...Three,WebGLRenderer:Renderer},document:{hidden:false,body:node(),querySelector:el,querySelectorAll:()=>[],createElement:node,addEventListener(){}},HTMLButtonElement:class{},matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:width,innerHeight:height,performance:{now:()=>now},requestAnimationFrame:fn=>callback=fn,addEventListener(){},sessionStorage:{getItem:()=>null,setItem(){}},location:{search:'',hash},URLSearchParams,console};
  vm.createContext(sandbox);
  for(const file of ['characters.mjs','grounded-poses.mjs','position-demo.mjs','journey.js']){const source=readFileSync(new URL('../dist/'+file,import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');vm.runInContext(source,sandbox,{filename:file});}
@@ -41,14 +41,14 @@ test('failed pass draws its recorded path and coverage snapshot, then reveals re
 });
 test('team arrival acknowledges real evasion results and retains only experienced rule lessons',()=>{
  const data={version:18,stage:'team',learning:{seen:{stopped_play:true,first_down:false}},introSeconds:20,juke:{outcome:'finish',jukes:2,bestCombo:2,attempts:2,seconds:11}};
- const url=S.handoffURL(data),g=harness(1360,900,url.slice(url.indexOf('#')));g.frame();assert.match(g.elements.get('#intro-greeting').textContent,/2번/);assert.match(g.elements.get('#intro-copy').textContent,/72번/);assert.equal(g.read('m.learning.seen.stopped_play'),true);assert.equal(g.read('m.learning.seen.first_down'),undefined);assert.equal(g.read('m.stats.speed'),T.BASE.speed);
+ const url=S.handoffURL(data),g=harness(1360,900,url.slice(url.indexOf('#')));g.frame();assert.match(g.elements.get('#intro-greeting').textContent,/2번/);assert.match(g.elements.get('#intro-copy').textContent,/몬드/);assert.equal(g.read('m.learning.seen.stopped_play'),true);assert.equal(g.read('m.learning.seen.first_down'),undefined);assert.equal(g.read('m.stats.speed'),T.BASE.speed);
 });
 
 test('each arrival card connects greeting, position and demo without a second card sequence',()=>{
  const g=harness();g.frame();
  for(const [number,actor] of [['72','block'],['7','qb'],['13','hodu']]){
   assert.equal(g.hidden('#position-intro'),false);assert.equal(g.hidden('#story'),true);
-  assert.equal(g.read('currentPositionIntro(m).actor'),actor);assert.match(g.elements.get('#intro-greeting').textContent,actor==='hodu'?/호두/:new RegExp(number+'번'));
+  assert.equal(g.read('currentPositionIntro(m).actor'),actor);assert.match(g.elements.get('#intro-greeting').textContent,new RegExp(actor==='hodu'?'호두':actor==='block'?'몬드':'보리'));
   assert.match(g.elements.get('#experience-stage').textContent,/4 \/ 7/);g.click('#intro-next');g.frame();
  }
  assert.equal(g.hidden('#story'),false);assert.match(g.elements.get('#story-copy').textContent,/54번/);
@@ -97,8 +97,8 @@ test('[C1-C3] practice keeps four chips with one used at the attack result',()=>
 
 // [E3-E7] Reintroductions and the recap use the existing match and replay paths.
 test('[E3,E4,E6,E7] named teammates lead into a reachable recap',()=>{
- const g=harness();g.frame();assert.match(g.elements.get('#intro-copy').textContent,/7번\(쿼터백\)에게/);
- g.click('#intro-next');g.frame();assert.equal(g.elements.get('#intro-greeting').textContent,'아까 너를 불렀던 7번이야! 나는 쿼터백. 72번이 보낸 공을 너한테 건네줄게.');assert.match(g.elements.get('#intro-cue').textContent,/^#7 ·/);
+ const g=harness();g.frame();assert.match(g.elements.get('#intro-copy').textContent,/보리\(쿼터백\)에게/);
+ g.click('#intro-next');g.frame();assert.equal(g.elements.get('#intro-greeting').textContent,'아까 너를 불렀던 보리야! 나는 쿼터백. 몬드가 보낸 공을 너한테 건네줄게.');assert.match(g.elements.get('#intro-cue').textContent,/^보리 ·/);
  g.click('#intro-next');g.click('#intro-next');g.frame();assert.match(g.elements.get('#story-copy').textContent,/또 만났네, 호두! 나 54번/);assert.match(g.elements.get('#story-copy').textContent,/공격 한 번, 수비 한 번/);
  g.run('startReceiving(m)');g.frame();assert.match(g.elements.get('#pass-heading').textContent,/끝 구역 가까이 왔어. 이번엔 패스로 끝내자!/);
  g.run("m.receiving.caught=true;m.receiving.catchZ=-12;m.phase='receiving_done'");g.frame();assert.equal(g.hidden('#pass-result'),false);g.click('#day-recap-open');g.frame();assert.equal(g.hidden('#day-recap'),false);assert.equal(g.hidden('#pass-result'),true);assert.equal(g.read('m.phase'),'receiving_done');
@@ -114,4 +114,11 @@ test('[F4-F9] defense handoff, interception hint, result lesson and caught-pass 
  g.run("m.phase='change'");g.frame();assert.equal(g.elements.get('#experience-ball').textContent,'공 · 상대 팀');
  g.run("startReceiving(m);m.phase='live';m.awaitingRun=false;m.receiving.caught=true");g.frame();assert.equal(g.elements.get('#experience-goal').textContent,'공을 받았어 · ↑ 끝 구역까지!');
  g.run("m.receiving=null;m.phase='story';m.story=3");g.frame();assert.equal(g.elements.get('#experience-goal').textContent,'상대 팀을 만나봐');assert.equal(g.elements.get('#experience-control').textContent,'Enter · 공격 준비');
+});
+
+// [U7] The mobile demo gets the former blank header area without changing actors or rules.
+test('[U7] mobile role demonstration fills the space between caption and card',()=>{
+ const g=harness(390,844);g.frame();g.elements.get('#position-intro').getBoundingClientRect=()=>({top:368,left:12,width:366,height:464,bottom:832});g.frame();
+ const view=g.read('renderer.viewport');assert.equal(view.height,246);assert.equal(view.y,488);
+ assert.equal(g.read('m.rules.history.length'),0);assert.equal(g.read('m.matchSeconds'),0);
 });
