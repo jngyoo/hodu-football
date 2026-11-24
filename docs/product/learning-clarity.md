@@ -1,7 +1,10 @@
 # Learning clarity [L1–L4]
 
 Updated: 2026-11-24 (America/Los_Angeles)
-Baseline: `c8ec61e` on `feat/sound`. Branch: `fix/learning-clarity-v2`.
+Visual baseline: `c8ec61e` on `feat/sound`. Branch: `fix/learning-clarity-v2`.
+Latest committed sound base preserved: `cec0ee6`.
+Preview: https://hodu-football-git-fix-learning-clarity-v2-ppang.vercel.app/
+PR: https://github.com/jngyoo/hodu-football/pull/13 (base: `feat/sound`).
 
 ## Changes
 
@@ -16,20 +19,21 @@ Tackle wording follows the NFL definition in Rule 3, Section 34: holding a runne
 
 ## Validation
 
-- Before: 264/264 Node tests passed. After: 266/266 passed (`learning-clarity-evidence/tests.txt`).
+- Before: 264/264 Node tests passed. After: 266/266 passed, including after merging the latest sound branch (`learning-clarity-evidence/tests.txt`).
+- Deployed runtime `b1a4015`: continuously played opening → first tackle → first down → renewed target → touchdown → evasion → all three offensive role cards. No loading stall on this path; captured error log empty. Screenshot and DOM/style evidence: `learning-clarity-evidence/preview-*`. The subsequent evidence-only commit does not change `dist/`.
 - Native browser: first touchdown, first tackle, first down, renewal and second touchdown; evasion failure/retry choice and all three offensive position introductions.
 - Confirmed pure lateral movement displays `0야드 전진`; a stopped run displays forward yards before defenders passed.
 - Position cards inspected at 1280×720, 900×640 and 390×844. Mobile next-player buttons work. Small cards retain their existing internal scroll; all content remains available. Desktop 1280×720 first card fits without scrolling.
 - Browser error log returned no entries for the verified scenes. This is the browser connector's captured log, not a standalone Playwright pageerror listener.
 - Existing programmatic full-story success/failure paths, physics, receiving, sound and rules tests remain green. This iteration does not claim a new native full seven-chapter playthrough at every resolution.
-- `rules.mjs`, collision/defender models, tuning, art assets and audio files are unchanged.
+- The L1–L4 diff against `cec0ee6` does not change `rules.mjs`, collision/defender models, tuning, art assets or audio files.
 
 ## Notes
 
-A local tab stalled once at the loading screen when transitioning into evasion. Its captured error log was empty. A fresh tab loaded and played correctly; no speculative loader change was made. Verify the same transition on the deployed preview before closing the task.
+A local tab stalled once at the loading screen when transitioning into evasion. Its captured error log was empty. A fresh tab loaded and played correctly, and the continuous deployed preview path did not reproduce it. No speculative loader change was made.
 
-Concurrent audio edits and a branch switch appeared in the original checkout after the initial clean-tree check. These four changes were isolated into a separate Git worktree; the concurrent audio files were neither changed nor included.
+Concurrent audio edits and a branch switch appeared in the original checkout after the initial clean-tree check. These four changes were isolated into a separate Git worktree. Once the sound edits were committed on `feat/sound`, that branch was merged unchanged through `cec0ee6`, so this preview preserves the latest sound adjustments. No uncommitted work was included.
 
 The isolated `?lab=1` experiment keeps its timing telemetry. The story evasion course uses the existing world-to-yard scale without resizing the course. Native screenshots are from real-time input and are scene comparisons, not pixel-identical deterministic captures.
 
-Rollback for this change: `git switch --detach c8ec61e`. The separate `pre-sound` tag remains the pre-audio baseline. Production is not deployed by this branch.
+Rollback for L1–L4 while retaining the latest sound: `git switch --detach cec0ee6`. The separate `pre-sound` tag remains the pre-audio baseline. Production is not deployed by this branch.

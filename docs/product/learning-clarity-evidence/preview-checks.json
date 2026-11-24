@@ -1,0 +1,50 @@
+{
+  "runtimeCommit": "b1a4015",
+  "viewport": "1280x720",
+  "path": "Opening → tackle → first down → next goal → touchdown → evasion → three position cards",
+  "lateralOnly": "0야드 전진",
+  "evasionResult": "15.9야드 전진 · 수비 0/3명 통과",
+  "errors": [],
+  "positionTextStyles": [
+    {
+      "color": "rgb(102, 118, 94)",
+      "id": "intro-heading",
+      "size": "12px"
+    },
+    {
+      "color": "rgb(102, 118, 94)",
+      "id": "intro-context",
+      "size": "12px"
+    },
+    {
+      "color": "rgb(48, 72, 62)",
+      "id": "intro-role",
+      "size": "15px"
+    },
+    {
+      "color": "rgb(48, 72, 62)",
+      "id": "intro-title",
+      "size": "24px"
+    },
+    {
+      "color": "rgb(48, 72, 62)",
+      "id": "intro-greeting",
+      "size": "15px"
+    },
+    {
+      "color": "rgb(48, 72, 62)",
+      "id": "intro-copy",
+      "size": "15px"
+    },
+    {
+      "color": "rgb(48, 72, 62)",
+      "id": "intro-detail",
+      "size": "15px"
+    },
+    {
+      "color": "rgb(102, 118, 94)",
+      "id": "intro-key",
+      "size": "12px"
+    }
+  ]
+}
