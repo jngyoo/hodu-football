@@ -47,3 +47,9 @@ body.introducing header a {pointer-events:none}
 @media(max-width:650px){#pass-heading{top:70px;font-size:12px;padding:12px 18px}#coach-invitation{font-size:15px}}
 
 #pass-review{margin:10px auto 0;display:flex;gap:12px;align-items:center;justify-content:center}#pass-review svg{width:112px;height:104px;flex-shrink:0}#pass-review figcaption{font-size:11px;max-width:150px;line-height:1.5}#play-note{max-height:calc(100dvh - 180px);overflow:auto}#situation{max-width:calc(100vw - 30px);white-space:normal;text-align:center}#lane-tag{background:#f5f0ce;border-color:#a9b47c}
+
+/* [C1-C2] Retain four attempt chips through the one-play practice result. */
+#scoreboard #team-chances{position:absolute;top:calc(100% + 5px);left:0;display:flex;gap:6px;padding:5px 8px;background:#fffaf1ed;border-radius:10px}
+#team-chances i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#edc45d;color:#30483e;font:700 11px Arial}
+#team-chances i.used{background:#d4d5c9;color:#858c7c;text-decoration:line-through}
+#play-note #note-copy{white-space:pre-line}

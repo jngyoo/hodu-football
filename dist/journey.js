@@ -170,7 +170,11 @@ function ui(){
  if(p==='change')$('#down-distance').textContent=m.mode==='practice'?'공격 완료 · 이번엔 수비 한 플레이':'50야드에서 새 공격권 · 시도 4번';
  if(p==='result'&&m.mode!=='practice'&&m.rules.outcome==='first_down')$('#down-distance').textContent='공격 계속 · 시도 다시 4번';
  if(p==='result'&&m.mode!=='practice'&&m.rules.outcome==='turnover')$('#down-distance').textContent='네 번의 시도 끝';
- if(m.mode==='practice'&&!m.receiving){$('#down-distance').textContent=p==='result'?'연습 완료 · 다음 역할로':p==='change'?'이번엔 공 든 상대 막기':m.trial?'첫 공격과 같은 배치 · 성장 확인':`한 플레이 연습 · 출발선에서 목표까지 ${situation.remaining}야드`;}
+ if(m.mode==='practice'&&!m.receiving){$('#down-distance').textContent=p==='result'?'연습 완료 · 다음 역할로':p==='change'?'이번엔 공 든 상대 막기':m.trial?'첫 공격과 같은 배치 · 성장 확인':`1번째 시도 · 목표까지 ${situation.remaining}야드 (연습은 한 번씩 교대)`;}
+ // [C1] Display the single practice attempt without changing possession rules.
+ show('#team-chances',playing&&m.mode==='practice'&&!m.receiving&&!m.trial);
+ $('#team-chances').innerHTML=[1,2,3,4].map(n=>`<i class="${p==='result'&&n===1?'used':''}">${n}</i>`).join('');
+ $('#team-chances').setAttribute('aria-label',p==='result'?'1번째 시도 끝 · 남은 기회 3번':'시도 4번');
  const control=['formation','live'].includes(p)&&!m.selected&&!m.roleIntro;show('#movement',control);show('#live-cue',control);
  const cue=p==='formation'?(off?'선수를 눌러 역할 확인 · 호두를 노란 원으로 옮겨봐':'공수 교대 연습 · 호두를 노란 원으로 옮겨 수비 준비'):off?(m.trial?(m.training==='speed'?'빨라진 호두로 빈 공간을 찾아봐!':'수비가 다가오면 좌우로 꺾어봐!'):m.blockEngaged?'72번이 왼쪽을 막았어 · 그 옆 밝은 길로 꺾어봐!':'정면 수비를 봐 · 72번이 여는 길을 찾아봐!'):'공 든 라이벌의 앞길을 막아봐!';
  $('#live-cue').textContent=m.prepared>0&&p==='formation'?`준비 중… 스냅까지 ${Math.max(.1,.65-m.prepared).toFixed(1)}초`:cue;

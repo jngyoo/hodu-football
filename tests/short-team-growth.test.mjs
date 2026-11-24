@@ -7,7 +7,7 @@ function start(){const m=createTeamMatch();for(let i=0;i<4;i++)continueTeamMatch
 function prepare(m){while(m.roleIntro)advancePositionIntro(m);const h=getActor(m,'hodu');h.x=m.ready.x;h.z=m.rules.direction<0?m.ready.z:m.rules.playStartZ+4;for(let i=0;i<180&&m.phase!=='live';i++)stepTeamMatch(m,idle,1/60);assert.equal(m.phase,'live');beginTeamRun(m);}
 for(const [spot,result] of [[-1,'continue'],[-5,'first_down'],[-20,'touchdown'],[20,'safety']])test(`practice advances after one offensive ${result}, then one defensive play`,()=>{
  const m=start();prepare(m);finishTeamPlay(m,spot);assert.equal(m.rules.outcome,result);
- const history=structuredClone(m.rules.history);assert.match(resultCopy(m).detail,/연습/);
+ const history=structuredClone(m.rules.history);if(result==='continue')assert.match(resultCopy(m).detail,/실제 경기라면 여기서 2번째 시도/);else assert.doesNotMatch(resultCopy(m).detail,/2번째 시도/);assert.match(resultCopy(m).text,/오늘은 수비도 해봐야 하니까, 여기서 교대!/);
  for(let i=0;i<300;i++)stepTeamMatch(m,idle,1/60);
  assert.equal(m.phase,'result','result waits for the player');assert.deepEqual(m.rules.history,history);
  continueTeamMatch(m);assert.equal(m.phase,'change');continueTeamMatch(m);prepare(m);

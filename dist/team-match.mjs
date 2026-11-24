@@ -330,7 +330,9 @@ export function resultCopy(m){
  if(m.trial)return {title:r.outcome==='touchdown'?'재도전 터치다운!':m.endReason==='out'?'밖으로 나가 재도전 끝':'이번 재도전이 끝났어',text:'처음 달렸을 때와 이번 결과를 비교해보자.',detail:progress};
  if(m.mode==='practice'){
   const title=r.outcome==='touchdown'?`${owner} 터치다운 · 6점!`:r.outcome==='safety'?`세이프티 · ${next} 2점`:m.endReason==='out'?'밖으로 나가 이번 플레이 끝':off?'잡힌 자리에서 플레이 끝':'상대의 이번 플레이가 끝났어';
-  return {title,text:off?'공격 연습 완료! 이번엔 상대의 앞길을 막아보자.':'수비 연습 완료! 이제 호두의 강점을 키워보자.',detail:`${progress} · 연습이라 한 번씩 교대해. 실제 경기는 시도가 남으면 공격을 이어가.`};
+  // [C2] A short stop uses one attempt; scoring/first-down results keep their own rule outcome.
+  const detail=r.outcome==='continue'?`${progress} · 실제 경기라면 여기서 ${off?'':'상대의 '}2번째 시도야.`:progress;
+  return {title,text:off?'공격 연습 완료! 이번엔 상대의 앞길을 막아보자.\n호두: “오늘은 수비도 해봐야 하니까, 여기서 교대!”':'수비 연습 완료! 이제 호두의 강점을 키워보자.\n호두: “오늘은 수비도 해봤으니까, 이제 훈련하러 가자!”',detail};
  }
  if(r.outcome==='touchdown')return {title:`${owner} 터치다운!`,text:'끝 구역에 공이 들어갔어. 6점!',detail:progress};
  if(r.outcome==='safety')return {title:`세이프티 · ${next} 2점`,text:'공을 가진 채 자기 끝 구역에서 잡혔어.',detail:progress};

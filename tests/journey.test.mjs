@@ -84,3 +84,13 @@ for(const [width,height] of [[1280,800],[900,640],[390,844]])test(`[A5] complete
   assert.equal(g.read(`tags.get('${id}').classList.contains('hidden')`),false);
  }
 });
+
+// [C1-C3] Practice display does not consume extra rule-engine attempts.
+test('[C1-C3] practice keeps four chips with one used at the attack result',()=>{
+ const g=harness();g.run('while(m.roleIntro)advancePositionIntro(m);continueTeamMatch(m)');g.frame();
+ assert.equal(g.elements.get('#down-distance').textContent,'1번째 시도 · 목표까지 10야드 (연습은 한 번씩 교대)');
+ g.run("m.phase='live';finishTeamPlay(m,-1,'tackle','rival');m.clock=.6");g.frame();
+ assert.equal(g.hidden('#team-chances'),false);assert.equal((g.elements.get('#team-chances').innerHTML.match(/class="used"/g)||[]).length,1);
+ assert.match(g.elements.get('#note-detail').textContent,/실제 경기라면 여기서 2번째 시도야/);assert.match(g.elements.get('#note-copy').textContent,/오늘은 수비도 해봐야 하니까, 여기서 교대!/);
+ assert.equal(g.read('m.rules.chances'),3);assert.equal(g.read('m.rules.history.length'),1);
+});
