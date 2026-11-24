@@ -49,7 +49,7 @@ export class SoundManager {
     this.master = c.createGain(); this.master.gain.value = 0;
     this.filter = c.createBiquadFilter(); this.filter.type = 'lowpass'; this.filter.frequency.value = OPEN; this.filter.Q.value = .4;
     this.compressor = c.createDynamicsCompressor();
-    this.compressor.threshold.value = -20; this.compressor.knee.value = 10; this.compressor.ratio.value = 3.5;
+    this.compressor.threshold.value = -12; this.compressor.knee.value = 8; this.compressor.ratio.value = 2.5;
     this.compressor.attack.value = .004; this.compressor.release.value = .2;
     this.limiter = c.createDynamicsCompressor();
     this.limiter.threshold.value = -3; this.limiter.knee.value = 0; this.limiter.ratio.value = 20;
@@ -63,7 +63,7 @@ export class SoundManager {
     // Crowd bed: three vowel-like bands from the shared noise buffer, level set by mix().
     this.bedGain = c.createGain(); this.bedGain.gain.value = 0; this.bedGain.connect(this.buses.crowd);
     this.bedSources = []; this.bedNodes = [this.bedGain];
-    for (const [hz, q, level, rate] of [[480, .8, .28, 1], [1150, 1, .17, .97], [2500, 1.2, .08, 1.04]]) {
+    for (const [hz, q, level, rate] of [[420, .7, .16, 1], [950, .9, .07, .97]]) {
       const bed = c.createBufferSource(), filter = c.createBiquadFilter(), gain = c.createGain();
       bed.buffer = this.noise; bed.loop = true; bed.playbackRate.value = rate; bed.baseRate = rate;
       filter.type = 'bandpass'; filter.frequency.value = hz; filter.Q.value = q; gain.gain.value = level;
@@ -137,7 +137,7 @@ export class SoundManager {
       const c = this.context, duck = c.currentTime < this.duckUntil ? .28 : 1;
       const master = this.enabled ? SOUND_MIX.master * (this.hidden ? SOUND_MIX.background : 1) : 0;
       const crowd = SOUND_MIX.crowd * (this.paused ? SOUND_MIX.pausedCrowd : 1) * duck;
-      const bed = this.paused ? .5 : .35 + this.activity * .25 + this.progress * .6;
+      const bed = !this.playing ? 0 : this.paused ? .3 : .3 + this.activity * .3 + this.progress * .6;
       const key = `${master}:${crowd.toFixed(2)}:${bed.toFixed(2)}:${this.paused}:${this.playing}`;
       if (!force && key === this.lastMix) return;
       this.lastMix = key;
