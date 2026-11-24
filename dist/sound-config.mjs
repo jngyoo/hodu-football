@@ -35,6 +35,12 @@ const impact = [0, 1, 2].map(i => ({layers:[click(2400 + i * 300, .045, 2.1), ..
 const whistle = [tone(1900, 1980, .2, .17, 0, 'sine', {attack:.01, hold:.11}), tone(1960, 2040, .2, .07, 0, 'sine', {attack:.01, hold:.11}), {...noise(2400, .2, .12), q:3}];
 const fanfare = [0, 4, 7, 12].map((n, i) => tone(523.25 * 2 ** (n / 12), 523.25 * 2 ** (n / 12), i === 3 ? .7 : .26, .32, i * .11, 'sawtooth', {cut:2600, attack:.01, hold:i === 3 ? .3 : .08}));
 
+// Looping music made with Suno by the project owner. Loop points (seconds) are bar-aligned and the
+// seam has a baked-in crossfade; re-cut the files if you replace them (see the PR notes).
+export const MUSIC = Object.freeze({
+  menu: {src:'./sounds/music-menu.m4a', loopStart:.25, loopEnd:16.09656, gain:1},
+  play: {src:'./sounds/music-play.m4a', loopStart:.5, loopEnd:40.77658, gain:.8},
+});
 export const SOUND_MIX = Object.freeze({master:.9, sfx:1, crowd:.85, ui:.65, music:.45, background:.22, pausedCrowd:.22,
   // Continuous crowd bed. 0 = off (players heard it as static). Raise only with a real crowd sample.
   bed:0});

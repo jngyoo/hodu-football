@@ -11,3 +11,9 @@ peak-normalised and encoded as AAC; no other processing.
 | roar-1, roar-2, roar-big | Freesound #829453 "CRWDReac-SOCCER_Millerntor Stadium Crowd Reaction" by itmightgetloud — https://freesound.org/s/829453/ | CC0 1.0 |
 
 Synthesized cues (commit, windup, whistle, chimes, UI, dialogue) are generated in `audio.mjs`.
+
+## Music
+
+| Files | Source | Notes |
+|---|---|---|
+| music-menu.m4a, music-play.m4a | Generated with Suno by the project owner ("cute toy marching band" menu theme, "Game Loop Groove") | Cut to bar-aligned loops (menu 8 bars at ~121 BPM, play 24 bars at ~143 BPM) with a baked crossfade; loop points live in `MUSIC` in sound-config.mjs. Commercial use depends on the Suno plan the tracks were made under. |

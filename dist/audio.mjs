@@ -1,4 +1,4 @@
-import {SOUND_CONFIG, SOUND_MIX} from './sound-config.mjs';
+import {SOUND_CONFIG, SOUND_MIX, MUSIC} from './sound-config.mjs';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const storageKey = 'hodu-sound-enabled';
@@ -16,7 +16,7 @@ export class SoundManager {
     this.assets = new Map(); this.pendingAssets = new Set(); this.logs = []; this.counts = {};
     this.frame = 0; this.playing = false; this.paused = false; this.hidden = false;
     this.slowUntil = 0; this.slowPitch = 1; this.duckUntil = 0; this.activity = 0; this.progress = 0;
-    this.lastStep = null; this.lastMix = ''; this.menuPlayed = false;
+    this.lastStep = null; this.lastMix = ''; this.menuPlayed = false; this.started = false; this.tracks = {};
   }
   random() {this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0; return this.seed / 4294967296;}
   isEnabled() {return this.enabled;}
@@ -37,7 +37,7 @@ export class SoundManager {
       }
       const ready = () => {
         this.mix(true);
-        if (this.enabled && !this.playing && !this.menuPlayed) {this.menuPlayed = true; this.play('menu');}
+        if (this.enabled && !this.playing && !this.menuPlayed && !MUSIC.menu) {this.menuPlayed = true; this.play('menu');}
       };
       if (this.context.state === 'suspended' && !this.resuming) {this.resuming = true; Promise.resolve(this.context.resume()).then(() => {this.resuming = false; ready();}).catch(() => {this.resuming = false; this.stopVoices();});}
       else ready();
@@ -131,14 +131,21 @@ export class SoundManager {
       const master = this.enabled ? SOUND_MIX.master * (this.hidden ? SOUND_MIX.background : 1) : 0;
       const crowd = SOUND_MIX.crowd * (this.paused ? SOUND_MIX.pausedCrowd : 1) * duck;
       const bed = SOUND_MIX.bed * (!this.playing ? 0 : this.paused ? .3 : .3 + this.activity * .3 + this.progress * .6);
-      const key = `${master}:${crowd.toFixed(2)}:${bed.toFixed(2)}:${this.paused}:${this.playing}`;
+      // Music: the menu loop until the first play starts, then the play loop for the rest of the page.
+      // It sits under dialogue and pause, and ducks with the crowd whenever a timing cue sounds.
+      this.ensureTracks();
+      if (this.playing) this.started = true;
+      const scene = !this.started ? 'menu' : 'play', level = this.paused ? .35 : scene === 'menu' || this.playing ? 1 : .6;
+      const music = SOUND_MIX.music * (duck < 1 ? .35 : 1);
+      const key = `${master}:${crowd.toFixed(2)}:${bed.toFixed(2)}:${this.paused}:${this.playing}:${scene}:${Object.keys(this.tracks).length}`;
       if (!force && key === this.lastMix) return;
       this.lastMix = key;
       this.master.gain.setTargetAtTime(master, c.currentTime, .04);
       this.buses.crowd.gain.setTargetAtTime(crowd, c.currentTime, .055);
       this.bedGain.gain.setTargetAtTime(bed, c.currentTime, .3);
       this.buses.sfx.gain.setTargetAtTime(this.paused ? 0 : SOUND_MIX.sfx, c.currentTime, .015);
-      this.buses.music.gain.setTargetAtTime(this.paused || this.playing ? 0 : SOUND_MIX.music, c.currentTime, .03);
+      this.buses.music.gain.setTargetAtTime(music, c.currentTime, duck < 1 ? .02 : .12);
+      for (const [name, track] of Object.entries(this.tracks)) track.gain.gain.setTargetAtTime(name === scene ? (MUSIC[name].gain ?? 1) * level : 0, c.currentTime, .5);
     } catch {}
   }
   record(name, params, status, extra = {}) {
@@ -257,8 +264,20 @@ export class SoundManager {
       for (const override of Object.values(def.defenders ?? {})) visit(override);
     };
     for (const def of Object.values(this.config)) visit(def);
+    for (const def of Object.values(MUSIC)) visit(def);
   }
-  destroy() {this.stopVoices(); try {for (const bed of this.bedSources ?? []) bed.stop(); for (const n of this.bedNodes ?? []) n.disconnect(); Promise.resolve(this.context?.close()).catch(() => {});} catch {} this.context = null;}
+  ensureTracks() {
+    // Start each loop once its file has decoded; crossfades happen by gain only, so positions are kept.
+    for (const [name, def] of Object.entries(MUSIC)) {
+      if (this.tracks[name] || !this.assets.has(def.src)) continue;
+      const c = this.context, source = c.createBufferSource(), gain = c.createGain();
+      source.buffer = this.assets.get(def.src); source.loop = true;
+      source.loopStart = def.loopStart ?? 0; source.loopEnd = def.loopEnd ?? source.buffer.duration;
+      gain.gain.value = 0; source.connect(gain).connect(this.buses.music); source.start(0, source.loopStart);
+      this.tracks[name] = {source, gain};
+    }
+  }
+  destroy() {this.stopVoices(); try {for (const t of Object.values(this.tracks)) {t.source.stop(); t.source.disconnect(); t.gain.disconnect();} this.tracks = {}; for (const bed of this.bedSources ?? []) bed.stop(); for (const n of this.bedNodes ?? []) n.disconnect(); Promise.resolve(this.context?.close()).catch(() => {});} catch {} this.context = null;}
 }
 
 export const sound = new SoundManager();
