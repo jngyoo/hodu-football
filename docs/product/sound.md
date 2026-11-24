@@ -42,7 +42,94 @@ python3 -m http.server 8020 --directory dist
 
 Append `?soundDebug=1` for local console event logs and `hoduSound.getDiagnostics()`. This opt-in follows chapter navigation within the tab; `?soundDebug=0` disables it. The diagnostic log is capped at 6,000 events and never uploads telemetry. `calls` includes muted, locked, cooldown and voice-limit rejections; `played` means scheduled, not human-confirmed audibility.
 
-Baseline: 257 tests passed. Current automated tests and browser evidence are recorded below after validation. Model checks use a fake Web Audio clock and are explicitly separate from real-browser and listening checks.
+Baseline: 257 tests passed. Current: **264/264 passed**, with no pre-existing failures. Model checks use a fake Web Audio clock and are explicitly separate from real-browser and listening checks.
+
+## Event map in the delivered runtime
+
+All paths below are in `dist/`; line numbers refer to runtime commit `820a212`.
+
+| Event | Synthesized cue | Call sites (file:line) |
+| --- | --- | --- |
+| Defender windup | Low scrape/breath; 54 is longer and lower | `juke-model.mjs:22`, `team-match.mjs:207`, `team-match.mjs:302` |
+| Commit / lunge begins | One firm plant; crowd ducks | `juke-model.mjs:24`, `team-match.mjs:201`, `team-match.mjs:298` |
+| Recovery / missed tackle | Brief shoe scrape | `juke-model.mjs:31`, `team-match.mjs:202`, `team-match.mjs:300`, `team-match.mjs:317` |
+| Safe / near evasion | Short cheer / fuller cheer with global low-pass and pitch dip | `juke.js:80`, `journey.js:349` |
+| Tackle | Varied dull impact and crowd groan, intensity-scaled | `game.js:323`, `game.js:371`, `juke.js:80`, `team-match.mjs:119`, `team-match.mjs:224` |
+| Start / snap | Short breath-like signal, crowd ducks | `game.js:212`, `game.js:372`, `juke.js:43`, `team-match.mjs:257`, `position-demo.mjs:13` |
+| Down ends | Soft short whistle, crowd ducks | `game.js:323`, `game.js:371`, `team-match.mjs:119`, `team-match.mjs:120`, `team-match.mjs:225` |
+| First down | Bright two-note chime | `game.js:372`, `team-match.mjs:226` |
+| Touchdown | Crowd swell and short fanfare at visible result | `game.js:214`, `game.js:368`, `game.js:372`, `journey.js:170`, `journey.js:206` |
+| Turnover on downs | Descending notes and crowd murmur | `game.js:372`, `team-match.mjs:226` |
+| Pass throw | Filtered spinning whoosh | `team-match.mjs:147` |
+| Ball receipt / pickup | Varied short hand contact | `game.js:372`, `position-demo.mjs:14`, `team-match.mjs:152`, `team-match.mjs:261`, `team-match.mjs:271` |
+| Incomplete pass | Two muted bounces | `team-match.mjs:119` |
+| Dialogue appears | Quiet speaker-specific blips | `game.js:375`, `juke.js:81`, `journey.js:77`, `journey.js:121`, `journey.js:170`, `journey.js:172`, `team-match.mjs:152` |
+| Button / Enter | Soft click | `audio.mjs:69`, `audio.mjs:76`, `audio.mjs:82` |
+| Chapter / menu | Short musical phrase, never during play | `game.js:372`, `journey.js:170`, `audio.mjs:39` |
+| Result / course finish | Soft confirmation / small cheer | `game.js:214`, `juke.js:80`, `juke.js:81`, `journey.js:206` |
+| Footsteps / crowd intensity | Varied quiet steps; cached looping crowd texture | `game.js:327`, `game.js:616`, `juke.js:109`, `journey.js:347`, `audio.mjs:104` |
+
+## Validation results
+
+Preview: <https://hodu-football-git-feat-sound-ppang.vercel.app/>. Draft PR: <https://github.com/jngyoo/hodu-football/pull/12>.
+The complete preview playthrough used runtime `820a212`. Subsequent commits contain validation documents/scripts only. No merge or production deployment was performed.
+
+| Check | Result and evidence |
+| --- | --- |
+| V1 | Completed chapters 1–7 locally, through pass touchdown and the day recap; captured browser error logs: **0**. The local route included chapter 2 turnover after four attempts and chapter 3 zero evasions. See `sound-evidence/local-browser-errors.json`, `local-day-recap.png`, `local-juke-result.png`. |
+| V2 | All 14 model commit comparisons at 15/60 FPS: **0-frame difference**, equal simulation time and immediate scheduling. Actual preview chapter 3 #91 commit: event 18875.300 ms, callback completed 18875.400 ms (**0.100 ms**), same frame, scheduled at current audio time. `model-events.json`, `preview-event-summary.json`. This measures scheduling, not hardware-to-ear latency. |
+| V3 | **12 deterministic runs**, off/on × three input routes × 15/60 FPS. Full recorded model state/judgements deep-equal for each pair. Includes straight tackle, safe completion and near-evasion completion. `model-events.json`, `tests/audio.test.mjs`. |
+| V4 | Chapter 4 Mond card at the same completed demonstration and scroll/focus state: **0 changed game pixels** after excluding the sound button/shadow and browser/preview toolbar overlay. The raw captures differ by 10,006 pixels in those excluded areas. `pre-sound-position.png`, `preview-position.png`, `visual-comparison.json`. This is one matched static scene, not every animation frame. HTML/art/rules/physics/receiving logic and all non-toggle CSS remain unchanged. |
+| V5 | **246 preview calls: 234 scheduled, 7 cooldown, 4 locked before a new document's first gesture, 1 muted; 0 failed or voice-limit rejections.** Deterministic model checks assert one recovery per missed tackle, correct snap/receipt accounting, and exactly one throw/drop/whistle for an incomplete pass. Every configured sound also schedules and cleans up in the audio test. See counts below and JSON logs. |
+| V6 | Branch pushed; Vercel build successful. Completed the latest preview from first screen through chapter 7 pass touchdown and day recap; captured browser error logs: **0**. Chapter 2 first-down/TD, chapter 3 zero evasions, chapter 5 four-attempt turnover and defense TD, growth trial, final pass catch/TD. `preview-browser-errors.json`, `preview-touchdown.png`, `preview-day-recap.png`. |
+
+Browser validation used the native browser's real-time keyboard input and DOM locators; it ran at normal interactive speed. The available browser surface exposes console-error collection but not a standalone Playwright `pageerror` subscription or virtual clock. Therefore a dedicated `pageerror` counter is **not measured**, and the zero-error claim is limited to captured browser error logs. Human listening and device output latency are not validated by these logs.
+
+| Event | Preview calls | Scheduled | Other statuses |
+| --- | ---: | ---: | --- |
+| UI | 34 | 30 | 3 cooldown, 1 muted |
+| Menu | 3 | 3 | — |
+| Dialogue | 25 | 22 | 2 cooldown, 1 locked |
+| Footstep | 97 | 96 | 1 cooldown |
+| Receipt / catch | 17 | 16 | 1 locked |
+| Touchdown | 4 | 4 | — |
+| Chapter | 7 | 5 | 1 locked, 1 cooldown |
+| Snap | 12 | 11 | 1 locked |
+| Tackle | 5 | 5 | — |
+| Down end | 9 | 9 | — |
+| First down | 1 | 1 | — |
+| Windup | 11 | 11 | — |
+| Commit | 6 | 6 | — |
+| Result | 7 | 7 | — |
+| Recover | 3 | 3 | — |
+| Safe | 3 | 3 | — |
+| Turnover | 1 | 1 | — |
+| Throw | 1 | 1 | — |
+| Near evasion / course finish / pass drop | 0 | 0 | Covered by deterministic model routes and synthesis tests, not this preview route |
+
+Locked calls are the automatic opening role-card dialogue/demo before the first gesture on the new page; they are not replayed late. Cooldowns intentionally suppress rapid repeated UI/dialogue requests. All gameplay commit, tackle, whistle, turnover and throw requests after unlock were scheduled. The deterministic team drive schedules snap 7, receipt 14, windup/commit/recover 4 each, safe 3, near evasion 1, down end 7, tackle 4, turnover 1, throw 1 and dialogue 1; a separate missed-pass route schedules snap/receipt/throw/drop/down end exactly once each.
+
+### Matched visual evidence
+
+| `pre-sound` | Sound preview |
+| --- | --- |
+| ![Before](sound-evidence/pre-sound-position.png) | ![After](sound-evidence/preview-position.png) |
+
+### Changed files
+
+- `dist/audio.mjs`, `dist/sound-config.mjs`: shared mixer, generated definitions, input/unlock, persistence, diagnostics and sample fallback.
+- `dist/game.js`, `dist/juke.js`, `dist/journey.js`: replace old local audio helpers and connect existing visible events, camera panning and scene mix.
+- `dist/juke-model.mjs`, `dist/team-match.mjs`: named calls on existing event transitions only; no rule, movement, collision or timing edits.
+- `dist/position-demo.mjs`: audio-only threshold guards for the existing snap/handoff demonstrations.
+- `dist/juke-audio.mjs`: preserve its existing factory as a compatibility wrapper.
+- `dist/experience.css`: one rule for the existing sound toggle, now reachable during role cards.
+- `tests/audio.test.mjs`, `tests/helpers/fake-audio.mjs`: mixer, failure handling, exact-frame and judgement-isolation checks.
+- `tests/game.test.mjs`, `tests/journey.test.mjs`, `tests/juke-ui.test.mjs`: provide the new sound import to the existing VM harnesses.
+- `scripts/sound-audit.mjs`, this document and `docs/product/sound-evidence/*`: reproducible audit, counts and screenshots.
+
+### Findings left unchanged
+
+No additional gameplay defect was established during this sound task. The game has an existing title-timed role-card demonstration that begins before the first input on a new document; browser autoplay policy can keep those initial automatic sounds locked. Gameplay and layout were left intact. The synthetic crowd is an abstract murmur/formant texture rather than recorded human speech; its perceived quality needs listening review.
 
 ## Listening review
 

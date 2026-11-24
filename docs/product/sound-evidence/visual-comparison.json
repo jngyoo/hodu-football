@@ -1,0 +1,28 @@
+{
+  "scene": "Chapter 4, Mond role card, completed demonstration, scroll top, Next focused",
+  "baseline": "pre-sound (a5224cb)",
+  "previewRuntime": "820a212",
+  "size": [
+    1280,
+    720
+  ],
+  "changedPixels": 10006,
+  "excludedRegions": [
+    {
+      "name": "sound button and shadow",
+      "x": 1050,
+      "y": 0,
+      "width": 230,
+      "height": 70
+    },
+    {
+      "name": "browser/preview toolbar overlay",
+      "x": 1200,
+      "y": 330,
+      "width": 80,
+      "height": 120
+    }
+  ],
+  "changedPixelsOutsideExcludedRegions": 0,
+  "scope": "One static scene; not a whole-game screenshot equivalence claim."
+}

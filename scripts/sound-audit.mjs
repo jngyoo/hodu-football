@@ -54,4 +54,17 @@ for(let frame=0;frame<60*300&&m.phase!=='receiving_done';frame++){
 assert.equal(m.phase,'receiving_done');assert.ok(m.receiving.caught);
 const team=sound.getDiagnostics();assert.equal(team.counts.recover.calls,team.counts.safe.calls+team.counts.juke.calls,'one recovery cue per missed tackle');assert.equal(Object.values(team.counts).reduce((n,c)=>n+(c.failed??0),0),0);
 assert.equal(team.counts.pass_throw.calls,team.counts.pass_catch.calls-team.counts.snap.calls*2+1,'receiving snap catches once; running snaps and handoffs catch twice');
-console.log(JSON.stringify({method:'Deterministic actual model inputs, fake Web Audio scheduling; not real-browser playback. Controller result/music/dialogue events are covered separately by runtime tests.',commitTiming:checks,jukeRuns:runs,team:{phases:[...phases,'receiving_done'],history:m.history,receiving:m.receiving.reason,counts:team.counts,events:team.events}},null,2));
+const teamRecord={phases:[...phases,'receiving_done'],history:structuredClone(m.history),receiving:m.receiving.reason,counts:team.counts,events:team.events};
+// Exercise the missing-pass branch with movement inputs, without changing rules.
+reset(true);T.retryReceiving(m);lastPhase='';released=false;
+for(let frame=0;frame<60*30&&m.phase!=='result';frame++){
+ c.advance(1/60);sound.setFrame(frame);sound.setScene({playing:['snap','live'].includes(m.phase)});
+ if(m.phase!==lastPhase){lastPhase=m.phase;released=false;}
+ const h=T.getActor(m,'hodu');
+ const movement=m.phase==='formation'?toward(h,m.ready):m.receiving.stage==='flight'?{x:-1,z:1}:toward(h,{x:6,z:-15});
+ T.stepTeamMatch(m,released?movement:idle,1/60);released=true;
+}
+assert.equal(m.receiving.reason,'incomplete');
+const missed=sound.getDiagnostics();
+for(const name of ['snap','pass_catch','pass_throw','pass_drop','down_end'])assert.deepEqual(missed.counts[name],{calls:1,played:1},name);
+console.log(JSON.stringify({method:'Deterministic actual model inputs, fake Web Audio scheduling; not real-browser playback. Controller result/music/dialogue events are covered separately by runtime tests.',commitTiming:checks,jukeRuns:runs,team:teamRecord,receivingMiss:{reason:m.receiving.reason,counts:missed.counts,events:missed.events}},null,2));

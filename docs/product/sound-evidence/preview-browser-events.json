@@ -1,0 +1,1482 @@
+{
+  "runtime": "820a212",
+  "startedAt": "2026-11-24T21:25:31.056Z",
+  "logs": [
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"muted\",\"frame\":23105.2,\"requestedAt\":23114.40000000596,\"audioTime\":22.325333333333333}",
+      "timestamp": "2026-11-24T21:25:31.084Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"menu\",\"status\":\"played\",\"frame\":23155.3,\"requestedAt\":23166.600000023842,\"audioTime\":22.378666666666668,\"scheduledAt\":22.373333333333335,\"variant\":0,\"pitch\":0.977542941076681,\"volume\":0.726583306551911,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:31.137Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":23155.3,\"requestedAt\":23166.80000001192,\"audioTime\":22.378666666666668,\"scheduledAt\":22.378666666666668,\"variant\":0,\"pitch\":0.9362887046253309,\"volume\":0.7503518780460581,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:31.137Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":23721.9,\"requestedAt\":23723,\"audioTime\":22.933333333333334,\"scheduledAt\":22.933333333333334,\"variant\":1,\"pitch\":0.9959126187185757,\"volume\":0.5773827007925139,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:31.693Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":23821.9,\"requestedAt\":23825.100000023842,\"audioTime\":23.034666666666666,\"scheduledAt\":23.034666666666666,\"variant\":0,\"pitch\":1.0478461719769985,\"volume\":0.6554758613649756,\"pan\":-0.005136330062500047,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:31.796Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":24155.2,\"requestedAt\":24156.40000000596,\"audioTime\":23.365333333333332,\"scheduledAt\":23.365333333333332,\"variant\":1,\"pitch\":0.9379537481628358,\"volume\":0.5569380745757371,\"pan\":-0.00032822121433781406,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:32.127Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":24488.5,\"requestedAt\":24489.5,\"audioTime\":23.701333333333334,\"scheduledAt\":23.701333333333334,\"variant\":0,\"pitch\":0.9589965905155986,\"volume\":0.60047705844976,\"pan\":-0.0000226698969732816,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:32.460Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":24821.9,\"requestedAt\":24822.70000001788,\"audioTime\":24.032,\"scheduledAt\":24.032,\"variant\":0,\"pitch\":0.972078464999795,\"volume\":0.5793624186236411,\"pan\":-0.000001575076103282412,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:32.793Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":25155.2,\"requestedAt\":25156.100000023842,\"audioTime\":24.368,\"scheduledAt\":24.368,\"variant\":1,\"pitch\":0.9547057636175305,\"volume\":0.6109608981851488,\"pan\":-1.0954494790940693e-7,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:33.127Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":25488.5,\"requestedAt\":25489.30000001192,\"audioTime\":24.698666666666668,\"scheduledAt\":24.698666666666668,\"variant\":1,\"pitch\":0.9809590131975711,\"volume\":0.5650444831419736,\"pan\":-7.607393086709197e-9,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:33.460Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":25821.9,\"requestedAt\":25822.70000001788,\"audioTime\":25.034666666666666,\"scheduledAt\":25.034666666666666,\"variant\":0,\"pitch\":0.9687053998094052,\"volume\":0.5965906953904777,\"pan\":-5.283358152913872e-10,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:33.793Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":26154.5,\"requestedAt\":26155.40000000596,\"audioTime\":25.365333333333332,\"scheduledAt\":25.365333333333332,\"variant\":3,\"pitch\":0.9352585588023067,\"volume\":0.6399500731844455,\"pan\":-3.671974108121216e-11,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:34.126Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":26488.4,\"requestedAt\":26489.20000001788,\"audioTime\":25.701333333333334,\"scheduledAt\":25.701333333333334,\"variant\":3,\"pitch\":0.9753918804693967,\"volume\":0.5912558391038328,\"pan\":-2.550201764522238e-12,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:34.460Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":26820.1,\"requestedAt\":26823.40000000596,\"audioTime\":26.032,\"scheduledAt\":26.032,\"variant\":2,\"pitch\":0.9881115813367068,\"volume\":0.6559507555235178,\"pan\":-1.772276216255204e-13,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:34.794Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":27155.2,\"requestedAt\":27156,\"audioTime\":26.368,\"scheduledAt\":26.368,\"variant\":1,\"pitch\":0.9910957910772413,\"volume\":0.64830616758205,\"pan\":-1.2308010884330807e-14,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:35.127Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":27488.6,\"requestedAt\":27489.30000001192,\"audioTime\":26.698666666666668,\"scheduledAt\":26.698666666666668,\"variant\":2,\"pitch\":0.9442059050500393,\"volume\":0.6598082336504013,\"pan\":-1.1274866950162297e-15,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:35.460Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":27821.8,\"requestedAt\":27823.100000023842,\"audioTime\":27.034666666666666,\"scheduledAt\":27.034666666666666,\"variant\":1,\"pitch\":0.9859764524642378,\"volume\":0.6232863433007151,\"pan\":-8.213604121944644e-17,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:35.794Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":28155.2,\"requestedAt\":28156.40000000596,\"audioTime\":27.365333333333332,\"scheduledAt\":27.365333333333332,\"variant\":2,\"pitch\":0.939489730168134,\"volume\":0.649658722775057,\"pan\":-5.7268456031320536e-18,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:36.127Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":28488.6,\"requestedAt\":28489.80000001192,\"audioTime\":27.701333333333334,\"scheduledAt\":27.701333333333334,\"variant\":3,\"pitch\":0.9665414520632476,\"volume\":0.5641702279541642,\"pan\":-3.977968143300527e-19,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:36.461Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":28821.8,\"requestedAt\":28822.80000001192,\"audioTime\":28.032,\"scheduledAt\":28.032,\"variant\":2,\"pitch\":0.9915036641433835,\"volume\":0.5789973248261958,\"pan\":-2.7670219220595436e-20,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:36.793Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":50855.1,\"requestedAt\":50855.90000000596,\"audioTime\":50.06933333333333,\"scheduledAt\":50.064,\"variant\":2,\"pitch\":0.9687911751586944,\"volume\":0.629095257455483,\"pan\":0.0034909874999994412,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:58.827Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":51188.5,\"requestedAt\":51189.30000001192,\"audioTime\":50.4,\"scheduledAt\":50.4,\"variant\":3,\"pitch\":0.980337752904743,\"volume\":0.6081624034512788,\"pan\":0.06742209375,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:59.160Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"cooldown\",\"frame\":51271.8,\"requestedAt\":51273,\"audioTime\":50.48533333333334}",
+      "timestamp": "2026-11-24T21:25:59.244Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":51605.2,\"requestedAt\":51606.40000000596,\"audioTime\":50.816,\"scheduledAt\":50.816,\"variant\":1,\"pitch\":0.9619883361365646,\"volume\":0.6515968169365077,\"pan\":0.07701271875,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:59.577Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":51938.5,\"requestedAt\":51939.60000002384,\"audioTime\":51.152,\"scheduledAt\":51.152,\"variant\":1,\"pitch\":1.0602135121077298,\"volume\":0.6433199590165167,\"pan\":0.07701271875,\"sample\":false}",
+      "timestamp": "2026-11-24T21:25:59.911Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":52271.8,\"requestedAt\":52273.10000002384,\"audioTime\":51.48266666666667,\"scheduledAt\":51.48266666666667,\"variant\":0,\"pitch\":1.053052509734407,\"volume\":0.5533426157478243,\"pan\":0.07701271875,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:00.244Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":52605.1,\"requestedAt\":52606.40000000596,\"audioTime\":51.818666666666665,\"scheduledAt\":51.818666666666665,\"variant\":2,\"pitch\":0.9416909583844244,\"volume\":0.6029480036068707,\"pan\":0.07701271875,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:00.577Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"pass_catch\",\"status\":\"played\",\"frame\":52771.8,\"requestedAt\":52773.40000000596,\"audioTime\":51.984,\"scheduledAt\":51.984,\"variant\":1,\"pitch\":0.9515796622913331,\"volume\":0.859156083278358,\"pan\":0.07701271875,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:00.744Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":52771.8,\"requestedAt\":52773.70000001788,\"audioTime\":51.984,\"scheduledAt\":51.984,\"variant\":2,\"pitch\":1.0345006405934691,\"volume\":0.5241691913572141,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:00.744Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":52938.4,\"requestedAt\":52939.80000001192,\"audioTime\":52.14933333333333,\"scheduledAt\":52.14933333333333,\"variant\":3,\"pitch\":0.9500809088465758,\"volume\":0.6327569381520152,\"pan\":0.07701271875,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:00.911Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":53271.8,\"requestedAt\":53272.90000000596,\"audioTime\":52.48533333333334,\"scheduledAt\":52.48533333333334,\"variant\":0,\"pitch\":1.0054403149918654,\"volume\":0.6286160040646791,\"pan\":0.07701271875,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:01.244Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":53605.2,\"requestedAt\":53606.20000001788,\"audioTime\":52.816,\"scheduledAt\":52.816,\"variant\":3,\"pitch\":1.0261549250339157,\"volume\":0.5882593062892556,\"pan\":0.07701271875,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:01.577Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":53938.4,\"requestedAt\":53939.5,\"audioTime\":53.152,\"scheduledAt\":53.152,\"variant\":3,\"pitch\":1.016963692086283,\"volume\":0.6002388525009156,\"pan\":0.07701271875,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:01.910Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":54271.8,\"requestedAt\":54272.90000000596,\"audioTime\":53.48266666666667,\"scheduledAt\":53.48266666666667,\"variant\":3,\"pitch\":0.9635273908567615,\"volume\":0.5454966345056892,\"pan\":0.07701271875,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:02.244Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":54605.1,\"requestedAt\":54606.40000000596,\"audioTime\":53.818666666666665,\"scheduledAt\":53.818666666666665,\"variant\":2,\"pitch\":1.040512724092696,\"volume\":0.565623905584216,\"pan\":0.07701271875,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:02.577Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":54938.5,\"requestedAt\":54939.80000001192,\"audioTime\":54.14933333333333,\"scheduledAt\":54.14933333333333,\"variant\":1,\"pitch\":0.9555065071512945,\"volume\":0.5810813953354955,\"pan\":0.07701271875,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:02.911Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":55271.8,\"requestedAt\":55273.10000002384,\"audioTime\":54.48533333333334,\"scheduledAt\":54.48533333333334,\"variant\":3,\"pitch\":0.9657911806949414,\"volume\":0.6237554620206356,\"pan\":0.07701271875,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:03.244Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"touchdown\",\"status\":\"played\",\"frame\":55488.5,\"requestedAt\":55490.80000001192,\"audioTime\":54.704,\"scheduledAt\":54.69866666666667,\"variant\":0,\"pitch\":0.9620245576510206,\"volume\":0.9380947867082431,\"pan\":0.07701271875,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:03.462Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":57105.1,\"requestedAt\":57109,\"audioTime\":56.32,\"scheduledAt\":56.32,\"variant\":2,\"pitch\":0.9644017233652994,\"volume\":0.49861600585049026,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:05.080Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":84988.4,\"requestedAt\":84991.20000001788,\"audioTime\":84.20266666666667,\"scheduledAt\":84.20266666666667,\"variant\":0,\"pitch\":1.0391249940358103,\"volume\":0.7230313929961993,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:32.962Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":84988.4,\"requestedAt\":84991.60000002384,\"audioTime\":84.20266666666667,\"scheduledAt\":84.20266666666667,\"variant\":1,\"pitch\":0.9946772845392116,\"volume\":0.5480847033206374,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:32.962Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"cooldown\",\"frame\":84988.4,\"requestedAt\":84997.30000001192,\"audioTime\":84.208}",
+      "timestamp": "2026-11-24T21:26:32.967Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"cooldown\",\"frame\":84988.4,\"requestedAt\":84997.5,\"audioTime\":84.208}",
+      "timestamp": "2026-11-24T21:26:32.967Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":97921.7,\"requestedAt\":97931.10000002384,\"audioTime\":97.14133333333334,\"scheduledAt\":97.14133333333334,\"variant\":0,\"pitch\":0.9843553992337547,\"volume\":0.7232598175946622,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:45.901Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"chapter\",\"status\":\"played\",\"frame\":100938.4,\"requestedAt\":100939.90000000596,\"audioTime\":100.14933333333333,\"scheduledAt\":100.14933333333333,\"variant\":0,\"pitch\":1.0008647520863452,\"volume\":0.7288065969944001,\"pan\":-2.979650969845302e-57,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:48.911Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":100938.4,\"requestedAt\":100940.10000002384,\"audioTime\":100.14933333333333,\"scheduledAt\":100.14933333333333,\"variant\":2,\"pitch\":0.9981580702448264,\"volume\":0.560630320541095,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:48.911Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":100971.7,\"requestedAt\":100982.30000001192,\"audioTime\":100.192,\"scheduledAt\":100.192,\"variant\":0,\"pitch\":0.9648599873576313,\"volume\":0.7227718591177835,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:48.952Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"cooldown\",\"frame\":100971.7,\"requestedAt\":100982.40000000596,\"audioTime\":100.192}",
+      "timestamp": "2026-11-24T21:26:48.952Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"cooldown\",\"frame\":100986.8,\"requestedAt\":100991.40000000596,\"audioTime\":100.20266666666667}",
+      "timestamp": "2026-11-24T21:26:48.962Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"cooldown\",\"frame\":100986.8,\"requestedAt\":100997.90000000596,\"audioTime\":100.208}",
+      "timestamp": "2026-11-24T21:26:48.968Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"snap\",\"status\":\"played\",\"frame\":100986.8,\"requestedAt\":100998.5,\"audioTime\":100.208,\"scheduledAt\":100.208,\"variant\":0,\"pitch\":1.0574298631725834,\"volume\":0.9202050054748543,\"pan\":-1.855794309591937e-57,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:48.968Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":101021.6,\"requestedAt\":101022.5,\"audioTime\":100.23466666666667,\"scheduledAt\":100.23466666666667,\"variant\":2,\"pitch\":0.935271594193764,\"volume\":0.6286285029631108,\"pan\":-1.6093441381219307e-57,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:48.993Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"tackle\",\"status\":\"played\",\"frame\":101136.9,\"requestedAt\":101137.90000000596,\"audioTime\":100.34666666666666,\"scheduledAt\":100.34666666666666,\"variant\":1,\"pitch\":0.9351232070988044,\"volume\":0.6182864764987026,\"pan\":-6.37289259556188e-58,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:49.108Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"down_end\",\"status\":\"played\",\"frame\":101136.9,\"requestedAt\":101137.90000000596,\"audioTime\":100.34666666666666,\"scheduledAt\":100.34666666666666,\"variant\":0,\"pitch\":0.9791987927118316,\"volume\":0.7644646129384638,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:49.108Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":101753.3,\"requestedAt\":101755.40000000596,\"audioTime\":100.96533333333333,\"scheduledAt\":100.96533333333333,\"variant\":2,\"pitch\":1.0324227461172268,\"volume\":0.5856819805479608,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:26:49.729Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":137436,\"requestedAt\":137448.20000001788,\"audioTime\":136.66133333333335,\"scheduledAt\":136.656,\"variant\":0,\"pitch\":0.9463916300050914,\"volume\":0.6446709890710189,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:27:25.419Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"snap\",\"status\":\"played\",\"frame\":138452.7,\"requestedAt\":138455.40000000596,\"audioTime\":137.664,\"scheduledAt\":137.664,\"variant\":0,\"pitch\":0.9917663145111874,\"volume\":0.8177661308296956,\"pan\":-1.6605536684692749e-187,\"sample\":false}",
+      "timestamp": "2026-11-24T21:27:26.426Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":138519.4,\"requestedAt\":138520.70000001788,\"audioTime\":137.73333333333332,\"scheduledAt\":137.73333333333332,\"variant\":1,\"pitch\":1.0261407856782898,\"volume\":0.5833569155540317,\"pan\":0.0026534062500009306,\"sample\":false}",
+      "timestamp": "2026-11-24T21:27:26.491Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":138852.8,\"requestedAt\":138854,\"audioTime\":138.064,\"scheduledAt\":138.064,\"variant\":3,\"pitch\":1.044503567093052,\"volume\":0.5544963681232185,\"pan\":0.05594531250000002,\"sample\":false}",
+      "timestamp": "2026-11-24T21:27:26.825Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":139186,\"requestedAt\":139187.20000001788,\"audioTime\":138.4,\"scheduledAt\":138.4,\"variant\":2,\"pitch\":0.9923334056464955,\"volume\":0.5840516025479883,\"pan\":0.10389843750000004,\"sample\":false}",
+      "timestamp": "2026-11-24T21:27:27.158Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":139518.8,\"requestedAt\":139520.10000002384,\"audioTime\":138.73066666666668,\"scheduledAt\":138.73066666666668,\"variant\":2,\"pitch\":0.9791309979977086,\"volume\":0.567813205299899,\"pan\":0.10389843750000004,\"sample\":false}",
+      "timestamp": "2026-11-24T21:27:27.491Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":139852.7,\"requestedAt\":139853.90000000596,\"audioTime\":139.06666666666666,\"scheduledAt\":139.06666666666666,\"variant\":0,\"pitch\":1.0521012415504083,\"volume\":0.5444127967860549,\"pan\":0.10389843750000004,\"sample\":false}",
+      "timestamp": "2026-11-24T21:27:27.824Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":140186,\"requestedAt\":140187.40000000596,\"audioTime\":139.39733333333334,\"scheduledAt\":139.39733333333334,\"variant\":1,\"pitch\":0.983673376054503,\"volume\":0.5418147305678577,\"pan\":0.10389843750000004,\"sample\":false}",
+      "timestamp": "2026-11-24T21:27:28.158Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"tackle\",\"status\":\"played\",\"frame\":141019.4,\"requestedAt\":141020.70000001788,\"audioTime\":140.22933333333333,\"scheduledAt\":140.22933333333333,\"variant\":1,\"pitch\":0.9930152658326551,\"volume\":0.6354440430777613,\"pan\":0.10389843750000004,\"sample\":false}",
+      "timestamp": "2026-11-24T21:27:28.992Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"down_end\",\"status\":\"played\",\"frame\":141019.4,\"requestedAt\":141020.90000000596,\"audioTime\":140.22933333333333,\"scheduledAt\":140.22933333333333,\"variant\":0,\"pitch\":0.9741980726318434,\"volume\":0.8585062837973236,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:27:28.992Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"first_down\",\"status\":\"played\",\"frame\":141019.4,\"requestedAt\":141021.30000001192,\"audioTime\":140.23466666666667,\"scheduledAt\":140.22933333333333,\"variant\":0,\"pitch\":0.9383640591031872,\"volume\":0.8445139311999083,\"pan\":0.10389843750000004,\"sample\":false}",
+      "timestamp": "2026-11-24T21:27:28.992Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":142219.4,\"requestedAt\":142220.40000000596,\"audioTime\":141.42933333333335,\"scheduledAt\":141.42933333333335,\"variant\":2,\"pitch\":1.0410387744754552,\"volume\":0.5811152715724893,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:27:30.191Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":149536,\"requestedAt\":149543.60000002384,\"audioTime\":148.752,\"scheduledAt\":148.752,\"variant\":0,\"pitch\":0.9921783428872004,\"volume\":0.7612587809516116,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:27:37.514Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"snap\",\"status\":\"played\",\"frame\":152952.7,\"requestedAt\":152954.20000001788,\"audioTime\":152.16533333333334,\"scheduledAt\":152.16533333333334,\"variant\":0,\"pitch\":1.0421692121122033,\"volume\":0.9264737174357287,\"pan\":0.10389843750000004,\"sample\":false}",
+      "timestamp": "2026-11-24T21:27:40.925Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":181636,\"requestedAt\":181636.70000001788,\"audioTime\":180.848,\"scheduledAt\":180.848,\"variant\":1,\"pitch\":1.0109753977693616,\"volume\":0.5581485076714306,\"pan\":0.10124503125000375,\"sample\":false}",
+      "timestamp": "2026-11-24T21:28:09.607Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":181969.3,\"requestedAt\":181970,\"audioTime\":181.17866666666666,\"scheduledAt\":181.17866666666666,\"variant\":1,\"pitch\":1.0547941220086068,\"volume\":0.6338078886363655,\"pan\":0.04796910937500094,\"sample\":false}",
+      "timestamp": "2026-11-24T21:28:09.941Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":182302.7,\"requestedAt\":182305.5,\"audioTime\":181.51466666666667,\"scheduledAt\":181.51466666666667,\"variant\":3,\"pitch\":1.0085629215463996,\"volume\":0.6255469451565295,\"pan\":0.000015984375000937646,\"sample\":false}",
+      "timestamp": "2026-11-24T21:28:10.276Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":182636,\"requestedAt\":182637.10000002384,\"audioTime\":181.85066666666665,\"scheduledAt\":181.85066666666665,\"variant\":2,\"pitch\":0.9795521349180489,\"volume\":0.5982122787181288,\"pan\":0.000015984375000937646,\"sample\":false}",
+      "timestamp": "2026-11-24T21:28:10.608Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":182969.3,\"requestedAt\":182970.5,\"audioTime\":182.18133333333333,\"scheduledAt\":182.18133333333333,\"variant\":0,\"pitch\":0.9583567237667739,\"volume\":0.6150615931022912,\"pan\":0.000015984375000937646,\"sample\":false}",
+      "timestamp": "2026-11-24T21:28:10.941Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":183302.6,\"requestedAt\":183303.60000002384,\"audioTime\":182.51733333333334,\"scheduledAt\":182.512,\"variant\":2,\"pitch\":0.9850541097577661,\"volume\":0.6579077373538166,\"pan\":0.000015984375000937646,\"sample\":false}",
+      "timestamp": "2026-11-24T21:28:11.274Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"touchdown\",\"status\":\"played\",\"frame\":183302.6,\"requestedAt\":183304.20000001788,\"audioTime\":182.51733333333334,\"scheduledAt\":182.51733333333334,\"variant\":0,\"pitch\":0.9475361747317947,\"volume\":0.9719089990854263,\"pan\":0.000015984375000937646,\"sample\":false}",
+      "timestamp": "2026-11-24T21:28:11.275Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":184919.3,\"requestedAt\":184920.60000002384,\"audioTime\":184.13333333333333,\"scheduledAt\":184.13333333333333,\"variant\":2,\"pitch\":1.0108125056815334,\"volume\":0.5472147922124714,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:28:12.891Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":200602.5,\"requestedAt\":200610.80000001192,\"audioTime\":199.824,\"scheduledAt\":199.824,\"variant\":0,\"pitch\":1.0448794756247661,\"volume\":0.6675341620016843,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:28:28.581Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"chapter\",\"status\":\"played\",\"frame\":200602.5,\"requestedAt\":200611.10000002384,\"audioTime\":199.824,\"scheduledAt\":199.824,\"variant\":0,\"pitch\":0.9759085576445795,\"volume\":0.8770488372445107,\"pan\":-0.010838310743810968,\"sample\":false}",
+      "timestamp": "2026-11-24T21:28:28.581Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":200602.5,\"requestedAt\":200611.30000001192,\"audioTime\":199.824,\"scheduledAt\":199.824,\"variant\":1,\"pitch\":1.3198326805189977,\"volume\":0.5025999022158795,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:28:28.581Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":231319.2,\"requestedAt\":231326.5,\"audioTime\":230.53866666666667,\"scheduledAt\":230.53866666666667,\"variant\":0,\"pitch\":0.9742403389047831,\"volume\":0.6362508068094029,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:28:59.297Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"menu\",\"status\":\"played\",\"frame\":18007.4,\"requestedAt\":18020.80000001192,\"audioTime\":0,\"scheduledAt\":0,\"variant\":0,\"pitch\":0.977542941076681,\"volume\":0.726583306551911,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:29:17.319Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":18007.4,\"requestedAt\":18021.80000001192,\"audioTime\":0,\"scheduledAt\":0,\"variant\":0,\"pitch\":0.9362887046253309,\"volume\":0.7503518780460581,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:29:17.320Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"snap\",\"status\":\"played\",\"frame\":18007.4,\"requestedAt\":18022.09999999404,\"audioTime\":0,\"scheduledAt\":0,\"variant\":0,\"pitch\":1.0119359788671136,\"volume\":0.8446549629396759,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:29:17.320Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":18057.8,\"requestedAt\":18060.5,\"audioTime\":0.042666666666666665,\"scheduledAt\":0.042666666666666665,\"variant\":0,\"pitch\":1.0478461719769985,\"volume\":0.546229884470813,\"pan\":-0.040318413636975754,\"sample\":false}",
+      "timestamp": "2026-11-24T21:29:17.359Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"windup\",\"status\":\"played\",\"frame\":18274.3,\"requestedAt\":18276.70000001788,\"audioTime\":0.2613333333333333,\"sim\":0.2630000000000003,\"wall\":0.2630000000000003,\"sequence\":2,\"defender\":\"91\",\"scheduledAt\":0.2613333333333333,\"variant\":1,\"pitch\":0.9379537481628358,\"volume\":0.7425840994343162,\"pan\":0.0502296849512665,\"sample\":false}",
+      "timestamp": "2026-11-24T21:29:17.575Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":18391,\"requestedAt\":18392.09999999404,\"audioTime\":0.37866666666666665,\"scheduledAt\":0.37866666666666665,\"variant\":0,\"pitch\":0.9589965905155986,\"volume\":0.5003975487081334,\"pan\":-0.029222715907184248,\"sample\":false}",
+      "timestamp": "2026-11-24T21:29:17.692Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":18724.6,\"requestedAt\":18726,\"audioTime\":0.7093333333333334,\"scheduledAt\":0.7093333333333334,\"variant\":0,\"pitch\":0.972078464999795,\"volume\":0.482802015519701,\"pan\":-0.028144445455029164,\"sample\":false}",
+      "timestamp": "2026-11-24T21:29:18.024Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"commit\",\"status\":\"played\",\"frame\":18874.5,\"requestedAt\":18875.40000000596,\"audioTime\":0.8586666666666667,\"sim\":0.8670999999999972,\"wall\":0.8670999999999972,\"sequence\":3,\"defender\":\"91\",\"scheduledAt\":0.8586666666666667,\"eventAt\":18875.30000001192,\"variant\":0,\"pitch\":0.9834536123019643,\"volume\":0.8372849034704268,\"pan\":0.02087131005685451,\"sample\":false}",
+      "timestamp": "2026-11-24T21:29:18.174Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":19057.1,\"requestedAt\":19058.20000001788,\"audioTime\":1.0453333333333332,\"scheduledAt\":1.04,\"variant\":3,\"pitch\":0.9847807874740101,\"volume\":0.48535308707505465,\"pan\":-0.03125366953543992,\"sample\":false}",
+      "timestamp": "2026-11-24T21:29:18.357Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":19391.3,\"requestedAt\":19392.40000000596,\"audioTime\":1.376,\"scheduledAt\":1.376,\"variant\":1,\"pitch\":0.9598345101554878,\"volume\":0.47592723062261943,\"pan\":-0.029041104408986326,\"sample\":false}",
+      "timestamp": "2026-11-24T21:29:18.691Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"tackle\",\"status\":\"played\",\"frame\":19441.2,\"requestedAt\":19442.40000000596,\"audioTime\":1.4293333333333333,\"sim\":1.234534999999998,\"wall\":1.4295999999999953,\"sequence\":4,\"scheduledAt\":1.4293333333333333,\"variant\":0,\"pitch\":1.0459780925908126,\"volume\":0.8103580044955015,\"pan\":-0.028085536042498395,\"sample\":false}",
+      "timestamp": "2026-11-24T21:29:18.741Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"result\",\"status\":\"played\",\"frame\":19941.2,\"requestedAt\":19941.80000001192,\"audioTime\":1.9253333333333333,\"scheduledAt\":1.9253333333333333,\"variant\":0,\"pitch\":1.0635059459623881,\"volume\":0.6734989481978118,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:29:19.240Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":19941.2,\"requestedAt\":19942,\"audioTime\":1.9253333333333333,\"scheduledAt\":1.9253333333333333,\"variant\":1,\"pitch\":1.21398067947296,\"volume\":0.5615826821303926,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:29:19.240Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":48240.5,\"requestedAt\":48250.70000001788,\"audioTime\":30.234666666666666,\"scheduledAt\":30.234666666666666,\"variant\":0,\"pitch\":0.9881115813367068,\"volume\":0.7652758814441041,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:29:47.549Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"chapter\",\"status\":\"locked\",\"frame\":473.4,\"requestedAt\":531.1000000238419,\"audioTime\":null}",
+      "timestamp": "2026-11-24T21:29:48.081Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"locked\",\"frame\":473.4,\"requestedAt\":532,\"audioTime\":null}",
+      "timestamp": "2026-11-24T21:29:48.081Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"snap\",\"status\":\"locked\",\"frame\":773.4,\"requestedAt\":776.6000000238419,\"audioTime\":null}",
+      "timestamp": "2026-11-24T21:29:48.327Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"pass_catch\",\"status\":\"locked\",\"frame\":2090.1,\"requestedAt\":2091.600000023842,\"audioTime\":null}",
+      "timestamp": "2026-11-24T21:29:49.641Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"menu\",\"status\":\"played\",\"frame\":24106.1,\"requestedAt\":24115.30000001192,\"audioTime\":0,\"scheduledAt\":0,\"variant\":0,\"pitch\":0.977542941076681,\"volume\":0.726583306551911,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:30:11.665Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":235606.2,\"requestedAt\":235613.30000001192,\"audioTime\":211.504,\"scheduledAt\":211.504,\"variant\":0,\"pitch\":0.9362887046253309,\"volume\":0.7503518780460581,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:33:43.162Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":235622.8,\"requestedAt\":235623.60000002384,\"audioTime\":211.51466666666667,\"scheduledAt\":211.51466666666667,\"variant\":1,\"pitch\":1.2725550128070688,\"volume\":0.5773827007925139,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:33:43.173Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"pass_catch\",\"status\":\"played\",\"frame\":238022.3,\"requestedAt\":238023.70000001788,\"audioTime\":213.91466666666668,\"scheduledAt\":213.91466666666668,\"variant\":0,\"pitch\":1.0478461719769985,\"volume\":0.8739678151533008,\"pan\":0.057574659154131055,\"sample\":false}",
+      "timestamp": "2026-11-24T21:33:45.573Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":257072.8,\"requestedAt\":257081.20000001788,\"audioTime\":232.97066666666666,\"scheduledAt\":232.97066666666666,\"variant\":0,\"pitch\":0.9783359981165267,\"volume\":0.633180959559977,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:04.630Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":257089.4,\"requestedAt\":257090.30000001192,\"audioTime\":232.98133333333334,\"scheduledAt\":232.98133333333334,\"variant\":0,\"pitch\":1.0616539468662813,\"volume\":0.5217354436474853,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:04.640Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":257389,\"requestedAt\":257395.60000002384,\"audioTime\":233.28533333333334,\"scheduledAt\":233.28533333333334,\"variant\":0,\"pitch\":0.9589965905155986,\"volume\":0.7005565681913867,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:04.945Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":257406.1,\"requestedAt\":257407,\"audioTime\":233.296,\"scheduledAt\":233.296,\"variant\":0,\"pitch\":0.6151247119063218,\"volume\":0.5263740857690573,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:04.956Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":257672.8,\"requestedAt\":257681.90000000596,\"audioTime\":233.57333333333332,\"scheduledAt\":233.57333333333332,\"variant\":0,\"pitch\":0.9776426201756112,\"volume\":0.7678856184985489,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:05.231Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"snap\",\"status\":\"played\",\"frame\":271589.4,\"requestedAt\":271590.60000002384,\"audioTime\":247.48266666666666,\"scheduledAt\":247.48266666666666,\"variant\":0,\"pitch\":0.9834536123019643,\"volume\":0.7907690754998475,\"pan\":-0.02525658875599831,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:19.140Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"pass_catch\",\"status\":\"played\",\"frame\":272139.5,\"requestedAt\":272140.60000002384,\"audioTime\":248.032,\"scheduledAt\":248.032,\"variant\":2,\"pitch\":0.9847807874740101,\"volume\":0.7765649393200875,\"pan\":-0.039348070302346744,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:19.690Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"pass_catch\",\"status\":\"played\",\"frame\":273589.5,\"requestedAt\":273590.40000000596,\"audioTime\":249.48,\"scheduledAt\":249.47733333333332,\"variant\":0,\"pitch\":0.9598345101554878,\"volume\":0.7614835689961911,\"pan\":0.006017489895311645,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:21.140Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":273689.5,\"requestedAt\":273690.3000000119,\"audioTime\":249.57866666666666,\"scheduledAt\":249.57866666666666,\"variant\":0,\"pitch\":1.0459780925908126,\"volume\":0.32414320179820055,\"pan\":0.00635463371238432,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:21.240Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":274022.7,\"requestedAt\":274023.7000000179,\"audioTime\":249.91466666666668,\"scheduledAt\":249.91466666666668,\"variant\":3,\"pitch\":1.0635059459623881,\"volume\":0.3463708876445889,\"pan\":0.0067767482597693406,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:21.573Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"windup\",\"status\":\"played\",\"frame\":274056.1,\"requestedAt\":274056.90000000596,\"audioTime\":249.94666666666666,\"sim\":0.3916333333333803,\"defender\":\"54\",\"scheduledAt\":249.94666666666666,\"variant\":0,\"pitch\":1.0136886243359187,\"volume\":0.7853681001067162,\"pan\":0.00679181783491713,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:21.606Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":274356.1,\"requestedAt\":274356.8000000119,\"audioTime\":250.24533333333332,\"scheduledAt\":250.24533333333332,\"variant\":3,\"pitch\":0.9970229467307218,\"volume\":0.3550684381350874,\"pan\":0.00685643955018356,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:21.906Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"commit\",\"status\":\"played\",\"frame\":274439.5,\"requestedAt\":274440.5,\"audioTime\":250.33066666666667,\"sim\":0.775033333333345,\"defender\":\"54\",\"scheduledAt\":250.33066666666667,\"eventAt\":274440.40000000596,\"variant\":0,\"pitch\":1.0129162241658196,\"volume\":0.9120716962823645,\"pan\":0.006862768275287393,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:21.990Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":274689.4,\"requestedAt\":274690.2000000179,\"audioTime\":250.58133333333333,\"scheduledAt\":250.58133333333333,\"variant\":3,\"pitch\":0.9658155150944367,\"volume\":0.34391154667921364,\"pan\":0.006871495552195963,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:22.240Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"windup\",\"status\":\"played\",\"frame\":274689.4,\"requestedAt\":274690.40000000596,\"audioTime\":250.58133333333333,\"sim\":1.0250333333333443,\"defender\":\"21\",\"scheduledAt\":250.58133333333333,\"variant\":2,\"pitch\":1.0096533444849773,\"volume\":0.8048217766359449,\"pan\":0.03639263213322526,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:22.240Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"tackle\",\"status\":\"played\",\"frame\":274839.4,\"requestedAt\":274841,\"audioTime\":250.73066666666668,\"sim\":1.1833000000000446,\"scheduledAt\":250.73066666666668,\"variant\":2,\"pitch\":1.058343250793405,\"volume\":0.9833756243856624,\"pan\":0.0068733446160715375,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:22.390Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"down_end\",\"status\":\"played\",\"frame\":274839.4,\"requestedAt\":274841.2000000179,\"audioTime\":250.73066666666668,\"sim\":1.1833000000000446,\"scheduledAt\":250.73066666666668,\"variant\":0,\"pitch\":0.9967646919703111,\"volume\":0.8364193459227682,\"pan\":0.0068733446160715375,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:22.391Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"result\",\"status\":\"played\",\"frame\":275339.5,\"requestedAt\":275340.60000002384,\"audioTime\":251.232,\"scheduledAt\":251.232,\"variant\":0,\"pitch\":0.9772471018950455,\"volume\":0.7355068937595932,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:22.890Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":281606.1,\"requestedAt\":281614.90000000596,\"audioTime\":257.504,\"scheduledAt\":257.504,\"variant\":0,\"pitch\":1.023571510252077,\"volume\":0.6663904963247478,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:29.164Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"snap\",\"status\":\"played\",\"frame\":282706.1,\"requestedAt\":282707.40000000596,\"audioTime\":258.5973333333333,\"scheduledAt\":258.5973333333333,\"variant\":0,\"pitch\":1.03151986224344,\"volume\":0.809971013343893,\"pan\":-0.025256542382538074,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:30.257Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"pass_catch\",\"status\":\"played\",\"frame\":283256.1,\"requestedAt\":283257.10000002384,\"audioTime\":259.14666666666665,\"scheduledAt\":259.14666666666665,\"variant\":1,\"pitch\":1.0088426037388853,\"volume\":0.843910528793931,\"pan\":-0.03806158667107697,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:30.806Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"pass_catch\",\"status\":\"played\",\"frame\":284706.1,\"requestedAt\":284707.2000000179,\"audioTime\":260.5973333333333,\"scheduledAt\":260.5973333333333,\"variant\":0,\"pitch\":1.0558965516812169,\"volume\":0.7733858632296324,\"pan\":0.006077109432383037,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:32.257Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":284822.7,\"requestedAt\":284823.40000000596,\"audioTime\":260.7146666666667,\"scheduledAt\":260.7146666666667,\"variant\":3,\"pitch\":1.0469299556012266,\"volume\":0.21808854353148488,\"pan\":0.006825920531496098,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:32.373Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":285156.1,\"requestedAt\":285156.8000000119,\"audioTime\":261.04533333333336,\"scheduledAt\":261.04533333333336,\"variant\":3,\"pitch\":0.9494545003934763,\"volume\":0.339483482401818,\"pan\":0.02737002104533216,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:32.706Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":285489.5,\"requestedAt\":285490.10000002384,\"audioTime\":261.3813333333333,\"scheduledAt\":261.3813333333333,\"variant\":0,\"pitch\":1.00319367057411,\"volume\":0.36841912998631593,\"pan\":0.039832670340961454,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:33.040Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"windup\",\"status\":\"played\",\"frame\":285706.1,\"requestedAt\":285707.2000000179,\"audioTime\":261.5946666666667,\"sim\":0.9333666666666777,\"defender\":\"54\",\"scheduledAt\":261.5946666666667,\"variant\":0,\"pitch\":1.048064317663666,\"volume\":0.737289784476161,\"pan\":-0.03490361400334478,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:33.257Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":285822.7,\"requestedAt\":285823.40000000596,\"audioTime\":261.712,\"scheduledAt\":261.712,\"variant\":3,\"pitch\":0.9694726806948892,\"volume\":0.37912015220895406,\"pan\":0.04887976638160416,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:33.373Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"commit\",\"status\":\"played\",\"frame\":286089.4,\"requestedAt\":286090.2000000179,\"audioTime\":261.97866666666664,\"sim\":1.3167000000000089,\"defender\":\"54\",\"scheduledAt\":261.97866666666664,\"eventAt\":286090.10000002384,\"variant\":0,\"pitch\":1.0354866829980165,\"volume\":0.9162084597861394,\"pan\":-0.07257701512200104,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:33.640Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":286156.1,\"requestedAt\":286156.90000000596,\"audioTime\":262.048,\"scheduledAt\":262.048,\"variant\":2,\"pitch\":1.031000671070069,\"volume\":0.3614963500779122,\"pan\":0.05727936071081817,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:33.706Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":286489.4,\"requestedAt\":286490.2000000179,\"audioTime\":262.3786666666667,\"scheduledAt\":262.3786666666667,\"variant\":2,\"pitch\":0.9872809151466936,\"volume\":0.3300775679703802,\"pan\":0.06555722925444768,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:34.040Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"recover\",\"status\":\"played\",\"frame\":286656.1,\"requestedAt\":286656.90000000596,\"audioTime\":262.544,\"sim\":1.8745333333333385,\"scheduledAt\":262.544,\"variant\":0,\"pitch\":1.016963692086283,\"volume\":0.4001592350006104,\"pan\":-0.07392510207080649,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:34.206Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"safe\",\"status\":\"played\",\"frame\":286656.1,\"requestedAt\":286657.40000000596,\"audioTime\":262.5493333333333,\"sim\":1.8745333333333385,\"defender\":\"rival\",\"scheduledAt\":262.5493333333333,\"variant\":0,\"pitch\":1.0560605535143985,\"volume\":0.7551106349006296,\"pan\":-0.07392510207080649,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:34.206Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":286822.2,\"requestedAt\":286823.2000000179,\"audioTime\":262.7146666666667,\"scheduledAt\":262.7146666666667,\"variant\":2,\"pitch\":1.040512724092696,\"volume\":0.33937434335052963,\"pan\":0.07381397563784868,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:34.373Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":287156.1,\"requestedAt\":287157,\"audioTime\":263.04533333333336,\"scheduledAt\":263.04533333333336,\"variant\":1,\"pitch\":0.9555065071512945,\"volume\":0.3486488372012973,\"pan\":0.08206421408220897,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:34.706Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"windup\",\"status\":\"played\",\"frame\":287188.5,\"requestedAt\":287189.60000002384,\"audioTime\":263.07733333333334,\"sim\":2.4157999999999826,\"defender\":\"21\",\"scheduledAt\":263.07733333333334,\"variant\":2,\"pitch\":0.9657911806949414,\"volume\":0.8316739493608476,\"pan\":0.00976975588044686,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:34.739Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"down_end\",\"status\":\"played\",\"frame\":287456,\"requestedAt\":287459.10000002384,\"audioTime\":263.34933333333333,\"sim\":2.674333333333329,\"scheduledAt\":263.34933333333333,\"variant\":0,\"pitch\":0.9620245576510206,\"volume\":0.8338620326295495,\"pan\":0.08996186405160503,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:35.009Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"result\",\"status\":\"played\",\"frame\":287956,\"requestedAt\":287963.3000000119,\"audioTime\":263.85066666666665,\"scheduledAt\":263.85066666666665,\"variant\":0,\"pitch\":1.0217463022260926,\"volume\":0.6616633943933994,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:35.513Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":295706.1,\"requestedAt\":295714.10000002384,\"audioTime\":271.6053333333333,\"scheduledAt\":271.6053333333333,\"variant\":0,\"pitch\":0.9392734614596702,\"volume\":0.7421346089616419,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:43.263Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"snap\",\"status\":\"played\",\"frame\":296789.4,\"requestedAt\":296792.3000000119,\"audioTime\":272.68266666666665,\"scheduledAt\":272.68266666666665,\"variant\":0,\"pitch\":1.0213862934964708,\"volume\":0.8772929111355915,\"pan\":-0.02525649600746883,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:44.342Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"pass_catch\",\"status\":\"played\",\"frame\":297355.3,\"requestedAt\":297358,\"audioTime\":273.248,\"scheduledAt\":273.248,\"variant\":1,\"pitch\":0.9843553992337547,\"volume\":0.8265826486796141,\"pan\":-0.0379872098052514,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:44.907Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"pass_catch\",\"status\":\"played\",\"frame\":298806,\"requestedAt\":298807.2000000179,\"audioTime\":274.69866666666667,\"scheduledAt\":274.69866666666667,\"variant\":0,\"pitch\":1.031389295726549,\"volume\":0.797733009532094,\"pan\":0.006116363254623979,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:46.357Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":298939.4,\"requestedAt\":298940.60000002384,\"audioTime\":274.832,\"scheduledAt\":274.832,\"variant\":0,\"pitch\":1.0211452977522277,\"volume\":0.22855426348652688,\"pan\":0.006881257118684169,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:46.490Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":299272.7,\"requestedAt\":299273.90000000596,\"audioTime\":275.16266666666667,\"scheduledAt\":275.16266666666667,\"variant\":2,\"pitch\":1.0074319728347474,\"volume\":0.32415042139962313,\"pan\":0.027381043366795275,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:46.823Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":299606.1,\"requestedAt\":299607.2000000179,\"audioTime\":275.4986666666667,\"scheduledAt\":275.4986666666667,\"variant\":3,\"pitch\":1.0079719586274587,\"volume\":0.32406823777779936,\"pan\":0.039834858627109344,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:47.157Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"windup\",\"status\":\"played\",\"frame\":299822.8,\"requestedAt\":299823.5,\"audioTime\":275.712,\"sim\":0.9333666666666778,\"defender\":\"54\",\"scheduledAt\":275.712,\"variant\":2,\"pitch\":1.0129792334209196,\"volume\":0.7743985141068697,\"pan\":-0.034901960539706005,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:47.373Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":299939.3,\"requestedAt\":299940.40000000596,\"audioTime\":275.82933333333335,\"scheduledAt\":275.82933333333335,\"variant\":0,\"pitch\":1.0243320897757076,\"volume\":0.3779572132341564,\"pan\":0.04888077196091042,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:47.490Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"commit\",\"status\":\"played\",\"frame\":300206.1,\"requestedAt\":300207.2000000179,\"audioTime\":276.096,\"sim\":1.3166666666666647,\"defender\":\"54\",\"scheduledAt\":276.096,\"eventAt\":300207.10000002384,\"variant\":0,\"pitch\":0.9463916300050914,\"volume\":0.8288627002341673,\"pan\":-0.07256604096134221,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:47.757Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":300272.7,\"requestedAt\":300273.90000000596,\"audioTime\":276.1653333333333,\"scheduledAt\":276.1653333333333,\"variant\":1,\"pitch\":0.9992741828318685,\"volume\":0.3488494444247335,\"pan\":0.057281999683478815,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:47.823Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":300606,\"requestedAt\":300607.2000000179,\"audioTime\":276.496,\"scheduledAt\":276.496,\"variant\":1,\"pitch\":1.0413732923567296,\"volume\":0.39331324891559777,\"pan\":0.06555969094572321,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:48.157Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"recover\",\"status\":\"played\",\"frame\":300756,\"requestedAt\":300758.8000000119,\"audioTime\":276.65066666666667,\"sim\":1.8667000000000062,\"scheduledAt\":276.65066666666667,\"variant\":0,\"pitch\":0.9507043988001533,\"volume\":0.4369856379181147,\"pan\":-0.07312984687458984,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:48.308Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"safe\",\"status\":\"played\",\"frame\":300756,\"requestedAt\":300759.2000000179,\"audioTime\":276.65066666666667,\"sim\":1.8667000000000062,\"defender\":\"rival\",\"scheduledAt\":276.65066666666667,\"variant\":0,\"pitch\":0.9923334056464955,\"volume\":0.7787354700639844,\"pan\":-0.07312984687458984,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:48.308Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":300939.3,\"requestedAt\":300940.40000000596,\"audioTime\":276.832,\"scheduledAt\":276.832,\"variant\":1,\"pitch\":0.9651309724082239,\"volume\":0.35032798265665765,\"pan\":0.07381419396216338,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:48.490Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":301272.7,\"requestedAt\":301273.8000000119,\"audioTime\":277.16266666666667,\"scheduledAt\":277.16266666666667,\"variant\":3,\"pitch\":0.9397805298515596,\"volume\":0.3473390789330006,\"pan\":0.08206668291629957,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:48.823Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"windup\",\"status\":\"played\",\"frame\":301306.1,\"requestedAt\":301307.2000000179,\"audioTime\":277.19466666666665,\"sim\":2.416666666666662,\"defender\":\"21\",\"scheduledAt\":277.19466666666665,\"variant\":1,\"pitch\":0.9369659581151791,\"volume\":0.790302159935236,\"pan\":0.009861662717228395,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:48.857Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"down_end\",\"status\":\"played\",\"frame\":301572.7,\"requestedAt\":301573.8000000119,\"audioTime\":277.46133333333336,\"sim\":2.6751333333333176,\"scheduledAt\":277.46133333333336,\"variant\":0,\"pitch\":0.9930152658326551,\"volume\":0.868983306773007,\"pan\":0.08987900120823825,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:49.123Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"result\",\"status\":\"played\",\"frame\":302072.7,\"requestedAt\":302073.90000000596,\"audioTime\":277.9626666666667,\"scheduledAt\":277.9626666666667,\"variant\":0,\"pitch\":0.9626701031881385,\"volume\":0.6722133089881389,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:49.623Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":302306,\"requestedAt\":302314,\"audioTime\":278.2026666666667,\"scheduledAt\":278.2026666666667,\"variant\":0,\"pitch\":1.0475363555853254,\"volume\":0.6385825389064848,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:49.863Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"snap\",\"status\":\"played\",\"frame\":303406,\"requestedAt\":303407.3000000119,\"audioTime\":279.296,\"scheduledAt\":279.296,\"variant\":0,\"pitch\":0.9383640591031872,\"volume\":0.8972960518999025,\"pan\":-0.025256542382538067,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:50.957Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"pass_catch\",\"status\":\"played\",\"frame\":303956.1,\"requestedAt\":303956.8000000119,\"audioTime\":279.8453333333333,\"scheduledAt\":279.8453333333333,\"variant\":2,\"pitch\":1.0367725936765781,\"volume\":0.790373345091939,\"pan\":-0.0380896973331857,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:51.506Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"pass_catch\",\"status\":\"played\",\"frame\":305422.7,\"requestedAt\":305423.8000000119,\"audioTime\":281.312,\"scheduledAt\":281.312,\"variant\":2,\"pitch\":1.0584799015684985,\"volume\":0.8231964816898109,\"pan\":0.006142746142863771,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:52.973Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":305539.4,\"requestedAt\":305542.2000000179,\"audioTime\":281.4293333333333,\"scheduledAt\":281.4293333333333,\"variant\":2,\"pitch\":0.9546608833107166,\"volume\":0.22857098072860385,\"pan\":0.0068622638427947346,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:53.092Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":305872.7,\"requestedAt\":305875.5,\"audioTime\":281.76533333333333,\"scheduledAt\":281.76533333333333,\"variant\":3,\"pitch\":1.036625212689396,\"volume\":0.3504963618479669,\"pan\":0.027383042651083343,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:53.425Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":306206,\"requestedAt\":306207.10000002384,\"audioTime\":282.096,\"scheduledAt\":282.096,\"variant\":2,\"pitch\":1.027675857252907,\"volume\":0.35832889745011925,\"pan\":0.039833710479512,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:53.757Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"windup\",\"status\":\"played\",\"frame\":306422.7,\"requestedAt\":306423.60000002384,\"audioTime\":282.31466666666665,\"sim\":0.9333666666666778,\"defender\":\"54\",\"scheduledAt\":282.31466666666665,\"variant\":1,\"pitch\":0.9980633019446395,\"volume\":0.7487486001104117,\"pan\":-0.03490365534229815,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:53.973Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":306539.3,\"requestedAt\":306540.60000002384,\"audioTime\":282.432,\"scheduledAt\":282.432,\"variant\":0,\"pitch\":1.0163167258608155,\"volume\":0.3759520488269627,\"pan\":0.04888021397860025,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:54.090Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"commit\",\"status\":\"played\",\"frame\":306806.1,\"requestedAt\":306807.40000000596,\"audioTime\":282.69866666666667,\"sim\":1.3166666666666635,\"defender\":\"54\",\"scheduledAt\":282.69866666666667,\"eventAt\":306807.3000000119,\"variant\":0,\"pitch\":0.9850541097577661,\"volume\":0.9868616060307249,\"pan\":-0.07256721302327743,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:54.357Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":306872.7,\"requestedAt\":306873.7000000179,\"audioTime\":282.7626666666667,\"scheduledAt\":282.7626666666667,\"variant\":0,\"pitch\":1.0519342771172524,\"volume\":0.339677961749956,\"pan\":0.05728014174867481,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:54.423Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":307206.4,\"requestedAt\":307207.40000000596,\"audioTime\":283.09866666666665,\"scheduledAt\":283.09866666666665,\"variant\":2,\"pitch\":0.996708390796557,\"volume\":0.384856324961409,\"pan\":0.06558255473305741,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:54.757Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"recover\",\"status\":\"played\",\"frame\":307357.1,\"requestedAt\":307357.8000000119,\"audioTime\":283.248,\"sim\":1.8677666666666952,\"scheduledAt\":283.248,\"variant\":0,\"pitch\":0.9759085576445795,\"volume\":0.43852441862225533,\"pan\":-0.07312327747601376,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:54.907Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"safe\",\"status\":\"played\",\"frame\":307357.1,\"requestedAt\":307358.3000000119,\"audioTime\":283.248,\"sim\":1.8677666666666952,\"defender\":\"rival\",\"scheduledAt\":283.248,\"variant\":0,\"pitch\":1.0329125325800852,\"volume\":0.7310544032230974,\"pan\":-0.07312327747601376,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:54.907Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":307540.4,\"requestedAt\":307541.5,\"audioTime\":283.4293333333333,\"scheduledAt\":283.4293333333333,\"variant\":3,\"pitch\":0.9384825941571034,\"volume\":0.3604033047258854,\"pan\":0.07383818240277465,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:55.091Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":307873.7,\"requestedAt\":307874.8000000119,\"audioTime\":283.76533333333333,\"scheduledAt\":283.76533333333333,\"variant\":3,\"pitch\":1.0333857581880874,\"volume\":0.34329426247626543,\"pan\":0.08208797834779155,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:55.425Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"windup\",\"status\":\"played\",\"frame\":307907,\"requestedAt\":307908.2000000179,\"audioTime\":283.7973333333333,\"sim\":2.4176666666666615,\"defender\":\"21\",\"scheduledAt\":283.7973333333333,\"variant\":0,\"pitch\":0.9808440119610168,\"volume\":0.8365516898036003,\"pan\":0.009854512731761834,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:55.458Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"down_end\",\"status\":\"played\",\"frame\":308157.1,\"requestedAt\":308157.8000000119,\"audioTime\":284.048,\"sim\":2.6677666666666977,\"scheduledAt\":284.048,\"variant\":0,\"pitch\":1.0151212640898302,\"volume\":0.877289798296988,\"pan\":0.0911654644948485,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:55.707Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"turnover\",\"status\":\"played\",\"frame\":308157.1,\"requestedAt\":308158.10000002384,\"audioTime\":284.048,\"sim\":2.6677666666666977,\"scheduledAt\":284.048,\"variant\":0,\"pitch\":0.9728932344145141,\"volume\":0.826710960790515,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:55.708Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"result\",\"status\":\"played\",\"frame\":308673.6,\"requestedAt\":308674.8000000119,\"audioTime\":284.56533333333334,\"scheduledAt\":284.56533333333334,\"variant\":0,\"pitch\":1.0324985209852457,\"volume\":0.6368188643129542,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:34:56.224Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":326672,\"requestedAt\":326681,\"audioTime\":302.5706666666667,\"scheduledAt\":302.5706666666667,\"variant\":0,\"pitch\":1.0493721766257658,\"volume\":0.7678319808794185,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:14.233Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":326957,\"requestedAt\":326965,\"audioTime\":302.85333333333335,\"scheduledAt\":302.85333333333335,\"variant\":0,\"pitch\":1.0195211996231228,\"volume\":0.7597600930416957,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:14.514Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":326973.7,\"requestedAt\":326974.7000000179,\"audioTime\":302.864,\"scheduledAt\":302.864,\"variant\":0,\"pitch\":0.83772240800589,\"volume\":0.5490882042609155,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:14.524Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":334106.9,\"requestedAt\":334114.40000000596,\"audioTime\":310.00533333333334,\"scheduledAt\":310.00533333333334,\"variant\":0,\"pitch\":0.987194855127018,\"volume\":0.6536052234005183,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:21.663Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":334123.6,\"requestedAt\":334124.40000000596,\"audioTime\":310.016,\"scheduledAt\":310.016,\"variant\":2,\"pitch\":1.0423413504939527,\"volume\":0.4967936625168659,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:21.674Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":334407,\"requestedAt\":334413.8000000119,\"audioTime\":310.304,\"scheduledAt\":310.304,\"variant\":0,\"pitch\":0.9374444292252884,\"volume\":0.7422639102628453,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:21.963Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":334423.6,\"requestedAt\":334424.40000000596,\"audioTime\":310.31466666666665,\"scheduledAt\":310.31466666666665,\"variant\":2,\"pitch\":1.3160338123480322,\"volume\":0.5295016726618633,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:21.973Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":334707,\"requestedAt\":334714.7000000179,\"audioTime\":310.60266666666666,\"scheduledAt\":310.60266666666666,\"variant\":0,\"pitch\":0.9499558676895685,\"volume\":0.733766724448651,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:22.264Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"snap\",\"status\":\"played\",\"frame\":335907,\"requestedAt\":335909.8000000119,\"audioTime\":311.7973333333333,\"scheduledAt\":311.7973333333333,\"variant\":0,\"pitch\":0.935057949477341,\"volume\":0.8029787944769486,\"pan\":-0.04166999393179473,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:23.459Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"pass_catch\",\"status\":\"played\",\"frame\":336473.6,\"requestedAt\":336476.40000000596,\"audioTime\":312.368,\"scheduledAt\":312.368,\"variant\":2,\"pitch\":0.966222190062981,\"volume\":0.7773580554872752,\"pan\":-0.06747198427482365,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:24.026Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"pass_catch\",\"status\":\"played\",\"frame\":337907,\"requestedAt\":337907.90000000596,\"audioTime\":313.7973333333333,\"scheduledAt\":313.7973333333333,\"variant\":0,\"pitch\":1.0057930788374505,\"volume\":0.8064501463621856,\"pan\":-0.03322653502664833,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:25.457Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":338056.9,\"requestedAt\":338065.8000000119,\"audioTime\":313.95733333333334,\"scheduledAt\":313.95733333333334,\"variant\":0,\"pitch\":1.0488264767825604,\"volume\":0.745182660636492,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:25.615Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":338340.2,\"requestedAt\":338341.40000000596,\"audioTime\":314.22933333333333,\"scheduledAt\":314.22933333333333,\"variant\":1,\"pitch\":0.9946817896259017,\"volume\":0.1959674415607005,\"pan\":0.017294111247212415,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:25.891Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":338673.6,\"requestedAt\":338674.8000000119,\"audioTime\":314.56533333333334,\"scheduledAt\":314.56533333333334,\"variant\":2,\"pitch\":0.9379320168704726,\"volume\":0.3882850116044283,\"pan\":0.03747071368377201,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:26.224Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":339007,\"requestedAt\":339008.2000000179,\"audioTime\":314.896,\"scheduledAt\":314.896,\"variant\":0,\"pitch\":1.0394512759079226,\"volume\":0.3520907840654254,\"pan\":0.04987106808836561,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:26.558Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":339340.3,\"requestedAt\":339341.40000000596,\"audioTime\":315.232,\"scheduledAt\":315.232,\"variant\":1,\"pitch\":0.9813212017365731,\"volume\":0.3732975170910358,\"pan\":0.05890360187420546,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:26.891Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":339673.6,\"requestedAt\":339677.5,\"audioTime\":315.568,\"scheduledAt\":315.568,\"variant\":0,\"pitch\":0.9807273798552342,\"volume\":0.35038654346019027,\"pan\":0.06730212097803714,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:27.227Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":340006.9,\"requestedAt\":340009.60000002384,\"audioTime\":315.89866666666666,\"scheduledAt\":315.89866666666666,\"variant\":1,\"pitch\":0.9646450152085163,\"volume\":0.334871330961585,\"pan\":0.07558103743822288,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:27.559Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"down_end\",\"status\":\"played\",\"frame\":345240.3,\"requestedAt\":345241.60000002384,\"audioTime\":321.1306666666667,\"sim\":7.175033333333404,\"scheduledAt\":321.1306666666667,\"variant\":0,\"pitch\":1.0356035146908835,\"volume\":0.8012057590857149,\"pan\":-0.3600458038071457,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:32.791Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"touchdown\",\"status\":\"played\",\"frame\":345740.2,\"requestedAt\":345742.3000000119,\"audioTime\":321.632,\"scheduledAt\":321.632,\"variant\":0,\"pitch\":1.0454136282927358,\"volume\":0.9142931108828635,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:33.292Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":363273.6,\"requestedAt\":363282.7000000179,\"audioTime\":339.17333333333335,\"scheduledAt\":339.17333333333335,\"variant\":0,\"pitch\":1.0146693652123213,\"volume\":0.7493434044392778,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:50.832Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"chapter\",\"status\":\"played\",\"frame\":363290.2,\"requestedAt\":363290.8000000119,\"audioTime\":339.1786666666667,\"scheduledAt\":339.1786666666667,\"variant\":0,\"pitch\":0.9845149620855227,\"volume\":0.8344052198901774,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:50.840Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":363573.5,\"requestedAt\":363585.8000000119,\"audioTime\":339.4773333333333,\"scheduledAt\":339.4773333333333,\"variant\":0,\"pitch\":1.05395696551539,\"volume\":0.7416912903869524,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:51.135Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"chapter\",\"status\":\"cooldown\",\"frame\":363590.2,\"requestedAt\":363590.7000000179,\"audioTime\":339.48266666666666}",
+      "timestamp": "2026-11-24T21:35:51.140Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":363590.2,\"requestedAt\":363590.90000000596,\"audioTime\":339.48266666666666,\"scheduledAt\":339.48266666666666,\"variant\":2,\"pitch\":1.2494365796507594,\"volume\":0.5270148005150259,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:51.140Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":363873.5,\"requestedAt\":363883.3000000119,\"audioTime\":339.77066666666667,\"scheduledAt\":339.77066666666667,\"variant\":0,\"pitch\":1.0198483414086512,\"volume\":0.7228006927203386,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:51.432Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"snap\",\"status\":\"played\",\"frame\":364523.5,\"requestedAt\":364537.2000000179,\"audioTime\":340.4266666666667,\"scheduledAt\":340.4266666666667,\"variant\":0,\"pitch\":1.033521278121043,\"volume\":0.8449696549680084,\"pan\":-0.025256588755998316,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:52.087Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"pass_catch\",\"status\":\"played\",\"frame\":365073.5,\"requestedAt\":365074.60000002384,\"audioTime\":340.9653333333333,\"scheduledAt\":340.9653333333333,\"variant\":0,\"pitch\":0.9428421242930927,\"volume\":0.7355419033765793,\"pan\":-0.03912071467782913,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:52.624Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"pass_catch\",\"status\":\"played\",\"frame\":366523.6,\"requestedAt\":366524.2000000179,\"audioTime\":342.416,\"scheduledAt\":342.416,\"variant\":0,\"pitch\":1.0156478044507093,\"volume\":0.852174958139658,\"pan\":0.005981926894409327,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:54.073Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":366656.9,\"requestedAt\":366657.60000002384,\"audioTime\":342.5493333333333,\"scheduledAt\":342.5493333333333,\"variant\":3,\"pitch\":1.00708643613616,\"volume\":0.45246907601952563,\"pan\":0.006416404552836618,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:54.207Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":366990.2,\"requestedAt\":366990.8000000119,\"audioTime\":342.88,\"scheduledAt\":342.88,\"variant\":0,\"pitch\":1.0534952924703247,\"volume\":0.43358710408508777,\"pan\":0.006788368071006767,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:54.540Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"windup\",\"status\":\"played\",\"frame\":366990.2,\"requestedAt\":366991.10000002384,\"audioTime\":342.88,\"sim\":0.358633333333322,\"defender\":\"54\",\"scheduledAt\":342.88,\"variant\":0,\"pitch\":0.9580435023480095,\"volume\":0.7402272701263428,\"pan\":0.006788368071006767,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:54.540Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":367323.3,\"requestedAt\":367324.2000000179,\"audioTime\":343.216,\"scheduledAt\":343.216,\"variant\":0,\"pitch\":1.0456423287582584,\"volume\":0.4638783942192793,\"pan\":0.0068586427954967595,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:54.874Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"commit\",\"status\":\"played\",\"frame\":367373.6,\"requestedAt\":367374.8000000119,\"audioTime\":343.264,\"sim\":0.7405333333333449,\"defender\":\"54\",\"scheduledAt\":343.264,\"eventAt\":367374.60000002384,\"variant\":0,\"pitch\":0.9806602715281769,\"volume\":0.8295982272410766,\"pan\":0.006862165094614573,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:54.924Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"windup\",\"status\":\"played\",\"frame\":367556.9,\"requestedAt\":367557.8000000119,\"audioTime\":343.44533333333334,\"sim\":0.9337000000000112,\"defender\":\"21\",\"scheduledAt\":343.44533333333334,\"variant\":2,\"pitch\":1.0389403768302872,\"volume\":0.8509935635700823,\"pan\":0.03849522223350571,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:55.107Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":367656.8,\"requestedAt\":367657.60000002384,\"audioTime\":343.5466666666667,\"scheduledAt\":343.5466666666667,\"variant\":3,\"pitch\":0.9409796125208959,\"volume\":0.42550018164440995,\"pan\":0.00687191000818299,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:55.207Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"tackle\",\"status\":\"played\",\"frame\":367723.5,\"requestedAt\":367724.40000000596,\"audioTime\":343.616,\"sim\":1.0920333333333436,\"scheduledAt\":343.616,\"variant\":2,\"pitch\":1.0031934244045988,\"volume\":0.8936943247960881,\"pan\":0.006872786293095592,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:55.274Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"down_end\",\"status\":\"played\",\"frame\":367723.5,\"requestedAt\":367724.60000002384,\"audioTime\":343.616,\"sim\":1.0920333333333436,\"scheduledAt\":343.616,\"variant\":0,\"pitch\":1.0410308047337458,\"volume\":0.838077876456082,\"pan\":0.006872786293095592,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:55.274Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"result\",\"status\":\"played\",\"frame\":368223.5,\"requestedAt\":368224.5,\"audioTime\":344.112,\"scheduledAt\":344.112,\"variant\":0,\"pitch\":0.9533567831176333,\"volume\":0.6570390777569264,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:35:55.774Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":377573.5,\"requestedAt\":377582.7000000179,\"audioTime\":353.472,\"scheduledAt\":353.472,\"variant\":0,\"pitch\":0.9850990881328471,\"volume\":0.7542372533120214,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:05.132Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"chapter\",\"status\":\"played\",\"frame\":377590,\"requestedAt\":377590.7000000179,\"audioTime\":353.48266666666666,\"scheduledAt\":353.48266666666666,\"variant\":0,\"pitch\":1.0158959438628516,\"volume\":0.7220272611826659,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:05.140Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":377590,\"requestedAt\":377590.8000000119,\"audioTime\":353.48266666666666,\"scheduledAt\":353.48266666666666,\"variant\":1,\"pitch\":1.262682204109927,\"volume\":0.5783341094595381,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:05.140Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":377873.6,\"requestedAt\":377881.40000000596,\"audioTime\":353.77066666666667,\"scheduledAt\":353.77066666666667,\"variant\":0,\"pitch\":1.034882089891471,\"volume\":0.6799320092750712,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:05.430Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":377890.2,\"requestedAt\":377890.8000000119,\"audioTime\":353.78133333333335,\"scheduledAt\":353.78133333333335,\"variant\":0,\"pitch\":1.197505967182547,\"volume\":0.5936425832705573,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:05.440Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"snap\",\"status\":\"played\",\"frame\":378973.6,\"requestedAt\":378974.60000002384,\"audioTime\":354.864,\"scheduledAt\":354.864,\"variant\":0,\"pitch\":0.9726833378733136,\"volume\":0.7894046949036418,\"pan\":-0.04272320345946543,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:06.524Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"pass_catch\",\"status\":\"played\",\"frame\":379523.5,\"requestedAt\":379524.3000000119,\"audioTime\":355.41333333333336,\"scheduledAt\":355.41333333333336,\"variant\":1,\"pitch\":0.9526239500124939,\"volume\":0.8751795481145384,\"pan\":-0.10823846644875322,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:07.074Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":379890.2,\"requestedAt\":379890.90000000596,\"audioTime\":355.78133333333335,\"scheduledAt\":355.78133333333335,\"variant\":2,\"pitch\":0.948148974517826,\"volume\":0.1978840082511306,\"pan\":0.027495144698848423,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:07.440Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":380223.5,\"requestedAt\":380224.40000000596,\"audioTime\":356.112,\"scheduledAt\":356.112,\"variant\":3,\"pitch\":1.0416316799935885,\"volume\":0.42058866306245335,\"pan\":0.05041949078904278,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:07.774Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":380556.8,\"requestedAt\":380558.7000000179,\"audioTime\":356.448,\"scheduledAt\":356.448,\"variant\":1,\"pitch\":0.9710894466773606,\"volume\":0.4665064786970615,\"pan\":0.04223434431461276,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:08.108Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":380889.1,\"requestedAt\":380891.7000000179,\"audioTime\":356.784,\"scheduledAt\":356.784,\"variant\":0,\"pitch\":1.0356213885103351,\"volume\":0.42030210609734064,\"pan\":0.03799705126873912,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:08.441Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"pass_throw\",\"status\":\"played\",\"frame\":381090.2,\"requestedAt\":381091.40000000596,\"audioTime\":356.98133333333334,\"sim\":1.2417333333332965,\"scheduledAt\":356.98133333333334,\"variant\":0,\"pitch\":0.9471692238887772,\"volume\":0.692550172819756,\"pan\":-0.1476680599647769,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:08.641Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":381223.6,\"requestedAt\":381226.2000000179,\"audioTime\":357.11466666666666,\"scheduledAt\":357.11466666666666,\"variant\":0,\"pitch\":0.9882631854945794,\"volume\":0.398453007569164,\"pan\":0.03719415328654141,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:08.776Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":381556.8,\"requestedAt\":381558.5,\"audioTime\":357.4506666666667,\"scheduledAt\":357.4506666666667,\"variant\":1,\"pitch\":0.9888109290925786,\"volume\":0.4269732884399593,\"pan\":0.03704294681026198,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:09.108Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"pass_catch\",\"status\":\"played\",\"frame\":381740.2,\"requestedAt\":381741.40000000596,\"audioTime\":357.632,\"sim\":1.8999666666666493,\"scheduledAt\":357.632,\"variant\":2,\"pitch\":1.051362467748113,\"volume\":0.8397750944271684,\"pan\":0.03702180683309508,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:09.291Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":381740.2,\"requestedAt\":381741.5,\"audioTime\":357.632,\"scheduledAt\":357.632,\"variant\":1,\"pitch\":1.3028842938186909,\"volume\":0.5919720731838606,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:09.291Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":381890.1,\"requestedAt\":381890.90000000596,\"audioTime\":357.78133333333335,\"scheduledAt\":357.78133333333335,\"variant\":0,\"pitch\":0.9635023301164619,\"volume\":0.40323939418047666,\"pan\":0.037014379510130216,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:09.440Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":382223.5,\"requestedAt\":382224.3000000119,\"audioTime\":358.112,\"scheduledAt\":358.112,\"variant\":0,\"pitch\":1.0217470247833988,\"volume\":0.4300835307732224,\"pan\":0.037008986898461174,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:09.774Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":382556.8,\"requestedAt\":382557.60000002384,\"audioTime\":358.448,\"scheduledAt\":358.448,\"variant\":0,\"pitch\":0.9764956037956289,\"volume\":0.4357196900233627,\"pan\":0.0370079673304122,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:10.107Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"footstep\",\"status\":\"played\",\"frame\":382890.1,\"requestedAt\":382891,\"audioTime\":358.77866666666665,\"scheduledAt\":358.77866666666665,\"variant\":0,\"pitch\":1.0368108842498622,\"volume\":0.4504728772714734,\"pan\":0.03700777496407232,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:10.440Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"down_end\",\"status\":\"played\",\"frame\":382923.5,\"requestedAt\":382924.3000000119,\"audioTime\":358.816,\"sim\":3.0749333333333078,\"scheduledAt\":358.816,\"variant\":0,\"pitch\":0.9861834093183279,\"volume\":0.8124116015061736,\"pan\":0.03700776809232033,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:10.474Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"result\",\"status\":\"played\",\"frame\":382923.5,\"requestedAt\":382924.60000002384,\"audioTime\":358.816,\"scheduledAt\":358.816,\"variant\":0,\"pitch\":0.9853005055827089,\"volume\":0.7481857330165803,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:10.474Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":393540.2,\"requestedAt\":393548.3000000119,\"audioTime\":369.44,\"scheduledAt\":369.44,\"variant\":0,\"pitch\":0.9724204439087771,\"volume\":0.6354773316252976,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:21.097Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"chapter\",\"status\":\"played\",\"frame\":393555.6,\"requestedAt\":393556.2000000179,\"audioTime\":369.44533333333334,\"scheduledAt\":369.44533333333334,\"variant\":0,\"pitch\":1.0357250351668335,\"volume\":0.793661427795887,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:21.105Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":393555.6,\"requestedAt\":393556.2000000179,\"audioTime\":369.44533333333334,\"scheduledAt\":369.44533333333334,\"variant\":2,\"pitch\":1.2994689836102122,\"volume\":0.5597429625573569,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:21.105Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"touchdown\",\"status\":\"played\",\"frame\":393555.6,\"requestedAt\":393556.40000000596,\"audioTime\":369.44533333333334,\"scheduledAt\":369.44533333333334,\"variant\":0,\"pitch\":1.024485217956826,\"volume\":0.8835347387334331,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:21.106Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"ui\",\"status\":\"played\",\"frame\":393856.8,\"requestedAt\":393864.10000002384,\"audioTime\":369.75466666666665,\"scheduledAt\":369.75466666666665,\"variant\":0,\"pitch\":1.025839438328985,\"volume\":0.755755958929658,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:21.413Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    },
+    {
+      "level": "debug",
+      "message": "[Hodu sound] {\"event\":\"dialogue\",\"status\":\"played\",\"frame\":393856.8,\"requestedAt\":393864.2000000179,\"audioTime\":369.75466666666665,\"scheduledAt\":369.75466666666665,\"variant\":0,\"pitch\":0.9547027304628863,\"volume\":0.5780183305288665,\"pan\":0,\"sample\":false}",
+      "timestamp": "2026-11-24T21:36:21.413Z",
+      "url": "https://hodu-football-git-feat-sound-ppang.vercel.app/audio.mjs"
+    }
+  ]
+}

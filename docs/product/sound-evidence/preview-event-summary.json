@@ -1,0 +1,145 @@
+{
+  "runtime": "820a212",
+  "calls": 246,
+  "events": {
+    "ui": {
+      "calls": 34,
+      "muted": 1,
+      "played": 30,
+      "cooldown": 3
+    },
+    "menu": {
+      "calls": 3,
+      "played": 3
+    },
+    "dialogue": {
+      "calls": 25,
+      "played": 22,
+      "cooldown": 2,
+      "locked": 1
+    },
+    "footstep": {
+      "calls": 97,
+      "played": 96,
+      "cooldown": 1
+    },
+    "pass_catch": {
+      "calls": 17,
+      "played": 16,
+      "locked": 1
+    },
+    "touchdown": {
+      "calls": 4,
+      "played": 4
+    },
+    "chapter": {
+      "calls": 7,
+      "played": 5,
+      "locked": 1,
+      "cooldown": 1
+    },
+    "snap": {
+      "calls": 12,
+      "played": 11,
+      "locked": 1
+    },
+    "tackle": {
+      "calls": 5,
+      "played": 5
+    },
+    "down_end": {
+      "calls": 9,
+      "played": 9
+    },
+    "first_down": {
+      "calls": 1,
+      "played": 1
+    },
+    "windup": {
+      "calls": 11,
+      "played": 11
+    },
+    "commit": {
+      "calls": 6,
+      "played": 6
+    },
+    "result": {
+      "calls": 7,
+      "played": 7
+    },
+    "recover": {
+      "calls": 3,
+      "played": 3
+    },
+    "safe": {
+      "calls": 3,
+      "played": 3
+    },
+    "turnover": {
+      "calls": 1,
+      "played": 1
+    },
+    "pass_throw": {
+      "calls": 1,
+      "played": 1
+    }
+  },
+  "unexpectedFailures": [],
+  "commitScheduling": [
+    {
+      "defender": "91",
+      "frame": 18874.5,
+      "eventAt": 18875.30000001192,
+      "requestedAt": 18875.40000000596,
+      "callbackOverheadMs": 0.1,
+      "audioTime": 0.8586666666666667,
+      "scheduledAt": 0.8586666666666667
+    },
+    {
+      "defender": "54",
+      "frame": 274439.5,
+      "eventAt": 274440.40000000596,
+      "requestedAt": 274440.5,
+      "callbackOverheadMs": 0.1,
+      "audioTime": 250.33066666666667,
+      "scheduledAt": 250.33066666666667
+    },
+    {
+      "defender": "54",
+      "frame": 286089.4,
+      "eventAt": 286090.10000002384,
+      "requestedAt": 286090.2000000179,
+      "callbackOverheadMs": 0.1,
+      "audioTime": 261.97866666666664,
+      "scheduledAt": 261.97866666666664
+    },
+    {
+      "defender": "54",
+      "frame": 300206.1,
+      "eventAt": 300207.10000002384,
+      "requestedAt": 300207.2000000179,
+      "callbackOverheadMs": 0.1,
+      "audioTime": 276.096,
+      "scheduledAt": 276.096
+    },
+    {
+      "defender": "54",
+      "frame": 306806.1,
+      "eventAt": 306807.3000000119,
+      "requestedAt": 306807.40000000596,
+      "callbackOverheadMs": 0.1,
+      "audioTime": 282.69866666666667,
+      "scheduledAt": 282.69866666666667
+    },
+    {
+      "defender": "54",
+      "frame": 367373.6,
+      "eventAt": 367374.60000002384,
+      "requestedAt": 367374.8000000119,
+      "callbackOverheadMs": 0.2,
+      "audioTime": 343.264,
+      "scheduledAt": 343.264
+    }
+  ],
+  "note": "Counts include intentional muted/locked/cooldown calls. Captured browser console errors separately; no standalone Playwright pageerror listener was available."
+}
