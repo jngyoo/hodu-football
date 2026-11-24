@@ -171,6 +171,10 @@ function ui(){
  if(isStory){const s=stories[m.story];$('#story-speaker').textContent=s.speaker;$('#story-title').textContent=s.title;$('#story-copy').textContent=s.copy;$('#story-next').textContent=s.button;document.querySelectorAll('.comic-beats span').forEach((el,i)=>el.classList.toggle('active',i===0));}
  $('#home-score').textContent=m.score[0];$('#away-score').textContent=m.score[1];$('#possession-count').textContent=m.trial?'훈련 후 · 같은 배치로 재도전':m.mode==='practice'?`3대3 연습 · ${m.drive===0?'1/2 공격':'2/2 수비'}`:`공격권 ${Math.floor(m.drive/2)+1}/2 · 양 팀 두 차례씩`;
  const situation=teamSituation(m);
+ // [U10] Keep the earned field position readable while Hodu lines up behind the ball.
+ const retainedPosition=playing&&!m.trial&&!m.receiving&&p!=='change';
+ show('#mini-position',retainedPosition);show('#mini-line-key',retainedPosition);show('#mini-title',!retainedPosition);
+ $('#mini-position').textContent=`끝 구역까지\n${situation.toGoal}야드`;
  $('#ownership').textContent=off?'↑ 우리 공격':'↓ 상대 공격 · 호두는 수비 연습';$('#down-distance').textContent=`${situation.attempt}번째 시도 · 목표까지 ${situation.remaining}야드`;
  if(p==='change')$('#down-distance').textContent=m.mode==='practice'?'상대 공으로 시작 · 우리는 수비':'50야드에서 새 공격권 · 시도 4번';
  if(p==='result'&&m.rules.outcome==='first_down')$('#down-distance').textContent='노란 선 통과 · 기회 다시 4번';
@@ -185,6 +189,7 @@ function ui(){
  const control=['formation','live'].includes(p)&&!m.selected&&!m.roleIntro;show('#movement',control);show('#live-cue',control);
  const cue=p==='formation'?(off?'선수를 눌러 역할 확인 · 호두를 노란 원으로 옮겨봐':'호두를 노란 원으로 옮겨 수비 준비'):off?(m.trial?(m.training==='speed'?'빨라진 호두로 빈 공간을 찾아봐!':'수비가 다가오면 좌우로 꺾어봐!'):m.blockEngaged?'몬드가 왼쪽을 막았어 · 그 옆 밝은 길로 꺾어봐!':'정면 수비를 봐 · 몬드가 여는 길을 찾아봐!'):'54번(공 든 상대)의 앞길을 막아봐!';
  $('#live-cue').textContent=m.prepared>0&&p==='formation'?`준비 중… 스냅까지 ${Math.max(.1,.65-m.prepared).toFixed(1)}초`:cue;
+ if(p==='formation'&&!m.trial&&m.rules.history.length&&m.prepared===0)$('#live-cue').textContent=off?'공은 파란 선에 · 호두는 뒤쪽 노란 원에서 준비':'공은 새 파란 선에 · 노란 원에서 다음 수비 준비'; // [U10]
  if(p==='live'&&!m.awaitingRun&&!m.receiving){const h=getActor(m,'hodu');const threat=m.actors.filter(a=>['rival','edge','safety'].includes(a.id)&&['windup','lunge'].includes(a.mode)).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0];if(off&&threat)$('#live-cue').textContent=threat.mode==='windup'?'수비가 몸을 낮춘다! 옆으로 빠질 곳을 봐.':'달려든다! 바깥쪽으로 꺾어!';if(!off)$('#live-cue').textContent='공 든 상대를 막아! 54번이 달려가는 방향 앞, 파란 삼각형으로 먼저 가서 몸을 부딪쳐봐.';}
  if(m.receiving){
   $('#pass-heading').textContent=`보리와 첫 패스 · ${m.receiving.attempt}번째 연습${p==='formation'?'\n보리: “끝 구역 가까이 왔어. 이번엔 패스로 끝내자!”':''}`;
@@ -259,7 +264,9 @@ function render(dt){
   }
   if(['snap','handoff'].includes(p))c.football.visible=false;
   position(tags.get(a.id),a.x,2.8,a.z,!story&&!modal&&(p==='formation'||['snap','handoff'].includes(p)||p==='live'&&(off?['hodu',m.blockEngaged?'block':'rival']:['hodu','rival']).includes(a.id)));}
- centerLine.position.z=m.rules.playStartZ;targetLine.position.z=m.rules.targetZ;centerLine.visible=!story&&!modal&&p!=='change'&&p!=='result';targetLine.visible=centerLine.visible&&!m.receiving;
+ // [U10] The review and next formation use the same blue line at the stopped ball.
+ const reviewSpot=p==='result'&&!m.trial&&!m.receiving&&['continue','first_down'].includes(m.rules.outcome)&&m.clock>=.5;
+ centerLine.position.z=reviewSpot?m.rules.spotZ:m.rules.playStartZ;targetLine.position.z=m.rules.targetZ;centerLine.visible=!story&&!modal&&p!=='change'&&(p!=='result'||reviewSpot);targetLine.visible=centerLine.visible&&!m.receiving&&p!=='result';
  // Keep the introduced player in the open area above the dialogue, including
  // narrow screens. Adjust the orthographic framing, not the player's position.
  if(story){
@@ -308,6 +315,8 @@ function render(dt){
  attackArrow.position.set(r.x+1.5,.2,r.z-.5);
  $('#mini-dots').innerHTML=m.actors.map(a=>`<circle cx="${40+a.x/FIELD.width*80}" cy="${90+a.z/48*180}" r="${a.id==='hodu'?3:2}" fill="${CAST.find(c=>c.id===a.id).team==='home'?'#f8c1a5':'#c8e0df'}"/>`).join('');$('#mini-target').setAttribute('visibility',m.receiving?'hidden':'visible');$('#mini-target').setAttribute('d',`M0 ${90+m.rules.targetZ/48*180}H80`);const tracked=m.receiving?.stage==='flight'?passBallPosition(m.receiving):carrier??center;$('#mini-ball').setAttribute('cx',40+tracked.x/FIELD.width*80);$('#mini-ball').setAttribute('cy',90+tracked.z/48*180);
  controlRing.visible=!story&&!modal;controlRing.position.set(hero.x,.17,hero.z);
+ const spot=teamSituation(m).spotZ; // [U10] Unlike the camera, this full-field reference never recenters.
+ $('#mini-spot').setAttribute('visibility',!m.trial&&!m.receiving&&p!=='change'?'visible':'hidden');$('#mini-spot').setAttribute('d',`M0 ${90+spot/48*180}H80`);
  const owner=getActor(m,m.ballOwner);carrierDiamond.visible=!story&&!modal&&!!owner;
  if(owner)carrierDiamond.position.set(owner.x,2.85,owner.z);
  if(looseBall.visible&&!story&&!modal){carrierDiamond.visible=true;carrierDiamond.position.copy(looseBall.position).add(new THREE.Vector3(0,.7,0));}

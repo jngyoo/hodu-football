@@ -85,13 +85,33 @@ for(const [width,height] of [[1280,800],[900,640],[390,844]])test(`[A5] complete
  }
 });
 
+// [U10] A stopped ball and the next snap share a visible field reference.
+for(const [width,height] of [[1280,800],[900,640],[390,844]])test(`[U10] retained progress stays visible between attempts at ${width}px`,()=>{
+ const g=harness(width,height);g.run('while(m.roleIntro)advancePositionIntro(m);continueTeamMatch(m)');g.frame();
+ for(const spot of [-1,-5,-6]){
+  g.run(`m.phase='live';finishTeamPlay(m,${spot},'tackle','rival');m.clock=.6`);g.frame();
+  assert.equal(g.read('centerLine.visible'),true);
+  assert.equal(g.read('centerLine.position.z'),spot);
+  const label=g.elements.get('#mini-position').textContent,line=g.elements.get('#mini-spot').attrs.d;
+  assert.match(label,new RegExp(`${(20+spot)/YARD}야드`));
+  g.click('#note-next');g.frame();
+  assert.equal(g.read('m.rules.playStartZ'),spot);
+  assert.equal(g.read("getActor(m,'block').z"),spot);
+  assert.equal(g.read('centerLine.position.z'),spot);
+  assert.equal(g.elements.get('#mini-position').textContent,label);
+  assert.equal(g.elements.get('#mini-spot').attrs.d,line);
+  assert.match(g.elements.get('#live-cue').textContent,/공은 파란 선/);
+ }
+ g.run('startGrowthTrial(m)');g.frame();assert.equal(g.hidden('#mini-position'),true);
+});
+
 // [C1-C3] Practice display does not consume extra rule-engine attempts.
 test('[C1-C3] practice keeps four chips with one used at the attack result',()=>{
  const g=harness();g.run('while(m.roleIntro)advancePositionIntro(m);continueTeamMatch(m)');g.frame();
  assert.equal(g.elements.get('#down-distance').textContent,'1번째 시도 · 목표까지 10야드');
  g.run("m.phase='live';finishTeamPlay(m,-1,'tackle','rival');m.clock=.6");g.frame();
  assert.equal(g.hidden('#team-chances'),false);assert.equal((g.elements.get('#team-chances').innerHTML.match(/class="used"/g)||[]).length,1);
- assert.match(g.elements.get('#note-detail').textContent,/남은 기회 3번/);assert.match(g.elements.get('#note-copy').textContent,/잡힌 자리에서 2번째 시도를 시작하자/);
+ assert.match(g.elements.get('#note-detail').textContent,/남은 기회 3번/);assert.match(g.elements.get('#note-copy').textContent,/파란 출발선을 옮겼어/);
  assert.equal(g.read('m.rules.chances'),3);assert.equal(g.read('m.rules.history.length'),1);
  // [U8-U9] Continuing really starts the next attempt, and a new first down refills the chips.
  g.click('#note-next');g.frame();assert.equal(g.read('m.drive'),0);assert.match(g.elements.get('#down-distance').textContent,/2번째 시도/);

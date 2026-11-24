@@ -335,8 +335,8 @@ export function resultCopy(m){
   if(r.outcome==='touchdown')return {title:`${owner} 터치다운 · 6점!`,text:`공을 들고 끝 구역에 도착했어. ${after}`,detail:progress};
   if(r.outcome==='safety')return {title:`세이프티 · ${next} 2점`,text:`공을 가진 채 자기 끝 구역에서 잡혔어. ${after}`,detail:progress};
   if(r.outcome==='turnover')return {title:off?'네 번의 기회를 모두 썼어':'상대의 네 번을 모두 막았어!',text:`${owner} 팀이 네 번 안에 노란 목표선에 닿지 못했어. ${after}`,detail:`${progress} · 목표까지 ${remaining}야드 부족`};
-  if(r.outcome==='first_down')return {title:off?'노란 선 통과! 기회가 다시 4번이야':'상대가 노란 선을 넘었어',text:off?'우리 공으로 계속해! 잡힌 자리에서 새 목표까지 다시 달려보자.':'상대에게 기회가 다시 4번 생겼어. 우린 계속 수비야. 다음 달리기를 막아보자.',detail:`${progress} · 다음 목표까지 시도 4번`};
-  return {title:m.endReason==='out'?'밖으로 나가 이번 시도 끝':off?'잡혔지만, 우리 공격은 계속돼':'공 든 상대를 멈췄어!',text:off?`${m.endReason==='out'?'필드 밖으로 나가':'태클로'} 이번 시도는 끝났어. 공은 아직 우리 팀에게 있어. 잡힌 자리에서 ${5-r.chances}번째 시도를 시작하자.`:`이번 달리기는 끝났지만, 공은 아직 상대 팀에게 있어. 남은 기회는 ${r.chances}번. 우린 같은 자리에서 다시 막아보자.`,detail:`${progress} · 노란 목표선까지 ${remaining}야드 · 남은 기회 ${r.chances}번`};
+  if(r.outcome==='first_down')return {title:off?'노란 선 통과! 기회가 다시 4번이야':'상대가 노란 선을 넘었어',text:off?'전진한 자리로 파란 출발선을 옮겼어. 호두는 그 뒤에서 다시 공을 받아. 우리 공격은 계속이야!':'상대에게 기회가 다시 4번 생겼어. 우린 계속 수비야. 다음 달리기를 막아보자.',detail:`${progress} · 다음 목표까지 시도 4번`}; // [U10]
+  return {title:m.endReason==='out'?'밖으로 나가 이번 시도 끝':off?'잡혔지만, 우리 공격은 계속돼':'공 든 상대를 멈췄어!',text:off?`공은 아직 우리 팀에게 있어. ${m.endReason==='out'?'나간':'잡힌'} 자리로 파란 출발선을 옮겼어. 호두는 그 뒤에서 다시 공을 받아. 전진한 거리는 그대로야.`:`이번 달리기는 끝났지만, 공은 아직 상대 팀에게 있어. 남은 기회는 ${r.chances}번. 우린 같은 자리에서 다시 막아보자.`,detail:`${progress} · 노란 목표선까지 ${remaining}야드 · 남은 기회 ${r.chances}번`}; // [U10]
  }
  if(r.outcome==='touchdown')return {title:`${owner} 터치다운!`,text:'끝 구역에 공이 들어갔어. 6점!',detail:progress};
  if(r.outcome==='safety')return {title:`세이프티 · ${next} 2점`,text:'공을 가진 채 자기 끝 구역에서 잡혔어.',detail:progress};
@@ -350,5 +350,6 @@ export function teamSituation(m){
  const r=m.rules,last=r.history.at(-1);
  const spot=m.phase==='result'?r.spotZ:r.playStartZ;
  return {attempt:m.phase==='result'&&last?5-last.chances:5-r.chances,
+  spotZ:spot,toGoal:Math.round(Math.max(0,(r.goalZ-spot)*r.direction/YARD)*10)/10, // [U10] Field reference survives the backfield reset.
   remaining:Math.max(0,Math.ceil((r.targetZ-spot)*r.direction/YARD))};
 }
