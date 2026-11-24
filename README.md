@@ -4,6 +4,10 @@ A football game for beginners, combining a first team story, playable mini match
 
 [Play](https://project-w6d1t.vercel.app/) · Vercel Authentication required. Development workflow: [AGENTS.md](AGENTS.md).
 
+## Isolated juke experiment
+
+`/juke.html` is a separate three-defender timing experiment. The existing game entry remains unchanged. See [Juke Lab](docs/product/juke-lab.md) for controls, tuning, recorded measurements and pending browser QA. Use `T` or `?tune=1` to reveal the test panel.
+
 ## v22 current release
 
 The opening leads from tying shoes and a solo first touchdown to a 1:1 possession, then introduces the team. The team sequence is **meet teammates → one offensive and one defensive 3:3 play → growth choice → first automatic pass → reception and run → teammate feedback**.

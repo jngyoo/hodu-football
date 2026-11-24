@@ -1,0 +1,309 @@
+{
+  "method": "Fixed model inputs; autoadvance, recenter in gaps, alternate dodge direction. Active real time excludes pause and inactive-tab time. Isolated window sweep starts centered ten units from each opponent at 240 FPS. No human participants.",
+  "config": {
+    "forwardSpeed": 5,
+    "lateralSpeed": 7,
+    "lateralAccel": 60,
+    "triggerDistance": 8.8,
+    "chargeSpeed": 8,
+    "windup": 0.38,
+    "rivalDelay": 0.22,
+    "lungeDuration": 0.75,
+    "recovery": 0.85,
+    "collisionRadius": 1,
+    "nearMargin": 0.45,
+    "slowDuration": 0.3,
+    "slowScale": 0.35,
+    "autoForward": false,
+    "feedback": true
+  },
+  "windows": [
+    {
+      "defender": "91",
+      "samplingStep": 0.005,
+      "lastSuccessfulRequestedInput": 0.305,
+      "nearMissRequestedRange": [
+        0.235,
+        0.305
+      ]
+    },
+    {
+      "defender": "21",
+      "samplingStep": 0.005,
+      "lastSuccessfulRequestedInput": 0.305,
+      "nearMissRequestedRange": [
+        0.235,
+        0.305
+      ]
+    },
+    {
+      "defender": "54",
+      "samplingStep": 0.005,
+      "lastSuccessfulRequestedInput": 0.305,
+      "nearMissRequestedRange": [
+        0.235,
+        0.305
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "fps": 15,
+      "requestedDelay": 0.15,
+      "outcome": "finish",
+      "jukes": 0,
+      "safe": 3,
+      "combo": 0,
+      "sim": 11,
+      "activeReal": 11,
+      "encounters": [
+        {
+          "id": "91",
+          "result": "safe",
+          "minimumDistance": 2.025,
+          "inputDelay": 0.171
+        },
+        {
+          "id": "21",
+          "result": "safe",
+          "minimumDistance": 2.149,
+          "inputDelay": 0.171
+        },
+        {
+          "id": "54",
+          "result": "safe",
+          "minimumDistance": 1.605,
+          "inputDelay": 0.171
+        }
+      ]
+    },
+    {
+      "fps": 30,
+      "requestedDelay": 0.15,
+      "outcome": "finish",
+      "jukes": 0,
+      "safe": 3,
+      "combo": 0,
+      "sim": 11,
+      "activeReal": 11,
+      "encounters": [
+        {
+          "id": "91",
+          "result": "safe",
+          "minimumDistance": 2.025,
+          "inputDelay": 0.171
+        },
+        {
+          "id": "21",
+          "result": "safe",
+          "minimumDistance": 1.848,
+          "inputDelay": 0.175
+        },
+        {
+          "id": "54",
+          "result": "safe",
+          "minimumDistance": 1.926,
+          "inputDelay": 0.175
+        }
+      ]
+    },
+    {
+      "fps": 60,
+      "requestedDelay": 0.15,
+      "outcome": "finish",
+      "jukes": 0,
+      "safe": 3,
+      "combo": 0,
+      "sim": 11,
+      "activeReal": 11,
+      "encounters": [
+        {
+          "id": "91",
+          "result": "safe",
+          "minimumDistance": 2.129,
+          "inputDelay": 0.154
+        },
+        {
+          "id": "21",
+          "result": "safe",
+          "minimumDistance": 1.951,
+          "inputDelay": 0.158
+        },
+        {
+          "id": "54",
+          "result": "safe",
+          "minimumDistance": 1.937,
+          "inputDelay": 0.158
+        }
+      ]
+    },
+    {
+      "fps": 120,
+      "requestedDelay": 0.15,
+      "outcome": "finish",
+      "jukes": 0,
+      "safe": 3,
+      "combo": 0,
+      "sim": 11,
+      "activeReal": 11,
+      "encounters": [
+        {
+          "id": "91",
+          "result": "safe",
+          "minimumDistance": 2.129,
+          "inputDelay": 0.154
+        },
+        {
+          "id": "21",
+          "result": "safe",
+          "minimumDistance": 2.04,
+          "inputDelay": 0.15
+        },
+        {
+          "id": "54",
+          "result": "safe",
+          "minimumDistance": 1.937,
+          "inputDelay": 0.158
+        }
+      ]
+    },
+    {
+      "fps": 30,
+      "requestedDelay": 0.27,
+      "outcome": "finish",
+      "jukes": 3,
+      "safe": 0,
+      "combo": 3,
+      "sim": 11.002,
+      "activeReal": 11.6,
+      "encounters": [
+        {
+          "id": "91",
+          "result": "juke",
+          "minimumDistance": 1.4,
+          "inputDelay": 0.271
+        },
+        {
+          "id": "21",
+          "result": "juke",
+          "minimumDistance": 1.249,
+          "inputDelay": 0.279
+        },
+        {
+          "id": "54",
+          "result": "juke",
+          "minimumDistance": 1.163,
+          "inputDelay": 0.283
+        }
+      ]
+    },
+    {
+      "fps": 60,
+      "requestedDelay": 0.27,
+      "outcome": "finish",
+      "jukes": 3,
+      "safe": 0,
+      "combo": 3,
+      "sim": 11.002,
+      "activeReal": 11.6,
+      "encounters": [
+        {
+          "id": "91",
+          "result": "juke",
+          "minimumDistance": 1.4,
+          "inputDelay": 0.271
+        },
+        {
+          "id": "21",
+          "result": "juke",
+          "minimumDistance": 1.198,
+          "inputDelay": 0.279
+        },
+        {
+          "id": "54",
+          "result": "juke",
+          "minimumDistance": 1.163,
+          "inputDelay": 0.283
+        }
+      ]
+    },
+    {
+      "fps": 120,
+      "requestedDelay": 0.27,
+      "outcome": "finish",
+      "jukes": 3,
+      "safe": 0,
+      "combo": 3,
+      "sim": 11.002,
+      "activeReal": 11.592,
+      "encounters": [
+        {
+          "id": "91",
+          "result": "juke",
+          "minimumDistance": 1.4,
+          "inputDelay": 0.271
+        },
+        {
+          "id": "21",
+          "result": "juke",
+          "minimumDistance": 1.278,
+          "inputDelay": 0.271
+        },
+        {
+          "id": "54",
+          "result": "juke",
+          "minimumDistance": 1.214,
+          "inputDelay": 0.275
+        }
+      ]
+    },
+    {
+      "fps": 60,
+      "requestedDelay": -0.15,
+      "outcome": "finish",
+      "jukes": 0,
+      "safe": 3,
+      "combo": 0,
+      "sim": 11,
+      "activeReal": 11,
+      "encounters": [
+        {
+          "id": "91",
+          "result": "safe",
+          "minimumDistance": 3.76,
+          "inputDelay": -0.146
+        },
+        {
+          "id": "21",
+          "result": "safe",
+          "minimumDistance": 3.561,
+          "inputDelay": -0.142
+        },
+        {
+          "id": "54",
+          "result": "safe",
+          "minimumDistance": 3.544,
+          "inputDelay": -0.142
+        }
+      ]
+    },
+    {
+      "fps": 60,
+      "requestedDelay": 0.4,
+      "outcome": "tackle",
+      "jukes": 0,
+      "safe": 0,
+      "combo": 0,
+      "sim": 1.083,
+      "activeReal": 1.083,
+      "encounters": [
+        {
+          "id": "91",
+          "result": "tackle",
+          "minimumDistance": 0.996,
+          "inputDelay": 0.404
+        }
+      ]
+    }
+  ]
+}
