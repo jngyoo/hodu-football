@@ -4,11 +4,17 @@ Updated: 2026-11-23 (America/Los_Angeles)
 
 For goals, story and learning gates, see the [Product roadmap](learning-plan.md).
 
-## Experience consistency candidate
+## Production promotion
+
+The owner requested that the latest connected game be applied to the existing production URL. PR #9 promotes the complete experience, including the prior playability, evasion, recovery and consistency changes, to `main`. This is a development build, identified by commit; it does not claim completion of the proposed Alpha validation gate.
+
+Functional validation: 231 automated tests. Rendered browser QA and beginner playtesting remain outstanding. Vercel Authentication remains enabled; production deployment status is checked after the merge. The earlier v22/preview-only statements below describe history.
+
+## Experience consistency implementation
 
 The existing [PR #9](https://github.com/jngyoo/hodu-football/pull/9) now preserves every playable chapter while applying a shared player/ball/goal display, integrated greetings and full required position cards, deliberate readiness after transfer, common pause controls and evasion feedback in team practice. The actual journey stage replaces dialogue-index progress. Old links remain compatible with a separately named handoff schema.
 
-231 automated tests pass, including end-to-end model journeys and real-geometry/stubbed-controller checks. Rendered browser QA and beginner validation remain outstanding. Source commits identify previews; no v26 or unvalidated Alpha release is declared. See the [experience contract](experience-contract.md) and [release policy](release-policy.md). Production remains unchanged.
+231 automated tests pass, including end-to-end model journeys and real-geometry/stubbed-controller checks. Rendered browser QA and beginner validation remain outstanding. Source commits identify development builds; no v26 or unvalidated Alpha release is declared. See the [experience contract](experience-contract.md) and [release policy](release-policy.md). Production promotion is recorded above.
 
 ## v25 connected candidate (historical)
 
@@ -22,7 +28,7 @@ v25 adds grounded fall/get-up poses, role-first single-player introductions, res
 
 | Location | State | Reference |
 | --- | --- | --- |
-| Production / main | v22: connected opening, short active practice, growth and first automatic reception. | [Play](https://project-w6d1t.vercel.app/) |
+| Production / main | Connected development build: opening, evasion, integrated position cards, team practice, growth retry and first reception. | [Play](https://project-w6d1t.vercel.app/) |
 | Release branch | v22: short active practice → growth → first automatic pass, assisted reception and run. | [Preview](https://hodu-football-git-feature-position-introduction-ppang.vercel.app/team.html) · [PR #5](https://github.com/jngyoo/hodu-football/pull/5) |
 | Integration | PR #5 integrates the position/contact work from PR #4 and the complete v22 sequence into main. Vercel authentication settings are unchanged. | [PR #4](https://github.com/jngyoo/hodu-football/pull/4) |
 

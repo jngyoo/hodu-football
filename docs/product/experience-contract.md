@@ -1,6 +1,6 @@
 # A consistent first-team experience
 
-Status: implementation candidate on `feature/juke-lab`; not a validated product release.
+Status: connected development build promoted through PR #9 at the owner’s request. Production deployment does not establish the remaining visual or beginner-playtest acceptance criteria.
 
 ## Scope retained
 

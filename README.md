@@ -4,9 +4,9 @@ A football game for beginners, combining a first team story, playable mini match
 
 [Play](https://project-w6d1t.vercel.app/) · Vercel Authentication required. Development workflow: [AGENTS.md](AGENTS.md).
 
-## Connected experience review candidate
+## Current connected development build
 
-Production remains v22. The current preview preserves the full journey and adds a shared player/ball/goal vocabulary, integrated greeting/cards/demos, deliberate readiness after ball transfer, and common pause and evasion feedback. See the [experience contract and validation](docs/product/experience-contract.md). Start at `/` for the complete game. This is a preview identified by commit, not a new numbered release; see the [release policy](docs/product/release-policy.md).
+The connected development build is promoted to the existing production URL at the owner’s request. It preserves the full journey and adds a shared player/ball/goal vocabulary, integrated greeting/cards/demos, deliberate readiness after ball transfer, and common pause and evasion feedback. See the [experience contract and validation](docs/product/experience-contract.md). Start at `/` for the complete game. This development build is identified by commit, not a new numbered Alpha release; see the [release policy](docs/product/release-policy.md).
 
 The candidate opening allows movement during the greeting and automatic ball pickup. It leads from tying shoes and a solo first touchdown to a 1:1 possession, then #07 invites Hodu to a short evasion chapter before introducing the team. The team sequence is **solo opening → 1:1 possession → evasion → meet teammates → one offensive and one defensive 3:3 play → growth choice → same-formation retry and comparison → first automatic pass → reception and run → teammate feedback**.
 
