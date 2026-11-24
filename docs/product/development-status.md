@@ -2,82 +2,41 @@
 
 Updated: 2026-11-23 (America/Los_Angeles)
 
-This document records implementation, validation and integration. For the destination, story, stage gates and decisions, see the [Product roadmap](learning-plan.md).
+For goals, story and learning gates, see the [Product roadmap](learning-plan.md).
 
-## Where the project stands
+## Current build
 
-**Current focus: make the first team experience shorter and more active.** Role teaching and a coached first attack exist in the preview, but the owner found the stationary opening exercise unengaging. The proposed shorter progression below has not been implemented.
-
-| Status | Meaning |
-| --- | --- |
-| Implemented in main | Available in the v18 production game; not a claim that the experience is finished or validated with beginners. |
-| Implemented in preview | Available on the v20 review branch, pending integration into main. |
-| Requested revision | A problem or direction raised by the owner; code has not yet changed. |
-| Proposed next | A design recommendation awaiting a scope decision. |
-| Later | A product direction without a committed implementation or release date. |
-
-| Location | Current state | Reference |
+| Location | State | Reference |
 | --- | --- | --- |
-| Production / main | v18 connected introduction, team match and initial growth loop | [Play](https://project-w6d1t.vercel.app/) · [v18 scope](first-team-match.md) |
-| Latest review preview | v20 role demonstrations, contact improvements, closer camera, coached first attack and QB follow-through | [Play preview](https://hodu-football-git-feature-position-introduction-ppang.vercel.app/team.html) · [PR #5](https://github.com/jngyoo/hodu-football/pull/5) |
-| Integration | PR #4 targets main; PR #5 builds on PR #4. Both are drafts at this update. | [PR #4](https://github.com/jngyoo/hodu-football/pull/4) · [PR #5](https://github.com/jngyoo/hodu-football/pull/5) |
+| Production / main | v22: connected opening, short active practice, growth and first automatic reception. | [Play](https://project-w6d1t.vercel.app/) |
+| Release branch | v22: short active practice → growth → first automatic pass, assisted reception and run. | [Preview](https://hodu-football-git-feature-position-introduction-ppang.vercel.app/team.html) · [PR #5](https://github.com/jngyoo/hodu-football/pull/5) |
+| Integration | PR #5 integrates the position/contact work from PR #4 and the complete v22 sequence into main. Vercel authentication settings are unchanged. | [PR #4](https://github.com/jngyoo/hodu-football/pull/4) |
 
-Vercel Authentication remains enabled.
+## Playable scope
 
-## What is actually playable now
+The v22 release connects the existing solo introduction to: **meet teammates → one 3:3 offensive play → one defensive play → growth choice → coach invitation → run into space → receive #07's pass → run after catch → teammate feedback**.
 
-**Production v18:** shoes → solo touchdown → 1:1 possession → meet teammates → team match with two possessions per side → one training choice → same-formation retry.
+- Center/OL → QB → Hodu/RB demonstrations introduce ball transfer and blocking. Defensive demonstrations explain the same cast's practice roles; cards remain reviewable.
+- The center snaps and blocks, the QB clears the runner's path after the handoff, and defenders track and tackle. The previous frozen-defender lane exercise and its pause screens are removed.
+- A touchdown, tackle or out-of-bounds outcome advances practice without requiring a win or a deliberate failure. Result screens wait for acknowledgement.
+- Practice completion is separate from football possession rules. The UI explains that one-play rotation is an exercise; real teams may keep attacking after a tackle. The ordinary multi-possession simulation remains covered by tests.
+- The growth screen recaps the attack and defense, then offers speed (9 → 10.8 yards/second) or lateral reversal (about 0.8 → 0.4 seconds). The choice changes the corresponding movement parameter once.
+- Growth now leads directly to receiving practice with the chosen movement upgrade. Hodu runs without the ball; #07 throws automatically when Hodu creates separation and a clear passing lane. A yellow landing ring and assisted automatic catch make the flight readable.
+- Successful reception continues into normal running. A miss, QB tackle or lack of a passing opportunity gives a specific explanation and a retry. Another route can be tried after success. There is one Hodu, with no ghost replay.
+- This is a near-end-zone 3:3 receiving exercise, not a complete passing simulation. Interceptions, pass interference, contested catch battles and stage 6 combined games are not implemented. The coach appears as brief dialogue, not a new controllable character.
+- Retry preserves the chosen upgrade and acknowledged lessons within the page session; reload resets progress.
+- Hodu's tackle count credits Hodu, not a teammate's tackle.
+- Stage 5 is implemented in v22; stages 6 and 7 remain future work.
 
-**Preview v20:** the same overall progression, with offense/defense position demonstrations and a coached first team attack added. It still uses two possessions per side. It does not yet advance after just one attack and one defense.
+## Validation
 
-| Feature | Implemented behavior | Location |
-| --- | --- | --- |
-| Core rules | Touchdown six points, tackle ends a play, retained spot, four attempts/ten yards, first downs, possession changes and safety scoring. | Main |
-| Movement and field | Arrows/WASD and screen buttons; start/target lines, attack direction, following camera and minimap. | Main; closer framing and direction arrow in preview |
-| Team practice | Six featured players in 3:3 practice. The same cast switches roles on defense, explicitly explained as a practice convention. | Main; clearer role explanations in preview |
-| Initial growth | Choose speed 9 → 10.8 yards/second or faster lateral reversal, approximately 0.8 → 0.4 seconds. Compare against the first run. | Main |
-| Learning and growth state | Acknowledged lessons and the chosen upgrade survive match replay within the current page session. Reload resets the prototype. | Main; preview adds role/coached-play flags |
-| Position teaching | Center/OL → QB → Hodu/RB cards with field demonstrations; first-defense DL/LB/S cards; previous, replay, Enter and review controls. | Preview |
-| Body contact and blocking | Players separate at contact. #72 sends the snap, then moves to block immediately after releasing the ball. | Preview |
-| QB follow-through | #07 clears the runner's path after the handoff, then turns to watch the carrier. Equivalent behavior on the opponent's offense. | Preview |
-| Coached first attack | User-paced stops before the snap, after QB receipt and after handoff. Run through a highlighted lane beside a real block; explain the contribution after crossing. | Preview |
-| Coaching concession | Other defenders wait and the block is held during the first lane exercise. Normal movement resumes afterward. Skip is available. | Preview; owner has requested revising this passive opening |
-| Passing | No throwing, receiving, interception or incomplete-pass gameplay. | Not implemented |
+147 automated tests pass. New coverage checks open-space and throwing-lane decisions, fixed flight targets and arc, catch assistance and genuine misses, zero gain on incompletion, no touchdown before receiving, recovery from pressure/coverage/out-of-field attempts, upgrade retention, and touchdown completion at 15/60 FPS. Existing core rules and the complete short-practice-to-growth flow remain covered.
 
-## Current revision: a shorter, active first team experience
+Desktop browser validation completed the short practice and growth choice, automatic pass, reception and touchdown. Coverage failure and incompletion both offered a working retry. The receiving exercise hides the first-down target so that its yellow landing marker is unambiguous. Tests establish behavior, not enjoyment or beginner comprehension. The roadmap's stage gates still require playtesting.
 
-Owner feedback on 2026-11-23:
-- The beginning feels unengaging while only Hodu is moving.
-- After trying 3:3 offense and defense once each, the game should advance to the next stage.
-- The overall development path needs to stay visible instead of being managed as isolated changes.
+## Latest owner feedback
 
-| Priority | Proposed change | Decision / implementation status |
-| --- | --- | --- |
-| 1 | Reduce the stationary coached exercise and let teammates and defenders participate meaningfully. Keep brief snap/handoff explanations where needed. | Requested revision; exact pacing and difficulty are not yet chosen. |
-| 2 | Shorten the first 3:3 segment to one offensive play and one defensive play, then show a brief recap. | Shortening was requested. **One play per side is the assistant's recommended interpretation**, not a finalized scope decision. Not implemented. |
-| 3 | Place the existing growth choice directly after that short segment. | Proposed next; the upgrade itself already exists, but this placement does not. |
-| 4 | Add receiving practice: Hodu moves into open space; #07 automatically throws; Hodu receives and runs. No pass-request button. | Automatic throwing is the agreed design direction, not implemented. Open-space detection, timing, catch assistance and failure handling remain undecided. |
-| 5 | Combine running and receiving in a short game. | Proposed after receiving works; not implemented. |
-
-**Proposed flow, not the current build:** one 3:3 attack → one 3:3 defense → growth choice → receive a pass → short game using both actions.
-
-A play runs from the snap until it ends. A possession may contain multiple plays. The shorter introductory segment must be labeled as practice so its artificial ending does not teach that real teams always switch after one play.
-
-### Implementation boundaries for the next revision
-
-- Separate introductory practice completion from normal possession/down rules. Preserve the core rules when shortening the introduction.
-- Preserve actual outcomes: no success message merely for entering a scene or taking an unrelated route.
-- Keep controls consistent, require fresh movement after interruptions, and provide a way past repeated explanations.
-- When implementing the agreed automatic-pass direction, model ball flight, reception and failure explicitly before adding more position types.
-- Do not mark a suggestion as implemented, or a preview feature as shipped in main.
-
-## Validation evidence and limits
-
-Latest preview evidence: **135 automated tests passed**, including pause/resume, contact, coached-lane completion at 15/60 FPS, skipping, both QBs' follow-through, and the full match/growth loop. Browser input verified the three coached stops, #07 moving away, lane-success feedback, resumed defenders, a subsequent first down and the next uninterrupted attack. Narrow-screen checks verified feedback/button fit and playable return.
-
-These checks establish behavior, not enjoyment or comprehension. The owner's latest feedback specifically challenges the passive first exercise despite those checks. The revised story progression and automatic passing have not been implemented or validated.
-
-The earlier under-three-minute target covered the opening through the next attempt, not the whole game. It is not a measured result or a deadline for the revised roadmap. Future playtests should report active play, reading/waiting and presentation time separately.
+The first-run ghost looked like a detached body/soul; v21.1 removes it. The owner also found a speed-only replay unengaging. The owner approved a new playable decision after growth. v22 adds automatic receiving with a brief coach invitation; its enjoyment and learning value remain unvalidated.
 
 ## Research foundation
 
@@ -94,13 +53,10 @@ Only **two interviews** are recorded so far. They support problem discovery, not
 
 ## Source documents
 
-| Document | Purpose |
-| --- | --- |
-| [Product roadmap](learning-plan.md) | Destination, audience, Hodu's story, stage gates and product decisions. |
-| This status document | What exists, where it is available, verification evidence and remaining implementation work. |
-| [Opening storyboard](onboarding-first-play.md) | Detailed introductory rules flow. |
-| [v18 team-match scope](first-team-match.md) | Implemented match/growth baseline and historical acceptance evidence. |
-| [v19 role/contact notes](https://github.com/jngyoo/hodu-football/blob/feature/role-cards-contact/docs/product/role-cards-contact.md) | Preview role cards and contact changes. |
-| [v20 position/coaching notes](https://github.com/jngyoo/hodu-football/blob/feature/position-introduction/docs/product/position-introduction.md) | Latest role demonstrations and coached first attack. |
+- [v22 first receiving practice](first-reception.md): pass behavior, assistance and failure handling.
 
-After a feature merge, update its deployment location here. Keep implemented behavior, owner requests and unbuilt design directions distinct. This documentation revision does not merge the game feature branches or change gameplay.
+- [Product roadmap](learning-plan.md): destination, story, stage gates and decisions.
+- [v21 short practice and growth](short-team-growth.md): current revision and acceptance scope.
+- [v20 position demonstrations](position-introduction.md): prior role teaching and historical coached exercise.
+- [v18 team-match scope](first-team-match.md): original full-match baseline.
+- [Opening storyboard](onboarding-first-play.md): introductory rules flow.

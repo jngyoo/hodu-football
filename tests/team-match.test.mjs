@@ -1,10 +1,11 @@
+import {advancePositionIntro} from '../dist/position-intro.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createTeamMatch,formation,stepTeamMatch,continueTeamMatch,choosePlayer,closeCard,train,replayMatch,finishTeamPlay,runner,getActor,FIELD,BASE,teamSituation} from '../dist/team-match.mjs';
 import {YARD} from '../dist/rules.mjs';
 const step=(m,seconds,input={x:0,z:0},fps=60)=>{for(let i=0;i<Math.ceil(seconds*fps);i++)stepTeamMatch(m,input,1/fps);};
-function match(){const m=createTeamMatch();for(let i=0;i<3;i++)continueTeamMatch(m);return m;}
-function prepare(m){step(m,.1);const h=getActor(m,'hodu'),d=m.rules.direction;h.x=m.ready.x;h.z=d<0?m.ready.z:m.rules.playStartZ+d*4;step(m,.7);assert.equal(m.phase,'snap');step(m,2.1);assert.equal(m.phase,'live');step(m,.1);}
+function match(){const m=createTeamMatch({mode:'match'});for(let i=0;i<3;i++)continueTeamMatch(m);while(m.roleIntro)advancePositionIntro(m);return m;}
+function prepare(m){while(m.roleIntro)advancePositionIntro(m);step(m,.1);const h=getActor(m,'hodu'),d=m.rules.direction;h.x=m.ready.x;h.z=d<0?m.ready.z:m.rules.playStartZ+d*4;step(m,.7);assert.equal(m.phase,'snap');step(m,2.1);assert.equal(m.phase,'live');step(m,.1);}
 function finish(m,spot,reason){if(m.phase==='formation')prepare(m);finishTeamPlay(m,spot,reason);}
 test('regulation field proportions retain the shared 10-yard unit',()=>{assert.equal(FIELD.goal*2/YARD,100);assert.equal(FIELD.end*2/YARD,120);assert.ok(Math.abs(FIELD.width/YARD-160/3)<1e-9);});
 test('three story beats introduce the same six actors used in play',()=>{const m=createTeamMatch();assert.equal(m.phase,'story');const ids=m.actors.map(a=>a.id);for(let i=0;i<3;i++)continueTeamMatch(m);assert.equal(m.phase,'formation');assert.deepEqual(m.actors.map(a=>a.id),ids);assert.equal(new Set(ids).size,6);});

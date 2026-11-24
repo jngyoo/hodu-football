@@ -9,8 +9,9 @@
 <body>
 <main id="journey">
  <div id="pitch" aria-label="호두의 팀 경기장"></div>
- <header><a href="./" aria-label="호두 처음으로">HODU<span>FIRST SEASON</span></a><div class="edition">첫 팀 경기 <b>v18</b></div><a class="practice-link" href="./">처음부터</a></header>
+ <header><a href="./" aria-label="호두 처음으로">HODU<span>FIRST SEASON</span></a><div class="edition">첫 팀 연습 <b>v22</b></div><a class="practice-link" href="./">처음부터</a></header>
  <section id="scoreboard" class="hidden" aria-label="경기 점수"><div><span>우리 팀</span><strong id="home-score">0</strong></div><i>:</i><div><span>상대 팀</span><strong id="away-score">0</strong></div><small id="possession-count"></small></section>
+ <div id="pass-heading" class="hidden" role="status"></div>
  <div id="situation" class="hidden"><strong id="ownership"></strong><span id="down-distance"></span></div>
  <aside id="mini" class="hidden" aria-label="전체 경기장 위치"><span>100야드 · 현재 위치</span><svg viewBox="0 0 80 180" role="img" aria-label="전체 필드와 선수 위치"><rect x="0" y="0" width="80" height="180" rx="7" fill="#6d8e6c"/><path d="M0 15H80 M0 165H80 M0 90H80" stroke="#fff2cf" fill="none"/><text x="3" y="88" fill="#fff2cf" font-size="9">50</text><g id="mini-dots"></g><path id="mini-target" stroke="#ffce52" stroke-width="2"/><circle id="mini-ball" r="3" fill="#ffdf70" stroke="#70412a"/></svg><small>↑ 상대 끝 구역<br>↓ 우리 끝 구역</small></aside>
  <div id="player-tags" aria-label="경기장 선수 선택"></div>
@@ -24,15 +25,29 @@
   <div class="comic-beats"><span>01 팀을 만나다</span><span>02 함께 뛰다</span><span>03 한 걸음 성장</span></div>
   <button id="story-next" class="primary">우리 팀 만나기 →</button>
  </section>
- <aside id="player-card" class="hidden" aria-label="선수 역할 카드"><button id="close-card" class="close" aria-label="선수 카드 닫기">×</button><span id="card-team" class="eyebrow"></span><h2 id="card-name"></h2><strong id="card-role"></strong><p id="card-copy"></p><dl><dt>이 선수의 강점</dt><dd id="card-core"></dd></dl><small id="card-stat"></small></aside>
+ <section id="position-intro" class="hidden" role="dialog" aria-modal="true" aria-labelledby="intro-title" aria-describedby="intro-copy">
+  <div class="intro-heading"><span id="intro-team"></span><span id="intro-progress"></span></div>
+  <strong id="intro-role"></strong>
+  <h2 id="intro-title"></h2>
+  <p id="intro-copy"></p>
+  <p id="intro-detail"></p>
+  <div class="intro-actions"><button id="intro-replay" class="secondary">동작 다시 보기 ↻</button><button id="intro-back" class="secondary">이전</button></div>
+  <button id="intro-next" class="primary">다음 선수 →</button>
+  <small class="intro-key">Enter로 계속</small>
+  <p id="intro-context"></p>
+ </section>
+ <div id="intro-cue" class="hidden" role="status"></div>
+ <button id="review-positions" class="secondary hidden">포지션 다시 보기</button>
+ <aside id="player-card" class="hidden" aria-label="선수 역할 카드"><button id="close-card" class="close" aria-label="선수 카드 닫기">×</button><span id="card-team" class="eyebrow"></span><span id="card-name"></span><h2 id="card-title"></h2><strong id="card-role"></strong><p id="card-copy"></p><div class="role-action"><b>호두는 어떻게 하면 돼?</b><p id="card-action"></p></div><p id="card-context" class="role-context"></p><dl><dt>이 선수의 강점</dt><dd id="card-core"></dd></dl><small id="card-stat"></small></aside>
  <section id="play-note" class="hidden" aria-live="polite"><span id="note-kicker" class="eyebrow"></span><h2 id="note-title"></h2><p id="note-copy"></p><strong id="note-detail"></strong><button id="note-next" class="primary hidden">계속 →</button></section>
  <section id="summary" class="hidden sheet"><span class="eyebrow">OUR FIRST GAME</span><h1 id="summary-title"></h1><p id="summary-copy"></p><div class="stat-grid"><div><strong id="stat-yards"></strong><span>호두 전진 야드</span></div><div><strong id="stat-firsts"></strong><span>공격 기회 연장</span></div><div><strong id="stat-blocks"></strong><span>동료의 블로킹</span></div></div><blockquote id="team-response"></blockquote><button id="summary-next" class="primary">다음 경기를 위한 훈련 →</button></section>
- <section id="training" class="hidden sheet"><span class="eyebrow">ONE STEP STRONGER</span><h1>다음엔, 어떻게 달릴까?</h1><p id="training-context"></p><div class="training-options"><button id="train-speed"><span>01 / 주력</span><strong>빈 공간 질주</strong><p>빈 길에서 더 빠르게.<br>최고 주력 9 → 10.8야드/초</p></button><button id="train-turn"><span>02 / 방향 전환</span><strong>한 번 더 꺾기</strong><p>수비 앞에서 더 빠르게 꺾기.<br>좌우 전환 약 0.8 → 0.4초</p></button></div><small>하나를 골라 첫 경기와 같은 배치에서 다시 뛰어봐.<br>게임 내 능력치이며, 실제 선수 평가 점수가 아니야.</small></section>
- <section id="growth" class="hidden sheet"><span class="eyebrow">HODU / FIRST GROWTH</span><h1 id="growth-title"></h1><p id="growth-copy"></p><div class="growth-arrow" id="growth-value"></div><p>첫 경기의 그림자와 같은 배치에서 다시 뛰어봐.<br>달리는 길은 네가 골라.</p><button id="try-growth" class="primary">달라진 호두로 뛰기 →</button></section>
- <section id="trial-result" class="hidden sheet"><span class="eyebrow">ONE MORE RUN</span><h1>다음 이야기는, 네 플레이로.</h1><p id="trial-copy"></p><div class="compare"><div><small>첫 경기 첫 플레이</small><strong id="before-gain"></strong></div><span>→</span><div><small>훈련 후 재도전</small><strong id="after-gain"></strong></div></div><p class="fine">같은 수비 배치에서 비교했어. 경로와 조작도 결과에 영향을 줘.</p><button id="replay" class="primary">성장한 호두로 다시 경기 →</button></section>
+ <section id="training" class="hidden sheet"><span class="eyebrow">ONE STEP STRONGER</span><h1>다음엔, 어떻게 달릴까?</h1><p id="training-context"></p><div class="training-options"><button id="train-speed"><span>01 / 주력</span><strong>빈 공간 질주</strong><p>빈 길에서 더 빠르게.<br>최고 주력 9 → 10.8야드/초</p></button><button id="train-turn"><span>02 / 방향 전환</span><strong>한 번 더 꺾기</strong><p>수비 앞에서 더 빠르게 꺾기.<br>좌우 전환 약 0.8 → 0.4초</p></button></div><small>하나를 골라 이번엔 7번의 패스를 받아봐.<br>게임 내 능력치이며, 실제 선수 평가 점수가 아니야.</small></section>
+ <section id="growth" class="hidden sheet"><span class="eyebrow">HODU / FIRST GROWTH</span><h1 id="growth-title"></h1><p id="growth-copy"></p><div class="growth-arrow" id="growth-value"></div><blockquote id="coach-invitation">코치: “이번엔 공 없이 먼저 뛰어봐.<br>수비와 떨어지면 7번이 던져줄 거야.”<small>방향키로 빈 공간 찾기 → 노란 착지 표시에서 자동 캐치 → 계속 달리기</small></blockquote><button id="try-growth" class="primary">달라진 호두로 뛰기 →</button></section>
+ <section id="pass-result" class="hidden sheet"><span class="eyebrow">HODU × 07 / FIRST CONNECTION</span><h1 id="pass-result-title"></h1><p id="pass-result-copy"></p><p>직접 건네면 핸드오프, 떨어진 동료에게 던지면 패스.<br>호두는 둘 다 받아 달릴 수 있어.</p><button id="pass-again" class="primary">다른 길로 패스 받아보기 →</button><button id="pass-replay" class="secondary">공격·수비 연습부터 다시</button></section>
+ <section id="trial-result" class="hidden sheet"><span class="eyebrow">ONE MORE RUN</span><h1>첫 성장, 직접 뛰어봤어!</h1><p id="trial-copy"></p><div class="compare"><div><small>첫 경기 첫 플레이</small><strong id="before-gain"></strong></div><span>→</span><div><small>훈련 후 재도전</small><strong id="after-gain"></strong></div></div><p class="fine">같은 수비 배치에서 비교했어. 경로와 조작도 결과에 영향을 줘.</p><button id="replay" class="primary">성장한 호두로 다시 연습 →</button></section>
  <nav id="movement" class="hidden" aria-label="이동 조작"><span>방향키 / WASD</span><div class="dpad"><button data-dir="up" aria-label="앞으로 이동">↑</button><button data-dir="left" aria-label="왼쪽으로 이동">←</button><button data-dir="down" aria-label="뒤로 이동">↓</button><button data-dir="right" aria-label="오른쪽으로 이동">→</button></div></nav>
  <div id="live-cue" class="hidden" role="status"></div>
- <div id="record-controls" class="hidden"><button id="record">플레이 녹화 시작</button><a id="record-download" class="hidden" download="Hodu-v18-playthrough.webm">녹화 저장</a></div>
+ <div id="record-controls" class="hidden"><button id="record">플레이 녹화 시작</button><a id="record-download" class="hidden" download="Hodu-v22-playthrough.webm">녹화 저장</a></div>
  <div id="loading">우리 팀이 준비하고 있어요…</div><div id="error" class="hidden">경기장을 열지 못했어요. 그래픽 가속이 켜진 브라우저에서 다시 열어주세요.</div>
 </main><script type="module" src="./journey.js"></script>
 </body></html>

@@ -46,17 +46,19 @@ These questions belong to playtests, not a mandatory in-game quiz. In-game progr
 
 For development, the evidence column is the acceptance target for each stage. If beginners need prompting or repeatedly misunderstand the outcome, revise that stage before increasing the learning burden. Successful code execution alone does not satisfy these gates. Establish a group-level threshold after the next small pilot rather than inventing a validated pass rate now.
 
-The exact end condition for the introductory 3:3 segment remains a decision below. A practice shortcut must be clearly presented as practice, without implying that real teams always switch possession after one play.
+The introductory 3:3 segment ends after one offensive play and one defensive play, regardless of the outcome. A practice shortcut must be clearly presented as practice, without implying that real teams always switch possession after one play.
 
 ## Near-term direction
 
 1. **Make the first team encounter active and brief.** Teammates and opponents should visibly contribute. Keep ball-transfer explanations short and tied to the action.
-2. **Advance after experiencing both offense and defense.** The recommended scope is one play per side, followed by a brief recap; confirm that scope before implementation.
+2. **Advance after experiencing both offense and defense.** The agreed scope is one play per side, followed immediately by a recap and growth choice.
 3. **Bring growth into the immediate next experience.** Let the player choose a useful improvement, then use it.
 4. **Introduce receiving through movement and trust.** The player finds open space and #07 automatically throws. There is no “request pass” button in the agreed design direction.
 5. **Combine learned actions in a short game.** Add complexity when it gives the player a new meaningful decision.
 
-Automatic passing is an agreed interaction direction, not a claim of implementation. Detection of open space, throw timing, catch assistance and failed-pass feedback still need design decisions.
+First receiving practice uses automatic throwing when Hodu advances into space with separation and a clear lane. The ball has a fixed landing target and assisted automatic reception nearby. A miss or lack of a passing opportunity leads to a brief explanation and another practice attempt. Tune these assistance levels through beginner playtests; implementation status belongs in the linked status document.
+
+The first growth choice is speed or directional response, followed immediately by the first receiving challenge, using the chosen improvement. Position demonstrations remain available; live defenders do not wait for a guided lane exercise. Validate whether this pace supports comprehension in the next pilot.
 
 ## What stage 7 should become
 
@@ -75,10 +77,7 @@ These are long-term design directions, not scheduled features. Earlier stages sh
 | Hodu's appearance | Final visual identity and consistency of face, body, uniform and movement. | Before a broader art pass. |
 | Hodu's ambition | What Hodu wants personally and what the first season means to him. | Before writing the chapter scenes. |
 | #07 and the rival | Their personalities, relationship with Hodu and distinct roles in his growth. | Before expanding teammate/rival dialogue. |
-| First 3:3 duration | Confirm one offensive **play** and one defensive **play**, rather than a full possession per side. | Before shortening the team segment. |
-| Introductory assistance | How much explanation, slowing and defender assistance preserves both comprehension and activity. | Before revising the passive first exercise. |
-| Growth transition | Which improvement choices are offered, and how the next challenge lets the player feel them. | Before placing growth earlier. |
-| Automatic pass details | What qualifies as open, when #07 throws, catch assistance, and the response to a missed pass. Automatic throwing itself is already the agreed direction. | Before building receiving practice. |
+| Receiving difficulty | Tune separation, throw timing and catch assistance using beginner playtests. Decide when to introduce interceptions and less assistance. | Before expanding receiving into a game. |
 | Short combined game | Its objective, length and how running/receiving opportunities are presented. | After receiving is understandable in play. |
 | Season and real-team connection | Season structure, persistent progress, relationship depth and the NFL discovery experience. | Before designing stage 7 in detail. |
 

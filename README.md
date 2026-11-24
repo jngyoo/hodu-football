@@ -4,29 +4,27 @@ A football game for beginners, combining a first team story, playable mini match
 
 [Play](https://project-w6d1t.vercel.app/) · Vercel Authentication required. Development workflow: [AGENTS.md](AGENTS.md).
 
-## v18 connected slice
+## v22 current release
 
-Default entry restores tying shoes → solo first touchdown → a complete 1:1 attacking possession → teammate invitation → the team match below. First downs continue the 1:1; scoring or losing possession ends that exercise without requiring failure. First-event lessons transfer into the team match.
+The opening leads from tying shoes and a solo first touchdown to a 1:1 possession, then introduces the team. The team sequence is **meet teammates → one offensive and one defensive 3:3 play → growth choice → first automatic pass → reception and run → teammate feedback**.
 
-- Meet Hodu (RB), a quarterback teammate, and a linebacker rival in three short pre-play story beats. Working role labels are used instead of inventing permanent character names.
-- In formation, select one of the six actual players or their field tag to inspect their role. Cards pause readiness. These same actors participate in the next play.
-- Move Hodu into the yellow ready ring and stay there briefly. A snap from the condensed line to the quarterback starts the play; the quarterback then hands the ball to the runner. Release and press a direction again after the handoff.
-- On offense, control Hodu with arrows/WASD or the on-screen pad. The blocker engages the left defender for up to three seconds. Other defenders track, telegraph, and lunge. On defense, control Hodu to stop the opponent runner.
-- The field uses 100 yards between goal lines, 10-yard end zones, a 53⅓-yard width, yard markings including midfield, a following camera, and a full-field minimap. One world unit equals 2.5 yards, as in the shared rules module.
-- Each team receives two possessions. New possessions start at midfield as an explicit mini-match convention. Touchdowns score six; safeties score two for the other team. More points wins; ties remain ties. First downs preserve the spot and continue the same possession. Four unsuccessful attempts end possession.
-- First stopped-play, first-down, and turnover lessons wait for acknowledgement. Repeated results are brief. Learning history carries through this match and its replays.
-- After the match, see Hodu's yards, first downs, and teammate blocks. Choose one training: speed 9→10.8 yards/second, or lateral reversal response approximately 0.8→0.4 seconds. Each choice changes only its corresponding movement parameter.
-- Replay one run from the opening formation with the trained Hodu and a ghost of the first offensive play. Compare gains, remembering that route and controls also affect the result. Continue into another match with the selected upgrade. Growth lasts for the current page session; reloading resets it.
+- Position demonstrations show center/OL → QB → Hodu/RB. Select players in formation to review their roles. The center snaps and blocks, the QB hands off and clears the runner's path, and defenders actively pursue.
+- Use arrows/WASD or the on-screen directional pad. The short team exercise rotates after one play per side, regardless of outcome. This practice convention is explained separately from real possession rules.
+- Choose speed (9 → 10.8 yards/second) or lateral response (about 0.8 → 0.4 seconds). The upgrade applies to the next receiving exercise; there is no ghost runner.
+- Following a brief coach invitation, run without the ball into open space. #07 automatically throws when separation and the passing lane allow it. Follow the yellow landing marker for an assisted automatic catch, then run toward the end zone.
+- Incompletion, QB pressure and a covered route explain what happened and allow retry. Successful reception ends with teammate feedback and another receiving attempt. Growth and acknowledged lessons last within the page session; reload resets progress.
+
+See [development status](docs/product/development-status.md), [the roadmap](docs/product/learning-plan.md), [short practice and growth](docs/product/short-team-growth.md), and [first reception](docs/product/first-reception.md).
 
 ## Practice conventions and limits
 
-This is reduced-team practice, not an 11v11 NFL simulation. Six featured players switch roles on the other team's possession; the UI labels this role-switch practice. The condensed line is the snap origin; the featured blocker supplies the actual blocking interaction. No passes, kicks, penalties, quarters, full position encyclopedia, season, growth tree, or persistent career save are included.
+This is reduced-team practice, not an 11v11 NFL simulation. Six featured players switch roles for defense. Receiving is a near-end-zone exercise, not a full passing game. Interceptions, contested catches, kicks, penalties, quarters, seasons and persistent career saves are not implemented.
 
-The default first-day scene uses the original shortened practice field. Team play at `team.html` switches to regulation proportions. Optional `practice.html` keeps the old separate offense/defense exercise. Its behavior is documented in [the practice storyboard](docs/product/onboarding-first-play.md).
+The opening uses a shortened practice field. Team play at `team.html` uses regulation proportions with a 100-yard field, 10-yard end zones and a minimap. Optional `practice.html` preserves the older separate exercise. The original multi-possession team simulation remains covered by tests, but the default team experience is the short practice above.
 
 ## Validation
 
-Run `node --test tests/*.test.mjs`. Tests cover shared rules, existing practice, the full simulated match at 15/60 FPS, snap/handoff ordering, paused player cards, fresh input, possession limits, and measurable training changes. They do not establish visual quality, comprehension, or enjoyment.
+Run `node --test tests/*.test.mjs`. Tests cover shared rules, existing practice, the full simulated match and short-practice-to-reception flow at 15/60 FPS, snap/handoff ordering, paused player cards, fresh input, possession limits, and measurable training changes. They do not establish visual quality, comprehension, or enjoyment.
 
 Read [the v18 scope and acceptance plan](docs/product/first-team-match.md). Browser QA, a real-play recording, and production verification are tracked in the PR. An optional `?record=1` review route offers local WebM recording of the rendered gameplay with scene/score captions. It does not upload video or player data. Stop recording and save explicitly after the run.
 
