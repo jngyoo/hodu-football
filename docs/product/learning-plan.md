@@ -58,7 +58,7 @@ The introductory 3:3 segment ends after one offensive play and one defensive pla
 
 First receiving practice uses automatic throwing when Hodu advances into space with separation and a clear lane. The ball has a fixed landing target and assisted automatic reception nearby. A miss or lack of a passing opportunity leads to a brief explanation and another practice attempt. Tune these assistance levels through beginner playtests; implementation status belongs in the linked status document.
 
-The first growth choice is speed or directional response, followed immediately by the first receiving challenge, using the chosen improvement. Position demonstrations remain available; live defenders do not wait for a guided lane exercise. Validate whether this pace supports comprehension in the next pilot.
+The first growth choice is speed or directional response, followed by one retry of the actual opening team formation to experience the change. Compare actual gain and running time, then move into the first receiving challenge. Keep the comparison brief, avoid ghost characters, and do not guarantee improved gain. Position demonstrations remain available; live defenders do not wait for a guided lane exercise. Validate whether this pace supports comprehension in the next pilot.
 
 ## What stage 7 should become
 

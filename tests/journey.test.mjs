@@ -1,0 +1,39 @@
+// Real scene geometry and UI/controller integration, with DOM/GPU stubs.
+// These checks do not substitute for desktop/mobile browser visual QA.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+import * as Three from '../dist/vendor/three.module.js';
+import * as T from '../dist/team-match.mjs';
+import * as P from '../dist/position-intro.mjs';
+import * as S from '../dist/story-flow.mjs';
+import {passBallPosition} from '../dist/receiving.mjs';
+import {YARD} from '../dist/rules.mjs';
+function harness(width=1360,height=900){
+ const elements=new Map();let callback,now=0;
+ const ctx={fillRect(){},fillText(){},createRadialGradient(){return {addColorStop(){}};}};
+ function node(){const classes=new Set();return {children:[],style:{},attrs:{},textContent:'',innerHTML:'',dataset:{},classList:{toggle(k,on){if(on??!classes.has(k))classes.add(k);else classes.delete(k);},add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k)},appendChild(el){this.children.push(el);},setAttribute(k,v){this.attrs[k]=v;},addEventListener(){},focus(){},closest(){return null;},getContext:()=>ctx,querySelectorAll:()=>[],getBoundingClientRect:()=>({top:450,left:0,width,height:250,bottom:700})};}
+ const el=s=>{if(!elements.has(s))elements.set(s,node());return elements.get(s);};
+ class Renderer{constructor(){this.shadowMap={};this.domElement=node();}setPixelRatio(){}setSize(){}render(){}setViewport(){}setScissor(){}setScissorTest(){}clearDepth(){}}
+ const sandbox={...T,...P,...S,passBallPosition,YARD,THREE:{...Three,WebGLRenderer:Renderer},document:{hidden:false,body:node(),querySelector:el,querySelectorAll:()=>[],createElement:node,addEventListener(){}},HTMLButtonElement:class{},matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:width,innerHeight:height,performance:{now:()=>now},requestAnimationFrame:fn=>callback=fn,addEventListener(){},sessionStorage:{getItem:()=>null,setItem(){}},location:{search:''},URLSearchParams,console};
+ vm.createContext(sandbox);
+ for(const file of ['characters.mjs','position-demo.mjs','journey.js']){const source=readFileSync(new URL('../dist/'+file,import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');vm.runInContext(source,sandbox,{filename:file});}
+ return {read:s=>vm.runInContext(s,sandbox),run:s=>vm.runInContext(s,sandbox),elements,click:s=>el(s).onclick(),frame(){now+=1000/60;callback(now);},hidden:s=>el(s).classList.contains('hidden')};
+}
+for(const [width,height] of [[1360,900],[390,844]])test(`team renderer connects practice, growth comparison and pass at ${width}px`,()=>{
+ const g=harness(width,height);g.frame();for(let i=0;i<3;i++)g.click('#story-next');g.frame();assert.equal(g.hidden('#position-intro'),false);
+ g.run('while(m.roleIntro)advancePositionIntro(m);');g.frame();assert.match(g.elements.get('#down-distance').textContent,/10야드/);
+ g.run("m.phase='live';m.needsRelease=false;finishTeamPlay(m,-1,'tackle','rival')");g.frame();assert.equal(g.hidden('#play-note'),true);assert.equal(g.read('targetLine.visible'),false);
+ g.run('m.clock=.6');g.frame();assert.match(g.elements.get('#down-distance').textContent,/연습 완료/);assert.doesNotMatch(g.elements.get('#down-distance').textContent,/번째 시도/);
+ g.click('#note-next');g.click('#note-next');g.run("while(m.roleIntro)advancePositionIntro(m);m.phase='live';finishTeamPlay(m,1,'tackle','hodu')");g.click('#note-next');g.frame();assert.equal(g.hidden('#training'),false);
+ g.click('#train-speed');g.frame();g.click('#try-growth');g.frame();assert.equal(g.read('m.trial'),true);assert.equal(g.read('m.receiving'),null);
+ g.run("m.phase='live';finishTeamPlay(m,-2,'tackle','rival')");g.click('#note-next');g.frame();assert.equal(g.hidden('#trial-result'),false);assert.equal(g.hidden('#trial-next'),false);
+ g.click('#trial-next');g.frame();assert.equal(g.read('m.receiving.attempt'),1);assert.equal(g.read('attackArrow.visible'),false);assert.equal(g.read('openRing.visible'),false);assert.match(g.elements.get('#live-cue').textContent,/오른쪽 앞/);
+});
+test('failed pass draws its recorded path and coverage snapshot, then reveals retry hint',()=>{
+ const g=harness();g.run("startReceiving(m);const h=getActor(m,'hodu');h.x=m.ready.x;h.z=m.ready.z;for(let i=0;i<300&&m.phase!=='live';i++)stepTeamMatch(m,{x:0,z:0},1/60);stepTeamMatch(m,{x:0,z:0},1/60);for(let i=0;i<1000&&m.phase==='live';i++)stepTeamMatch(m,{x:0,z:-1},1/60);");g.frame();
+ assert.equal(g.hidden('#pass-review'),false);assert.equal(g.hidden('#note-next'),true);assert.match(g.elements.get('#review-route').attrs.d,/^M.+L/);assert.match(g.elements.get('#review-players').innerHTML,/>54</);
+ assert.equal(g.elements.get('#review-blocked').attrs.visibility,'visible');g.run('m.clock=1.1');g.frame();assert.equal(g.hidden('#note-next'),false);g.click('#note-next');g.frame();assert.equal(g.read('openRing.visible'),true);assert.equal(g.read('attackArrow.visible'),false);
+ assert.equal(g.read('openRing.position.x'),6);assert.equal(g.read('openRing.position.z'),-13);
+});

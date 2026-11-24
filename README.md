@@ -4,15 +4,17 @@ A football game for beginners, combining a first team story, playable mini match
 
 [Play](https://project-w6d1t.vercel.app/) · Vercel Authentication required. Development workflow: [AGENTS.md](AGENTS.md).
 
-## v22 current release
+## v23 review candidate
 
-The opening leads from tying shoes and a solo first touchdown to a 1:1 possession, then introduces the team. The team sequence is **meet teammates → one offensive and one defensive 3:3 play → growth choice → first automatic pass → reception and run → teammate feedback**.
+Production remains v22; see the [v23 feedback ledger](docs/product/v23-playability.md) for candidate changes, measurements and pending browser QA.
+
+The candidate opening allows movement during the greeting and automatic ball pickup. It leads from tying shoes and a solo first touchdown to a 1:1 possession, then introduces the team. The team sequence is **meet teammates → one offensive and one defensive 3:3 play → growth choice → same-formation retry and comparison → first automatic pass → reception and run → teammate feedback**.
 
 - Position demonstrations show center/OL → QB → Hodu/RB. Select players in formation to review their roles. The center snaps and blocks, the QB hands off and clears the runner's path, and defenders actively pursue.
 - Use arrows/WASD or the on-screen directional pad. The short team exercise rotates after one play per side, regardless of outcome. This practice convention is explained separately from real possession rules.
-- Choose speed (9 → 10.8 yards/second) or lateral response (about 0.8 → 0.4 seconds). The upgrade applies to the next receiving exercise; there is no ghost runner.
-- Following a brief coach invitation, run without the ball into open space. #07 automatically throws when separation and the passing lane allow it. Follow the yellow landing marker for an assisted automatic catch, then run toward the end zone.
-- Incompletion, QB pressure and a covered route explain what happened and allow retry. Successful reception ends with teammate feedback and another receiving attempt. Growth and acknowledged lessons last within the page session; reload resets progress.
+- Choose speed (9 → 10.8 yards/second) or lateral response (about 0.8 → 0.4 seconds). Retry the actual first-snap setup once, compare gain and running time, then apply the upgrade in receiving. There is no ghost runner.
+- Following a brief teammate invitation, run without the ball into right-forward open space. #07 automatically throws when separation and the passing lane allow it. Follow the yellow landing marker for an assisted automatic catch, then run toward the end zone.
+- Incompletion, QB pressure and a covered route explain what happened, show the actual route, and allow retry after a one-second review. Later attempts add a faint open-space hint. Successful reception ends with teammate feedback and another receiving attempt. Growth and acknowledged lessons last within the page session; reload resets progress.
 
 See [development status](docs/product/development-status.md), [the roadmap](docs/product/learning-plan.md), [short practice and growth](docs/product/short-team-growth.md), and [first reception](docs/product/first-reception.md).
 

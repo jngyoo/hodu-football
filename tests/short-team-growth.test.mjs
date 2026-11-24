@@ -14,7 +14,7 @@ for(const [spot,result] of [[-1,'continue'],[-5,'first_down'],[-20,'touchdown'],
  finishTeamPlay(m,1,'tackle','hodu');continueTeamMatch(m);
  assert.equal(m.phase,'training');assert.equal(m.history.length,2);assert.equal(m.plays,1);assert.equal(m.tackles,1);
  assert.equal(train(m,'speed'),true);assert.equal(train(m,'turn'),false);
- continueTeamMatch(m);assert.equal(m.phase,'formation');assert.equal(m.receiving.stage,'route');
+ continueTeamMatch(m);assert.equal(m.phase,'formation');assert.equal(m.receiving,null);assert.equal(m.trial,true);
  assert.equal(m.history.length,2);assert.equal(m.baseline.gain,spot/-0.4);assert.equal(m.stats.speed,4.32);
 
 });
@@ -32,7 +32,7 @@ for(const fps of [15,60])for(const choice of ['speed','turn'])test(`actual movem
  for(let i=0;i<fps*120&&m.phase!=='receiving_done';i++){
   if(m.roleIntro){advancePositionIntro(m);continue;}
   if(m.phase==='training'){assert.equal(m.history.length,2);assert.equal(train(m,choice),true);continue;}
-  if(['result','change','trained'].includes(m.phase)){continueTeamMatch(m);continue;}
+  if(['result','change','trained','trial_done'].includes(m.phase)){if(m.receiving&&!m.receiving.caught&&m.phase==='result')stepTeamMatch(m,idle,1/fps);continueTeamMatch(m);continue;}
   if(m.phase!==lastPhase){released=false;lastPhase=m.phase;}
   let input=idle;
   if(released){

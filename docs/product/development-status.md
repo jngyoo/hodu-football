@@ -12,6 +12,17 @@ For goals, story and learning gates, see the [Product roadmap](learning-plan.md)
 | Release branch | v22: short active practice → growth → first automatic pass, assisted reception and run. | [Preview](https://hodu-football-git-feature-position-introduction-ppang.vercel.app/team.html) · [PR #5](https://github.com/jngyoo/hodu-football/pull/5) |
 | Integration | PR #5 integrates the position/contact work from PR #4 and the complete v22 sequence into main. Vercel authentication settings are unchanged. | [PR #4](https://github.com/jngyoo/hodu-football/pull/4) |
 
+## v23 candidate — full expert feedback response
+
+The [feedback ledger](v23-playability.md) maps every supplied finding to implementation and verification. Candidate source is on `feature/v23-playability`; production stays at v22 during review.
+
+- Greeting-time movement and automatic pickup; stronger frontal 1:1 defense, fewer live labels, 0.5-second contact focus, and a visible QB 07 invitation.
+- Readable live block lane, practice-specific HUD, stable line-based distance, and a runner who reads Hodu before cutting on defense.
+- One actual same-formation growth retry with gain/time comparison, then automatic receiving. No ghost or duplicate rewards.
+- Correct right-forward receiving instructions, recorded failure map and causal feedback, with an extra space hint after failure.
+- 164 automated tests pass, including model play at 15/60 FPS and DOM/GPU-stubbed scene checks at desktop/mobile dimensions. Actual browser visual QA is still pending because browser control is unavailable in the current session. This is not a beginner validation result.
+- Scripted first-control availability changes from 4.72 to 0.70 seconds. The expert's 28.8/41.5-second observations are not directly comparable to automatic acknowledgement. See [raw benchmark output](../validation/v23-playability.json).
+
 ## Playable scope
 
 The v22 release connects the existing solo introduction to: **meet teammates → one 3:3 offensive play → one defensive play → growth choice → coach invitation → run into space → receive #07's pass → run after catch → teammate feedback**.
@@ -28,7 +39,7 @@ The v22 release connects the existing solo introduction to: **meet teammates →
 - Hodu's tackle count credits Hodu, not a teammate's tackle.
 - Stage 5 is implemented in v22; stages 6 and 7 remain future work.
 
-## Validation
+## v22 release validation (historical)
 
 147 automated tests pass. New coverage checks open-space and throwing-lane decisions, fixed flight targets and arc, catch assistance and genuine misses, zero gain on incompletion, no touchdown before receiving, recovery from pressure/coverage/out-of-field attempts, upgrade retention, and touchdown completion at 15/60 FPS. Existing core rules and the complete short-practice-to-growth flow remain covered.
 

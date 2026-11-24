@@ -1,0 +1,209 @@
+{
+  "baseline_commit": "3d52f52325eed6c172ef1550d81b562255989586",
+  "baseline": {
+    "method": "60 FPS deterministic model inputs; immediate acknowledgement; no human reading or rendering time. Team routes begin at the ready marker. Trailing/ahead isolate Hodu by moving allied tacklers aside.",
+    "opening": {
+      "firstControl": 4.72,
+      "beforeDrive": {
+        "totalSeconds": 14.000000000000275,
+        "playSeconds": 2.8499999999999948,
+        "waitSeconds": 0.05,
+        "presentationSeconds": 11.100000000000131,
+        "firstLoopSeconds": null,
+        "offenseSeconds": null
+      },
+      "atTeam": {
+        "totalSeconds": 32.99999999999941,
+        "playSeconds": 5.349999999999986,
+        "waitSeconds": 0.06666666666666667,
+        "presentationSeconds": 27.583333333333048,
+        "firstLoopSeconds": 15.866666666667035,
+        "offenseSeconds": 30.166666666666234
+      },
+      "outcome": "touchdown",
+      "plays": 5
+    },
+    "solo": {
+      "straight": {
+        "gain": 4,
+        "outcome": "continue",
+        "seconds": 0.27
+      },
+      "wide": {
+        "gain": 38.22,
+        "outcome": "touchdown",
+        "seconds": 3.12
+      }
+    },
+    "attack": {
+      "straight": {
+        "gain": 5.8,
+        "seconds": 1.07,
+        "outcome": "continue"
+      },
+      "speedStraight": {
+        "gain": 6.26,
+        "seconds": 0.94,
+        "outcome": "continue"
+      },
+      "blockLane": {
+        "gain": 50,
+        "seconds": 6.5,
+        "outcome": "touchdown"
+      },
+      "speedLane": {
+        "gain": 50,
+        "seconds": 5.46,
+        "outcome": "touchdown"
+      },
+      "turnLane": {
+        "gain": 50,
+        "seconds": 6.44,
+        "outcome": "touchdown"
+      }
+    },
+    "defense": {
+      "chase": {
+        "gain": 3.63,
+        "outcome": "continue",
+        "tackler": "hodu",
+        "seconds": 1.1
+      },
+      "trailing": {
+        "gain": 8.19,
+        "outcome": "continue",
+        "tackler": "hodu",
+        "seconds": 1.72
+      },
+      "ahead": {
+        "gain": -0.25,
+        "outcome": "continue",
+        "tackler": "hodu",
+        "seconds": 0.54
+      },
+      "idle": {
+        "gain": 50,
+        "outcome": "touchdown",
+        "tackler": null,
+        "seconds": 7.16
+      }
+    },
+    "pass": {
+      "straight": {
+        "thrown": false,
+        "caught": false,
+        "reason": "route_out",
+        "gain": 0
+      },
+      "guided": {
+        "thrown": true,
+        "caught": true,
+        "reason": "touchdown",
+        "gain": 25
+      }
+    }
+  },
+  "candidate": {
+    "method": "60 FPS deterministic model inputs; immediate acknowledgement; no human reading or rendering time. Team routes begin at the ready marker. Trailing/ahead isolate Hodu by moving allied tacklers aside.",
+    "opening": {
+      "firstControl": 0.7,
+      "beforeDrive": {
+        "totalSeconds": 10.083333333333414,
+        "playSeconds": 3.3333333333333264,
+        "waitSeconds": 0.016666666666666666,
+        "presentationSeconds": 6.733333333333315,
+        "firstLoopSeconds": null,
+        "offenseSeconds": null
+      },
+      "atTeam": {
+        "totalSeconds": 17.10000000000031,
+        "playSeconds": 3.9333333333333242,
+        "waitSeconds": 0.03333333333333333,
+        "presentationSeconds": 13.133333333333566,
+        "firstLoopSeconds": 11.833333333333501,
+        "offenseSeconds": 15.883333333333702
+      },
+      "outcome": "turnover",
+      "plays": 4
+    },
+    "solo": {
+      "straight": {
+        "gain": 2.28,
+        "outcome": "continue",
+        "seconds": 0.15
+      },
+      "wide": {
+        "gain": 38.22,
+        "outcome": "touchdown",
+        "seconds": 3.12
+      }
+    },
+    "attack": {
+      "straight": {
+        "gain": 0.74,
+        "seconds": 0.52,
+        "outcome": "continue"
+      },
+      "speedStraight": {
+        "gain": 0.74,
+        "seconds": 0.43,
+        "outcome": "continue"
+      },
+      "blockLane": {
+        "gain": 50,
+        "seconds": 6.5,
+        "outcome": "touchdown"
+      },
+      "speedLane": {
+        "gain": 50,
+        "seconds": 5.46,
+        "outcome": "touchdown"
+      },
+      "turnLane": {
+        "gain": 50,
+        "seconds": 6.44,
+        "outcome": "touchdown"
+      }
+    },
+    "defense": {
+      "chase": {
+        "gain": 3.65,
+        "outcome": "continue",
+        "tackler": "hodu",
+        "seconds": 0.94
+      },
+      "trailing": {
+        "gain": 50,
+        "outcome": "touchdown",
+        "tackler": null,
+        "seconds": 6.08
+      },
+      "ahead": {
+        "gain": 0.23,
+        "outcome": "continue",
+        "tackler": "hodu",
+        "seconds": 0.43
+      },
+      "idle": {
+        "gain": 50,
+        "outcome": "touchdown",
+        "tackler": null,
+        "seconds": 6.14
+      }
+    },
+    "pass": {
+      "straight": {
+        "thrown": false,
+        "caught": false,
+        "reason": "route_out",
+        "gain": 0
+      },
+      "guided": {
+        "thrown": true,
+        "caught": true,
+        "reason": "touchdown",
+        "gain": 25
+      }
+    }
+  }
+}
