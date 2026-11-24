@@ -52,6 +52,6 @@ for(let frame=0;frame<60*300&&m.phase!=='receiving_done';frame++){
  for(const e of m.evasion.events.slice(cursor))sound.play(e.type,{defender:e.defender});cursor=m.evasion.events.length;
 }
 assert.equal(m.phase,'receiving_done');assert.ok(m.receiving.caught);
-const team=sound.getDiagnostics();assert.equal(Object.values(team.counts).reduce((n,c)=>n+(c.failed??0),0),0);
+const team=sound.getDiagnostics();assert.equal(team.counts.recover.calls,team.counts.safe.calls+team.counts.juke.calls,'one recovery cue per missed tackle');assert.equal(Object.values(team.counts).reduce((n,c)=>n+(c.failed??0),0),0);
 assert.equal(team.counts.pass_throw.calls,team.counts.pass_catch.calls-team.counts.snap.calls*2+1,'receiving snap catches once; running snaps and handoffs catch twice');
 console.log(JSON.stringify({method:'Deterministic actual model inputs, fake Web Audio scheduling; not real-browser playback. Controller result/music/dialogue events are covered separately by runtime tests.',commitTiming:checks,jukeRuns:runs,team:{phases:[...phases,'receiving_done'],history:m.history,receiving:m.receiving.reason,counts:team.counts,events:team.events}},null,2));

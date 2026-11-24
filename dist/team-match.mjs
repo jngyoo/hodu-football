@@ -149,7 +149,7 @@ function tickReceiving(m,i,dt){
   }
  }else if(p.stage==='flight'){
   const result=advanceFlight(p,h,defenders,dt);
-  if(result==='caught'){m.ballOwner='hodu';m.learning.seen.pass_caught=true;sound.play('pass_catch',{point:h,sim:m.playTime});}
+  if(result==='caught'){m.ballOwner='hodu';m.learning.seen.pass_caught=true;sound.play('pass_catch',{point:h,sim:m.playTime});sound.play('dialogue',{speaker:'bori'});}
   else if(result==='incomplete'){m.ballOwner=null;endReceiving(m,'incomplete');}
  }else if(p.stage==='caught'){
   p.catchTime+=dt;
@@ -314,6 +314,7 @@ function tick(m,input,dt){
    attempt.minDistance=Math.min(attempt.minDistance,sweptDistance(r0,r,old.find(b=>b.id===id),a));
    const separating=(r.x-a.x)*(r.vx-a.vx)+(r.z-a.z)*(r.vz-a.vz)>0;
    if(a.mode==='recover'||(separating&&r.z<a.z&&Math.hypot(r.x-a.x,r.z-a.z)>BODY_DIAMETER+.08)){
+    if(a.mode!=='recover')sound.play('recover',{point:a,sim:m.playTime});
     attempt.resolved=true;a.mode='recover';a.clock=PRACTICE_DEFENSE.recovery;a.vx=a.vz=0;const type=attempt.minDistance<=BODY_DIAMETER+EVASION.nearMargin?'juke':'safe';
     m.evasion.combo=type==='juke'?m.evasion.combo+1:0;m.evasion.bestCombo=Math.max(m.evasion.bestCombo,m.evasion.combo);
     if(type==='juke')m.evasion.slow=EVASION.slowDuration;

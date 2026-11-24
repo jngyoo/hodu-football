@@ -74,7 +74,7 @@ const syncExperiencePause=wireExperience(document,{isPaused:()=>teamPaused,setPa
 $('#run-start').onclick=()=>{clearInput();sound.unlock();beginTeamRun(m);};
 sound.bind({document,project:point=>new THREE.Vector3(point.x,1,point.z).project(camera).x});
 $('#trial-next').onclick=act;
-$('#day-recap-open').onclick=()=>{dayRecap=true;clearInput();ui();$('#recap-home').focus({preventScroll:true});};
+$('#day-recap-open').onclick=()=>{sound.play('dialogue',{speaker:'hodu'});dayRecap=true;clearInput();ui();$('#recap-home').focus({preventScroll:true});};
 $('#pass-again').onclick=()=>{clearInput();retryReceiving(m);};$('#pass-replay').onclick=()=>{clearInput();replayMatch(m);};
 $('#story-next').onclick=act;$('#note-next').onclick=act;$('#summary-next').onclick=act;$('#try-growth').onclick=act;
 $('#close-card').onclick=()=>{closeCard(m);clearInput();};
@@ -167,7 +167,7 @@ function ui(){
  document.body.classList.toggle('receiving-formation',m.phase==='formation'&&!!m.receiving); // [E6,A5]
  const p=m.phase,off=p==='change'?m.drive%2===0:m.rules.direction<0,isStory=p==='story',modal=['summary','training','trained','trial_done','receiving_done'].includes(p),playing=!isStory&&!modal&&!m.roleIntro;
  if(p!==lastPhase||m.selected!==lastSelected){
-  if(p!==lastPhase){soundedResult=false;sound.play(['story','training','trained','trial_done','receiving_done'].includes(p)?'chapter':null);if(p==='trained'||p==='receiving_done')sound.play('dialogue',{speaker:'bori'});if(p==='receiving_done'&&m.rules.outcome==='touchdown')sound.play('touchdown');}
+  if(p!==lastPhase){soundedResult=false;sound.play(['story','training','trained','trial_done','receiving_done'].includes(p)?'chapter':null);if(p==='trained'||p==='trial_done'||p==='receiving_done'||p==='formation'&&m.receiving)sound.play('dialogue',{speaker:'bori'});if(p==='receiving_done'&&m.rules.outcome==='touchdown')sound.play('touchdown');}
   clearInput();lastPhase=p;lastSelected=m.selected;try{sessionStorage.setItem('hodu-team-v21',JSON.stringify({phase:p,score:m.score,drive:m.drive,stats:m.stats,training:m.training,learning:m.learning,history:m.history,matchSeconds:m.matchSeconds,liveSeconds:m.elapsed}));}catch{}}
  if(isStory&&!m.roleIntro&&m.story!==lastStoryVoice){lastStoryVoice=m.story;sound.play('dialogue',{speaker:stories[m.story].speaker});}
  show('#story',isStory&&!m.roleIntro);renderExperience(document,teamExperience(m));show('#run-start',!!m.awaitingRun&&!teamPaused);show('#scoreboard',playing&&!m.receiving);show('#pass-heading',playing&&!!m.receiving);show('#situation',playing);show('#mini',playing);show('#summary',p==='summary');show('#training',p==='training');show('#growth',p==='trained');show('#trial-result',p==='trial_done');show('#pass-result',p==='receiving_done'&&!dayRecap);show('#day-recap',p==='receiving_done'&&dayRecap);
