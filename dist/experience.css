@@ -23,7 +23,8 @@ body #hud{top:170px}body #scoreboard{top:171px;left:16px;transform:none;gap:10px
 body #situation{top:234px;left:16px;transform:none;font-size:10px;padding:7px 10px;gap:8px}body #mini{top:174px}
 body #pass-heading{top:174px}body #intro-cue{top:170px}
 body #chances-hud{top:176px}body #field-orientation{top:176px}
-body #live-cue{font-size:12px}body #intro-greeting{border-left:3px solid #bf624b;padding-left:12px;color:#9b4c37;font-size:14px;white-space:pre-line;margin-bottom:14px}
+body #live-cue{font-size:12px}body #intro-greeting{color:#30483e;font-size:15px;line-height:1.6;white-space:pre-line;margin-bottom:12px}/* [L4] Match the body copy instead of a separate accent style. */
+@media(max-width:800px){body #intro-greeting{font-size:14px}}
 body .comic-beats .active{border-color:#bf624b;color:#b95843}
 #run-start{position:fixed;z-index:30;bottom:28px;left:50%;transform:translateX(-50%);max-width:calc(100% - 185px)}
 #team-burst{position:fixed;z-index:29;top:40%;left:50%;transform:translate(-50%,-50%);font:900 38px Arial;color:#fff3c4;text-shadow:0 3px 0 #8d4833;pointer-events:none}

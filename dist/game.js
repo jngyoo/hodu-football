@@ -496,7 +496,7 @@ function updateLessonUI(o,v){
   const distance=Math.max(0,(o.targetZ-live)*direction/YARD);
   const remaining=distance>0?Math.max(.1,Number(distance.toFixed(1))):0;
   $('#distance-label').textContent=phase==='rules_intro'?'4번 안에 노란 목표선까지':phase==='exhausted'?'시도 끝 · 상대 공격':phase==='defense_exhausted'?'시도 끝 · 우리 공격':['earned','defense_earned'].includes(phase)?'목표 도달':mapping?(o.nextTargetZ===goal?'이제 끝 구역까지':'여기서 다시 10야드'):o.crossed?'목표 도달 · 플레이 진행 중':`${goalToGo?'끝 구역':'목표'}까지 ${remaining}야드`;
-  targetMark.visible=(v.showChances||phase==='rules_intro')&&!goalToGo; // [B1]
+  targetMark.visible=(v.showChances||phase==='rules_intro')&&!goalToGo&&phase!=='earned'; // [B1,L1] Retire the reached goal before showing the next starting spot.
   targetMat.opacity=1;distanceGuide.visible=false;
   if(o.targetZ!==null)targetMark.position.z=o.targetZ;
   if(!mapping&&phase==='rules_intro'){
@@ -505,16 +505,17 @@ function updateLessonUI(o,v){
     distanceGuide.visible=true;distanceGuide.scale.z=Math.max(.001,Math.abs(end-from));distanceGuide.position.z=(from+end)/2;
   }
   if(phase==='measure'){
-    targetMark.visible=t<.45?o.targetZ!==goal:t>=1.5&&o.nextTargetZ!==goal;
-    targetMark.position.z=t<.45?o.targetZ:o.nextTargetZ;
-    targetMat.opacity=t<.45?1-smooth(t/.45):smooth((t-1.5)/.45);
+    // [L1] The old goal has already disappeared; measure forward from the new spot.
+    targetMark.visible=t>=1.5&&o.nextTargetZ!==goal;
+    targetMark.position.z=o.nextTargetZ;
+    targetMat.opacity=smooth((t-1.5)/.45);
     const length=(o.nextTargetZ-o.spotZ)*smooth((t-.55)/.95);
     distanceGuide.visible=t>=.55;distanceGuide.scale.z=Math.max(.001,Math.abs(length));distanceGuide.position.z=o.spotZ+length/2;
   }
   for(let i=0;i<2;i++){distanceCaps[i].visible=distanceGuide.visible;distanceCaps[i].position.z=distanceGuide.position.z+(i?1:-1)*distanceGuide.scale.z/2;}
   distanceBand.visible=distanceGuide.visible;distanceBand.position.z=distanceGuide.position.z;distanceBand.scale.z=distanceGuide.scale.z;
   lessonMarks.visible=phase!=='rules_intro'&&hasSpot&&o.round>=1&&!v.celebrating&&!['turnover','return_ball','role_switch','practice_restart','practice_done','defense_missed','defense_pan'].includes(phase);
-  startMark.position.z=stopped?o.playStartZ:phase==='regroup'||mapping?o.spotZ:o.playStartZ??0;
+  startMark.position.z=phase==='earned'||phase==='regroup'||mapping?o.spotZ:o.playStartZ??0; // [L1] Other stopped plays keep their original starting line.
   gainArea.visible=v.showGain;
   if(v.showGain){
     gainArea.position.z=(o.playStartZ+o.spotZ)/2;gainArea.scale.z=Math.max(.02,Math.abs(o.playStartZ-o.spotZ));
@@ -525,7 +526,7 @@ function updateLessonUI(o,v){
   $('#gain-note').textContent=v.feedback?.detail??`${format(Math.abs(o.gain))}야드 ${o.gain<0?'후퇴':'전진'} · ${format(remaining)}야드 남음`;
   // The result status and refilled HUD explain first downs without overlapping banners.
   show('#line-feedback',false);
-  const status=v.feedback?.status??(phase==='lineup'?'같은 필드에서 출발 위치로':phase==='rules_intro'?'':phase==='drive_caught'?(o.learning.seen.stopped_play?`${attempt}번째 시도 끝 · 여기서 이어 달리기`:'방금 달린 게 한 번의 시도야.'):phase==='exhausted'||phase==='turnover'?'시도 끝 → 상대 공격':phase==='defense_exhausted'||phase==='return_ball'?'시도 끝 → 우리 공격':phase==='defense_pan'?'우리 끝 구역 — 여기를 지켜야 해':phase==='defense_intro'||phase==='defend'?'공 든 상대에게 닿으면 잡아요':phase==='defense_caught'?'상대 공격 계속 · 잡힌 자리에서 다시 시작':phase==='defense_earned'?'상대 목표 달성 · 공격권은 그대로':phase==='defense_missed'?'상대 터치다운 · 6점':phase==='measure'&&!defense?'우리 공격 계속 · 새 출발점에서 다시 4번':phase==='regroup'&&!defense&&o.rules.outcome==='first_down'?'우리 공격 계속 · 준비되면 방향키로 출발':phase==='practice_done'?'연습 완료 · 공격과 수비를 모두 해봤어요':phase==='safety'?'세이프티 · 상대 2점':'');
+  const status=v.feedback?.status??(phase==='lineup'?'같은 필드에서 출발 위치로':phase==='rules_intro'?'':phase==='drive_caught'?(o.learning.seen.stopped_play?`${attempt}번째 시도 끝 · 여기서 이어 달리기`:'방금 달린 게 한 번의 시도야.'):phase==='exhausted'||phase==='turnover'?'시도 끝 → 상대 공격':phase==='defense_exhausted'||phase==='return_ball'?'시도 끝 → 우리 공격':phase==='defense_pan'?'우리 끝 구역 — 여기를 지켜야 해':phase==='defense_intro'||phase==='defend'?'공 든 상대의 앞길을 몸으로 막아봐':phase==='defense_caught'?'상대 공격 계속 · 잡힌 자리에서 다시 시작':phase==='defense_earned'?'상대 목표 달성 · 공격권은 그대로':phase==='defense_missed'?'상대 터치다운 · 6점':phase==='measure'&&!defense?'우리 공격 계속 · 새 출발점에서 다시 4번':phase==='regroup'&&!defense&&o.rules.outcome==='first_down'?'우리 공격 계속 · 준비되면 방향키로 출발':phase==='practice_done'?'연습 완료 · 공격과 수비를 모두 해봤어요':phase==='safety'?'세이프티 · 상대 2점':'');
   $('#lesson-status').textContent=status;show('#lesson-status',!!status&&!v.controllable&&!v.contactFocus);
   const switching=phase==='role_switch'||phase==='practice_restart';
   show('#training-transition',switching);
@@ -553,7 +554,7 @@ function updateFieldLabels(){
   // [E1] Identify the first opponent at his actual projected head position.
   label('#opponent-label','54 · 상대 수비',o.defender.x,o.defender.z,phase==='opponent_arrival',1,3.8);
   const startLabel=lessonMarks.visible&&!v.controllable;
-  label('#start-label',defense?'상대 출발':'이번 출발',-4.8,startMark.position.z,startLabel,1);
+  label('#start-label',defense?'상대 출발':phase==='earned'||phase==='measure'?'다음 출발선':'이번 출발',-4.8,startMark.position.z,startLabel,1);
   label('#target-label',defense?'상대 공격 유지':'노란 목표선',-4.8,targetMark.position.z,targetMark.visible&&!v.controllable,targetMat.opacity);
   const goal=defense?10.8:-10.2,goalFocus=o.targetZ===goal||mapping&&o.nextTargetZ===goal;
   const fieldVisible=['enter','move','pickup','reveal','ready','lineup','rules_intro','drive','drive_caught','earned','measure','regroup','defense_pan','defense_intro','defend','defense_caught','defense_earned','defense_new_goal'].includes(phase);

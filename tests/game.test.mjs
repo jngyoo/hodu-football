@@ -111,13 +111,26 @@ test('yard segment appears with the first counted play and carries a metric refe
  assert.equal(g.elements.get('#lesson-status').textContent,'');
  assert.equal(g.elements.get('#onboard-line').textContent,'');
 });
-test('renewal fades the old target before drawing distance and showing the next target',()=>{
+test('[L1] renewal retires the old target before measuring from the new starting line',()=>{
  const g=harness();g.run("onboarding.round=2;onboarding.rules.direction=-1;onboarding.rules.goalZ=-10.2;onboarding.rules.outcome='first_down';onboarding.rules.playEnded=true;onboarding.phase='earned';onboarding.time=2;onboarding.firstDowns=1;onboarding.playStartZ=5;onboarding.spotZ=0;onboarding.targetZ=1;onboarding.hero.z=.91;onboarding.seriesCameraZ=2;updateOnboarding(0)");
- g.click('#begin');assert.equal(g.read('onboarding.phase'),'measure');assert.equal(g.read('targetMark.position.z'),1);
+ assert.equal(g.read('targetMark.visible'),false);assert.equal(g.read('startMark.position.z'),0);
+ g.advance(.05);assert.equal(g.elements.get('#start-label').textContent,'다음 출발선');
+ g.click('#begin');assert.equal(g.read('onboarding.phase'),'measure');assert.equal(g.read('targetMark.visible'),false);
  g.advance(.7);assert.equal(g.read('targetMark.visible'),false);assert.equal(g.read('distanceGuide.visible'),true);
  g.advance(1.1);assert.equal(g.read('targetMark.visible'),true);assert.equal(g.read('targetMark.position.z'),-4);assert.equal(g.read('startMark.position.z'),0);
  g.advance(1.8);assert.equal(g.read('onboarding.phase'),'drive');
  assert.equal(g.elements.get('#controls').classList.contains('hidden'),false);assert.equal(g.elements.get('#training-transition').classList.contains('hidden'),true);assert.equal(g.read('onboarding.playStartZ'),0);
+});
+test('[L1] a first down at the target cannot leave yellow and blue lines on the same spot',()=>{
+ const g=harness();g.run("onboarding.round=2;onboarding.rules.direction=-1;onboarding.rules.goalZ=-10.2;onboarding.rules.outcome='first_down';onboarding.rules.playEnded=true;onboarding.phase='earned';onboarding.time=2;onboarding.playStartZ=1.04;onboarding.spotZ=1;onboarding.targetZ=1;onboarding.hero.z=1.91;updateOnboarding(0)");
+ assert.equal(g.read('startMark.position.z'),1);
+ assert.equal(g.read('targetMark.visible'),false);
+ assert.equal(g.elements.get('#target-label').classList.contains('hidden'),true);
+ assert.equal(g.read('onboarding.playStartZ'),1.04,'presentation must not rewrite the actual previous starting spot');
+ assert.equal(g.read('onboarding.targetZ'),1,'rule target stays unchanged until renewal');
+ g.click('#begin');g.advance(1.8);
+ assert.equal(g.read('targetMark.visible'),true);
+ assert.equal(g.read('startMark.position.z-targetMark.position.z'),4,'new target remains exactly 10 yards ahead');
 });
 test('near the end zone the new objective is coral, without an extra yellow line',()=>{
  const g=harness();g.run("onboarding.round=2;onboarding.rules.direction=-1;onboarding.rules.goalZ=-10.2;onboarding.rules.outcome='first_down';onboarding.rules.playEnded=true;onboarding.phase='earned';onboarding.time=2;onboarding.firstDowns=2;onboarding.playStartZ=-3;onboarding.spotZ=-8;onboarding.targetZ=-7;onboarding.hero.z=-7.09;onboarding.seriesCameraZ=-4;updateOnboarding(0)");
@@ -192,7 +205,7 @@ test('the invitation has QB 7 as the speaker and a visible waving teammate',()=>
 });
 test('the first short result explicitly defines one attempt',()=>{
  const g=harness();startDrive(g);forceShortStop(g);g.advance(1);
- assert.match(g.elements.get('#lesson-status').textContent,/한 번의 시도가 끝나.*우리 공격은 계속/);
+ assert.match(g.elements.get('#lesson-status').textContent,/붙잡아 멈추거나 넘어뜨리는.*이번 시도는 끝나도 우리 공격은 계속/);
  assert.match(g.elements.get('#chance-count').textContent,/1번째 시도 끝/);
 });
 
