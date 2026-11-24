@@ -1,0 +1,11 @@
+// Deterministic inputs, not a human reaction-time or enjoyment study.
+import {createJuke,startJuke,stepJuke,runRecord} from '../dist/juke-model.mjs';
+const round=n=>Math.round(n*1000)/1000;
+function route(delay,fps,early=false){const m=createJuke({autoForward:true});startJuke(m);for(let i=0;i<fps*25&&m.phase==='running';i++){
+ const d=m.defenders[m.active],e=d?.encounter;const pivot=e?.commit?.sim??(early&&e?e.startSim+m.config.windup+(d.id==='54'?m.config.rivalDelay:0):Infinity);
+ const x=e&&m.time-pivot>=delay?(m.active%2===0?1:-1):!e&&Math.abs(m.hero.x)>.15?-Math.sign(m.hero.x):0;
+ stepJuke(m,{x},1/fps);
+ }return {fps,requestedDelay:delay,outcome:m.outcome,jukes:m.jukes,safe:m.safe,combo:m.bestCombo,sim:round(m.time),activeReal:round(m.wall),encounters:m.defenders.filter(d=>d.encounter).map(d=>({id:d.id,result:d.encounter.result,minimumDistance:d.encounter.minDistance===null?null:round(d.encounter.minDistance),inputDelay:d.encounter.timing?round(d.encounter.timing.sim):null}))};}
+function window(index){const results=[];for(let n=0;n<=90;n++){const delay=n*.005,m=createJuke({autoForward:true});m.active=index;m.hero.z=m.defenders[index].z+10;m.hero.x=m.defenders[index].x;startJuke(m);for(let i=0;i<240*5&&!m.defenders[index].encounter?.resolved;i++){const e=m.defenders[index].encounter;stepJuke(m,{x:e?.commit&&m.time-e.commit.sim>=delay?1:0},1/240);}const e=m.defenders[index].encounter;results.push({delay,result:e?.result});}
+ const pass=results.filter(r=>['safe','juke'].includes(r.result)),perfect=results.filter(r=>r.result==='juke');return {defender:['91','21','54'][index],samplingStep:.005,lastSuccessfulRequestedInput:round(pass.at(-1)?.delay??0),nearMissRequestedRange:perfect.length?[round(perfect[0].delay),round(perfect.at(-1).delay)]:null};}
+console.log(JSON.stringify({method:'Fixed model inputs; autoadvance, recenter in gaps, alternate dodge direction. Active real time excludes pause and inactive-tab time. Isolated window sweep starts centered ten units from each opponent at 240 FPS. No human participants.',config:runRecord(createJuke()).config,windows:[0,1,2].map(window),runs:[... [15,30,60,120].map(fps=>route(.15,fps)),...[30,60,120].map(fps=>route(.27,fps)),route(-.15,60,true),route(.4,60)]},null,2));

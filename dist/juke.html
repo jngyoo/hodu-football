@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#162b25"><title>Hodu · 한 끗 차이</title><link rel="stylesheet" href="juke.css"><link rel="stylesheet" href="./experience.css"></head>
+<body>
+<main id="app">
+ <div id="pitch" aria-label="호두와 세 수비수의 회피 연습장"></div>
+ <header><a href="./" class="brand">HODU<span>호두의 첫날</span></a><div class="header-actions"><button id="sound" aria-pressed="true" aria-label="소리 끄기">소리 켜짐</button><button id="pause" hidden>일시정지</button></div></header>
+ <div id="hud" hidden><div class="run-count"><span id="attempt">RUN 01</span><span id="opponents">0 / 3</span></div><div class="progress-track"><div id="progress"></div></div><p id="cue">몸을 낮추면 준비. 발을 딛고 달려들 때 옆으로!</p><span id="combo" hidden>1 COMBO</span></div>
+ <div id="defender-cue" hidden></div><div id="burst" aria-live="polite" hidden></div><div id="impact-flash"></div>
+ <section id="welcome" class="panel"><span id="welcome-kicker" class="eyebrow">공을 건네줄 동료의 첫 연습</span><h1>한 끗 차이.</h1><p id="welcome-lead" class="lead">먼저 피하고,<br>그다음 함께 뛰자.</p><p class="instruction">몸을 낮추면 준비하고,<br><strong>발을 딛고 달려들 때 옆으로 빠져봐.</strong></p><div id="key-guide" class="key-guide"><kbd>↑</kbd> 달리기 <kbd>←</kbd><kbd>→</kbd> 피하기</div><button id="start" class="primary">필드로 뛰어들기 <span>↗</span></button><small id="welcome-scope">동료: “한 번 부딪혀봐. 끝나면 우리 팀을 소개해줄게.”</small></section>
+ <section id="result" class="panel" hidden><span class="eyebrow" id="result-kicker">ONE MORE TRY</span><h2 id="result-title"></h2><p id="result-copy"></p><div id="result-stats"></div><p id="review-legend" hidden>바닥 원: 돌진 확정 때의 호두 위치<br>짧은 선: 수비가 확정한 돌진 방향</p><p id="team-invitation" hidden></p><button id="continue-story" class="primary" hidden>팀원 만나러 가기 →</button><button id="restart" class="primary">한 번 더 <span>↗</span></button><small id="run-summary"></small></section>
+ <section id="paused" class="panel" hidden><span class="eyebrow">TAKE A BREATH</span><h2>잠깐, 숨 고르기.</h2><p>다시 누르면 같은 장면에서 이어져.</p><button id="resume" class="primary">계속 달리기 →</button></section>
+ <nav id="controls" aria-label="이동 방향키" hidden><div class="dpad"><button data-dir="up" aria-label="앞으로">↑</button><button data-dir="left" aria-label="왼쪽">←</button><button data-dir="down" aria-label="뒤로">↓</button><button data-dir="right" aria-label="오른쪽">→</button></div><span id="controls-tip">방향키 / WASD</span></nav>
+ <footer id="footer"><span>피하기 연습</span><a href="./">이야기 처음부터 ↗</a></footer>
+ <div id="loading">필드 준비 중…</div><div id="error" class="panel" hidden><h2>필드를 열지 못했어.</h2><p>WebGL을 지원하는 브라우저에서 다시 열어줘.</p></div>
+ <button id="tune-toggle" hidden>튜닝</button>
+ <aside id="tuning" hidden aria-label="회피 실험 설정"><div class="tuning-head"><h2>실험 설정</h2><button id="tune-close" aria-label="설정 닫기">닫기</button></div><p>변경은 새 판에 적용. 열려 있는 동안 경기는 멈춰.</p><form id="tune-form">
+  <label>조작 방식<select name="autoForward"><option value="false">직접 전진 · 방향키</option><option value="true">자동 전진 · 좌우만</option></select></label>
+  <label>실패 설명<select name="feedback"><option value="true">설명 켜기</option><option value="false">설명 끄기</option></select></label>
+  <label>접근 거리 <input name="triggerDistance" type="number" min="5.5" max="10" step=".1"></label>
+  <label>돌진 속도 <input name="chargeSpeed" type="number" min="6" max="12" step=".1"></label>
+  <label>예고 시간 (초)<input name="windup" type="number" min=".25" max=".6" step=".01"></label>
+  <label>54 추가 예고 (초)<input name="rivalDelay" type="number" min=".1" max=".4" step=".01"></label>
+  <label>옆 이동 속도 <input name="lateralSpeed" type="number" min="5" max="10" step=".1"></label>
+  <label>옆 이동 가속도 <input name="lateralAccel" type="number" min="30" max="100" step="1"></label>
+  <label>충돌 거리 <input name="collisionRadius" type="number" min=".8" max="1.2" step=".05"></label>
+  <label>아슬아슬 여유 폭 <input name="nearMargin" type="number" min=".15" max=".8" step=".05"></label>
+  <button class="primary" type="submit">설정 적용하고 새 판</button>
+ </form><button id="defaults">기본값 복원</button><button id="export">테스트 기록 내려받기</button><p id="storage-note">기록은 이 브라우저에만 저장돼. 서버로 보내지 않아.</p><pre id="telemetry"></pre><p class="scope-rule">실험 원칙: 피하기의 재미를 확인하기 전에는 다운·성장·시즌을 추가하지 않는다.</p></aside>
+
+<section id="experience" aria-label="현재 목표"><span id="experience-stage"></span><strong id="experience-goal"></strong><div class="experience-meta"><span id="experience-ball"></span><span id="experience-control"></span></div></section>
+<nav id="experience-actions" aria-label="게임 메뉴"><button id="experience-pause" aria-label="일시정지">Ⅱ</button><button id="experience-info" aria-label="게임 정보">?</button></nav>
+<section id="experience-paused" hidden aria-label="일시정지"><h2>잠깐, 숨 고르기.</h2><p>같은 장면에서 이어서 할 수 있어.</p><button id="experience-resume">계속하기 →</button></section>
+<section id="experience-details" hidden role="dialog" aria-modal="true" aria-label="게임 정보"><h2>호두와 첫 팀 경기</h2><p><span class="legend-player">○ 청록색 원 · 내가 움직이는 호두</span><br><span class="legend-ball">◆ 금색 표시 · 공이 있는 곳</span></p><p>방향키 / 화면 버튼 · 이동<br>Enter · 화면에 표시된 다음 행동<br>Ⅱ · 잠시 멈춤</p><p>혼자 뛰기부터 피하기, 동료, 공격·수비,<br>성장과 첫 패스까지 이어지는 이야기야.</p><small id="experience-build"></small><button id="experience-close" class="primary">닫고 돌아가기 →</button></section>
+</main><script type="module" src="juke.js"></script>
+</body></html>

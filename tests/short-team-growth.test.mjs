@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createTeamMatch,continueTeamMatch,stepTeamMatch,getActor,runner,finishTeamPlay,train,replayMatch,BASE,resultCopy} from '../dist/team-match.mjs';
+import {beginTeamRun,createTeamMatch,continueTeamMatch,stepTeamMatch,getActor,runner,finishTeamPlay,train,replayMatch,BASE,resultCopy} from '../dist/team-match.mjs';
 import {advancePositionIntro} from '../dist/position-intro.mjs';
 const idle={x:0,z:0};
-function start(){const m=createTeamMatch();for(let i=0;i<3;i++)continueTeamMatch(m);while(m.roleIntro)advancePositionIntro(m);return m;}
-function prepare(m){while(m.roleIntro)advancePositionIntro(m);const h=getActor(m,'hodu');h.x=m.ready.x;h.z=m.rules.direction<0?m.ready.z:m.rules.playStartZ+4;for(let i=0;i<180&&m.phase!=='live';i++)stepTeamMatch(m,idle,1/60);assert.equal(m.phase,'live');}
+function start(){const m=createTeamMatch();for(let i=0;i<4;i++)continueTeamMatch(m);while(m.roleIntro)advancePositionIntro(m);return m;}
+function prepare(m){while(m.roleIntro)advancePositionIntro(m);const h=getActor(m,'hodu');h.x=m.ready.x;h.z=m.rules.direction<0?m.ready.z:m.rules.playStartZ+4;for(let i=0;i<180&&m.phase!=='live';i++)stepTeamMatch(m,idle,1/60);assert.equal(m.phase,'live');beginTeamRun(m);}
 for(const [spot,result] of [[-1,'continue'],[-5,'first_down'],[-20,'touchdown'],[20,'safety']])test(`practice advances after one offensive ${result}, then one defensive play`,()=>{
  const m=start();prepare(m);finishTeamPlay(m,spot);assert.equal(m.rules.outcome,result);
  const history=structuredClone(m.rules.history);assert.match(resultCopy(m).detail,/연습/);
@@ -14,7 +14,7 @@ for(const [spot,result] of [[-1,'continue'],[-5,'first_down'],[-20,'touchdown'],
  finishTeamPlay(m,1,'tackle','hodu');continueTeamMatch(m);
  assert.equal(m.phase,'training');assert.equal(m.history.length,2);assert.equal(m.plays,1);assert.equal(m.tackles,1);
  assert.equal(train(m,'speed'),true);assert.equal(train(m,'turn'),false);
- continueTeamMatch(m);assert.equal(m.phase,'formation');assert.equal(m.receiving.stage,'route');
+ continueTeamMatch(m);assert.equal(m.phase,'formation');assert.equal(m.receiving,null);assert.equal(m.trial,true);
  assert.equal(m.history.length,2);assert.equal(m.baseline.gain,spot/-0.4);assert.equal(m.stats.speed,4.32);
 
 });
@@ -32,7 +32,7 @@ for(const fps of [15,60])for(const choice of ['speed','turn'])test(`actual movem
  for(let i=0;i<fps*120&&m.phase!=='receiving_done';i++){
   if(m.roleIntro){advancePositionIntro(m);continue;}
   if(m.phase==='training'){assert.equal(m.history.length,2);assert.equal(train(m,choice),true);continue;}
-  if(['result','change','trained'].includes(m.phase)){continueTeamMatch(m);continue;}
+  if(['result','change','trained','trial_done'].includes(m.phase)){if(m.receiving&&!m.receiving.caught&&m.phase==='result')stepTeamMatch(m,idle,1/fps);continueTeamMatch(m);continue;}
   if(m.phase!==lastPhase){released=false;lastPhase=m.phase;}
   let input=idle;
   if(released){
@@ -44,7 +44,7 @@ for(const fps of [15,60])for(const choice of ['speed','turn'])test(`actual movem
   stepTeamMatch(m,input,1/fps);released=true;
  }
  assert.equal(m.phase,'receiving_done');assert.equal(m.history.length,2);assert.ok(m.baseline.trace.length>0);
- assert.equal(m.stats.speed,choice==='speed'?4.32:BASE.speed);assert.equal(m.stats.turn,choice==='turn'?18:BASE.turn);
+ assert.equal(m.stats.speed,choice==='speed'?4.32:BASE.speed);assert.equal(m.stats.turn,choice==='turn'?36:BASE.turn);
  assert.equal(m.receiving.caught,true);assert.equal(m.learning.seen.first_reception,true);assert.ok(Number.isFinite(m.rules.gain));
  const stats={...m.stats};assert.equal(replayMatch(m),true);assert.deepEqual(m.stats,stats);assert.equal(m.receiving,null);
 });

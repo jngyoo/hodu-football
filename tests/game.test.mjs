@@ -1,39 +1,37 @@
+import * as Experience from '../dist/experience.mjs';
+import {releaseLabel} from '../dist/release.mjs';
 // Headless integration checks: real Three.js geometry + game loop, stubbed GPU/DOM.
 // This verifies runtime/state wiring, not visual quality or browser rendering.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
+import * as S from '../dist/story-flow.mjs';
 import * as Three from '../dist/vendor/three.module.js';
 import {createMatch,stepMatch,demoInput} from '../dist/physics.mjs';
 import {createOnboarding,beginOnboarding,advanceOnboarding,stepOnboarding,onboardingView,attemptNumber,canSkipResult,PRACTICE_BALL,YARD} from '../dist/onboarding.mjs';
-function harness(){
+function harness({blockedStorage=false}={}){
  const elements=new Map(),listeners=new Map();let callback,now=0;
  const ctx={fillRect(){},fillText(){},createRadialGradient(){return {addColorStop(){}};}};
  const element=key=>{if(!elements.has(key)){const set=new Set(),events=new Map();elements.set(key,{events,style:{},textContent:'',classList:{add:x=>set.add(x),remove:x=>set.delete(x),toggle(x,force){if(force===undefined? !set.has(x):force)set.add(x);else set.delete(x);},contains:x=>set.has(x)},appendChild(){},setAttribute(){},setPointerCapture(){},addEventListener(name,fn){events.set(name,fn);},getContext:()=>ctx});}return elements.get(key);};
  class Renderer{constructor(){this.shadowMap={};this.domElement={};}setPixelRatio(){}setSize(){}render(){} }
- const sandbox={THREE:{...Three,WebGLRenderer:Renderer},createMatch,stepMatch,demoInput,createOnboarding,beginOnboarding,advanceOnboarding,stepOnboarding,onboardingView,attemptNumber,canSkipResult,PRACTICE_BALL,YARD,document:{querySelector:element,createElement:()=>({getContext:()=>ctx})},matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:1360,innerHeight:900,performance:{now:()=>now},requestAnimationFrame:fn=>callback=fn,addEventListener:(name,fn)=>listeners.set(name,fn),window:{addEventListener(){}},setTimeout:()=>{},console};
+ const navigation=[],storage=new Map();
+ const sandbox={...Experience,releaseLabel,...S,location:{search:'',assign:url=>navigation.push(url)},sessionStorage:{getItem:key=>storage.get(key)??null,setItem(key,value){if(blockedStorage)throw Error('storage blocked');storage.set(key,value);}},THREE:{...Three,WebGLRenderer:Renderer},createMatch,stepMatch,demoInput,createOnboarding,beginOnboarding,advanceOnboarding,stepOnboarding,onboardingView,attemptNumber,canSkipResult,PRACTICE_BALL,YARD,document:{querySelector:element,createElement:()=>({getContext:()=>ctx})},matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:1360,innerHeight:900,performance:{now:()=>now},requestAnimationFrame:fn=>callback=fn,addEventListener:(name,fn)=>listeners.set(name,fn),window:{addEventListener(){}},setTimeout:()=>{},console};
  sandbox.introRecorder=()=>()=>{};vm.createContext(sandbox);const code=readFileSync(new URL('../dist/game.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');vm.runInContext(code,sandbox);
- return {read:s=>vm.runInContext(s,sandbox),run:s=>vm.runInContext(s,sandbox),click:id=>element(id).onclick(),advance(seconds){for(let i=0;i<Math.ceil(seconds*60);i++){now+=1000/60;callback(now);}},elements,listeners};
+ return {read:s=>vm.runInContext(s,sandbox),run:s=>vm.runInContext(s,sandbox),click:id=>element(id).onclick(),advance(seconds){for(let i=0;i<Math.ceil(seconds*60);i++){now+=1000/60;callback(now);}},elements,listeners,navigation,storage};
 }
 function startPractice(g){g.advance(4);g.click('#begin');g.advance(2);}
 test('demo reaches results within eight seconds and replays with real geometry',()=>{const g=harness();g.click('#watch');g.advance(8);assert.equal(g.read('state'),'result');assert.equal(g.read('won'),true);assert.equal(g.elements.get('#result-title').textContent,'Touchdown!');g.click('#rewatch');assert.equal(g.read('state'),'running');assert.equal(g.read('won'),false);assert.equal(g.read('match.outcome'),null);g.advance(8);assert.equal(g.read('won'),true);});
 test('play contact holds at the hit, shows a tackle, and restarts cleanly',()=>{const g=harness();g.click('#play');g.run("match.blocker.x=-5;match.blocker.z=9;match.defenders[0].x=5;match.defenders[0].z=-8;match.defenders[1].x=0;match.defenders[1].z=4.5;keys.add('ArrowUp');");g.advance(1.3);assert.equal(g.read('state'),'tackled');const z=g.read('match.hero.z');g.advance(2);assert.equal(g.read('state'),'result');assert.equal(g.read('won'),false);assert.equal(g.read('match.hero.z'),z);g.click('#again');assert.equal(g.read('state'),'running');assert.equal(g.read('hodu.body.rotation.x'),0);assert.equal(g.read('match.outcome'),null);});
 test('pause freezes the match and touch input is cleared on restart',()=>{const g=harness();g.click('#play');g.advance(1);g.click('#pause');const before=g.read('time');g.advance(2);assert.equal(g.read('time'),before);g.click('#pause');g.advance(.2);assert.ok(g.read('time')>before);g.run('touchBoost=true;padInput.set(1,1)');g.click('#back');g.click('#play');assert.equal(g.read('touchBoost'),false);assert.equal(g.read('padInput.length()'),0);});
-test('onboarding connects the single start action to pickup and returns control after the reveal',()=>{
- const g=harness();
- assert.equal(g.read('state'),'onboarding');
- assert.equal(g.read('endText.visible'),false);
- assert.equal(g.read('defenders.some(d=>d.root.visible)'),false);
- g.run('scene.updateMatrixWorld(true)');
- assert.ok(g.read('hodu.legs.every(l=>l.userData.foot.getWorldPosition(new THREE.Vector3()).y>.34)'));
- startPractice(g);assert.equal(g.read('onboarding.phase'),'move');
- g.run('onboarding.hero.x=PRACTICE_BALL.x;onboarding.hero.z=PRACTICE_BALL.z');
- g.advance(.5);assert.equal(g.read('onboarding.phase'),'pickup');assert.equal(g.read('hodu.football.visible'),true);
- assert.equal(g.elements.get('#onboard-line').textContent,'잡았다!');
- g.advance(1);assert.equal(g.read('onboarding.phase'),'reveal');assert.equal(g.elements.get('#controls').classList.contains('hidden'),true);
- g.advance(3);g.click('#dialogue-next');assert.equal(g.read('onboarding.phase'),'ready');assert.equal(g.elements.get('#controls').classList.contains('hidden'),false);
- assert.equal(g.read('practiceBall.visible'),false);assert.ok(g.read('endGlow.material.opacity')>.5);
+test('opening movement and pickup do not require a dialogue confirmation',()=>{
+ const g=harness();g.advance(.8);assert.equal(g.read('onboarding.phase'),'greeting');
+ assert.equal(g.elements.get('#controls').classList.contains('hidden'),false);
+ g.listeners.get('keydown')({code:'ArrowUp',preventDefault(){}});const z=g.read('onboarding.hero.z');g.advance(.2);assert.ok(g.read('onboarding.hero.z')<z);
+ g.run('onboarding.hero.x=PRACTICE_BALL.x;onboarding.hero.z=PRACTICE_BALL.z');g.advance(.2);
+ assert.equal(g.read('onboarding.phase'),'ready');assert.equal(g.read('hodu.football.visible'),true);
+ assert.equal(g.elements.get('#controls').classList.contains('hidden'),false);assert.equal(g.read('practiceBall.visible'),false);
+ assert.equal(g.read("keys.has('ArrowUp')"),true,'held input survives pickup');
 });
 test('direction buttons hold, combine diagonally, release and clear on focus loss',()=>{
  const g=harness(),ev=id=>({pointerId:id,preventDefault(){}});
@@ -63,7 +61,7 @@ test('first touchdown shows one label, recall dialogue and a working next challe
 test('Enter advances one dialogue only and does not skip lines on key repeat',()=>{
  const g=harness();g.advance(4);assert.equal(g.read('onboarding.phase'),'greeting');
  const press=repeat=>g.listeners.get('keydown')({code:'Enter',repeat,preventDefault(){}});
- press(false);assert.equal(g.read('onboarding.phase'),'enter');g.advance(.5);press(true);assert.equal(g.read('onboarding.phase'),'enter');
+ press(false);assert.equal(g.read('onboarding.phase'),'move');g.advance(.5);press(true);assert.equal(g.read('onboarding.phase'),'move');
  g.advance(2);assert.equal(g.read('onboarding.phase'),'move');press(false);assert.equal(g.read('onboarding.phase'),'move');
 });
 test('victory camera keeps the entire foreground opponent head beyond the near plane',()=>{
@@ -171,22 +169,25 @@ test('held touch direction is cleared at a result and needs a new press',()=>{
  up.events.get('pointerdown')({...ev,pointerId:2});g.advance(.1);assert.equal(g.read('onboarding.challengeStarted'),true);
 });
 
-test('rookie abilities appear with the greeting and leave the play area on start',()=>{
- const g=harness();g.advance(4);
- assert.equal(g.elements.get('#rookie-card').classList.contains('hidden'),false);
- const html=readFileSync(new URL('../dist/practice.html',import.meta.url),'utf8');
- assert.match(html,/<dt>주력<\/dt>/);assert.match(html,/<dt>방향 전환<\/dt>/);
- assert.doesNotMatch(html,/3 \/ 5|성장 예정|rookie-stamina/);
- g.click('#begin');assert.equal(g.elements.get('#rookie-card').classList.contains('hidden'),true);
+test('moving greeting does not cover play with the static rookie card',()=>{
+ const g=harness();g.advance(.8);assert.equal(g.elements.get('#rookie-card').classList.contains('hidden'),true);
+ assert.equal(g.elements.get('#onboard-dialogue').classList.contains('moving-dialogue'),true);
 });
-test('distance bracket endpoints match the actual start and target before and after a stop',()=>{
- const g=harness();startDrive(g);g.advance(1);
- const endpoints=()=>Array.from(g.read('distanceCaps.map(c=>c.position.z)')).sort((a,b)=>a-b);
- assert.deepEqual(endpoints(),[g.read('onboarding.targetZ'),g.read('onboarding.playStartZ')].sort((a,b)=>a-b));
- assert.equal(g.read('distanceBand.visible'),true);
- forceShortStop(g);g.advance(1);g.click('#begin');g.advance(1.1);
- assert.deepEqual(endpoints(),[g.read('onboarding.targetZ'),g.read('onboarding.spotZ')].sort((a,b)=>a-b));
- assert.match(g.elements.get('#measure-label').textContent,/이번 출발 → 목표/);
+test('measurement details are visible before play and hidden while moving',()=>{
+ const g=harness();g.run("onboarding.phase='memory';advanceOnboarding(onboarding)");g.advance(1.5);g.click('#begin');g.advance(3.1);
+ assert.equal(g.read('distanceBand.visible'),true);g.click('#begin');g.advance(.1);
+ assert.equal(g.read('distanceBand.visible'),false);assert.equal(g.elements.get('#start-label').classList.contains('hidden'),true);
+ assert.equal(g.elements.get('#measure-label').classList.contains('hidden'),true);
+});
+test('first contact gives both players half a second free of labels and result overlays',()=>{
+ const g=harness();startDrive(g);forceShortStop(g);
+ for(const id of ['#onboard-dialogue','#gain-note','#lesson-status','#chances-hud','#carrier-label','#start-label'])assert.equal(g.elements.get(id).classList.contains('hidden'),true,id);
+ assert.equal(g.read('defenders[0].root.visible'),true);g.advance(.6);assert.equal(g.elements.get('#gain-note').classList.contains('hidden'),false);
+});
+test('the invitation has QB 07 as the speaker and a visible waving teammate',()=>{
+ const g=harness();g.run("onboarding.phase='team_join'");g.advance(.5);
+ assert.match(g.elements.get('#onboard-dialogue .speaker').textContent,/공을 건네줄 동료/);assert.equal(g.read('teammate.root.visible'),true);
+ assert.ok(g.read('teammate.arms[0].rotation.z')<-1.5);
 });
 test('the first short result explicitly defines one attempt',()=>{
  const g=harness();startDrive(g);forceShortStop(g);g.advance(1);
@@ -194,14 +195,14 @@ test('the first short result explicitly defines one attempt',()=>{
  assert.match(g.elements.get('#chance-count').textContent,/1번째 시도 끝/);
 });
 
-test('possession marker follows the opponent while direction identifies the defended end',()=>{
+test('Hodu marker stays on Hodu and a separate diamond follows opponent possession',()=>{
  const g=harness();startDrive(g);
  assert.match(g.elements.get('#field-orientation').textContent,/↑ 우리 공격/);
  assert.equal(g.elements.get('#carrier-label').textContent,'공 · 호두');
  g.run("onboarding.phase='complete';onboarding.time=2;updateOnboarding(0)");g.click('#begin');g.advance(4);
  assert.match(g.elements.get('#field-orientation').textContent,/↓ 상대 공격/);
  assert.equal(g.elements.get('#carrier-label').textContent,'공 · 상대');
- assert.equal(g.read('ring.position.z'),g.read('defenders[0].root.position.z'));
+ assert.equal(g.read('ring.position.z'),g.read('hodu.root.position.z'));assert.equal(g.read('carrierDiamond.position.z'),g.read('defenders[0].root.position.z'));
  assert.equal(g.read('ring.visible'),true);
 });
 
@@ -213,4 +214,23 @@ test('first-down explanation uses one status surface without a duplicate banner'
  assert.equal(g.elements.get('#line-feedback').classList.contains('hidden'),true);
  assert.equal(g.elements.get('#contribution-note').classList.contains('hidden'),true);
  assert.equal(g.elements.get('#begin').classList.contains('hidden'),false);
+});
+for(const blockedStorage of [false,true])test(`opening enters the juke chapter with progress, storage blocked=${blockedStorage}`,()=>{
+ const g=harness({blockedStorage});g.run("onboarding.connected=true;onboarding.phase='team_join';onboarding.learning.seen={stopped_play:true};onboarding.metrics.totalSeconds=25;");g.click('#begin');g.advance(.1);
+ assert.equal(g.navigation.length,1);assert.match(g.navigation[0],/^\.\/juke\.html#story=/);
+ const hash=g.navigation[0].slice(g.navigation[0].indexOf('#')),data=S.loadHandoff(()=>null,hash);assert.equal(data.stage,'juke');assert.equal(data.learning.seen.stopped_play,true);
+ g.listeners.get('pageshow')({persisted:true});assert.equal(g.read('onboarding.phase'),'team_join');g.click('#begin');g.advance(.05);assert.equal(g.navigation.length,2);
+});
+
+test('shared pause freezes the opening and Enter cannot skip its dialogue behind the overlay',()=>{
+ const g=harness();g.advance(1);g.click('#experience-pause');const before=g.read('onboarding.phase'),seconds=g.read('onboarding.time');
+ g.listeners.get('keydown')({code:'Enter',preventDefault(){}});g.advance(3);
+ assert.equal(g.read('onboarding.phase'),before);assert.equal(g.read('onboarding.time'),seconds);
+ g.click('#experience-resume');g.advance(.1);assert.ok(g.read('onboarding.time')>seconds);
+});
+
+test('before pickup the player ring identifies Hodu and the diamond identifies the separate field ball',()=>{
+ const g=harness();g.advance(.8);assert.equal(g.read('onboarding.hasBall'),false);assert.equal(g.read('ring.visible'),true);
+ assert.equal(g.read('ring.position.x'),g.read('hodu.root.position.x'));assert.equal(g.read('carrierDiamond.visible'),true);
+ assert.equal(g.read('carrierDiamond.position.x'),g.read('practiceBall.position.x'));assert.notEqual(g.read('carrierDiamond.position.x'),g.read('ring.position.x'));
 });

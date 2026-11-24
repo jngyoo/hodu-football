@@ -1,0 +1,34 @@
+/* Stable layout and meanings across the opening, evasion and team pages. */
+#experience{position:fixed;z-index:20;top:68px;left:16px;right:16px;max-width:570px;margin:auto;padding:10px 16px;background:#fffaf1f2;color:#284b43;border:1px solid #fff;border-radius:14px;pointer-events:none;box-sizing:border-box;line-height:1.4}
+#experience-stage{font:700 10px Arial,sans-serif;letter-spacing:.6px;color:#63766a}
+#experience-goal{display:block;font-size:14px;margin:4px 0;font-weight:700}
+.experience-meta{display:flex;justify-content:space-between;gap:12px;font-size:11px}
+#experience-control{color:#51665d}#experience[data-state=review]{border-color:#d8c9a9}
+#experience-actions{position:fixed;z-index:60;top:16px;right:16px;display:flex;gap:8px}
+#experience-actions button{width:36px;height:36px;background:#fffaf1;color:#284b43;border:1px solid #d8decd;border-radius:50%;font-size:17px;cursor:pointer}
+#experience-paused,#experience-details{position:fixed;z-index:90;inset:0;background:#19362de0;display:grid;place-content:center;padding:24px;text-align:center;color:#fffaf1}
+#experience-paused[hidden],#experience-details[hidden]{display:none}
+#experience-details{z-index:55;padding-top:75px}#experience-details p{max-width:440px;margin:12px auto;line-height:1.7;font-size:14px}#experience-details small{font-size:11px;opacity:.8}
+#experience-resume{margin:24px auto;padding:16px 35px;border:0;border-radius:12px;background:#c8654d;color:white;font-size:16px}
+#experience-details .legend-player{color:#73ded0}#experience-details .legend-ball{color:#ffcf68}
+body header .edition,body header .tag,body header .practice-link,body header .brand>small{display:none}
+body header{top:16px;left:18px;right:18px}body header .brand,body header>a:first-child{font-size:26px}
+body header #sound{position:fixed;right:105px;top:16px;max-width:100px;height:36px;font-size:11px;padding:7px 10px}
+body header #pause,body #chapter-label,body #paused{display:none!important}
+body #controls,body #movement{position:fixed;left:16px;bottom:20px;right:auto;z-index:25}
+body .dpad,body #dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:5px}
+body .dpad button,body #dpad button{width:44px;height:44px;min-width:0;min-height:0;border-radius:12px;background:#fffaf1e8;color:#284b43;border:1px solid white;font-size:22px;touch-action:none}
+body #hud{top:170px}body #scoreboard{top:171px;left:16px;transform:none;gap:10px;padding:6px 14px 20px;border-radius:12px}body #scoreboard strong{font-size:19px}body #scoreboard span{font-size:10px}
+body #situation{top:234px;left:16px;transform:none;font-size:10px;padding:7px 10px;gap:8px}body #mini{top:174px}
+body #pass-heading{top:174px}body #intro-cue{top:170px}
+body #chances-hud{top:176px}body #field-orientation{top:176px}
+body #live-cue{font-size:12px}body #intro-greeting{border-left:3px solid #bf624b;padding-left:12px;color:#9b4c37;font-size:14px;white-space:pre-line;margin-bottom:14px}
+body .comic-beats .active{border-color:#bf624b;color:#b95843}
+#run-start{position:fixed;z-index:30;bottom:28px;left:50%;transform:translateX(-50%);max-width:calc(100% - 185px)}
+#team-burst{position:fixed;z-index:29;top:40%;left:50%;transform:translate(-50%,-50%);font:900 38px Arial;color:#fff3c4;text-shadow:0 3px 0 #8d4833;pointer-events:none}
+@media(max-width:650px){#experience{top:63px;padding:9px 12px}#experience-goal{font-size:13px}.experience-meta{font-size:10px;gap:6px}body #scoreboard{top:164px}body #situation{top:219px;max-width:calc(100% - 90px);white-space:normal}body #mini{top:166px}body #hud{top:166px}body #intro-cue{top:158px}body #position-intro{max-height:55dvh}body #run-start{left:auto;right:16px;transform:none;font-size:12px;padding:14px}body #chances-hud{top:165px}body #field-orientation{top:165px}}
+@media(prefers-reduced-motion:reduce){#experience{transition:none}}
+
+body #pause{display:none!important}#experience-details .primary{margin:15px auto;max-width:280px}body #experience-paused p{color:#fffaf1}
+
+@media(min-width:801px){body.introducing #experience{right:auto;width:calc(100% - 440px)}body.introducing #position-intro{right:24px;width:350px}}

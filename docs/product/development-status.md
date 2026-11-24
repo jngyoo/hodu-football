@@ -4,13 +4,44 @@ Updated: 2026-11-23 (America/Los_Angeles)
 
 For goals, story and learning gates, see the [Product roadmap](learning-plan.md).
 
+## Production promotion
+
+The owner requested that the latest connected game be applied to the existing production URL. PR #9 promotes the complete experience, including the prior playability, evasion, recovery and consistency changes, to `main`. This is a development build, identified by commit; it does not claim completion of the proposed Alpha validation gate.
+
+Functional validation: 231 automated tests. Rendered browser QA and beginner playtesting remain outstanding. Vercel Authentication remains enabled; production deployment status is checked after the merge. The earlier v22/preview-only statements below describe history.
+
+## Experience consistency implementation
+
+The existing [PR #9](https://github.com/jngyoo/hodu-football/pull/9) now preserves every playable chapter while applying a shared player/ball/goal display, integrated greetings and full required position cards, deliberate readiness after transfer, common pause controls and evasion feedback in team practice. The actual journey stage replaces dialogue-index progress. Old links remain compatible with a separately named handoff schema.
+
+231 automated tests pass, including end-to-end model journeys and real-geometry/stubbed-controller checks. Rendered browser QA and beginner validation remain outstanding. Source commits identify development builds; no v26 or unvalidated Alpha release is declared. See the [experience contract](experience-contract.md) and [release policy](release-policy.md). Production promotion is recorded above.
+
+## v25 connected candidate (historical)
+
+[PR #9](https://github.com/jngyoo/hodu-football/pull/9) now combines the v23 feedback fixes with Juke Lab in a continuous journey: **opening → 1:1 → evasion → role introductions → one team attack and defense → growth retry → first receiving**. Use the preview root `/`; `/juke.html` also offers onward progression after any completed attempt. `/juke.html?lab=1` preserves isolated testing.
+
+215 automated tests pass, including movement-driven full journeys at 15/60 FPS for both evasion success and failure, and page-controller navigation/progress checks with storage blocked. These do not replace rendered browser QA or human playtesting. Production remains v22. See [connected progression](connected-journey.md).
+
+v25 adds grounded fall/get-up poses, role-first single-player introductions, responsive lateral movement, committed defensive lunges and recoverable defensive pursuit. Scripted lane running now earns 10.28 yards instead of an automatic touchdown; a second dodge can score. See [v25 findings and before/after measurements](v25-playability.md).
+
 ## Current build
 
 | Location | State | Reference |
 | --- | --- | --- |
-| Production / main | v22: connected opening, short active practice, growth and first automatic reception. | [Play](https://project-w6d1t.vercel.app/) |
+| Production / main | Connected development build: opening, evasion, integrated position cards, team practice, growth retry and first reception. | [Play](https://project-w6d1t.vercel.app/) |
 | Release branch | v22: short active practice → growth → first automatic pass, assisted reception and run. | [Preview](https://hodu-football-git-feature-position-introduction-ppang.vercel.app/team.html) · [PR #5](https://github.com/jngyoo/hodu-football/pull/5) |
 | Integration | PR #5 integrates the position/contact work from PR #4 and the complete v22 sequence into main. Vercel authentication settings are unchanged. | [PR #4](https://github.com/jngyoo/hodu-football/pull/4) |
+
+## v23 candidate — full expert feedback response
+
+The [feedback ledger](v23-playability.md) maps every supplied finding to implementation and verification. Candidate source is on `feature/v23-playability`; production stays at v22 during review.
+
+- Greeting-time movement and automatic pickup; stronger frontal 1:1 defense, fewer live labels, 0.5-second contact focus, and a visible QB 07 invitation.
+- Readable live block lane, practice-specific HUD, stable line-based distance, and a runner who reads Hodu before cutting on defense.
+- One actual same-formation growth retry with gain/time comparison, then automatic receiving. No ghost or duplicate rewards.
+- Correct right-forward receiving instructions, recorded failure map and causal feedback, with an extra space hint after failure.
+- 164 automated tests pass, including model play at 15/60 FPS and DOM/GPU-stubbed scene checks at desktop/mobile dimensions. Actual browser visual QA is still pending because browser control is unavailable in the current session. This is not a beginner validation result.
+- Scripted first-control availability changes from 4.72 to 0.70 seconds. The expert's 28.8/41.5-second observations are not directly comparable to automatic acknowledgement. See [raw benchmark output](../validation/v23-playability.json).
 
 ## Playable scope
 
@@ -28,7 +59,7 @@ The v22 release connects the existing solo introduction to: **meet teammates →
 - Hodu's tackle count credits Hodu, not a teammate's tackle.
 - Stage 5 is implemented in v22; stages 6 and 7 remain future work.
 
-## Validation
+## v22 release validation (historical)
 
 147 automated tests pass. New coverage checks open-space and throwing-lane decisions, fixed flight targets and arc, catch assistance and genuine misses, zero gain on incompletion, no touchdown before receiving, recovery from pressure/coverage/out-of-field attempts, upgrade retention, and touchdown completion at 15/60 FPS. Existing core rules and the complete short-practice-to-growth flow remain covered.
 

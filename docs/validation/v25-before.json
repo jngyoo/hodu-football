@@ -1,0 +1,74 @@
+{
+  "attack": {
+    "straight": {
+      "gain": 0.74,
+      "seconds": 0.52,
+      "outcome": "continue",
+      "tackler": "rival"
+    },
+    "left": {
+      "gain": 5.78,
+      "seconds": 1.44,
+      "outcome": "continue",
+      "tackler": "edge"
+    },
+    "right": {
+      "gain": 9.3,
+      "seconds": 1.67,
+      "outcome": "continue",
+      "tackler": "safety"
+    },
+    "lane": {
+      "gain": 50,
+      "seconds": 6.5,
+      "outcome": "touchdown",
+      "tackler": null
+    },
+    "read": {
+      "gain": 50,
+      "seconds": 6.55,
+      "outcome": "touchdown",
+      "tackler": null
+    }
+  },
+  "growth": {
+    "speed": {
+      "gain": 50,
+      "seconds": 5.46,
+      "outcome": "touchdown",
+      "tackler": null
+    },
+    "turn": {
+      "gain": 50,
+      "seconds": 6.44,
+      "outcome": "touchdown",
+      "tackler": null
+    }
+  },
+  "defense": {
+    "chase": {
+      "gain": 3.65,
+      "seconds": 0.94,
+      "outcome": "continue",
+      "tackler": "hodu"
+    },
+    "intercept": {
+      "gain": 3.72,
+      "seconds": 0.95,
+      "outcome": "continue",
+      "tackler": "hodu"
+    },
+    "late": {
+      "gain": 50,
+      "seconds": 6.14,
+      "outcome": "touchdown",
+      "tackler": null
+    },
+    "idle": {
+      "gain": 50,
+      "seconds": 6.14,
+      "outcome": "touchdown",
+      "tackler": null
+    }
+  }
+}

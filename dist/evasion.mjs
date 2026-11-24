@@ -1,0 +1,1 @@
+export function sweptDistance(a0,a1,b0,b1){const x=a0.x-b0.x,z=a0.z-b0.z,dx=a1.x-b1.x-x,dz=a1.z-b1.z-z,n=dx*dx+dz*dz,t=n>1e-12?Math.max(0,Math.min(1,-(x*dx+z*dz)/n)):0;return Math.hypot(x+t*dx,z+t*dz);}

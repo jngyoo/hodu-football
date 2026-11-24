@@ -4,7 +4,7 @@
 
 Hodu meets #72 and #07, sees each role demonstrated, and tries one offensive play. A brief result explicitly identifies the one-play rotation as a practice convention. Hodu then tries one defensive play: understanding how opponents stop a runner helps him learn how to evade them. Both success and failure lead to growth.
 
-The growth screen recalls actual offensive gain and defensive outcome. Choose speed or lateral response, then apply it in [first receiving practice](first-reception.md). v22 replaces the repetitive speed trial with this new interaction. Replaying preserves the chosen upgrade without stacking rewards.
+The growth screen recalls actual offensive gain and defensive outcome. Choose speed or lateral response, replay the recorded first-snap setup once, and compare actual gain and running time. Then apply the upgrade in [first receiving practice](first-reception.md). v23 restores this short comparison because the upgrade was otherwise hard to experience. A different route may also change the result; the comparison is not a controlled proof of improvement. Replaying preserves the chosen upgrade without stacking rewards.
 
 ## Implementation boundaries
 
@@ -12,7 +12,7 @@ The growth screen recalls actual offensive gain and defensive outcome. Choose sp
 
 The old first-play controller, paused coaching dialogs and frozen defenders are removed. Position cards remain user-paced; snap/handoff captions accompany continuous action. Centers and QBs retain their actual play behavior. Tackle attribution records the contacting defender before body separation.
 
-The v21.1 visual fix removes the translucent first-run character and its prompts. Owner feedback identified it as a detached body/soul, so only the current Hodu appears during play. That release retained numeric comparison; v22 replaces the default comparison trial with first receiving practice.
+The v21.1 visual fix removes the translucent first-run character and its prompts. Owner feedback identified it as a detached body/soul, so only the current Hodu appears during play. That release retained numeric comparison; v22 removed the default trial. The v23 candidate restores one comparison run without restoring the ghost.
 
 ## Acceptance and limits
 
@@ -24,4 +24,4 @@ The v21.1 visual fix removes the translucent first-run character and its prompts
 - Browser validation must check the entire transition and narrow-screen controls.
 - Beginner understanding and enjoyment are unvalidated. Ask the stage 3 and 4 questions from the roadmap in the next pilot.
 
-Stage 5 receiving is now connected after growth in the v22 review branch. Career persistence is not included.
+Stage 5 receiving follows the comparison in the v23 candidate. See the [feedback ledger](v23-playability.md) for measurements and pending visual QA. Career persistence is not included.

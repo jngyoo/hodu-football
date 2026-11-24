@@ -35,12 +35,12 @@ export function currentPositionIntro(match) {
   return intro ? POSITION_INTROS[intro.side][intro.index] : null;
 }
 
-export function openPositionIntro(match) {
-  if (match.phase !== 'formation' || match.roleIntro) return false;
+export function openPositionIntro(match, {arrival=false}={}) {
+  if ((!arrival && match.phase !== 'formation') || match.roleIntro) return false;
   match.selected = null;
   match.prepared = 0;
   match.needsRelease = true;
-  match.roleIntro = { side: match.rules.direction < 0 ? 'offense' : 'defense', index: 0, elapsed: 0 };
+  match.roleIntro = { side: match.rules.direction < 0 ? 'offense' : 'defense', index: 0, elapsed: 0, arrival };
   return true;
 }
 
@@ -52,10 +52,12 @@ export function advancePositionIntro(match, direction = 1) {
   if (next >= POSITION_INTROS[intro.side].length) {
     match.learning.seen[`${intro.side}_positions`] = true;
     match.roleIntro = null;
+    if(intro.arrival)match.story=3;
     match.needsRelease = true;
     match.prepared = 0;
   } else {
     intro.index = next;
+    if(intro.arrival)match.story=next;
     intro.elapsed = 0;
   }
   return true;

@@ -3,14 +3,17 @@ import assert from 'node:assert/strict';
 import {createOnboarding,beginOnboarding,advanceOnboarding,stepOnboarding,onboardingView,attemptNumber,canSkipResult,PRACTICE_BALL} from '../dist/onboarding.mjs';
 const advance=(o,seconds,input={x:0,z:0})=>{for(let i=0;i<Math.ceil(seconds*60);i++)stepOnboarding(o,input,1/60);};
 function practice(){const o=createOnboarding();advance(o,4);assert.equal(o.phase,'greeting');beginOnboarding(o);advance(o,2);assert.equal(o.phase,'move');return o;}
-test('one greeting button follows the establishing shot and enters practice',()=>{
- const o=createOnboarding();assert.equal(beginOnboarding(o),false);advance(o,2);assert.equal(o.phase,'establish');
- assert.match(onboardingView(o).line,/안녕/);advance(o,30);assert.equal(o.phase,'greeting');
- assert.equal(onboardingView(o).button,true);assert.equal(onboardingView(o).canAdvance,false);
- beginOnboarding(o);advance(o,2);assert.equal(o.phase,'move');
+test('greeting allows immediate movement after the short tying pose without a start button',()=>{
+ const o=createOnboarding();advance(o,.8);assert.equal(o.phase,'greeting');
+ assert.equal(onboardingView(o).button,false);assert.equal(onboardingView(o).controllable,true);
+ const z=o.hero.z;advance(o,.2,{x:0,z:-1});assert.ok(o.hero.z<z);
 });
 test('practice has no timer, hides the hint after sustained movement and restores it after idle',()=>{const o=practice();advance(o,.1,{x:1,z:0});assert.equal(onboardingView(o).hint,true);advance(o,1.4,{x:-1,z:-1});assert.equal(onboardingView(o).hint,false);advance(o,11);assert.equal(onboardingView(o).nudge,true);assert.equal(o.phase,'move');advance(o,.2,{x:1,z:0});assert.equal(onboardingView(o).nudge,false);});
-test('ball pickup follows actual contact, freezes controls, then reveals the destination',()=>{const o=practice();for(let i=0;i<600&&o.phase==='move';i++){const dx=PRACTICE_BALL.x-o.hero.x,dz=PRACTICE_BALL.z-o.hero.z,n=Math.hypot(dx,dz);stepOnboarding(o,{x:dx/n,z:dz/n},1/60);}assert.equal(o.phase,'pickup');assert.equal(o.hasBall,false);const pos={x:o.hero.x,z:o.hero.z};advance(o,.5,{x:1,z:-1});assert.equal(o.hasBall,true);assert.deepEqual({x:o.hero.x,z:o.hero.z},pos);assert.equal(onboardingView(o).line,'잡았다!');advance(o,1);assert.equal(o.phase,'reveal');assert.equal(onboardingView(o).controllable,false);advance(o,3);assert.equal(o.phase,'reveal');advanceOnboarding(o);assert.equal(o.phase,'ready');assert.equal(onboardingView(o).controllable,true);});
+test('ball contact automatically grants possession and keeps movement available',()=>{
+ const o=practice();for(let i=0;i<600&&o.phase==='move';i++){const dx=PRACTICE_BALL.x-o.hero.x,dz=PRACTICE_BALL.z-o.hero.z,n=Math.hypot(dx,dz);stepOnboarding(o,{x:dx/n,z:dz/n},1/60);}
+ assert.equal(o.phase,'ready');assert.equal(o.hasBall,true);assert.equal(onboardingView(o).canAdvance,false);
+ const z=o.hero.z;advance(o,.2,{x:0,z:-1});assert.ok(o.hero.z<z);
+});
 test('new session restarts without the ball or prior input progress',()=>{const o=createOnboarding();assert.equal(o.phase,'tying');assert.equal(o.hasBall,false);assert.equal(o.movedFor,0);assert.equal(o.hero.vx,0);});
 function withBall(){const o=practice();o.hero.x=PRACTICE_BALL.x;o.hero.z=PRACTICE_BALL.z;advance(o,4.3);advanceOnboarding(o);assert.equal(o.phase,'ready');return o;}
 test('pickup flows into a single touchdown, explains six points, then offers the opponent',()=>{
@@ -70,7 +73,7 @@ test('four chances consume once per play and keep the target and gained ball spo
  const spot=o.spotZ;advance(o,12);assert.equal(o.chances,3);assert.equal(o.targetZ,target);
  beginOnboarding(o);advance(o,1.1);assert.equal(o.phase,'drive');assert.equal(o.playStartZ,spot);
  assert.ok(Math.abs(o.hero.z-.91-spot)<1e-8);assert.ok(o.playStartZ<start);assert.equal(o.targetZ,target);
- assert.ok(Math.hypot(o.hero.x-o.defender.x,o.hero.z-o.defender.z)>4.9);
+ assert.ok(Math.hypot(o.hero.x-o.defender.x,o.hero.z-o.defender.z)>2.5);
 });
 for(const fps of [15,60])test(`crossing continues the same play, refilling only after a valid stop at ${fps} FPS`,()=>{
  const o=drive();o.chances=2;const oldTarget=o.targetZ;
@@ -107,15 +110,15 @@ test('touchdown wins before a later contact and does not consume an extra chance
  advance(o,2);assert.equal(o.phase,'complete');assert.equal(onboardingView(o).buttonLabel,'수비 연습으로');advance(o,1);beginOnboarding(o);assert.equal(o.phase,'role_switch');advance(o,4);assert.equal(o.phase,'defense_intro');
 });
 
-test('straight running earns a new series through real contact within four plays',()=>{
+test('four straight charges can lose possession; a lateral route remains available',()=>{
  const o=drive();
- for(let play=0;play<4&&o.firstDowns===0;play++){
+ for(let play=0;play<4;play++){
   for(let frame=0;frame<300&&o.phase==='drive';frame++)stepOnboarding(o,{x:0,z:-1},1/60);
-  if(o.phase==='earned')break;
-  assert.equal(o.phase,'drive_caught');advance(o,2);beginOnboarding(o);advance(o,1.1);
+  if(play<3){assert.equal(o.phase,'drive_caught');advance(o,.7);beginOnboarding(o);advance(o,1.1);}
  }
- assert.equal(o.phase,'earned');assert.equal(o.chances,4);assert.equal(o.firstDowns,1);
+ assert.equal(o.phase,'exhausted');assert.equal(o.firstDowns,0);
 });
+
 
 
 function defense(){
@@ -203,7 +206,7 @@ test('a goal-line defensive restart leaves space and cannot tackle before input'
 test('only the first short result waits; later results auto-continue or accept a skip',()=>{
  const o=drive();catchAt(o,o.hero.z);advance(o,30);
  assert.equal(o.phase,'drive_caught');assert.equal(canSkipResult(o),false);
- beginOnboarding(o);advance(o,1.1);catchAt(o,o.hero.z);advance(o,1.4);
+ beginOnboarding(o);advance(o,1.1);catchAt(o,o.hero.z);advance(o,.7);
  assert.equal(o.phase,'drive_caught');assert.equal(canSkipResult(o),true);
  assert.equal(onboardingView(o).button,false);advance(o,.2);assert.equal(o.phase,'regroup');
  advance(o,1.1);catchAt(o,o.hero.z);assert.equal(beginOnboarding(o),true);assert.equal(o.phase,'regroup');
@@ -241,7 +244,7 @@ test('the first opponent arrives at Hodu before both walk to the starting line',
   previous={...o.hero};
  }
  assert.equal(o.phase,'rules_intro');assert.equal(o.rules.history.length,0);assert.equal(o.chances,4);
- assert.equal(o.hero.z,6);assert.equal(o.defender.z,2.9);assert.ok(Math.abs(o.playStartZ-o.targetZ-4)<1e-9);
+ assert.equal(o.hero.z,6);assert.equal(o.defender.z,3.4);assert.ok(Math.abs(o.playStartZ-o.targetZ-4)<1e-9);
 });
 test('rookie movement setting still controls actual speed',()=>{
  const o=practice();o.rookie={...o.rookie,maxSpeed:4};stepOnboarding(o,{x:1,z:0},.1);
