@@ -1,6 +1,8 @@
-import {renderExperience,teamExperience,wireExperience,SIGNALS} from './experience.mjs';
+import './i18n.mjs';
+import {startFoundation} from './foundation.mjs';
+import {renderExperience,teamExperience,wireExperience,SIGNALS,EVASION} from './experience.mjs';
 import {releaseLabel} from './release.mjs';
-import {createJukeAudio} from './juke-audio.mjs';
+import {sound} from './audio.mjs';
 import {groundPose,missedTacklePose} from './grounded-poses.mjs';
 import {passBallPosition} from './receiving.mjs';
 import {POSITION_INTROS,currentPositionIntro,openPositionIntro,advancePositionIntro,replayPositionDemo} from './position-intro.mjs';
@@ -13,8 +15,10 @@ import {YARD} from './rules.mjs';
 const $=s=>document.querySelector(s),show=(s,yes)=>$(s).classList.toggle('hidden',!yes);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const inheritedHandoff=loadHandoff(key=>sessionStorage.getItem(key),location.hash),inheritedLearning=readStory(inheritedHandoff);
+// [P0] Funnel events; arriving here also saves the team chapter for resume.
+const foundation=startFoundation('team');if(inheritedHandoff?.stage==='team')foundation.progress.saveChapter(inheritedHandoff);let firstCatchLogged=false;
 let teamPaused=false,dayRecap=false; // [E7] Presentation-only closing card.
-const teamSound=createJukeAudio();
+let soundedResult=false,lastStoryVoice=-1;
 const m=createTeamMatch({learning:inheritedLearning}),keys=new Set(),touch=new Map();let lastPhase='',lastSelected=null,absolute=0,last=performance.now(),cardId=null;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#eeecdf');scene.fog=new THREE.Fog('#eeecdf',65,130);
 let renderer;
@@ -69,13 +73,12 @@ const stories=[
 ];
 if(inheritedHandoff?.juke){const j=inheritedHandoff.juke;stories[0].copy=(j.jukes>0?`방금 ${j.jukes}번 아슬아슬하게 피했네!\n`:'혼자 수비를 상대해봤지?\n')+stories[0].copy;}
 function clearInput(){keys.clear();touch.clear();}
-function act(){clearInput();teamSound.unlock();continueTeamMatch(m);}
+function act(){clearInput();sound.unlock();continueTeamMatch(m);}
 const syncExperiencePause=wireExperience(document,{isPaused:()=>teamPaused,setPaused:v=>{teamPaused=v;clearInput();},release:releaseLabel()});
-$('#run-start').onclick=()=>{clearInput();teamSound.unlock();beginTeamRun(m);};
-$('#sound').onclick=()=>{teamSound.unlock();teamSound.setEnabled(!teamSound.isEnabled());$('#sound').textContent=teamSound.isEnabled()?'소리 켜짐':'소리 꺼짐';};
-$('#sound').textContent=teamSound.isEnabled()?'소리 켜짐':'소리 꺼짐'; // [F12]
+$('#run-start').onclick=()=>{clearInput();sound.unlock();beginTeamRun(m);};
+sound.bind({document,project:point=>new THREE.Vector3(point.x,1,point.z).project(camera).x});
 $('#trial-next').onclick=act;
-$('#day-recap-open').onclick=()=>{dayRecap=true;clearInput();ui();$('#recap-home').focus({preventScroll:true});};
+$('#day-recap-open').onclick=()=>{foundation.milestone('day_recap');sound.play('dialogue',{speaker:'hodu'});dayRecap=true;clearInput();ui();$('#recap-home').focus({preventScroll:true});};
 $('#pass-again').onclick=()=>{clearInput();retryReceiving(m);};$('#pass-replay').onclick=()=>{clearInput();replayMatch(m);};
 $('#story-next').onclick=act;$('#note-next').onclick=act;$('#summary-next').onclick=act;$('#try-growth').onclick=act;
 $('#close-card').onclick=()=>{closeCard(m);clearInput();};
@@ -119,6 +122,7 @@ function positionIntroduction() {
  if (key === introKey) return;
  if (introKey === null) introReturnFocus = document.activeElement;
  introKey = key;
+ sound.play('dialogue',{speaker:lesson.actor});
  clearInput();
  $('#intro-greeting').textContent=intro.arrival?stories[intro.index].copy:'';
  $('#intro-team').textContent = intro.side === 'offense' ? '공격 동료를 만나자' : '이번엔 수비 역할을 배우자';
@@ -135,7 +139,7 @@ function positionIntroduction() {
  $('#intro-next').textContent = intro.index === POSITION_INTROS[intro.side].length - 1 ? (intro.arrival?'상대 만나기 →':'이제 함께 뛰기 →') : '다음 선수 →';
  $('#intro-next').focus({preventScroll:true});
 }
-$('#intro-next').onclick = () => { teamSound.unlock();clearInput(); advancePositionIntro(m); };
+$('#intro-next').onclick = () => { sound.unlock();clearInput(); advancePositionIntro(m); };
 $('#intro-back').onclick = () => { clearInput(); advancePositionIntro(m, -1); };
 $('#intro-replay').onclick = () => replayPositionDemo(m);
 $('#review-positions').onclick = () => { clearInput(); openPositionIntro(m); };
@@ -166,7 +170,11 @@ function ui(){
  if(m.phase!=='receiving_done')dayRecap=false;
  document.body.classList.toggle('receiving-formation',m.phase==='formation'&&!!m.receiving); // [E6,A5]
  const p=m.phase,off=p==='change'?m.drive%2===0:m.rules.direction<0,isStory=p==='story',modal=['summary','training','trained','trial_done','receiving_done'].includes(p),playing=!isStory&&!modal&&!m.roleIntro;
- if(p!==lastPhase||m.selected!==lastSelected){clearInput();lastPhase=p;lastSelected=m.selected;try{sessionStorage.setItem('hodu-team-v21',JSON.stringify({phase:p,score:m.score,drive:m.drive,stats:m.stats,training:m.training,learning:m.learning,history:m.history,matchSeconds:m.matchSeconds,liveSeconds:m.elapsed}));}catch{}}
+ if(p!==lastPhase||m.selected!==lastSelected){
+  if(p!==lastPhase){soundedResult=false;sound.play(['story','training','trained','trial_done','receiving_done'].includes(p)?'chapter':null);if(p==='trained'||p==='trial_done'||p==='receiving_done'||p==='formation'&&m.receiving)sound.play('dialogue',{speaker:'bori'});if(p==='receiving_done'&&m.rules.outcome==='touchdown')sound.play('touchdown');}
+  if(p!==lastPhase){foundation.tracker.phase(p);if(p==='trained')foundation.milestone('growth_choice',{training:m.training});if(p==='receiving_done'&&m.receiving?.caught&&!firstCatchLogged){firstCatchLogged=true;foundation.milestone('first_catch',{touchdown:m.rules.outcome==='touchdown'});}}
+  clearInput();lastPhase=p;lastSelected=m.selected;try{sessionStorage.setItem('hodu-team-v21',JSON.stringify({phase:p,score:m.score,drive:m.drive,stats:m.stats,training:m.training,learning:m.learning,history:m.history,matchSeconds:m.matchSeconds,liveSeconds:m.elapsed}));}catch{}}
+ if(isStory&&!m.roleIntro&&m.story!==lastStoryVoice){lastStoryVoice=m.story;sound.play('dialogue',{speaker:stories[m.story].speaker});}
  show('#story',isStory&&!m.roleIntro);renderExperience(document,teamExperience(m));show('#run-start',!!m.awaitingRun&&!teamPaused);show('#scoreboard',playing&&!m.receiving);show('#pass-heading',playing&&!!m.receiving);show('#situation',playing);show('#mini',playing);show('#summary',p==='summary');show('#training',p==='training');show('#growth',p==='trained');show('#trial-result',p==='trial_done');show('#pass-result',p==='receiving_done'&&!dayRecap);show('#day-recap',p==='receiving_done'&&dayRecap);
  if(isStory){const s=stories[m.story];$('#story-speaker').textContent=s.speaker;$('#story-title').textContent=s.title;$('#story-copy').textContent=s.copy;$('#story-next').textContent=s.button;document.querySelectorAll('.comic-beats span').forEach((el,i)=>el.classList.toggle('active',i===0));}
  $('#home-score').textContent=m.score[0];$('#away-score').textContent=m.score[1];$('#possession-count').textContent=m.trial?'훈련 후 · 같은 배치로 재도전':m.mode==='practice'?`3대3 연습 · ${m.drive===0?'1/2 공격':'2/2 수비'}`:`공격권 ${Math.floor(m.drive/2)+1}/2 · 양 팀 두 차례씩`;
@@ -200,6 +208,7 @@ function ui(){
   else $('#live-cue').textContent='오른쪽 앞 빈 곳으로 벌려! 수비와 떨어지면 보리가 던져줘.';
  }
 
+ if(p==='result'&&(m.receiving||m.clock>=.5)&&!soundedResult){soundedResult=true;sound.play(m.rules.outcome==='touchdown'&&!m.receiving?'touchdown':'result');}
  const note=['snap','handoff','result','change'].includes(p);show('#play-note',note&&!m.selected&&!(p==='result'&&m.clock<.5&&!m.receiving));show('#note-next',false);$('#note-detail').textContent='';
  if(p==='snap'||p==='handoff'){$('#note-kicker').textContent=p==='snap'?'지금, 플레이 시작!':'플레이 진행 중';$('#note-title').textContent=p==='snap'?'스냅 · 센터 → 쿼터백':'핸드오프 · 쿼터백 → 러닝백';$('#note-copy').textContent=p==='snap'?'센터가 뒤로 공을 보내고 수비를 막으러 가.':off?'공을 직접 건네는 중… 받은 다음 방향키로 출발!':'91번이 54번에게 건네는 중 · 받자마자 막으러 출발!';}
  if(p==='result'){const f=resultCopy(m);$('#note-kicker').textContent=m.receiving?'FIRST PASS':m.trial?'TRAINING RUN':m.mode==='practice'?'3대3 연습 결과':m.firstLesson?'처음 만난 경기 규칙':'PLAY RESULT';$('#note-title').textContent=f.title;$('#note-copy').textContent=f.text+(!off&&m.mode==='practice'&&m.rules.outcome==='touchdown'?'\n54번 옆으로 가면 늦어. 진행 방향 앞을 먼저 막아야 해.':'');$('#note-detail').textContent=f.detail;show('#note-next',(!m.receiving||m.receiving.caught||m.clock>=1)&&(m.mode==='practice'||m.firstLesson||!m.lesson||m.trial));$('#note-next').textContent=m.receiving?(m.receiving.caught?'보리와 이야기하기 →':'다시 패스 받아보기 →'):m.trial?'성장 결과 보기 →':m.mode==='practice'?(['continue','first_down'].includes(m.rules.outcome)?(off?`${5-m.rules.chances}번째 시도 준비 →`:'계속 수비하기 →'):(off?'수비로 교대하기 →':'호두 성장시키기 →')):'계속 →';}
@@ -340,8 +349,8 @@ $('#record').onclick=()=>{if(recording){stopRecording();return;}try{recordCanvas
 function stopRecording(){if(!recording)return;recording=false;recorder.stop();$('#record').textContent='플레이 녹화 시작';}
 function recordFrame(){if(!recording)return;const g=recordContext;g.fillStyle='#efecdf';g.fillRect(0,0,960,720);const canvas=renderer.domElement;g.drawImage(canvas,0,0,960,720);g.fillStyle='#fff9eeef';g.fillRect(0,0,960,65);g.fillRect(0,590,960,130);g.fillStyle='#30483e';g.font='bold 22px Arial';g.fillText(`HODU · 우리 ${m.score[0]} : ${m.score[1]} 상대`,25,40);g.font='18px Arial';const texts=m.phase==='story'?[stories[m.story].title,stories[m.story].copy]:m.phase==='result'?[resultCopy(m).title,resultCopy(m).text,resultCopy(m).detail]:m.phase==='training'?['훈련 선택', $('#training-context').textContent]:m.phase==='trained'?[$('#growth-title').textContent,$('#growth-value').textContent]:m.phase==='summary'?[$('#summary-title').textContent,$('#summary-copy').textContent]:m.selected?[$('#card-name').textContent,$('#card-role').textContent,$('#card-copy').textContent]:[$('#ownership').textContent,$('#down-distance').textContent,$('#live-cue').textContent];texts.flatMap(t=>t.split('\n')).slice(0,4).forEach((t,i)=>g.fillText(t,25,620+i*25,910));}
 let seenEvasionEvents=0,lastEvasion=null,burstUntil=0;
-function frame(now){const dt=document.hidden||teamPaused?0:Math.min((now-last)/1000,.1);last=now;absolute+=dt;stepTeamMatch(m,input(),dt);
+function frame(now){sound.setFrame(now);sound.setScene({playing:['snap','handoff','live'].includes(m.phase)&&!m.roleIntro,paused:teamPaused,activity:m.phase==='live'&&!m.awaitingRun?1:0,progress:1-Math.abs(runner(m).z-m.rules.goalZ)/40,speed:m.phase==='live'&&!m.awaitingRun?Math.hypot(getActor(m,'hodu').vx,getActor(m,'hodu').vz):0,time:m.playTime,point:getActor(m,'hodu')});const dt=document.hidden||teamPaused?0:Math.min((now-last)/1000,.1);last=now;absolute+=dt;stepTeamMatch(m,input(),dt);
  if(m.evasion!==lastEvasion){lastEvasion=m.evasion;seenEvasionEvents=0;}
- for(const event of m.evasion.events.slice(seenEvasionEvents)){teamSound.play(event.type,event.combo);$('#team-burst').textContent=event.type==='juke'?'JUKE!':'잘 피했어';burstUntil=absolute+(event.type==='juke'?.7:.35);}
+ for(const event of m.evasion.events.slice(seenEvasionEvents)){sound.play(event.type,{defender:event.defender,point:getActor(m,event.defender),slowDuration:EVASION.slowDuration,slowScale:EVASION.slowScale,sim:event.time});$('#team-burst').textContent=event.type==='juke'?'JUKE!':'잘 피했어';burstUntil=absolute+(event.type==='juke'?.7:.35);}
  seenEvasionEvents=m.evasion.events.length;show('#team-burst',absolute<burstUntil&&!teamPaused);
  ui();render(dt);show('#loading',false);requestAnimationFrame(frame);}requestAnimationFrame(frame);

@@ -1,0 +1,1501 @@
+{
+  "method": "Deterministic actual model inputs, fake Web Audio scheduling; not real-browser playback. Controller result/music/dialogue events are covered separately by runtime tests.",
+  "commitTiming": [
+    {
+      "fps": 15,
+      "route": "straight",
+      "defender": "91",
+      "modelFrame": 12,
+      "soundFrame": 12,
+      "frameDelta": 0,
+      "simulationDelta": 0,
+      "scheduledDelta": 0
+    },
+    {
+      "fps": 15,
+      "route": "dodge",
+      "defender": "91",
+      "modelFrame": 12,
+      "soundFrame": 12,
+      "frameDelta": 0,
+      "simulationDelta": 0,
+      "scheduledDelta": 0
+    },
+    {
+      "fps": 15,
+      "route": "dodge",
+      "defender": "21",
+      "modelFrame": 60,
+      "soundFrame": 60,
+      "frameDelta": 0,
+      "simulationDelta": 0,
+      "scheduledDelta": 0
+    },
+    {
+      "fps": 15,
+      "route": "dodge",
+      "defender": "54",
+      "modelFrame": 108,
+      "soundFrame": 108,
+      "frameDelta": 0,
+      "simulationDelta": 0,
+      "scheduledDelta": 0
+    },
+    {
+      "fps": 15,
+      "route": "near",
+      "defender": "91",
+      "modelFrame": 12,
+      "soundFrame": 12,
+      "frameDelta": 0,
+      "simulationDelta": 0,
+      "scheduledDelta": 0
+    },
+    {
+      "fps": 15,
+      "route": "near",
+      "defender": "21",
+      "modelFrame": 63,
+      "soundFrame": 63,
+      "frameDelta": 0,
+      "simulationDelta": 0,
+      "scheduledDelta": 0
+    },
+    {
+      "fps": 15,
+      "route": "near",
+      "defender": "54",
+      "modelFrame": 111,
+      "soundFrame": 111,
+      "frameDelta": 0,
+      "simulationDelta": 0,
+      "scheduledDelta": 0
+    },
+    {
+      "fps": 60,
+      "route": "straight",
+      "defender": "91",
+      "modelFrame": 50,
+      "soundFrame": 50,
+      "frameDelta": 0,
+      "simulationDelta": 0,
+      "scheduledDelta": 0
+    },
+    {
+      "fps": 60,
+      "route": "dodge",
+      "defender": "91",
+      "modelFrame": 50,
+      "soundFrame": 50,
+      "frameDelta": 0,
+      "simulationDelta": 0,
+      "scheduledDelta": 0
+    },
+    {
+      "fps": 60,
+      "route": "dodge",
+      "defender": "21",
+      "modelFrame": 241,
+      "soundFrame": 241,
+      "frameDelta": 0,
+      "simulationDelta": 0,
+      "scheduledDelta": 0
+    },
+    {
+      "fps": 60,
+      "route": "dodge",
+      "defender": "54",
+      "modelFrame": 433,
+      "soundFrame": 433,
+      "frameDelta": 0,
+      "simulationDelta": 0,
+      "scheduledDelta": 0
+    },
+    {
+      "fps": 60,
+      "route": "near",
+      "defender": "91",
+      "modelFrame": 50,
+      "soundFrame": 50,
+      "frameDelta": 0,
+      "simulationDelta": 0,
+      "scheduledDelta": 0
+    },
+    {
+      "fps": 60,
+      "route": "near",
+      "defender": "21",
+      "modelFrame": 252,
+      "soundFrame": 252,
+      "frameDelta": 0,
+      "simulationDelta": 0,
+      "scheduledDelta": 0
+    },
+    {
+      "fps": 60,
+      "route": "near",
+      "defender": "54",
+      "modelFrame": 444,
+      "soundFrame": 444,
+      "frameDelta": 0,
+      "simulationDelta": 0,
+      "scheduledDelta": 0
+    }
+  ],
+  "jukeRuns": [
+    {
+      "fps": 15,
+      "route": "straight",
+      "enabled": false,
+      "outcome": "tackle",
+      "jukes": 0,
+      "safe": 0,
+      "counts": {
+        "snap": {
+          "calls": 1,
+          "muted": 1
+        },
+        "windup": {
+          "calls": 1,
+          "muted": 1
+        },
+        "commit": {
+          "calls": 1,
+          "muted": 1
+        },
+        "tackle": {
+          "calls": 1,
+          "muted": 1
+        },
+        "result": {
+          "calls": 1,
+          "muted": 1
+        }
+      }
+    },
+    {
+      "fps": 15,
+      "route": "straight",
+      "enabled": true,
+      "outcome": "tackle",
+      "jukes": 0,
+      "safe": 0,
+      "counts": {
+        "snap": {
+          "calls": 1,
+          "played": 1
+        },
+        "windup": {
+          "calls": 1,
+          "played": 1
+        },
+        "commit": {
+          "calls": 1,
+          "played": 1
+        },
+        "tackle": {
+          "calls": 1,
+          "played": 1
+        },
+        "result": {
+          "calls": 1,
+          "played": 1
+        }
+      }
+    },
+    {
+      "fps": 15,
+      "route": "dodge",
+      "enabled": false,
+      "outcome": "finish",
+      "jukes": 0,
+      "safe": 3,
+      "counts": {
+        "snap": {
+          "calls": 1,
+          "muted": 1
+        },
+        "windup": {
+          "calls": 3,
+          "muted": 3
+        },
+        "commit": {
+          "calls": 3,
+          "muted": 3
+        },
+        "recover": {
+          "calls": 3,
+          "muted": 3
+        },
+        "safe": {
+          "calls": 3,
+          "muted": 3
+        },
+        "finish": {
+          "calls": 1,
+          "muted": 1
+        },
+        "result": {
+          "calls": 1,
+          "muted": 1
+        }
+      }
+    },
+    {
+      "fps": 15,
+      "route": "dodge",
+      "enabled": true,
+      "outcome": "finish",
+      "jukes": 0,
+      "safe": 3,
+      "counts": {
+        "snap": {
+          "calls": 1,
+          "played": 1
+        },
+        "windup": {
+          "calls": 3,
+          "played": 3
+        },
+        "commit": {
+          "calls": 3,
+          "played": 3
+        },
+        "recover": {
+          "calls": 3,
+          "played": 3
+        },
+        "safe": {
+          "calls": 3,
+          "played": 3
+        },
+        "finish": {
+          "calls": 1,
+          "played": 1
+        },
+        "result": {
+          "calls": 1,
+          "played": 1
+        }
+      }
+    },
+    {
+      "fps": 15,
+      "route": "near",
+      "enabled": false,
+      "outcome": "finish",
+      "jukes": 2,
+      "safe": 1,
+      "counts": {
+        "snap": {
+          "calls": 1,
+          "muted": 1
+        },
+        "windup": {
+          "calls": 3,
+          "muted": 3
+        },
+        "commit": {
+          "calls": 3,
+          "muted": 3
+        },
+        "recover": {
+          "calls": 3,
+          "muted": 3
+        },
+        "juke": {
+          "calls": 2,
+          "muted": 2
+        },
+        "safe": {
+          "calls": 1,
+          "muted": 1
+        },
+        "finish": {
+          "calls": 1,
+          "muted": 1
+        },
+        "result": {
+          "calls": 1,
+          "muted": 1
+        }
+      }
+    },
+    {
+      "fps": 15,
+      "route": "near",
+      "enabled": true,
+      "outcome": "finish",
+      "jukes": 2,
+      "safe": 1,
+      "counts": {
+        "snap": {
+          "calls": 1,
+          "played": 1
+        },
+        "windup": {
+          "calls": 3,
+          "played": 3
+        },
+        "commit": {
+          "calls": 3,
+          "played": 3
+        },
+        "recover": {
+          "calls": 3,
+          "played": 3
+        },
+        "juke": {
+          "calls": 2,
+          "played": 2
+        },
+        "safe": {
+          "calls": 1,
+          "played": 1
+        },
+        "finish": {
+          "calls": 1,
+          "played": 1
+        },
+        "result": {
+          "calls": 1,
+          "played": 1
+        }
+      }
+    },
+    {
+      "fps": 60,
+      "route": "straight",
+      "enabled": false,
+      "outcome": "tackle",
+      "jukes": 0,
+      "safe": 0,
+      "counts": {
+        "snap": {
+          "calls": 1,
+          "muted": 1
+        },
+        "windup": {
+          "calls": 1,
+          "muted": 1
+        },
+        "commit": {
+          "calls": 1,
+          "muted": 1
+        },
+        "tackle": {
+          "calls": 1,
+          "muted": 1
+        },
+        "result": {
+          "calls": 1,
+          "muted": 1
+        }
+      }
+    },
+    {
+      "fps": 60,
+      "route": "straight",
+      "enabled": true,
+      "outcome": "tackle",
+      "jukes": 0,
+      "safe": 0,
+      "counts": {
+        "snap": {
+          "calls": 1,
+          "played": 1
+        },
+        "windup": {
+          "calls": 1,
+          "played": 1
+        },
+        "commit": {
+          "calls": 1,
+          "played": 1
+        },
+        "tackle": {
+          "calls": 1,
+          "played": 1
+        },
+        "result": {
+          "calls": 1,
+          "played": 1
+        }
+      }
+    },
+    {
+      "fps": 60,
+      "route": "dodge",
+      "enabled": false,
+      "outcome": "finish",
+      "jukes": 0,
+      "safe": 3,
+      "counts": {
+        "snap": {
+          "calls": 1,
+          "muted": 1
+        },
+        "windup": {
+          "calls": 3,
+          "muted": 3
+        },
+        "commit": {
+          "calls": 3,
+          "muted": 3
+        },
+        "recover": {
+          "calls": 3,
+          "muted": 3
+        },
+        "safe": {
+          "calls": 3,
+          "muted": 3
+        },
+        "finish": {
+          "calls": 1,
+          "muted": 1
+        },
+        "result": {
+          "calls": 1,
+          "muted": 1
+        }
+      }
+    },
+    {
+      "fps": 60,
+      "route": "dodge",
+      "enabled": true,
+      "outcome": "finish",
+      "jukes": 0,
+      "safe": 3,
+      "counts": {
+        "snap": {
+          "calls": 1,
+          "played": 1
+        },
+        "windup": {
+          "calls": 3,
+          "played": 3
+        },
+        "commit": {
+          "calls": 3,
+          "played": 3
+        },
+        "recover": {
+          "calls": 3,
+          "played": 3
+        },
+        "safe": {
+          "calls": 3,
+          "played": 3
+        },
+        "finish": {
+          "calls": 1,
+          "played": 1
+        },
+        "result": {
+          "calls": 1,
+          "played": 1
+        }
+      }
+    },
+    {
+      "fps": 60,
+      "route": "near",
+      "enabled": false,
+      "outcome": "finish",
+      "jukes": 1,
+      "safe": 2,
+      "counts": {
+        "snap": {
+          "calls": 1,
+          "muted": 1
+        },
+        "windup": {
+          "calls": 3,
+          "muted": 3
+        },
+        "commit": {
+          "calls": 3,
+          "muted": 3
+        },
+        "recover": {
+          "calls": 3,
+          "muted": 3
+        },
+        "juke": {
+          "calls": 1,
+          "muted": 1
+        },
+        "safe": {
+          "calls": 2,
+          "muted": 2
+        },
+        "finish": {
+          "calls": 1,
+          "muted": 1
+        },
+        "result": {
+          "calls": 1,
+          "muted": 1
+        }
+      }
+    },
+    {
+      "fps": 60,
+      "route": "near",
+      "enabled": true,
+      "outcome": "finish",
+      "jukes": 1,
+      "safe": 2,
+      "counts": {
+        "snap": {
+          "calls": 1,
+          "played": 1
+        },
+        "windup": {
+          "calls": 3,
+          "played": 3
+        },
+        "commit": {
+          "calls": 3,
+          "played": 3
+        },
+        "recover": {
+          "calls": 3,
+          "played": 3
+        },
+        "juke": {
+          "calls": 1,
+          "played": 1
+        },
+        "safe": {
+          "calls": 2,
+          "played": 2
+        },
+        "finish": {
+          "calls": 1,
+          "played": 1
+        },
+        "result": {
+          "calls": 1,
+          "played": 1
+        }
+      }
+    }
+  ],
+  "team": {
+    "phases": [
+      "formation",
+      "snap",
+      "handoff",
+      "live",
+      "result",
+      "change",
+      "training",
+      "trained",
+      "trial_done",
+      "receiving_done"
+    ],
+    "history": [
+      {
+        "drive": 0,
+        "team": "hodu",
+        "result": "touchdown",
+        "gain": 50,
+        "spot": -20,
+        "reason": "touchdown",
+        "tackler": null
+      },
+      {
+        "drive": 1,
+        "team": "opponent",
+        "result": "continue",
+        "gain": 2.177864293063337,
+        "spot": 0.871145717225335,
+        "reason": "tackle",
+        "tackler": "hodu"
+      },
+      {
+        "drive": 1,
+        "team": "opponent",
+        "result": "continue",
+        "gain": 2.177864293063334,
+        "spot": 1.7422914344506686,
+        "reason": "tackle",
+        "tackler": "hodu"
+      },
+      {
+        "drive": 1,
+        "team": "opponent",
+        "result": "continue",
+        "gain": 2.1778642930633327,
+        "spot": 2.6134371516760018,
+        "reason": "tackle",
+        "tackler": "hodu"
+      },
+      {
+        "drive": 1,
+        "team": "opponent",
+        "result": "turnover",
+        "gain": 2.1778642930633128,
+        "spot": 3.484582868901327,
+        "reason": "tackle",
+        "tackler": "hodu"
+      }
+    ],
+    "receiving": "touchdown",
+    "counts": {
+      "snap": {
+        "calls": 7,
+        "played": 7
+      },
+      "pass_catch": {
+        "calls": 14,
+        "played": 14
+      },
+      "windup": {
+        "calls": 4,
+        "played": 4
+      },
+      "commit": {
+        "calls": 4,
+        "played": 4
+      },
+      "recover": {
+        "calls": 4,
+        "played": 4
+      },
+      "safe": {
+        "calls": 3,
+        "played": 3
+      },
+      "juke": {
+        "calls": 1,
+        "played": 1
+      },
+      "down_end": {
+        "calls": 7,
+        "played": 7
+      },
+      "tackle": {
+        "calls": 4,
+        "played": 4
+      },
+      "turnover": {
+        "calls": 1,
+        "played": 1
+      },
+      "pass_throw": {
+        "calls": 1,
+        "played": 1
+      },
+      "dialogue": {
+        "calls": 1,
+        "played": 1
+      }
+    },
+    "events": [
+      {
+        "event": "snap",
+        "status": "played",
+        "frame": 49,
+        "requestedAt": 193.225917,
+        "audioTime": 104.59999999999806,
+        "scheduledAt": 104.59999999999806,
+        "variant": 0,
+        "pitch": 0.9872744385851547,
+        "volume": 0.791905496076215,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "pass_catch",
+        "status": "played",
+        "frame": 82,
+        "requestedAt": 194.077292,
+        "audioTime": 105.14999999999803,
+        "scheduledAt": 105.14999999999803,
+        "variant": 2,
+        "pitch": 1.0600744588719682,
+        "volume": 0.7868833220377565,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "pass_catch",
+        "status": "played",
+        "frame": 170,
+        "requestedAt": 196.07025,
+        "audioTime": 106.61666666666461,
+        "scheduledAt": 106.61666666666461,
+        "variant": 1,
+        "pitch": 0.9521548402449116,
+        "volume": 0.7952584590390326,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "windup",
+        "status": "played",
+        "frame": 198,
+        "requestedAt": 196.860208,
+        "audioTime": 107.08333333333125,
+        "sim": 0.4416666666666672,
+        "defender": "54",
+        "scheduledAt": 107.08333333333125,
+        "variant": 0,
+        "pitch": 0.9628617841238156,
+        "volume": 0.8146554223075508,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "commit",
+        "status": "played",
+        "frame": 221,
+        "requestedAt": 197.437833,
+        "audioTime": 107.46666666666457,
+        "sim": 0.8249999999999995,
+        "defender": "54",
+        "scheduledAt": 107.46666666666457,
+        "eventAt": 197.417167,
+        "variant": 0,
+        "pitch": 0.9590286568715237,
+        "volume": 0.8249094131123275,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "windup",
+        "status": "played",
+        "frame": 245,
+        "requestedAt": 197.870292,
+        "audioTime": 107.86666666666454,
+        "sim": 1.224999999999998,
+        "defender": "21",
+        "scheduledAt": 107.86666666666454,
+        "variant": 0,
+        "pitch": 1.0622062285128049,
+        "volume": 0.8285589084774255,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "recover",
+        "status": "played",
+        "frame": 254,
+        "requestedAt": 197.992625,
+        "audioTime": 108.01666666666453,
+        "sim": 1.3749999999999976,
+        "scheduledAt": 108.01666666666453,
+        "variant": 0,
+        "pitch": 0.9961352510284632,
+        "volume": 0.3873273780010641,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "safe",
+        "status": "played",
+        "frame": 254,
+        "requestedAt": 198.030708,
+        "audioTime": 108.01666666666453,
+        "defender": "rival",
+        "scheduledAt": 108.01666666666453,
+        "variant": 0,
+        "pitch": 1.0139479747065343,
+        "volume": 0.7425073605775834,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "commit",
+        "status": "played",
+        "frame": 268,
+        "requestedAt": 198.188833,
+        "audioTime": 108.24999999999785,
+        "sim": 1.60833333333333,
+        "defender": "21",
+        "scheduledAt": 108.24999999999785,
+        "eventAt": 198.182083,
+        "variant": 0,
+        "pitch": 0.9573522964981385,
+        "volume": 0.9720240928418934,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "recover",
+        "status": "played",
+        "frame": 293,
+        "requestedAt": 198.504708,
+        "audioTime": 108.6666666666645,
+        "sim": 2.0249999999999955,
+        "scheduledAt": 108.6666666666645,
+        "variant": 0,
+        "pitch": 0.9793813358945772,
+        "volume": 0.4054269277490676,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "juke",
+        "status": "played",
+        "frame": 293,
+        "requestedAt": 198.555458,
+        "audioTime": 108.6666666666645,
+        "defender": "safety",
+        "scheduledAt": 108.6666666666645,
+        "variant": 0,
+        "pitch": 1.0398871040600353,
+        "volume": 0.9451029690820724,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "down_end",
+        "status": "played",
+        "frame": 558,
+        "requestedAt": 201.799958,
+        "audioTime": 113.08333333333091,
+        "sim": 6.255000000000101,
+        "scheduledAt": 113.08333333333091,
+        "variant": 0,
+        "pitch": 0.9795587616390549,
+        "volume": 0.7734228729456664,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "snap",
+        "status": "played",
+        "frame": 687,
+        "requestedAt": 202.715917,
+        "audioTime": 115.23333333333079,
+        "scheduledAt": 115.23333333333079,
+        "variant": 0,
+        "pitch": 1.0148414597660302,
+        "volume": 0.8258153920969926,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "pass_catch",
+        "status": "played",
+        "frame": 720,
+        "requestedAt": 202.905417,
+        "audioTime": 115.78333333333076,
+        "scheduledAt": 115.78333333333076,
+        "variant": 2,
+        "pitch": 1.0284235008154063,
+        "volume": 0.7733952010795475,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "pass_catch",
+        "status": "played",
+        "frame": 808,
+        "requestedAt": 203.535333,
+        "audioTime": 117.24999999999734,
+        "scheduledAt": 117.24999999999734,
+        "variant": 2,
+        "pitch": 1.0027628404833377,
+        "volume": 0.7603007557615639,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "tackle",
+        "status": "played",
+        "frame": 866,
+        "requestedAt": 204.2115,
+        "audioTime": 118.21666666666395,
+        "sim": 0.9499999999999991,
+        "scheduledAt": 118.21666666666395,
+        "variant": 2,
+        "pitch": 0.9720157273393124,
+        "volume": 0.7592108936241131,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "down_end",
+        "status": "played",
+        "frame": 866,
+        "requestedAt": 204.21925,
+        "audioTime": 118.21666666666395,
+        "sim": 0.9499999999999991,
+        "scheduledAt": 118.21666666666395,
+        "variant": 0,
+        "pitch": 1.0454098592326044,
+        "volume": 0.771234446130693,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "snap",
+        "status": "played",
+        "frame": 991,
+        "requestedAt": 204.919042,
+        "audioTime": 120.29999999999717,
+        "scheduledAt": 120.29999999999717,
+        "variant": 0,
+        "pitch": 1.024003811639268,
+        "volume": 0.8437985163275152,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "pass_catch",
+        "status": "played",
+        "frame": 1024,
+        "requestedAt": 205.0855,
+        "audioTime": 120.84999999999714,
+        "scheduledAt": 120.84999999999714,
+        "variant": 1,
+        "pitch": 1.0507888154522516,
+        "volume": 0.8292055329680443,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "pass_catch",
+        "status": "played",
+        "frame": 1112,
+        "requestedAt": 205.674833,
+        "audioTime": 122.31666666666372,
+        "scheduledAt": 122.31666666666372,
+        "variant": 2,
+        "pitch": 0.9365775140677579,
+        "volume": 0.8458984260261059,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "tackle",
+        "status": "played",
+        "frame": 1170,
+        "requestedAt": 206.226292,
+        "audioTime": 123.28333333333033,
+        "sim": 0.9499999999999991,
+        "scheduledAt": 123.28333333333033,
+        "variant": 1,
+        "pitch": 1.0061497541540303,
+        "volume": 0.8249015179648995,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "down_end",
+        "status": "played",
+        "frame": 1170,
+        "requestedAt": 206.233583,
+        "audioTime": 123.28333333333033,
+        "sim": 0.9499999999999991,
+        "scheduledAt": 123.28333333333033,
+        "variant": 0,
+        "pitch": 0.9993771258485503,
+        "volume": 0.7890361781418324,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "snap",
+        "status": "played",
+        "frame": 1295,
+        "requestedAt": 207.062708,
+        "audioTime": 125.36666666666355,
+        "scheduledAt": 125.36666666666355,
+        "variant": 0,
+        "pitch": 0.9980595735041424,
+        "volume": 0.839899148188997,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "pass_catch",
+        "status": "played",
+        "frame": 1328,
+        "requestedAt": 207.241333,
+        "audioTime": 125.91666666666352,
+        "scheduledAt": 125.91666666666352,
+        "variant": 0,
+        "pitch": 1.0536307359160855,
+        "volume": 0.8386333030834795,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "pass_catch",
+        "status": "played",
+        "frame": 1416,
+        "requestedAt": 207.865292,
+        "audioTime": 127.3833333333301,
+        "scheduledAt": 127.3833333333301,
+        "variant": 2,
+        "pitch": 0.9797952496027574,
+        "volume": 0.7735801430419088,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "tackle",
+        "status": "played",
+        "frame": 1474,
+        "requestedAt": 208.491292,
+        "audioTime": 128.349999999997,
+        "sim": 0.9499999999999991,
+        "scheduledAt": 128.349999999997,
+        "variant": 1,
+        "pitch": 0.9830826961109415,
+        "volume": 0.9089231613156155,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "down_end",
+        "status": "played",
+        "frame": 1474,
+        "requestedAt": 208.49925,
+        "audioTime": 128.349999999997,
+        "sim": 0.9499999999999991,
+        "scheduledAt": 128.349999999997,
+        "variant": 0,
+        "pitch": 1.035023000310175,
+        "volume": 0.8126524685695767,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "snap",
+        "status": "played",
+        "frame": 1599,
+        "requestedAt": 211.028833,
+        "audioTime": 130.433333333332,
+        "scheduledAt": 130.433333333332,
+        "variant": 0,
+        "pitch": 0.9453532715397887,
+        "volume": 0.921921250396408,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "pass_catch",
+        "status": "played",
+        "frame": 1632,
+        "requestedAt": 213.136917,
+        "audioTime": 130.98333333333244,
+        "scheduledAt": 130.98333333333244,
+        "variant": 0,
+        "pitch": 0.9829194570309483,
+        "volume": 0.8491117238253356,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "pass_catch",
+        "status": "played",
+        "frame": 1720,
+        "requestedAt": 215.170333,
+        "audioTime": 132.45000000000027,
+        "scheduledAt": 132.45000000000027,
+        "variant": 0,
+        "pitch": 1.039906993031036,
+        "volume": 0.7855554730445147,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "tackle",
+        "status": "played",
+        "frame": 1778,
+        "requestedAt": 216.043542,
+        "audioTime": 133.4166666666677,
+        "sim": 0.9499999999999991,
+        "scheduledAt": 133.4166666666677,
+        "variant": 1,
+        "pitch": 1.019335376934614,
+        "volume": 0.8619561916880775,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "down_end",
+        "status": "played",
+        "frame": 1778,
+        "requestedAt": 216.076167,
+        "audioTime": 133.4166666666677,
+        "sim": 0.9499999999999991,
+        "scheduledAt": 133.4166666666677,
+        "variant": 0,
+        "pitch": 1.039560905757826,
+        "volume": 0.7351943156868219,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "turnover",
+        "status": "played",
+        "frame": 1778,
+        "requestedAt": 216.126042,
+        "audioTime": 133.4166666666677,
+        "sim": 0.9499999999999991,
+        "scheduledAt": 133.4166666666677,
+        "variant": 0,
+        "pitch": 0.9385447749774903,
+        "volume": 0.8273947612568737,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "snap",
+        "status": "played",
+        "frame": 1887,
+        "requestedAt": 217.721708,
+        "audioTime": 135.23333333333582,
+        "scheduledAt": 135.23333333333582,
+        "variant": 0,
+        "pitch": 0.9885895635583438,
+        "volume": 0.7767310313507915,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "pass_catch",
+        "status": "played",
+        "frame": 1920,
+        "requestedAt": 217.932167,
+        "audioTime": 135.78333333333626,
+        "scheduledAt": 135.78333333333626,
+        "variant": 1,
+        "pitch": 1.0553370753047056,
+        "volume": 0.8442589558660984,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "pass_catch",
+        "status": "played",
+        "frame": 2008,
+        "requestedAt": 219.08025,
+        "audioTime": 137.2500000000041,
+        "scheduledAt": 137.2500000000041,
+        "variant": 0,
+        "pitch": 1.0293691193894483,
+        "volume": 0.7312499174475671,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "windup",
+        "status": "played",
+        "frame": 2034,
+        "requestedAt": 219.551458,
+        "audioTime": 137.68333333333777,
+        "sim": 0.40833333333333377,
+        "defender": "54",
+        "scheduledAt": 137.68333333333777,
+        "variant": 0,
+        "pitch": 1.062733418152202,
+        "volume": 0.8535860066115856,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "commit",
+        "status": "played",
+        "frame": 2057,
+        "requestedAt": 219.97875,
+        "audioTime": 138.0666666666714,
+        "sim": 0.7916666666666663,
+        "defender": "54",
+        "scheduledAt": 138.0666666666714,
+        "eventAt": 219.970875,
+        "variant": 0,
+        "pitch": 1.026304008080624,
+        "volume": 0.858100482285954,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "windup",
+        "status": "played",
+        "frame": 2078,
+        "requestedAt": 220.4555,
+        "audioTime": 138.4166666666717,
+        "sim": 1.1499999999999984,
+        "defender": "21",
+        "scheduledAt": 138.4166666666717,
+        "variant": 1,
+        "pitch": 0.9881372842425481,
+        "volume": 0.7307602015510202,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "recover",
+        "status": "played",
+        "frame": 2088,
+        "requestedAt": 220.614917,
+        "audioTime": 138.5833333333385,
+        "sim": 1.3166666666666644,
+        "scheduledAt": 138.5833333333385,
+        "variant": 0,
+        "pitch": 1.0231905097677372,
+        "volume": 0.43320614110678435,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "safe",
+        "status": "played",
+        "frame": 2088,
+        "requestedAt": 220.63175,
+        "audioTime": 138.5833333333385,
+        "defender": "rival",
+        "scheduledAt": 138.5833333333385,
+        "variant": 0,
+        "pitch": 0.963346017319709,
+        "volume": 0.837129754088819,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "commit",
+        "status": "played",
+        "frame": 2101,
+        "requestedAt": 220.8165,
+        "audioTime": 138.80000000000533,
+        "sim": 1.5333333333333303,
+        "defender": "21",
+        "scheduledAt": 138.80000000000533,
+        "eventAt": 220.808208,
+        "variant": 0,
+        "pitch": 0.965406725211069,
+        "volume": 0.8307287876447662,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "recover",
+        "status": "played",
+        "frame": 2124,
+        "requestedAt": 221.156583,
+        "audioTime": 139.18333333333896,
+        "sim": 1.908333333333329,
+        "scheduledAt": 139.18333333333896,
+        "variant": 0,
+        "pitch": 1.0346098166354931,
+        "volume": 0.3727532497048378,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "safe",
+        "status": "played",
+        "frame": 2124,
+        "requestedAt": 221.170583,
+        "audioTime": 139.18333333333896,
+        "defender": "safety",
+        "scheduledAt": 139.18333333333896,
+        "variant": 0,
+        "pitch": 1.0448343206057324,
+        "volume": 0.7362401149049402,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "down_end",
+        "status": "played",
+        "frame": 2322,
+        "requestedAt": 224.548625,
+        "audioTime": 142.4833333333416,
+        "sim": 5.216666666666716,
+        "scheduledAt": 142.4833333333416,
+        "variant": 0,
+        "pitch": 1.055584441642277,
+        "volume": 0.7303550123050809,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "snap",
+        "status": "played",
+        "frame": 2439,
+        "requestedAt": 225.863167,
+        "audioTime": 144.43333333334314,
+        "scheduledAt": 144.43333333334314,
+        "variant": 0,
+        "pitch": 1.0109951058286242,
+        "volume": 0.848977681719698,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "pass_catch",
+        "status": "played",
+        "frame": 2472,
+        "requestedAt": 227.014167,
+        "audioTime": 144.98333333334358,
+        "scheduledAt": 144.98333333334358,
+        "variant": 0,
+        "pitch": 1.062484261614736,
+        "volume": 0.8200038217753172,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "pass_throw",
+        "status": "played",
+        "frame": 2539,
+        "requestedAt": 229.574,
+        "audioTime": 146.10000000001114,
+        "sim": 0.8416666666666661,
+        "scheduledAt": 146.10000000001114,
+        "variant": 0,
+        "pitch": 0.9613685501366853,
+        "volume": 0.6532670336635783,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "pass_catch",
+        "status": "played",
+        "frame": 2578,
+        "requestedAt": 230.130833,
+        "audioTime": 146.75000000001165,
+        "sim": 1.4916666666666638,
+        "scheduledAt": 146.75000000001165,
+        "variant": 0,
+        "pitch": 1.0526060448680072,
+        "volume": 0.8092587770149113,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "dialogue",
+        "status": "played",
+        "frame": 2578,
+        "requestedAt": 230.456875,
+        "audioTime": 146.75000000001165,
+        "scheduledAt": 146.75000000001165,
+        "variant": 2,
+        "pitch": 1.3355430495107754,
+        "volume": 0.564958817542065,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "down_end",
+        "status": "played",
+        "frame": 2656,
+        "requestedAt": 231.581458,
+        "audioTime": 148.0500000000127,
+        "sim": 2.7916666666666594,
+        "scheduledAt": 148.0500000000127,
+        "variant": 0,
+        "pitch": 0.9665978976758197,
+        "volume": 0.8693140679970384,
+        "pan": 0,
+        "sample": false
+      }
+    ]
+  },
+  "receivingMiss": {
+    "reason": "incomplete",
+    "counts": {
+      "snap": {
+        "calls": 1,
+        "played": 1
+      },
+      "pass_catch": {
+        "calls": 1,
+        "played": 1
+      },
+      "pass_throw": {
+        "calls": 1,
+        "played": 1
+      },
+      "pass_drop": {
+        "calls": 1,
+        "played": 1
+      },
+      "down_end": {
+        "calls": 1,
+        "played": 1
+      }
+    },
+    "events": [
+      {
+        "event": "snap",
+        "status": "played",
+        "frame": 47,
+        "requestedAt": 232.824708,
+        "audioTime": 149.96666666668088,
+        "scheduledAt": 149.96666666668088,
+        "variant": 0,
+        "pitch": 0.9565530915162526,
+        "volume": 0.9092972120223567,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "pass_catch",
+        "status": "played",
+        "frame": 80,
+        "requestedAt": 233.084042,
+        "audioTime": 150.51666666668132,
+        "scheduledAt": 150.51666666668132,
+        "variant": 1,
+        "pitch": 0.9692430140147917,
+        "volume": 0.7367283786088228,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "pass_throw",
+        "status": "played",
+        "frame": 145,
+        "requestedAt": 233.870417,
+        "audioTime": 151.6000000000155,
+        "sim": 0.8083333333333329,
+        "scheduledAt": 151.6000000000155,
+        "variant": 0,
+        "pitch": 1.0360247247386725,
+        "volume": 0.7276063578063622,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "pass_drop",
+        "status": "played",
+        "frame": 184,
+        "requestedAt": 234.517,
+        "audioTime": 152.25000000001603,
+        "sim": 1.4583333333333306,
+        "scheduledAt": 152.25000000001603,
+        "variant": 0,
+        "pitch": 1.0610520310536957,
+        "volume": 0.7663735255599022,
+        "pan": 0,
+        "sample": false
+      },
+      {
+        "event": "down_end",
+        "status": "played",
+        "frame": 184,
+        "requestedAt": 234.52725,
+        "audioTime": 152.25000000001603,
+        "sim": 1.4583333333333306,
+        "scheduledAt": 152.25000000001603,
+        "variant": 0,
+        "pitch": 0.9973608064698055,
+        "volume": 0.7840959871187807,
+        "pan": 0,
+        "sample": false
+      }
+    ]
+  }
+}

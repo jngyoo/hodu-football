@@ -2,6 +2,7 @@ import * as Experience from '../dist/experience.mjs';
 import {releaseLabel} from '../dist/release.mjs';
 // Headless controller/scene tests: real Three.js geometry, stubbed DOM/GPU.
 // No claim of rendered browser visual quality or perceived sound quality.
+import {foundationStub} from './helpers/foundation-stub.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -9,6 +10,7 @@ import {readFileSync} from 'node:fs';
 import * as Three from '../dist/vendor/three.module.js';
 import * as S from '../dist/story-flow.mjs';
 import * as J from '../dist/juke-model.mjs';
+import {YARD} from '../dist/rules.mjs';
 function harness({width=1360,height=900,reduced=false,blockedStorage=false,search='',hash=''}={}){
  const html=readFileSync(new URL('../dist/juke.html',import.meta.url),'utf8'),elements=new Map(),listeners=new Map(),storage=new Map(),sounds=[];let nextFrame,now=0,focused=null;
  const ctx={fillRect(){},fillText(){},createRadialGradient(){return {addColorStop(){}};}};
@@ -18,9 +20,9 @@ function harness({width=1360,height=900,reduced=false,blockedStorage=false,searc
  const form=elements.get('#tune-form');form.elements=[...html.matchAll(/<(input|select)[^>]*name="([^"]+)"[^>]*>/g)].map(match=>Object.assign(node(match[1].toUpperCase()),{name:match[2]}));
  const document={hidden:false,body:node(),querySelector:s=>{assert.ok(elements.has(s),`HTML element ${s} exists`);return elements.get(s);},querySelectorAll:s=>s==='[data-dir]'?directions:[],createElement:tag=>node(tag.toUpperCase()),addEventListener:(name,fn)=>listeners.set(name,fn)};
  class Renderer{constructor(){this.shadowMap={};this.domElement=node('CANVAS');}setPixelRatio(){}setSize(){}render(){}}
- let enabled=true;const audio={unlock(){},play:(...args)=>sounds.push(args),setEnabled:v=>enabled=v,isEnabled:()=>enabled};
+ let enabled=true;const audio={setFrame(){},setScene(){},bind(){},unlock(){},play:(...args)=>sounds.push(args),setEnabled:v=>enabled=v,isEnabled:()=>enabled};
  const navigation=[];
- const sandbox={...Experience,releaseLabel,...J,...S,THREE:{...Three,WebGLRenderer:Renderer},createJukeAudio:()=>audio,document,matchMedia:()=>({matches:reduced}),devicePixelRatio:1,innerWidth:width,innerHeight:height,performance:{now:()=>now},requestAnimationFrame:fn=>nextFrame=fn,addEventListener:(name,fn)=>listeners.set(name,fn),localStorage:{getItem:k=>{if(blockedStorage)throw Error('blocked');return storage.get(k)??null;},setItem:(k,v)=>{if(blockedStorage)throw Error('blocked');storage.set(k,v);}},sessionStorage:{getItem:key=>{if(blockedStorage)throw Error('blocked');return storage.get(key)??null;},setItem(key,value){if(blockedStorage)throw Error('blocked');storage.set(key,value);}},location:{search,hash,assign:url=>navigation.push(url)},URLSearchParams,URL,Blob,setTimeout:()=>{},console};
+ const sandbox={...foundationStub(),YARD,...Experience,releaseLabel,...J,...S,THREE:{...Three,WebGLRenderer:Renderer},sound:audio,document,matchMedia:()=>({matches:reduced}),devicePixelRatio:1,innerWidth:width,innerHeight:height,performance:{now:()=>now},requestAnimationFrame:fn=>nextFrame=fn,addEventListener:(name,fn)=>listeners.set(name,fn),localStorage:{getItem:k=>{if(blockedStorage)throw Error('blocked');return storage.get(k)??null;},setItem:(k,v)=>{if(blockedStorage)throw Error('blocked');storage.set(k,v);}},sessionStorage:{getItem:key=>{if(blockedStorage)throw Error('blocked');return storage.get(key)??null;},setItem(key,value){if(blockedStorage)throw Error('blocked');storage.set(key,value);}},location:{search,hash,assign:url=>navigation.push(url)},URLSearchParams,URL,Blob,setTimeout:()=>{},console};
  vm.createContext(sandbox);for(const file of ['characters.mjs','grounded-poses.mjs','juke.js'])vm.runInContext(readFileSync(new URL('../dist/'+file,import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,''),sandbox,{filename:file});
  const g={read:s=>vm.runInContext(s,sandbox),run:s=>vm.runInContext(s,sandbox),elements,directions,listeners,sounds,storage,navigation,focused:()=>focused,click:id=>elements.get(id).onclick(),frame(seconds=1/60){for(let i=0;i<Math.ceil(seconds*60);i++){now+=1000/60;nextFrame(now);}},key(code,type='keydown',repeat=false){listeners.get(type)({code,repeat,target:{tagName:'BODY'},preventDefault(){}});}};g.frame();return g;
 }
@@ -102,12 +104,24 @@ test('shared pause and information menu stop evasion without changing the curren
 });
 
 // [D1-D6] Camera and result behavior are story-only.
-test('[D1,D3,D4,D5,D6] cue stages, side camera and retry-first zero-evasion result',()=>{
+test('[D1,D3,D4,D5,D6,L3] cue stages, side camera and retry-first zero-evasion result',()=>{
  const g=harness({width:900,height:640});assert.equal(g.elements.get('#welcome-title').textContent,'달려드는 순간, 옆으로!');g.click('#start');
  g.run("while(m.defenders[0].phase!=='windup')stepJuke(m,{z:-1},1/120)");g.frame();assert.match(g.elements.get('#defender-cue').textContent,/준비…/);
  const angle=g.read('Math.atan2(camera.position.x-look.x,camera.position.z-look.z)*180/Math.PI');assert.ok(angle>=15&&angle<=20);assert.equal(g.read('camera.position.y-look.y'),20);
  g.run("m.defenders[0].clock=.14");g.frame();assert.match(g.elements.get('#defender-cue').textContent,/곧!/);
  g.run("while(m.defenders[0].phase!=='lunge')stepJuke(m,{z:-1},1/120)");g.frame();assert.equal(g.elements.get('#defender-cue').textContent,'지금!');
  g.run("while(m.phase==='running')stepJuke(m,{z:-1},1/120)");g.frame(.6);assert.equal(g.focused(),g.elements.get('#restart'));assert.equal(g.elements.get('#continue-story').hidden,false);
- assert.match(g.elements.get('#result-stats').textContent,/^수비 0\/3명 통과 · 달린 시간 [0-9.]+초$/);g.key('Enter');assert.equal(g.read('m.phase'),'running');assert.equal(g.navigation.length,0);
+ assert.match(g.elements.get('#result-stats').textContent,/^[0-9.]+야드 전진 · 수비 0\/3명 통과$/);g.key('Enter');assert.equal(g.read('m.phase'),'running');assert.equal(g.navigation.length,0);
+});
+
+test('[L3] story yardage measures forward gain, not lateral travel or elapsed time',()=>{
+ const g=harness();g.click('#start');g.key('ArrowRight');g.frame(.4);g.key('ArrowRight','keyup');
+ assert.equal(g.elements.get('#attempt').textContent,'0야드 전진');
+ g.key('ArrowUp');g.frame(.4);g.key('ArrowUp','keyup');g.frame(.2);
+ const gain=g.read('(COURSE.start-m.hero.z)/YARD');
+ assert.ok(gain>0);assert.equal(g.elements.get('#attempt').textContent,`${Number(gain.toFixed(1))}야드 전진`);
+ g.key('ArrowDown');g.frame(.8);g.key('ArrowDown','keyup');g.frame(.2);
+ assert.ok(g.read('m.hero.z')>J.COURSE.start);assert.match(g.elements.get('#attempt').textContent,/야드 후퇴$/);
+ const lab=harness({search:'?lab=1'});lab.click('#start');lab.key('ArrowUp');lab.frame(2);
+ assert.match(lab.elements.get('#result-stats').textContent,/게임 [0-9.]+초$/,'isolated tuning lab keeps its timing metric');
 });

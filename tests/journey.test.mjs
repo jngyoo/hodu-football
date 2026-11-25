@@ -1,7 +1,9 @@
+import {sound} from '../dist/audio.mjs';
 import * as Experience from '../dist/experience.mjs';
 import {releaseLabel} from '../dist/release.mjs';
 // Real scene geometry and UI/controller integration, with DOM/GPU stubs.
 // These checks do not substitute for desktop/mobile browser visual QA.
+import {foundationStub} from './helpers/foundation-stub.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -18,7 +20,7 @@ function harness(width=1360,height=900,hash=''){
  function node(){const classes=new Set();return {children:[],style:{},attrs:{},textContent:'',innerHTML:'',dataset:{},classList:{toggle(k,on){if(on??!classes.has(k))classes.add(k);else classes.delete(k);},add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k)},appendChild(el){this.children.push(el);},setAttribute(k,v){this.attrs[k]=v;},addEventListener(){},focus(){},closest(){return null;},getContext:()=>ctx,querySelectorAll:()=>[],getBoundingClientRect:()=>({top:450,left:0,width,height:250,bottom:700})};}
  const el=s=>{if(!elements.has(s))elements.set(s,node());return elements.get(s);};
  class Renderer{constructor(){this.shadowMap={};this.domElement=node();}setPixelRatio(){}setSize(){}render(){}setViewport(x,y,width,height){this.viewport={x,y,width,height};}setScissor(){}setScissorTest(){}clearDepth(){}}
- const sandbox={...Experience,releaseLabel,createJukeAudio:()=>({unlock(){},play(){},isEnabled:()=>true,setEnabled(){}}),...T,...P,...S,passBallPosition,YARD,THREE:{...Three,WebGLRenderer:Renderer},document:{hidden:false,body:node(),querySelector:el,querySelectorAll:()=>[],createElement:node,addEventListener(){}},HTMLButtonElement:class{},matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:width,innerHeight:height,performance:{now:()=>now},requestAnimationFrame:fn=>callback=fn,addEventListener(){},sessionStorage:{getItem:()=>null,setItem(){}},location:{search:'',hash},URLSearchParams,console};
+ const sandbox={...foundationStub(),sound,...Experience,releaseLabel,createJukeAudio:()=>({unlock(){},play(){},isEnabled:()=>true,setEnabled(){}}),...T,...P,...S,passBallPosition,YARD,THREE:{...Three,WebGLRenderer:Renderer},document:{hidden:false,body:node(),querySelector:el,querySelectorAll:()=>[],createElement:node,addEventListener(){}},HTMLButtonElement:class{},matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:width,innerHeight:height,performance:{now:()=>now},requestAnimationFrame:fn=>callback=fn,addEventListener(){},sessionStorage:{getItem:()=>null,setItem(){}},location:{search:'',hash},URLSearchParams,console};
  vm.createContext(sandbox);
  for(const file of ['characters.mjs','grounded-poses.mjs','position-demo.mjs','journey.js']){const source=readFileSync(new URL('../dist/'+file,import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');vm.runInContext(source,sandbox,{filename:file});}
  return {read:s=>vm.runInContext(s,sandbox),run:s=>vm.runInContext(s,sandbox),elements,click:s=>el(s).onclick(),frame(){now+=1000/60;callback(now);},hidden:s=>el(s).classList.contains('hidden')};
@@ -126,7 +128,7 @@ test('[E3,E4,E6,E7] named teammates lead into a reachable recap',()=>{
  g.click('#intro-next');g.click('#intro-next');g.frame();assert.match(g.elements.get('#story-copy').textContent,/또 만났네, 호두! 나 54번/);assert.match(g.elements.get('#story-copy').textContent,/잡혀도 기회가 남으면 계속/);
  g.run('startReceiving(m)');g.frame();assert.match(g.elements.get('#pass-heading').textContent,/끝 구역 가까이 왔어. 이번엔 패스로 끝내자!/);
  g.run("m.receiving.caught=true;m.receiving.catchZ=-12;m.phase='receiving_done'");g.frame();assert.equal(g.hidden('#pass-result'),false);g.click('#day-recap-open');g.frame();assert.equal(g.hidden('#day-recap'),false);assert.equal(g.hidden('#pass-result'),true);assert.equal(g.read('m.phase'),'receiving_done');
- const html=readFileSync(new URL('../dist/team.html',import.meta.url),'utf8');for(const text of ['터치다운 = 끝 구역 + 6점','태클 = 시도 끝','4번 안에 10야드','스냅 → 핸드오프','공격·수비 교대','핸드오프 vs 패스','응. 이번엔 우리 팀이랑.','처음부터 다시'])assert.ok(html.includes(text),text);
+ const html=readFileSync(new URL('../dist/team.html',import.meta.url),'utf8');for(const text of ['터치다운 = 끝 구역 + 6점','태클로 전진이 멈추면 시도 끝','4번 안에 10야드','스냅 → 핸드오프','공격·수비 교대','핸드오프 vs 패스','응. 이번엔 우리 팀이랑.','처음부터 다시'])assert.ok(html.includes(text),text);
  assert.ok(html.includes('id="pass-again"'));assert.ok(html.includes('id="pass-replay"'));assert.ok(html.includes('id="recap-home" class="primary" href="./"'));
 });
 

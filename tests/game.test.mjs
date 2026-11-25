@@ -1,7 +1,9 @@
+import {sound} from '../dist/audio.mjs';
 import * as Experience from '../dist/experience.mjs';
 import {releaseLabel} from '../dist/release.mjs';
 // Headless integration checks: real Three.js geometry + game loop, stubbed GPU/DOM.
 // This verifies runtime/state wiring, not visual quality or browser rendering.
+import {foundationStub} from './helpers/foundation-stub.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -16,7 +18,7 @@ function harness({blockedStorage=false}={}){
  const element=key=>{if(!elements.has(key)){const set=new Set(),events=new Map();elements.set(key,{events,style:{},textContent:'',classList:{add:x=>set.add(x),remove:x=>set.delete(x),toggle(x,force){if(force===undefined? !set.has(x):force)set.add(x);else set.delete(x);},contains:x=>set.has(x)},appendChild(){},setAttribute(){},setPointerCapture(){},addEventListener(name,fn){events.set(name,fn);},getContext:()=>ctx});}return elements.get(key);};
  class Renderer{constructor(){this.shadowMap={};this.domElement={};}setPixelRatio(){}setSize(){}render(){} }
  const navigation=[],storage=new Map();
- const sandbox={...Experience,releaseLabel,...S,location:{search:'',assign:url=>navigation.push(url)},sessionStorage:{getItem:key=>storage.get(key)??null,setItem(key,value){if(blockedStorage)throw Error('storage blocked');storage.set(key,value);}},THREE:{...Three,WebGLRenderer:Renderer},createMatch,stepMatch,demoInput,createOnboarding,beginOnboarding,advanceOnboarding,stepOnboarding,onboardingView,attemptNumber,canSkipResult,PRACTICE_BALL,YARD,document:{querySelector:element,createElement:()=>({getContext:()=>ctx})},matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:1360,innerHeight:900,performance:{now:()=>now},requestAnimationFrame:fn=>callback=fn,addEventListener:(name,fn)=>listeners.set(name,fn),window:{addEventListener(){}},setTimeout:()=>{},console};
+ const sandbox={...foundationStub(),sound,...Experience,releaseLabel,...S,location:{search:'',assign:url=>navigation.push(url)},sessionStorage:{getItem:key=>storage.get(key)??null,setItem(key,value){if(blockedStorage)throw Error('storage blocked');storage.set(key,value);}},THREE:{...Three,WebGLRenderer:Renderer},createMatch,stepMatch,demoInput,createOnboarding,beginOnboarding,advanceOnboarding,stepOnboarding,onboardingView,attemptNumber,canSkipResult,PRACTICE_BALL,YARD,document:{querySelector:element,createElement:()=>({getContext:()=>ctx})},matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:1360,innerHeight:900,performance:{now:()=>now},requestAnimationFrame:fn=>callback=fn,addEventListener:(name,fn)=>listeners.set(name,fn),window:{addEventListener(){}},setTimeout:()=>{},console};
  sandbox.introRecorder=()=>()=>{};vm.createContext(sandbox);const code=readFileSync(new URL('../dist/game.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');vm.runInContext(code,sandbox);
  return {read:s=>vm.runInContext(s,sandbox),run:s=>vm.runInContext(s,sandbox),click:id=>element(id).onclick(),advance(seconds){for(let i=0;i<Math.ceil(seconds*60);i++){now+=1000/60;callback(now);}},elements,listeners,navigation,storage};
 }
@@ -110,13 +112,26 @@ test('yard segment appears with the first counted play and carries a metric refe
  assert.equal(g.elements.get('#lesson-status').textContent,'');
  assert.equal(g.elements.get('#onboard-line').textContent,'');
 });
-test('renewal fades the old target before drawing distance and showing the next target',()=>{
+test('[L1] renewal retires the old target before measuring from the new starting line',()=>{
  const g=harness();g.run("onboarding.round=2;onboarding.rules.direction=-1;onboarding.rules.goalZ=-10.2;onboarding.rules.outcome='first_down';onboarding.rules.playEnded=true;onboarding.phase='earned';onboarding.time=2;onboarding.firstDowns=1;onboarding.playStartZ=5;onboarding.spotZ=0;onboarding.targetZ=1;onboarding.hero.z=.91;onboarding.seriesCameraZ=2;updateOnboarding(0)");
- g.click('#begin');assert.equal(g.read('onboarding.phase'),'measure');assert.equal(g.read('targetMark.position.z'),1);
+ assert.equal(g.read('targetMark.visible'),false);assert.equal(g.read('startMark.position.z'),0);
+ g.advance(.05);assert.equal(g.elements.get('#start-label').textContent,'다음 출발선');
+ g.click('#begin');assert.equal(g.read('onboarding.phase'),'measure');assert.equal(g.read('targetMark.visible'),false);
  g.advance(.7);assert.equal(g.read('targetMark.visible'),false);assert.equal(g.read('distanceGuide.visible'),true);
  g.advance(1.1);assert.equal(g.read('targetMark.visible'),true);assert.equal(g.read('targetMark.position.z'),-4);assert.equal(g.read('startMark.position.z'),0);
  g.advance(1.8);assert.equal(g.read('onboarding.phase'),'drive');
  assert.equal(g.elements.get('#controls').classList.contains('hidden'),false);assert.equal(g.elements.get('#training-transition').classList.contains('hidden'),true);assert.equal(g.read('onboarding.playStartZ'),0);
+});
+test('[L1] a first down at the target cannot leave yellow and blue lines on the same spot',()=>{
+ const g=harness();g.run("onboarding.round=2;onboarding.rules.direction=-1;onboarding.rules.goalZ=-10.2;onboarding.rules.outcome='first_down';onboarding.rules.playEnded=true;onboarding.phase='earned';onboarding.time=2;onboarding.playStartZ=1.04;onboarding.spotZ=1;onboarding.targetZ=1;onboarding.hero.z=1.91;updateOnboarding(0)");
+ assert.equal(g.read('startMark.position.z'),1);
+ assert.equal(g.read('targetMark.visible'),false);
+ assert.equal(g.elements.get('#target-label').classList.contains('hidden'),true);
+ assert.equal(g.read('onboarding.playStartZ'),1.04,'presentation must not rewrite the actual previous starting spot');
+ assert.equal(g.read('onboarding.targetZ'),1,'rule target stays unchanged until renewal');
+ g.click('#begin');g.advance(1.8);
+ assert.equal(g.read('targetMark.visible'),true);
+ assert.equal(g.read('startMark.position.z-targetMark.position.z'),4,'new target remains exactly 10 yards ahead');
 });
 test('near the end zone the new objective is coral, without an extra yellow line',()=>{
  const g=harness();g.run("onboarding.round=2;onboarding.rules.direction=-1;onboarding.rules.goalZ=-10.2;onboarding.rules.outcome='first_down';onboarding.rules.playEnded=true;onboarding.phase='earned';onboarding.time=2;onboarding.firstDowns=2;onboarding.playStartZ=-3;onboarding.spotZ=-8;onboarding.targetZ=-7;onboarding.hero.z=-7.09;onboarding.seriesCameraZ=-4;updateOnboarding(0)");
@@ -191,7 +206,7 @@ test('the invitation has QB 7 as the speaker and a visible waving teammate',()=>
 });
 test('the first short result explicitly defines one attempt',()=>{
  const g=harness();startDrive(g);forceShortStop(g);g.advance(1);
- assert.match(g.elements.get('#lesson-status').textContent,/한 번의 시도가 끝나.*우리 공격은 계속/);
+ assert.match(g.elements.get('#lesson-status').textContent,/붙잡아 멈추거나 넘어뜨리는.*이번 시도는 끝나도 우리 공격은 계속/);
  assert.match(g.elements.get('#chance-count').textContent,/1번째 시도 끝/);
 });
 

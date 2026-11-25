@@ -14,6 +14,7 @@
 body header .edition,body header .tag,body header .practice-link,body header .brand>small{display:none}
 body header{top:16px;left:18px;right:18px}body header .brand,body header>a:first-child{font-size:26px}
 body header #sound{position:fixed;right:105px;top:16px;max-width:100px;height:36px;font-size:11px;padding:7px 10px}
+#experience-actions #sound{display:inline-flex;width:auto;position:fixed;right:105px;top:16px;max-width:100px;height:36px;font-size:11px;padding:7px 10px;pointer-events:auto;border-radius:8px}
 body header #pause,body #chapter-label,body #paused{display:none!important}
 body #controls,body #movement{position:fixed;left:16px;bottom:20px;right:auto;z-index:25}
 body .dpad,body #dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:5px}
@@ -22,7 +23,8 @@ body #hud{top:170px}body #scoreboard{top:171px;left:16px;transform:none;gap:10px
 body #situation{top:234px;left:16px;transform:none;font-size:10px;padding:7px 10px;gap:8px}body #mini{top:174px}
 body #pass-heading{top:174px}body #intro-cue{top:170px}
 body #chances-hud{top:176px}body #field-orientation{top:176px}
-body #live-cue{font-size:12px}body #intro-greeting{border-left:3px solid #bf624b;padding-left:12px;color:#9b4c37;font-size:14px;white-space:pre-line;margin-bottom:14px}
+body #live-cue{font-size:12px}body #intro-greeting{color:#30483e;font-size:15px;line-height:1.6;white-space:pre-line;margin-bottom:12px}/* [L4] Match the body copy instead of a separate accent style. */
+@media(max-width:800px){body #intro-greeting{font-size:14px}}
 body .comic-beats .active{border-color:#bf624b;color:#b95843}
 #run-start{position:fixed;z-index:30;bottom:28px;left:50%;transform:translateX(-50%);max-width:calc(100% - 185px)}
 #team-burst{position:fixed;z-index:29;top:40%;left:50%;transform:translate(-50%,-50%);font:900 38px Arial;color:#fff3c4;text-shadow:0 3px 0 #8d4833;pointer-events:none}
@@ -52,3 +54,14 @@ body.formation-view #scoreboard{top:162px;min-width:0}
 body.formation-view #situation{top:162px;left:195px;max-width:calc(100% - 300px);white-space:normal}
 body.awaiting-run #live-cue{bottom:92px}
 @media(max-width:650px){body.formation-view #scoreboard{top:162px;padding:5px 9px 18px;gap:6px}body.formation-view #scoreboard>div{gap:6px}body.formation-view #situation{top:214px;left:16px;max-width:calc(100% - 96px)}body.awaiting-run #live-cue{left:auto;right:12px;transform:none;bottom:105px;max-width:calc(100% - 180px);padding:8px}}
+html.i18n-pending body{visibility:hidden}
+/* [P0] Language menu, resume button and playtest events panel. */
+.language-picker{font:600 12px/1.2 'DM Sans',Arial,sans-serif;color:#284b43;background:#fffaf1;border:1px solid #d8decd;border-radius:8px;padding:6px 8px;cursor:pointer;pointer-events:auto}
+#language-menu{position:fixed;z-index:60;top:16px;right:212px;height:36px}
+@media(max-width:480px){#language-menu{right:16px;top:60px;height:30px}}
+#experience-details .language-picker{display:block;margin:14px 0}
+.resume-story{position:fixed;z-index:55;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)));transform:translateX(-50%);border:1px solid #d8decd;background:#fffaf1f2;color:#284b43;border-radius:999px;padding:10px 18px;font:700 13px 'DM Sans',Arial,sans-serif;box-shadow:0 4px 16px #30483e1f;cursor:pointer}
+.resume-story:hover{background:#fff}
+.events-panel{position:fixed;z-index:200;left:12px;bottom:12px;max-width:290px;background:#fffffff2;color:#22332c;border:1px solid #c9d1c0;border-radius:10px;padding:10px 12px;font:11px/1.5 ui-monospace,Menlo,monospace;box-shadow:0 6px 24px #0002}
+.events-panel table{border-collapse:collapse;margin:6px 0;width:100%}.events-panel td{padding:1px 6px 1px 0}.events-panel td:not(:first-child){text-align:right}
+.events-panel button{font:inherit;margin-right:6px;padding:3px 7px;border:1px solid #b8c3b0;border-radius:5px;background:#eef2e8;cursor:pointer}

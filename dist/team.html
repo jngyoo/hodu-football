@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8">
+<script>/* [P0,LANG] Default to English. Hide Korean source text until the chosen locale is applied (fails open after 2.5s). */try{var q=new URLSearchParams(location.search).get("lang"),s=null;try{s=localStorage.getItem("hodu-lang")}catch(e){}var l=q==="ko"||q==="en"?q:s==="ko"||s==="en"?s:"en";if(l!=="ko"){document.documentElement.classList.add("i18n-pending");setTimeout(function(){document.documentElement.classList.remove("i18n-pending")},2500)}}catch(e){}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f0e5"><title>Hodu · 우리 팀의 첫 경기</title>
 <meta name="description" content="동료에게 공을 받고, 첫 경기를 뛰고, 호두를 키워 다시 도전하세요.">
 <link rel="stylesheet" href="./journey.css">
@@ -30,7 +32,8 @@
   <div class="intro-heading"><span id="intro-team"></span><span id="intro-progress"></span></div>
   <p id="intro-context"></p><!-- [F10] Team-size context precedes the role lesson. -->
   <strong id="intro-role"></strong>
-  <p id="intro-greeting"></p><h2 id="intro-title"></h2>
+  <!-- [L4] Name/role, main action, then dialogue and explanation. -->
+  <h2 id="intro-title"></h2><p id="intro-greeting"></p>
   <p id="intro-copy"></p>
   <p id="intro-detail"></p>
   <div class="intro-actions"><button id="intro-replay" class="secondary">동작 다시 보기 ↻</button><button id="intro-back" class="secondary">이전</button></div>
@@ -46,8 +49,8 @@
  <section id="growth" class="hidden sheet"><span class="eyebrow">HODU / FIRST GROWTH</span><h1 id="growth-title"></h1><p id="growth-copy"></p><div class="growth-arrow" id="growth-value"></div><blockquote id="coach-invitation">보리: “빨라진 다리로 아까 그 공격 다시 해보자! 몬드가 막아준 길에서 달라진 움직임을 느껴봐.”<small>같은 선수 배치 · 호두는 한 명 · 성장 확인 뒤 패스 연습</small></blockquote><button id="try-growth" class="primary">달라진 호두로 뛰기 →</button></section>
  <section id="pass-result" class="hidden sheet"><span class="eyebrow">HODU × BORI / FIRST CONNECTION</span><h1 id="pass-result-title"></h1><p id="pass-result-copy"></p><p>직접 건네면 핸드오프, 떨어진 동료에게 던지면 패스.<br>호두는 둘 다 받아 달릴 수 있어.</p><button id="pass-again" class="primary">다른 길로 패스 받아보기 →</button><button id="pass-replay" class="secondary">공격·수비 연습부터 다시</button><button id="day-recap-open" class="secondary">호두의 첫날 정리 →</button></section>
  <!-- [E7] Keep both existing replay choices above the closing recap. -->
- <section id="day-recap" class="hidden sheet" role="dialog" aria-modal="true" aria-labelledby="recap-title"><span class="eyebrow">HODU / FIRST DAY</span><h1 id="recap-title">호두의 첫날 정리</h1><ul><li>터치다운 = 끝 구역 + 6점</li><li>태클 = 시도 끝</li><li>4번 안에 10야드</li><li>스냅 → 핸드오프</li><li>공격·수비 교대</li><li>핸드오프 vs 패스</li></ul><blockquote>호두: “……나 해낸 거야?”<br>보리: “응. 이번엔 우리 팀이랑.”</blockquote><a id="recap-home" class="primary" href="./">처음부터 다시</a></section>
- <section id="trial-result" class="hidden sheet"><span class="eyebrow">ONE MORE RUN</span><h1>첫 성장, 직접 뛰어봤어!</h1><p id="trial-copy"></p><div class="compare"><div><small>첫 경기 첫 플레이</small><strong id="before-gain"></strong></div><span>→</span><div><small>훈련 후 재도전</small><strong id="after-gain"></strong></div></div><p class="fine">같은 수비 배치에서 비교했어. 경로와 조작도 결과에 영향을 줘.</p><p>보리: “이번엔 공 없이 오른쪽 앞 빈 곳으로 뛰어봐. 내가 던져줄게.”</p><button id="trial-next" class="primary hidden">보리의 패스 받으러 가기 →</button><button id="replay" class="primary">성장한 호두로 다시 연습 →</button></section>
+ <section id="day-recap" class="hidden sheet" role="dialog" aria-modal="true" aria-labelledby="recap-title"><span class="eyebrow">HODU / FIRST DAY</span><h1 id="recap-title">호두의 첫날 정리</h1><ul><li>터치다운 = 끝 구역 + 6점</li><li>태클로 전진이 멈추면 시도 끝</li><li>4번 안에 10야드</li><li>스냅 → 핸드오프</li><li>공격·수비 교대</li><li>핸드오프 vs 패스</li></ul><blockquote>호두: “……나 해낸 거야?”<br>보리: “응. 이번엔 우리 팀이랑.”</blockquote><a id="recap-home" class="primary" href="./">처음부터 다시</a></section>
+ <section id="trial-result" class="hidden sheet"><span class="eyebrow">ONE MORE RUN</span><h1>첫 성장, 직접 뛰어봤어!</h1><!-- [L3] Yardage is the primary comparison; timing stays below it. --><div class="compare"><div><small>첫 경기 첫 플레이</small><strong id="before-gain"></strong></div><span>→</span><div><small>훈련 후 재도전</small><strong id="after-gain"></strong></div></div><p id="trial-copy"></p><p class="fine">같은 수비 배치에서 비교했어. 경로와 조작도 결과에 영향을 줘.</p><p>보리: “이번엔 공 없이 오른쪽 앞 빈 곳으로 뛰어봐. 내가 던져줄게.”</p><button id="trial-next" class="primary hidden">보리의 패스 받으러 가기 →</button><button id="replay" class="primary">성장한 호두로 다시 연습 →</button></section>
  <nav id="movement" class="hidden" aria-label="이동 조작"><span>방향키 / WASD</span><div class="dpad"><button data-dir="up" aria-label="앞으로 이동">↑</button><button data-dir="left" aria-label="왼쪽으로 이동">←</button><button data-dir="down" aria-label="뒤로 이동">↓</button><button data-dir="right" aria-label="오른쪽으로 이동">→</button></div></nav>
  <button id="run-start" class="primary hidden">준비됐어 · 출발 →</button><div id="team-burst" class="hidden" aria-live="polite"></div><div id="live-cue" class="hidden" role="status"></div>
  <div id="record-controls" class="hidden"><button id="record">플레이 녹화 시작</button><a id="record-download" class="hidden" download="Hodu--playthrough.webm">녹화 저장</a></div>
