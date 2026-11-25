@@ -255,7 +255,9 @@ function renderPassReview(){
  const blocked=review.blocked?.point;$('#review-blocked').setAttribute('visibility',blocked?'visible':'hidden');
  if(blocked){$('#review-blocked').setAttribute('cx',x(blocked.x));$('#review-blocked').setAttribute('cy',z(blocked.z));}
 }
-function position(el,x,y,z,visible){const p=new THREE.Vector3(x,y,z).project(camera),px=(p.x*.5+.5)*innerWidth,py=(-p.y*.5+.5)*innerHeight;el.style.left=px+'px';el.style.top=py+'px';el.classList.toggle('hidden',!visible||py<90||py>innerHeight-135||px<30||px>innerWidth-30);}
+function position(el,x,y,z,visible,keepOnscreen=false){const p=new THREE.Vector3(x,y,z).project(camera),px=(p.x*.5+.5)*innerWidth,py=(-p.y*.5+.5)*innerHeight;el.style.left=px+'px';el.style.top=py+'px';el.classList.toggle('hidden',!visible||py<90||py>innerHeight-135||px<30||px>innerWidth-30);
+ // [I3-A5] Keep the full ready-circle sentence readable near a phone's sideline.
+ if(keepOnscreen&&!el.classList.contains('hidden')){const half=(el.offsetWidth||0)/2;el.style.left=Math.max(12+half,Math.min(innerWidth-12-half,px))+'px';}}
 function render(dt){
  const off=m.rules.direction<0,p=m.phase,r=runner(m),hero=getActor(m,'hodu'),story=p==='story',modal=['summary','training','trained','trial_done','receiving_done'].includes(p),mobile=innerWidth<650;
  let target;
@@ -306,7 +308,7 @@ function render(dt){
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
  }
  readyRing.visible=p==='formation'&&!m.selected;const rz=off?m.ready.z:m.rules.playStartZ+m.rules.direction*4;readyRing.position.set(m.ready.x,.14,rz);readyRing.scale.setScalar(1+.08*Math.sin(absolute*3));
- position($('#ready-tag'),m.ready.x,.7,rz,readyRing.visible);position($('#target-tag'),4.8,.4,m.rules.targetZ,!story&&!modal&&!m.receiving&&p!=='result'&&p!=='change');
+ position($('#ready-tag'),m.ready.x,.7,rz,readyRing.visible,true);position($('#target-tag'),4.8,.4,m.rules.targetZ,!story&&!modal&&!m.receiving&&p!=='result'&&p!=='change');
  interceptRing.visible=!off&&p==='live'&&!m.roleIntro&&!m.selected;const interception=defenseHintTarget(m);interceptRing.position.set(interception.x,.16,interception.z);
  for(const {id,mesh} of threatRings){const a=getActor(m,id);mesh.visible=off&&!m.receiving&&p==='live'&&a.mode==='windup';mesh.position.set(a.x,.16,a.z);}
  const center=getActor(m,off?'block':'safety');
