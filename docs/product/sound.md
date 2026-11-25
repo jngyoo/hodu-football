@@ -3,6 +3,83 @@
 Branch: `feat/sound`. Preservation tag: `pre-sound` at production main `a5224cb`.
 This candidate is preview-only. Production and Vercel Authentication are unchanged.
 
+> **Revision 2 (2026-11-24) replaces most of the first candidate.** Sections after "Revision 2" describe the
+> original synthesized candidate and its validation; the event hooks are unchanged, the sounds are not.
+
+## Revision 2: music-led sound
+
+### Why it changed
+Owner listening feedback, in order:
+1. Too quiet and flat. Measured peaks were -29 to -47 dBFS (normal SFX: -6 to -1); key cues sat below 200 Hz,
+   which laptop speakers drop (commit lost 15.7 dB through a 200 Hz high-pass).
+2. After raising levels: constant background "static". It was the noise crowd bed, lifted by compressor make-up gain.
+3. Synthesized claps, footsteps and crowd sounded unnatural.
+4. Direction: background music like casual arcade games, few cute effects.
+
+Research behind the change (sports and cozy games): organic sounds (crowd, steps, claps) are recordings; crowd noise is
+near-broadband, so synthesis reads as static; real crowds are not on a beat grid; cute games keep effects restrained and
+let music carry energy. Synthesis stays for abstract timing cues.
+
+### Current design
+| Layer | Source | Notes |
+|---|---|---|
+| Music | Owner's Suno tracks, cut to loops | Menu loop until the first play; then play loop; endzone loop when progress >= 0.7 in live play |
+| Stings | Suno one-shots | Touchdown/finish fanfare; "oops" on clear failures only |
+| Organic SFX | CC0 recordings (`dist/sounds/CREDITS.md`) | Grass steps, impacts, catch/drop, small crowd "ooh" and roars |
+| Timing cues | Synthesized (`audio.mjs`) | Windup (54 longer/lower), commit, snap, whistle, first-down chime, UI, dialogue blips |
+
+Music level: 100% in live play, 85% between plays, 35% paused. It dips to 60% for every timing cue (snap, windup
+0.7 s, commit, whistle) and to 30% while a sting plays (`musicDuck`); dips are fast (0.06 s) and recoveries slow
+(0.4 s) to avoid pumping. Play <-> endzone crossfade over about 2 s. Menu -> play (first snap) is a cut, not a crossfade: the menu fades out in
+about 0.25 s and the play loop starts from its first beat 0.3 s later (different song and tempo; overlapping them
+sounded chaotic). The endzone loop turns on at progress 0.7 and off
+below 0.6 (hysteresis), so it does not flip between plays. The noise crowd bed is off (`SOUND_MIX.bed = 0`).
+
+Event changes in this revision:
+| Event | Now |
+|---|---|
+| `touchdown`, `finish` | Fanfare sting + quiet stadium roar; music ducked 9.6 s |
+| `tackle` | Impact recording + low thump only (tackles also end good runs and defensive stops) |
+| `oops` (new) | Full "oops" sting: failed result in `game.js finish(false)` |
+| `oops_short` (new) | First 2.45 s of the sting: caught in chapter 3 (`juke.js` tackle) |
+| `turnover` | Full "oops" sting; `defense_exhausted` (opponent failed) now plays `first_down` |
+| `safe` / `juke` | Whoosh + "ooh" / roar recordings |
+| `footstep` | Grass recordings; timer interval follows speed (0.5 s walking to 0.27 s full speed) |
+| `crowd_clap` | Removed |
+
+### Music files and loop points
+| File | From | Loop |
+|---|---|---|
+| `music-menu.m4a` | `audio-src/suno/01` from 3.156 s | 4 bars at ~121 BPM, `0.5`-`8.357` |
+| `music-play.m4a` | `audio-src/suno/02` from 1.3383 s | 128 beats (32 bars) at 143.01 BPM, `0.5`-`54.2021` |
+| `music-endzone.m4a` | `audio-src/suno/03` from 26.2356 s | 48 beats (12 bars) of the same beat, `0.5`-`20.63821` |
+
+Loop points were chosen by searching bar-length loops that start on a detected kick-band beat and maximise
+8-band spectral similarity across the seam (1 s either side). The first cut matched rhythm only and its seams sounded
+like a jump (similarity 0.03 / -0.01 / -0.21); the current seams score 0.81 / 0.78 / 0.61.
+| `sting-touchdown.m4a` | `audio-src/suno/04` | 9.6 s, natural fade |
+| `sting-oops(-short).m4a` | `audio-src/suno/05` | full 5.5 s / first 2.45 s |
+
+Each loop file is `0.5 s lead-in + loop body + 0.25 s tail`, with a one-beat equal-power crossfade baked into the
+seam, levelled to about -16 dB RMS, AAC 128 kbps (sources are Opus, which Safari may not decode). Chrome decodes the
+AAC sample-exact (0 offset), so the loop points hold. The endzone loop starts beat-locked to the play loop
+(`sync`, `syncOffset` in `MUSIC`): both loops start on a detected beat and are whole beats long. Measured beat
+alignment between the two different arrangements is noisy (tens of ms), which the 2 s crossfade hides.
+
+To replace a track: keep the tempo for play/endzone, cut a whole number of bars, re-measure loop points and update
+`MUSIC` in `sound-config.mjs`. Any `sample(...)` path can be swapped in place; each definition keeps a synthesized
+`fallback` that plays until a file loads or if it fails.
+
+### Licensing
+Recordings are CC0 (Kenney Impact Sounds; Freesound #870651, #829453). Suno tracks: commercial use depends on the
+Suno plan they were made under. Confirm before a public release.
+
+### Verified in this revision
+- 264/264 tests and `scripts/sound-audit.mjs` pass (commit cue in its model frame; sound on/off judgements equal).
+- Browser: all sample and music files load; menu → play → endzone crossfades, touchdown duck and between-play level
+  checked by driving `setScene`; chapter 3 run with 0 page errors; preview deploys succeed.
+- Not verified: listening on phones/headphones; Safari playback; how the music feels over a full session.
+
 ## Audit before implementation
 
 `team.html #sound` previously toggled `createJukeAudio` and persisted `hodu-sound-enabled`. Only safe/near evasions called it during team play. The opening had a separate oscillator helper; the evasion page had synthesized noise/impact/chord cues. No shared buses, windup/commit audio, pass events, crowd loop, M shortcut or pause mix existed. The opening CSS hid the sound button.

@@ -10,7 +10,7 @@
 // Sample options: src (path or list, one picked at random), gain, delay, duration, fade, rate, bus.
 const sample = (src, gain, extra = {}) => ({type:'sample', src, gain, ...extra});
 const clips = (name, n) => Array.from({length:n}, (_, i) => `./sounds/${name}-${i + 1}.m4a`);
-const ROARS = clips('roar', 2), GROANS = clips('groan', 4);
+const ROARS = clips('roar', 2);
 const tone = (hz, end, duration, gain, delay = 0, wave = 'sine', extra = {}) => ({type:'tone', hz, end, duration, gain, delay, wave, ...extra});
 const noise = (hz, duration, gain, delay = 0, end = hz, extra = {}) => ({type:'noise', hz, end, duration, gain, delay, ...extra});
 // Sharp high transient: what makes a hit read as a hit on laptop speakers and earbuds.
@@ -38,9 +38,14 @@ const fanfare = [0, 4, 7, 12].map((n, i) => tone(523.25 * 2 ** (n / 12), 523.25 
 // Looping music made with Suno by the project owner. Loop points (seconds) are bar-aligned and the
 // seam has a baked-in crossfade; re-cut the files if you replace them (see the PR notes).
 export const MUSIC = Object.freeze({
-  menu: {src:'./sounds/music-menu.m4a', loopStart:.25, loopEnd:16.09656, gain:1},
-  play: {src:'./sounds/music-play.m4a', loopStart:.5, loopEnd:40.77658, gain:.8},
+  menu: {src:'./sounds/music-menu.m4a', loopStart:.5, loopEnd:8.357, gain:1},
+  play: {src:'./sounds/music-play.m4a', loopStart:.5, loopEnd:54.2021, gain:.8},
+  // Same beat as `play` (48 vs 128 beats, both loops start on a beat); runs beat-locked to it.
+  endzone: {src:'./sounds/music-endzone.m4a', loopStart:.5, loopEnd:20.63821, gain:.8, sync:'play', syncOffset:.5},
 });
+// Progress (0 start .. 1 goal line): the endzone loop fades in at .7 and only fades out below .6,
+// so it does not flip back and forth around the threshold or between plays.
+export const ENDZONE_PROGRESS = .7, ENDZONE_RELEASE = .6;
 export const SOUND_MIX = Object.freeze({master:.9, sfx:1, crowd:.85, ui:.65, music:.45, background:.22, pausedCrowd:.22,
   // Continuous crowd bed. 0 = off (players heard it as static). Raise only with a real crowd sample.
   bed:0});
@@ -56,15 +61,21 @@ export const SOUND_CONFIG = {
     fallback:[noise(900, .18, .6, 0, 450), ...cheer(.9, .8)]},
   juke: {bus:'sfx', gain:1, cooldown:.12, limit:2, slow:true, layers:[noise(800, .22, .8, 0, 380), click(2200, .05, .7), sample(ROARS, 1, {bus:'crowd'})],
     fallback:[noise(800, .22, .8, 0, 380), click(2200, .05, .7), ...cheer(1.7, 1.5, .25)]},
-  tackle: {bus:'sfx', gain:1, cooldown:.14, limit:2, variants:impact.map((v, i) => ({layers:[sample(`./sounds/tackle-${i + 1}.m4a`, 1), ...thump(92 + i * 8, 50, .18, .6), sample(GROANS, .8, {bus:'crowd', delay:.08, duration:1.8, fade:.7})],
-    fallback:[...v.layers, ...groan(1.6)]}))},
+  // A tackle is not always bad news (it also ends good runs and the player's own defensive stops): impact only.
+  tackle: {bus:'sfx', gain:1, cooldown:.14, limit:2, variants:impact.map((v, i) => ({layers:[sample(`./sounds/tackle-${i + 1}.m4a`, 1), ...thump(92 + i * 8, 50, .18, .6)],
+    fallback:v.layers}))},
+  // Suno stings. musicDuck (s) pulls the music loop down while a sting plays so the two never clash.
+  oops: {bus:'sfx', gain:.9, cooldown:1, limit:1, musicDuck:5.6, layers:[sample('./sounds/sting-oops.m4a', 1)],
+    fallback:[tone(440, 300, .32, .45, 0, 'triangle'), tone(350, 230, .42, .42, .18, 'triangle')]},
+  oops_short: {bus:'sfx', gain:.9, cooldown:1, limit:1, musicDuck:2.5, layers:[sample('./sounds/sting-oops-short.m4a', 1, {delay:.12})],
+    fallback:[tone(440, 300, .25, .4, .12, 'triangle'), tone(350, 230, .32, .36, .28, 'triangle')]},
   snap: {bus:'sfx', gain:1, cooldown:.18, limit:1, duck:.25, layers:[click(2600, .03, 1.1), tone(240, 170, .12, 1, 0, 'triangle', {attack:.004}), tone(480, 340, .1, .5, 0, 'sine', {attack:.004}), noise(900, .08, .5)]},
   down_end: {bus:'sfx', gain:.9, cooldown:.16, limit:1, duck:.28, layers:whistle},
   first_down: {bus:'sfx', gain:1, cooldown:.25, limit:1, layers:[tone(880, 880, .28, .45, 0, 'triangle', {attack:.004}), tone(1318.5, 1318.5, .42, .42, .11, 'triangle', {attack:.004}), sample(ROARS, .5, {bus:'crowd', duration:1.5, fade:.7})],
     fallback:[tone(880, 880, .28, .45, 0, 'triangle', {attack:.004}), tone(1318.5, 1318.5, .42, .42, .11, 'triangle', {attack:.004}), ...cheer(.8, .9)]},
-  touchdown: {bus:'sfx', gain:1, cooldown:.5, limit:1, layers:[sample('./sounds/roar-big.m4a', 1.1, {bus:'crowd'}), ...fanfare, ...thump(110, 55, .35, 1)],
+  touchdown: {bus:'sfx', gain:1, cooldown:.5, limit:1, musicDuck:9.6, layers:[sample('./sounds/sting-touchdown.m4a', 1), sample('./sounds/roar-big.m4a', .45, {bus:'crowd'})],
     fallback:[...cheer(2.2, 2.8, .9), ...fanfare, ...thump(110, 55, .35, 1)]},
-  turnover: {bus:'sfx', gain:1, cooldown:.4, limit:1, layers:[tone(440, 300, .32, .45, 0, 'triangle'), tone(350, 230, .42, .42, .18, 'triangle'), sample(GROANS, .5, {bus:'crowd', duration:2, fade:.8})],
+  turnover: {bus:'sfx', gain:.9, cooldown:.4, limit:1, musicDuck:5.6, layers:[sample('./sounds/sting-oops.m4a', 1)],
     fallback:[tone(440, 300, .32, .45, 0, 'triangle'), tone(350, 230, .42, .42, .18, 'triangle'), ...groan(1, 1.1)]},
   pass_throw: {bus:'sfx', gain:1, cooldown:.15, limit:1, layers:[noise(700, .32, .9, 0, 2200, {attack:.06}), noise(1400, .26, .4, .04, 3200)]},
   pass_catch: {bus:'sfx', gain:1, cooldown:.12, limit:2, variants:[0,1,2].map(i => ({layers:[sample(`./sounds/catch-${i + 1}.m4a`, .55)],
@@ -79,6 +90,6 @@ export const SOUND_CONFIG = {
   result: {bus:'ui', gain:.8, cooldown:.25, limit:1, layers:[tone(520, 620, .2, .4, 0, 'triangle'), tone(780, 930, .22, .25, .08, 'triangle')]},
   chapter: {bus:'music', gain:.9, cooldown:.5, limit:1, layers:[tone(392, 392, .5, .3, 0, 'sawtooth', {cut:2200}), tone(523.25, 523.25, .5, .28, .12, 'sawtooth', {cut:2200}), tone(659.25, 659.25, .7, .28, .24, 'sawtooth', {cut:2400, hold:.2})]},
   menu: {bus:'music', gain:.8, cooldown:2, limit:1, layers:[tone(440, 440, .55, .28, 0, 'sawtooth', {cut:2000}), tone(554.37, 554.37, .55, .24, .16, 'sawtooth', {cut:2000}), tone(659.25, 659.25, .8, .24, .32, 'sawtooth', {cut:2200, hold:.2})]},
-  finish: {bus:'sfx', gain:1, cooldown:.3, limit:1, layers:[sample('./sounds/roar-big.m4a', .9, {bus:'crowd'})], fallback:cheer(1.8, 1.6, .3)},
+  finish: {bus:'sfx', gain:1, cooldown:.3, limit:1, musicDuck:9.6, layers:[sample('./sounds/sting-touchdown.m4a', 1), sample('./sounds/roar-big.m4a', .45, {bus:'crowd'})], fallback:cheer(1.8, 1.6, .3)},
   start: {alias:'snap'},
 };
