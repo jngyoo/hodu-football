@@ -6,11 +6,17 @@ Phase 0 changes no gameplay. It adds what the next pilot needs: a display langua
 
 ## Display language (Korean, English)
 
-- `dist/i18n.mjs` chooses the language: `?lang=` → saved choice (`hodu-lang` in localStorage) → browser language → English. Korean browsers get Korean; everyone else gets English.
+- `dist/i18n.mjs` chooses the language: `?lang=` → saved choice (`hodu-lang` in localStorage) → English. [LANG] Fresh visits start in English regardless of browser language; an existing saved Korean choice remains Korean.
 - Korean stays the source text in game code. `dist/locales/en.mjs` translates text where it reaches the screen: DOM text, `aria-label`/`title`, and dynamically set text (MutationObserver). Lookup order: exact entry → pattern (numbers, team names) → line split → sentence split → `" · "` split.
 - A language menu sits in the top bar of every page and in the `?` info dialog. Changing it reloads the page; the story handoff in the URL fragment keeps the chapter.
 - An inline `<head>` script hides the page until the locale is applied (fails open after 2.5 s), so English players do not see Korean flash during load. **When adding a language, update `LANGUAGES` in `i18n.mjs` and the code list in that inline script.**
 - Not translated: the `?record=1` video caption overlay and the juke lab debug readout (developer tools).
+
+### English-default follow-up [LANG]
+
+New visits use English even on Korean browsers. URL overrides and saved preferences retain priority. All four page preludes use the same default and hide Korean source text while English loads, including when storage is blocked; the existing 2.5-second fallback remains.
+
+This update preserves the latest sound branch through `385a841` (music loop transitions, endzone music and stings). Before the language change: 274 tests passed; after: 275 passed. Tests cover Korean-browser defaults, explicit choices and each page prelude. Browser checks confirmed a fresh English opening and a saved Korean selection surviving reload. This does not re-review translations or change gameplay/audio tuning.
 
 ### Adding or changing text
 

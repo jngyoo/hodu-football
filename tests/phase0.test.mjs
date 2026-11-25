@@ -2,6 +2,8 @@
 // These tests cover text coverage and data handling, not translation quality.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import {pickLanguage, translate} from '../dist/i18n.mjs';
 import en from '../dist/locales/en.mjs';
 import {extract} from '../scripts/i18n-extract.mjs';
@@ -17,11 +19,34 @@ import {advancePositionIntro, currentPositionIntro} from '../dist/position-intro
 const HANGUL = /[가-힣]/;
 const memory = () => { const m = new Map(); return {getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), map: m}; };
 
-test('language choice: URL, then saved choice, then browser languages, else English', () => {
+test('[LANG] language choice: URL, then saved choice, otherwise English in every browser', () => {
   assert.equal(pickLanguage({search: '?lang=ko', stored: 'en', languages: ['en-US']}), 'ko');
   assert.equal(pickLanguage({search: '?lang=xx', stored: 'en', languages: ['ko-KR']}), 'en');
-  assert.equal(pickLanguage({languages: ['fr-FR', 'ko-KR']}), 'ko');
+  assert.equal(pickLanguage({languages: ['ko-KR']}), 'en');
+  assert.equal(pickLanguage({languages: ['fr-FR', 'ko-KR']}), 'en');
   assert.equal(pickLanguage({languages: ['ja-JP']}), 'en');
+  assert.equal(pickLanguage({stored: 'ko', languages: ['en-US']}), 'ko');
+  assert.equal(pickLanguage({stored: 'xx', languages: ['ko-KR']}), 'en');
+  assert.equal(pickLanguage(), 'en');
+});
+
+test('[LANG] every page hides Korean source on an English first visit, even with blocked storage', () => {
+  for (const file of ['index.html', 'juke.html', 'team.html', 'practice.html']) {
+    const html = readFileSync(new URL('../dist/' + file, import.meta.url), 'utf8');
+    const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+    for (const options of [{}, {blocked: true}, {stored: 'ko'}, {stored: 'en'}, {search: '?lang=ko', stored: 'en'}, {search: '?lang=en', stored: 'ko'}, {search: '?lang=xx', stored: 'xx'}]) {
+      const classes = new Set(), timers = [];
+      runInNewContext(script, {
+        URLSearchParams, location: {search: options.search ?? ''}, navigator: {language: 'ko-KR'},
+        localStorage: {getItem() {if (options.blocked) throw Error('storage blocked'); return options.stored ?? null;}},
+        document: {documentElement: {classList: {add: c => classes.add(c), remove: c => classes.delete(c)}}},
+        setTimeout: fn => timers.push(fn)
+      });
+      assert.equal(classes.has('i18n-pending'), pickLanguage(options) === 'en', `${file}: ${JSON.stringify(options)}`);
+      timers.forEach(fn => fn());
+      assert.equal(classes.has('i18n-pending'), false, 'the existing load-failure timeout remains available');
+    }
+  }
 });
 
 test('translation keeps whitespace, composes numbers and leaves non-Korean text alone', () => {

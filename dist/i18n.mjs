@@ -8,11 +8,11 @@ const HANGUL = /[가-힣]/;
 const ATTRS = ['aria-label', 'title', 'alt', 'placeholder'];
 const supported = code => LANGUAGES.some(l => l.code === code);
 
-export function pickLanguage({search = '', stored = null, languages = []} = {}) {
+// [LANG] First visits start in English; explicit URL and saved choices still win.
+export function pickLanguage({search = '', stored = null} = {}) {
   const asked = new URLSearchParams(search).get('lang');
   if (supported(asked)) return asked;
   if (supported(stored)) return stored;
-  for (const l of languages) { const code = String(l).toLowerCase().split('-')[0]; if (supported(code)) return code; }
   return 'en';
 }
 
@@ -52,7 +52,7 @@ function translateCore(s, locale, missing) {
 // Runtime: chosen language, loaded locale and DOM localization.
 const env = typeof document !== 'undefined' ? globalThis : null;
 const readStored = () => { try { return env?.localStorage?.getItem(LANG_KEY); } catch { return null; } };
-export const lang = env ? pickLanguage({search: location.search, stored: readStored(), languages: navigator.languages ?? [navigator.language]}) : SOURCE_LANG;
+export const lang = env ? pickLanguage({search: location.search, stored: readStored()}) : SOURCE_LANG;
 export const missing = new Set();
 let locale = null;
 if (env && lang !== SOURCE_LANG) {

@@ -22,7 +22,7 @@ See [development status](docs/product/development-status.md), [the roadmap](docs
 
 ## Language, saved progress and playtest events (Phase 0)
 
-The game is available in Korean and English (language menu at the top right, or `?lang=en` / `?lang=ko`). The furthest chapter reached is saved in the browser, and a returning player can continue from it. Funnel events stay in the browser; `?events=1` shows a facilitator panel with JSON export. See [Phase 0 foundation](docs/product/phase0-foundation.md).
+The game is available in Korean and English (language menu at the top right, or `?lang=en` / `?lang=ko`). New visitors start in English; returning visitors keep their saved language choice. The furthest chapter reached is saved in the browser, and a returning player can continue from it. Funnel events stay in the browser; `?events=1` shows a facilitator panel with JSON export. See [Phase 0 foundation](docs/product/phase0-foundation.md).
 
 ## Practice conventions and limits
 

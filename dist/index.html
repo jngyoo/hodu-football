@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-<script>/* [P0] Hide Korean source text until the chosen locale is applied (fails open after 2.5s). */try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("hodu-lang"),l=q==="ko"||q==="en"?q:s==="ko"||s==="en"?s:/^ko/i.test(navigator.language)?"ko":"en";if(l!=="ko"){document.documentElement.classList.add("i18n-pending");setTimeout(function(){document.documentElement.classList.remove("i18n-pending")},2500)}}catch(e){}</script>
+<script>/* [P0,LANG] Default to English. Hide Korean source text until the chosen locale is applied (fails open after 2.5s). */try{var q=new URLSearchParams(location.search).get("lang"),s=null;try{s=localStorage.getItem("hodu-lang")}catch(e){}var l=q==="ko"||q==="en"?q:s==="ko"||s==="en"?s:"en";if(l!=="ko"){document.documentElement.classList.add("i18n-pending");setTimeout(function(){document.documentElement.classList.remove("i18n-pending")},2500)}}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f1e7">
   <title>Hodu · First Day</title>
