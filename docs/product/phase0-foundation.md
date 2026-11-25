@@ -18,6 +18,10 @@ New visits use English even on Korean browsers. URL overrides and saved preferen
 
 This update preserves the latest sound branch through `385a841` (music loop transitions, endzone music and stings). Before the language change: 274 tests passed; after: 275 passed. Tests cover Korean-browser defaults, explicit choices and each page prelude. Browser checks confirmed a fresh English opening and a saved Korean selection surviving reload. This does not re-review translations or change gameplay/audio tuning.
 
+[LANG] The [Vercel preview](https://hodu-football-git-fix-english-default-ppang.vercel.app/) at runtime commit `70bd40a` was also checked in the browser: English on first visit, saved Korean after reload, switching back to English, and no captured console errors. The local English opening was played through the first touchdown with sound enabled. Production was not changed.
+
+![English opening on the deployed preview](english-default.jpg)
+
 ### Adding or changing text
 
 1. Write Korean text in code as before.
