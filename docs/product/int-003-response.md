@@ -11,9 +11,9 @@ Scope: [INT-003](../research/interviews/INT-003.md), owner-approved G2 copy, and
 | [I3-A1] | Fixed | `dist/journey.js`, `dist/experience.mjs`, `dist/locales/en.mjs`, [Phase 0](phase0-foundation.md) | Observe physical holds for readiness copy only; retain fresh-input movement. Pulse the control ring, clarify the offensive snap, and record `run_start`. | New controller tests cover real snap/transfer, held keyboard/pointer release, blur/hidden cleanup, key/button/Enter event source, rounding, single emission and reduced motion. |
 | [I3-A2] | Fixed | `dist/juke.js`, `dist/juke.html`, `dist/juke-model.mjs`, `dist/journey.js`, `dist/game.js`, `dist/team-match.mjs`, `dist/locales/en.mjs` | Apply approved labels and linked failure feedback; identify the defender in the two approved extra strings. | Existing D3 test passes with only its three approved expected strings changed; numbered English translations pass. Lab welcome/failure copy, D7, lab #54 “아직…”, story welcome and the existing game windup instruction remain intact. |
 | [I3-A3] | Fixed | `dist/experience.mjs`, `dist/juke.js`, `dist/journey.js` | Share a pure first-chance/direction rule and static teal ground arrow, consumed once per page session. | Tests cover alignment/sidelines, first/later attempts, lab, trial, receiving, later plays, defense, windup/lunge lifetime and 1.6-unit geometry. |
-| [I3-A4] | Fixed | `dist/juke.html`, `dist/juke.css`, `dist/juke.js`, `dist/locales/en.mjs` | Show the optional sound hint once when ready and sound is off; reuse the existing toggle. | Tests cover enabled/disabled sound, persisted exposure, blocked storage and no repeated hint within the page. Default-off behavior is unchanged. The Korean ready view was visually checked at 900×640 on the branch preview. |
-| [I3-A5] | Fixed | `dist/team.html`, `dist/locales/en.mjs` | “이 원에 서면 플레이 시작” / “Stand here to start the play”. | Translation coverage passes. |
-| [I3-A6] | Blocked | `dist/experience.mjs`, `dist/game.js`, `dist/juke.js`, `dist/journey.js` | Add opt-in contact disks; no collision behavior changes. Browser reproduction remains pending. | Debug-off allocation and supplied-radius tests pass. Local browser launch and server bind were denied by the execution environment. |
+| [I3-A4] | Fixed | `dist/juke.html`, `dist/juke.css`, `dist/juke.js`, `dist/locales/en.mjs` | Show the optional sound hint once when ready and sound is off; reuse the existing toggle. | English rendered hint, enable/dismiss, then toggle off/reload with no second hint verified. Korean ready view was visually checked earlier. Automated tests cover blocked storage and default-off behavior. |
+| [I3-A5] | Fixed | `dist/team.html`, `dist/locales/en.mjs`, `dist/journey.js` | “이 원에 서면 플레이 시작” / “Stand here to start the play”; clamp this tag horizontally to a 12px viewport margin. | Browser QA found the receiving tag clipped at the right edge at 390px. The follow-up fixes its horizontal placement; DOM bounds fit at widths 1280, 900 and 390. The full-height mobile after-fix screenshot still needs recapture. |
+| [I3-A6] | Not reproduced | `dist/experience.mjs`, `dist/game.js`, `dist/juke.js`, `dist/journey.js` | Opt-in contact disks; no collision behavior changes. | Five actual plays per chapter completed. No definite visible-contact/decision mismatch identified in this sample; representative results and contact disks saved. These captures are not frame-by-frame collision proof. |
 
 “Fixed” records implementation and automated coverage. It does not mark the incomplete browser acceptance checks below as passed.
 
@@ -30,23 +30,41 @@ Tests and screenshots do not prove beginner understanding or enjoyment. A beginn
 
 ## Browser verification
 
-The authenticated [PR #17 branch preview](https://hodu-football-git-fix-int-003-input-cues-ppang.vercel.app/juke.html?lang=ko) loaded successfully. At **900×640, Korean**, the ready screen showed the unchanged story instruction and the new sound sentence/button below the start action, with no visible clipping in that captured frame. This confirms that one view only; the hint button was not exercised in the rendered browser.
+Actual gameplay used the authenticated [branch preview](https://hodu-football-git-fix-int-003-input-cues-ppang.vercel.app/) and then the [immutable preview for `1b74e96`](https://hodu-football-evg5fewx1-ppang.vercel.app/). Early captures came from the branch before the A5 clamp; the latest preview includes it. The [evidence index](int-003-evidence/README.md) identifies files and limitations, and `manifest.json` records actual image dimensions. Seventy browser screenshots are saved; no simulated or reconstructed game screen is substituted.
 
-| Viewport | Korean | English |
+| State / evidence | Korean | English |
 | --- | --- | --- |
-| 1280×720 | Not completed | Not completed |
-| 900×640 | Sound-hint ready view only | Not completed |
-| 390×844 | Not completed | Not completed |
+| Offense readiness, no held input | 1280×720, 900×640, 390×844 | 1280×720, 900×640, 390×844 |
+| Defense readiness, no held input | All three requested sizes | All three requested sizes |
+| Receiving readiness, no held input | Not captured | All three requested sizes |
+| Offense readiness, held input | Keyboard at 900×640 | Physical direction-pad hold at 390×844 |
+| Defense readiness, held input | Not captured | 1280×720 and 390×844; additional 900×506 capture |
+| Receiving readiness, held input | Not captured | 1280×720 and 390×844; additional 900×506 capture |
+| Evasion windup / imminent / lunge labels | All three states at all three requested sizes | All three states at all three requested sizes |
+| First evasion arrow | Visible in label captures | Visible in label captures |
+| First team arrow | 900×640 capture | Not separately captured |
+| Sound hint | Earlier 900×640 visual observation, no saved Korean file | 1280×720 and 390×844; additional 900×506 capture |
+| Team ready-circle tag | 900×640, 390×844 | All three requested sizes |
+| Receiving tag after A5 fix | Not captured | 1280×720; partial 900×506 and 390×277 captures, plus measured horizontal bounds |
 
-Still unverified in a rendered browser: offense/defense/receiving readiness with and without held input; the three timed evasion labels; both arrows; sound-hint dismissal/persistence; the ready tag; reduced motion; keyboard and mobile-pad hold → release → press through transfer. The DOM/GPU controller tests cover input transitions, but are not browser evidence.
+Rendered input checks:
 
-A browser screenshot was displayed in the chat, but exporting it to the requested evidence directory did not complete. [The evidence index](int-003-evidence/README.md) records this gap; no substitute or invented screenshot is committed.
+- **Keyboard:** held Up through snap/transfer into readiness. The release-and-press-again sentence appeared while Hodu stayed waiting. Releasing changed the sentence to the normal start cue; a new direction press started the play. The Korean 900×640 held view is saved. English held defense and receiving states were also captured.
+- **Mobile pad:** at 390×844, a physical pointer press began during the final pre-snap countdown and stayed held through transfer. The held sentence appeared. After release, a fresh physical pad press started the play; both the held view and subsequent result are saved. DOM-only `click()` was not used as evidence of pointerdown behavior.
+- **Button and Enter:** the visible start button and Enter each started real plays. Exact exported `run_start` props remain unverified in the browser; controller tests verify the event fields and source values.
+- **Sound:** the English hint's button enabled the shared sound control and hid the hint. After turning sound off and reloading, the hint stayed hidden.
+- **A5 clipping:** before the fix, the English receiving tag extended off the 390px screen. With the fix, its measured bounds were 247.23–377.77px at viewport width 390, 457.41–604.69px at width 900, and 680.44–827.72px at width 1280. Capture dimensions revealed that two after-fix images were taken during viewport resizing; they are explicitly named and marked partial, not counted as full-size visual acceptance.
+- No warning/error entries were returned for the three gameplay tabs when console logs were collected (`browser-console.json`). This is limited to captured logs, not a guarantee that no error could occur.
 
-The local process environment rejected the HTTP listener (`PermissionError: Operation not permitted`) and the automated Chrome launch (`SIGABRT`). The connected browser opened the preview, but the separate screenshot export workflow stalled and was interrupted; its supporting connection then became unavailable. Preview access itself worked. The requested browser run remains incomplete. Vercel configuration and authentication were unchanged; the existing GitHub integration produced the branch preview automatically after the authorized branch push. No manual deployment or production change was requested or performed.
+**Browser acceptance is incomplete.** Missing cells above, a full-height mobile after-fix tag image and rendered reduced-motion verification remain. The event export wait stalled and reset the browser connection; subsequent cleanup reported detached tabs. Local HTTP binding and automated Chrome launch had also failed earlier, so neither was substituted for rendered evidence. The static reduced-motion branch is covered by automated tests.
+
+An English growth/result screen also displayed Korean dynamic text. This is outside I3-A1–A6 and was recorded without changing unrelated copy (`existing-growth-mixed-language-en-390.jpg`).
+
+Vercel configuration and authentication were unchanged. Its existing GitHub integration created the preview after the authorized branch update. No manual deployment, production change, main push or merge was performed.
 
 ## [I3-A6] Contact investigation
 
-Confirmed source behavior; these are not browser reproduction results:
+Confirmed source behavior:
 
 | Scene | Actual contact threshold | Debug disks |
 | --- | --- | --- |
@@ -57,11 +75,19 @@ Confirmed source behavior; these are not browser reproduction results:
 
 `?debug=contact` creates translucent ground disks. Without it, the debug helper returns before allocating geometry. Disks do not affect input, simulation or contact. Decorative opening characters without a collision actor do not receive an invented radius.
 
-Rendered contact attempts completed: **opening 0/5, evasion 0/5, team 0/5**. No contact-case screenshot was captured. Both reported cases—visible touch without a tackle, and a tackle before visible touch—remain **unverified**, not “Not reproduced”. INT-003's report cannot be resolved from these source checks or stubbed tests.
+Rendered attempts completed: **opening 5/5, evasion 5/5, team 5/5**. Each used real browser controls with `?debug=contact`.
+
+| Chapter | Observed attempts | Saved evidence |
+| --- | --- | --- |
+| Opening | Four consecutive straight runs, then a fresh opening run: each ended in a tackle after 2.3 yards. The first drive's target remaining progressed 7.7 → 5.4 → 3.2 → 0.9 yards. | Attempts 1, 4 and 5. Attempts 2 and 3 were observed but not saved separately. Attempt 5 used 1470×724, outside the requested responsive sizes. |
+| Evasion | Attempts 1, 2, 4 and 5: straight runs tackled at 15.2 yards. Attempt 3: alternating sideways movement, 137.5 yards and all three defenders passed. | Five result frames at 900×640. |
+| Team | First two forward runs gained 6.9 yards each, with the second crossing the first-down target. The next three starts without steering lost 3.7 yards each. | Five result frames, one at 900×640 and four at 390×844. |
+
+Neither reported mismatch was clearly reproduced in these attempts. This is **Not reproduced in this sample**, not a finding that INT-003 was mistaken or that all contacts are correct. Result screenshots and intermittent observation cannot resolve a single-frame swept collision or every pose/perspective combination. No mismatch screenshot is claimed.
 
 Possible causes to investigate: character poses extending beyond the ground collision disk; perspective making bodies appear to overlap; different collision scales between chapters; confusing a near-miss/JUKE event with contact. These are hypotheses, not verified causes.
 
-No correction is selected. After browser reproduction, options include:
+No physics correction is selected. If a mismatch is reproduced later, options include:
 
 | Option (not selected or implemented) | Tests to review | Validation JSON impact |
 | --- | --- | --- |
@@ -70,4 +96,4 @@ No correction is selected. After browser reproduction, options include:
 
 ## Remaining work
 
-Finish the browser matrix and 15 contact attempts before treating visual acceptance or I3-A6 as complete. Opponent names/routes and broader learning changes remain outside PR-A.
+Keep PR #17 in draft. Complete the missing browser cells, recapture the two after-fix tag views at the exact target dimensions, check rendered reduced motion, and export real `run_start` events when the browser connection works. A frame-by-frame contact recording would be needed to diagnose a specific mismatch beyond this sample. No approval question is pending; protected gameplay rules need no change for this PR. Opponent names/routes and broader learning changes remain outside PR-A.
