@@ -28,8 +28,10 @@ let music carry energy. Synthesis stays for abstract timing cues.
 | Organic SFX | CC0 recordings (`dist/sounds/CREDITS.md`) | Grass steps, impacts, catch/drop, small crowd "ooh" and roars |
 | Timing cues | Synthesized (`audio.mjs`) | Windup (54 longer/lower), commit, snap, whistle, first-down chime, UI, dialogue blips |
 
-Music level: 100% in live play, 60% between plays, 35% paused. It ducks to 35% for every timing cue (snap, windup
-0.7 s, commit, whistle) and to 12% while a sting plays (`musicDuck`). The noise crowd bed is off (`SOUND_MIX.bed = 0`).
+Music level: 100% in live play, 85% between plays, 35% paused. It dips to 60% for every timing cue (snap, windup
+0.7 s, commit, whistle) and to 30% while a sting plays (`musicDuck`); dips are fast (0.06 s) and recoveries slow
+(0.4 s) to avoid pumping. Track changes crossfade over about 2 s. The endzone loop turns on at progress 0.7 and off
+below 0.6 (hysteresis), so it does not flip between plays. The noise crowd bed is off (`SOUND_MIX.bed = 0`).
 
 Event changes in this revision:
 | Event | Now |
@@ -46,16 +48,21 @@ Event changes in this revision:
 ### Music files and loop points
 | File | From | Loop |
 |---|---|---|
-| `music-menu.m4a` | `audio-src/suno/01` | 8 bars at ~121 BPM, `loopStart 0.25`, `loopEnd 16.09656` |
-| `music-play.m4a` | `audio-src/suno/02` | 96 beats at 143.01 BPM (repeat found by onset self-similarity), `0.5`-`40.77658` |
-| `music-endzone.m4a` | `audio-src/suno/03` | exactly 112 beats of the same beat length, `0.5`-`47.48933` |
+| `music-menu.m4a` | `audio-src/suno/01` from 3.156 s | 4 bars at ~121 BPM, `0.5`-`8.357` |
+| `music-play.m4a` | `audio-src/suno/02` from 1.3383 s | 128 beats (32 bars) at 143.01 BPM, `0.5`-`54.2021` |
+| `music-endzone.m4a` | `audio-src/suno/03` from 26.2356 s | 48 beats (12 bars) of the same beat, `0.5`-`20.63821` |
+
+Loop points were chosen by searching bar-length loops that start on a detected kick-band beat and maximise
+8-band spectral similarity across the seam (1 s either side). The first cut matched rhythm only and its seams sounded
+like a jump (similarity 0.03 / -0.01 / -0.21); the current seams score 0.81 / 0.78 / 0.61.
 | `sting-touchdown.m4a` | `audio-src/suno/04` | 9.6 s, natural fade |
 | `sting-oops(-short).m4a` | `audio-src/suno/05` | full 5.5 s / first 2.45 s |
 
-Each loop file is `0.5 s lead-in + loop body + 0.25 s tail`, with a 120-150 ms equal-power crossfade baked into the
+Each loop file is `0.5 s lead-in + loop body + 0.25 s tail`, with a one-beat equal-power crossfade baked into the
 seam, levelled to about -16 dB RMS, AAC 128 kbps (sources are Opus, which Safari may not decode). Chrome decodes the
 AAC sample-exact (0 offset), so the loop points hold. The endzone loop starts beat-locked to the play loop
-(`sync`, `syncOffset` in `MUSIC`); kick-band beat phases agree within a few ms, so the crossfade never flams.
+(`sync`, `syncOffset` in `MUSIC`): both loops start on a detected beat and are whole beats long. Measured beat
+alignment between the two different arrangements is noisy (tens of ms), which the 2 s crossfade hides.
 
 To replace a track: keep the tempo for play/endzone, cut a whole number of bars, re-measure loop points and update
 `MUSIC` in `sound-config.mjs`. Any `sample(...)` path can be swapped in place; each definition keeps a synthesized

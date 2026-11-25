@@ -38,13 +38,14 @@ const fanfare = [0, 4, 7, 12].map((n, i) => tone(523.25 * 2 ** (n / 12), 523.25 
 // Looping music made with Suno by the project owner. Loop points (seconds) are bar-aligned and the
 // seam has a baked-in crossfade; re-cut the files if you replace them (see the PR notes).
 export const MUSIC = Object.freeze({
-  menu: {src:'./sounds/music-menu.m4a', loopStart:.25, loopEnd:16.09656, gain:1},
-  play: {src:'./sounds/music-play.m4a', loopStart:.5, loopEnd:40.77658, gain:.8},
-  // Same tempo as `play` (112 vs 96 beats); runs beat-locked to it and fades in near the end zone.
-  endzone: {src:'./sounds/music-endzone.m4a', loopStart:.5, loopEnd:47.48933, gain:.8, sync:'play', syncOffset:.57545},
+  menu: {src:'./sounds/music-menu.m4a', loopStart:.5, loopEnd:8.357, gain:1},
+  play: {src:'./sounds/music-play.m4a', loopStart:.5, loopEnd:54.2021, gain:.8},
+  // Same beat as `play` (48 vs 128 beats, both loops start on a beat); runs beat-locked to it.
+  endzone: {src:'./sounds/music-endzone.m4a', loopStart:.5, loopEnd:20.63821, gain:.8, sync:'play', syncOffset:.5},
 });
-// Progress (0 start .. 1 goal line) at which live play switches to the endzone loop.
-export const ENDZONE_PROGRESS = .7;
+// Progress (0 start .. 1 goal line): the endzone loop fades in at .7 and only fades out below .6,
+// so it does not flip back and forth around the threshold or between plays.
+export const ENDZONE_PROGRESS = .7, ENDZONE_RELEASE = .6;
 export const SOUND_MIX = Object.freeze({master:.9, sfx:1, crowd:.85, ui:.65, music:.45, background:.22, pausedCrowd:.22,
   // Continuous crowd bed. 0 = off (players heard it as static). Raise only with a real crowd sample.
   bed:0});

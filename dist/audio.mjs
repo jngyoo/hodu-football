@@ -1,4 +1,4 @@
-import {SOUND_CONFIG, SOUND_MIX, MUSIC, ENDZONE_PROGRESS} from './sound-config.mjs';
+import {SOUND_CONFIG, SOUND_MIX, MUSIC, ENDZONE_PROGRESS, ENDZONE_RELEASE} from './sound-config.mjs';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const storageKey = 'hodu-sound-enabled';
@@ -16,7 +16,7 @@ export class SoundManager {
     this.assets = new Map(); this.pendingAssets = new Set(); this.logs = []; this.counts = {};
     this.frame = 0; this.playing = false; this.paused = false; this.hidden = false;
     this.slowUntil = 0; this.slowPitch = 1; this.duckUntil = 0; this.activity = 0; this.progress = 0;
-    this.lastStep = null; this.lastMix = ''; this.menuPlayed = false; this.started = false; this.tracks = {}; this.musicDuckUntil = 0;
+    this.lastStep = null; this.lastMix = ''; this.menuPlayed = false; this.started = false; this.tracks = {}; this.musicDuckUntil = 0; this.endzone = false; this.musicTarget = 0;
   }
   random() {this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0; return this.seed / 4294967296;}
   isEnabled() {return this.enabled;}
@@ -135,10 +135,11 @@ export class SoundManager {
       // It sits under dialogue and pause, and ducks with the crowd whenever a timing cue sounds.
       this.ensureTracks();
       if (this.playing) this.started = true;
-      const endzone = this.playing && !this.paused && this.progress >= ENDZONE_PROGRESS && this.tracks.endzone;
-      const scene = !this.started ? 'menu' : endzone ? 'endzone' : 'play', level = this.paused ? .35 : scene === 'menu' || this.playing ? 1 : .6;
+      if (this.progress >= ENDZONE_PROGRESS) this.endzone = true; else if (this.progress < ENDZONE_RELEASE) this.endzone = false;
+      const scene = !this.started ? 'menu' : this.endzone && this.tracks.endzone ? 'endzone' : 'play';
+      const level = this.paused ? .35 : scene === 'menu' || this.playing ? 1 : .85;
       const stinging = c.currentTime < this.musicDuckUntil;
-      const music = SOUND_MIX.music * (stinging ? .12 : duck < 1 ? .35 : 1);
+      const music = SOUND_MIX.music * (stinging ? .3 : duck < 1 ? .6 : 1);
       const key = `${master}:${crowd.toFixed(2)}:${bed.toFixed(2)}:${this.paused}:${this.playing}:${scene}:${stinging}:${Object.keys(this.tracks).length}`;
       if (!force && key === this.lastMix) return;
       this.lastMix = key;
@@ -146,8 +147,9 @@ export class SoundManager {
       this.buses.crowd.gain.setTargetAtTime(crowd, c.currentTime, .055);
       this.bedGain.gain.setTargetAtTime(bed, c.currentTime, .3);
       this.buses.sfx.gain.setTargetAtTime(this.paused ? 0 : SOUND_MIX.sfx, c.currentTime, .015);
-      this.buses.music.gain.setTargetAtTime(music, c.currentTime, duck < 1 ? .02 : .12);
-      for (const [name, track] of Object.entries(this.tracks)) track.gain.gain.setTargetAtTime(name === scene ? (MUSIC[name].gain ?? 1) * level : 0, c.currentTime, .5);
+      // Dip quickly, recover slowly: a fast return after every cue sounds like pumping.
+      this.buses.music.gain.setTargetAtTime(music, c.currentTime, music < this.musicTarget ? .06 : .4); this.musicTarget = music;
+      for (const [name, track] of Object.entries(this.tracks)) track.gain.gain.setTargetAtTime(name === scene ? (MUSIC[name].gain ?? 1) * level : 0, c.currentTime, .7);
     } catch {}
   }
   record(name, params, status, extra = {}) {
