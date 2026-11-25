@@ -16,7 +16,7 @@ export class SoundManager {
     this.assets = new Map(); this.pendingAssets = new Set(); this.logs = []; this.counts = {};
     this.frame = 0; this.playing = false; this.paused = false; this.hidden = false;
     this.slowUntil = 0; this.slowPitch = 1; this.duckUntil = 0; this.activity = 0; this.progress = 0;
-    this.lastStep = null; this.lastMix = ''; this.menuPlayed = false; this.started = false; this.tracks = {}; this.musicDuckUntil = 0; this.endzone = false; this.musicTarget = 0;
+    this.lastStep = null; this.lastMix = ''; this.menuPlayed = false; this.started = false; this.tracks = {}; this.musicDuckUntil = 0; this.endzone = false; this.musicTarget = 0; this.lastScene = null;
   }
   random() {this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0; return this.seed / 4294967296;}
   isEnabled() {return this.enabled;}
@@ -149,7 +149,17 @@ export class SoundManager {
       this.buses.sfx.gain.setTargetAtTime(this.paused ? 0 : SOUND_MIX.sfx, c.currentTime, .015);
       // Dip quickly, recover slowly: a fast return after every cue sounds like pumping.
       this.buses.music.gain.setTargetAtTime(music, c.currentTime, music < this.musicTarget ? .06 : .4); this.musicTarget = music;
-      for (const [name, track] of Object.entries(this.tracks)) track.gain.gain.setTargetAtTime(name === scene ? (MUSIC[name].gain ?? 1) * level : 0, c.currentTime, .7);
+      // Menu -> play is a different song and tempo: no overlap. Fade the menu out fast and start the
+      // play loop from its first beat a moment later (the snap). Play <-> endzone share a beat and crossfade.
+      const cut = this.lastScene === 'menu' && scene !== 'menu' && this.tracks.play;
+      if (cut) this.restartTrack('play', c.currentTime + .3);
+      this.lastScene = scene;
+      for (const [name, track] of Object.entries(this.tracks)) {
+        const target = name === scene ? (MUSIC[name].gain ?? 1) * level : 0;
+        if (cut && name === 'menu') track.gain.gain.setTargetAtTime(0, c.currentTime, .08);
+        else if (cut && name === scene) {track.gain.gain.cancelScheduledValues(c.currentTime); track.gain.gain.setValueAtTime(0, c.currentTime); track.gain.gain.setTargetAtTime(target, track.startedAt, .05);}
+        else track.gain.gain.setTargetAtTime(target, c.currentTime, .7);
+      }
     } catch {}
   }
   record(name, params, status, extra = {}) {
@@ -271,6 +281,21 @@ export class SoundManager {
     for (const def of Object.values(this.config)) visit(def);
     for (const def of Object.values(MUSIC)) visit(def);
   }
+  restartTrack(name, at) {
+    // Replace a loop's source so it begins at its first beat at `at`; loops locked to it are restarted too.
+    const old = this.tracks[name]; if (!old) return;
+    const c = this.context, def = MUSIC[name], source = c.createBufferSource();
+    source.buffer = old.source.buffer; source.loop = true; source.loopStart = def.loopStart ?? 0; source.loopEnd = def.loopEnd ?? source.buffer.duration;
+    source.connect(old.gain); source.start(at, source.loopStart);
+    try {old.source.stop(at); } catch {}
+    this.tracks[name] = {source, gain:old.gain, startedAt:at};
+    for (const [other, d] of Object.entries(MUSIC)) if (d.sync === name && this.tracks[other]) {
+      const t = this.tracks[other]; try {t.source.stop(at);} catch {}
+      try {t.source.disconnect(); t.gain.disconnect();} catch {}
+      delete this.tracks[other];
+    }
+    this.ensureTracks();
+  }
   ensureTracks() {
     // Start each loop once its file has decoded; crossfades happen by gain only, so positions are kept.
     for (const [name, def] of Object.entries(MUSIC)) {
@@ -281,7 +306,7 @@ export class SoundManager {
       source.buffer = this.assets.get(def.src); source.loop = true;
       source.loopStart = def.loopStart ?? 0; source.loopEnd = def.loopEnd ?? source.buffer.duration;
       // Both loops are whole numbers of the same beat, so matching elapsed time keeps the beats together.
-      const len = source.loopEnd - source.loopStart, at = c.currentTime;
+      const len = source.loopEnd - source.loopStart, at = Math.max(c.currentTime, lead?.startedAt ?? 0);
       const offset = lead ? source.loopStart + ((def.syncOffset - source.loopStart) + (at - lead.startedAt)) % len : source.loopStart;
       gain.gain.value = 0; source.connect(gain).connect(this.buses.music); source.start(at, offset);
       this.tracks[name] = {source, gain, startedAt:at};

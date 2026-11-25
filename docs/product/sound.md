@@ -30,7 +30,9 @@ let music carry energy. Synthesis stays for abstract timing cues.
 
 Music level: 100% in live play, 85% between plays, 35% paused. It dips to 60% for every timing cue (snap, windup
 0.7 s, commit, whistle) and to 30% while a sting plays (`musicDuck`); dips are fast (0.06 s) and recoveries slow
-(0.4 s) to avoid pumping. Track changes crossfade over about 2 s. The endzone loop turns on at progress 0.7 and off
+(0.4 s) to avoid pumping. Play <-> endzone crossfade over about 2 s. Menu -> play (first snap) is a cut, not a crossfade: the menu fades out in
+about 0.25 s and the play loop starts from its first beat 0.3 s later (different song and tempo; overlapping them
+sounded chaotic). The endzone loop turns on at progress 0.7 and off
 below 0.6 (hysteresis), so it does not flip between plays. The noise crowd bed is off (`SOUND_MIX.bed = 0`).
 
 Event changes in this revision:
