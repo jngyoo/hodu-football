@@ -131,6 +131,7 @@ INT-003 is the first observation of a beginner playing the prototype: one partic
 ## Source documents
 
 - [Product roadmap](learning-plan.md): destination, stage/chapter mapping, learning gates and pending INT-003 decisions.
+- [Curriculum map](curriculum-map.md): broadcast concepts, current coverage and recommended stages.
 - [v22 first receiving practice](first-reception.md): receiving behavior, assistance and failure handling; historical release specification.
 - [v21 short practice and growth](short-team-growth.md): historical scope; use the current README and U9 rules for possession rotation.
 - [v20 position demonstrations](position-introduction.md): prior role teaching and historical coached exercise.

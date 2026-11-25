@@ -24,6 +24,8 @@ Include a routine stopped play as well as a scoring or possession-change situati
 
 The initial individual success criterion is a correct explanation of all three points in everyday language; position jargon is unnecessary. Record the number of participants who meet it and the misconceptions that remain. This is a proposed evaluation method, not an achieved result or evidence of understanding every NFL rule.
 
+The [curriculum map](curriculum-map.md) lists the concepts this evaluation requires, how often each appears in a broadcast, and where Hodu teaches it. Use it to scope Stage 6 and later.
+
 ## Learning through Hodu's story
 
 This is the intended roadmap stage structure. Story beats below are design outlines; Hodu's personal ambition and the characters' personalities still need decisions.
