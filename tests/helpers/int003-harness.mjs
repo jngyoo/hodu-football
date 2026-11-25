@@ -21,7 +21,7 @@ export function inputCueHarness(page='team',{search='',reduced=false,blockedStor
   const classes=new Set(),handlers=new Map();
   return {tagName,handlers,children:[],style:{},attrs:{},dataset:{},hidden:false,value:'',textContent:'',innerHTML:'',
    classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle(k,on){if(on??!classes.has(k))classes.add(k);else classes.delete(k);}},
-   appendChild(n){this.children.push(n);},prepend(){},remove(){},setAttribute(k,v){this.attrs[k]=v;},getAttribute(k){return this.attrs[k];},setPointerCapture(){},focus(){},closest(){return null;},querySelector(){return null;},querySelectorAll(){return [];},getContext:()=>ctx,
+   appendChild(n){this.children.push(n);},prepend(){},remove(){},setAttribute(k,v){this.attrs[k]=v;},getAttribute(k){return this.attrs[k];},setPointerCapture(id){this.captured=id;},focus(){},closest(){return null;},querySelector(){return null;},querySelectorAll(){return [];},getContext:()=>ctx,
    getBoundingClientRect:()=>({top:450,left:0,width:900,height:250,bottom:700,right:900}),
    addEventListener(type,fn){listen(handlers,type,fn);},click(){this.onclick?.();}};
  }
@@ -37,7 +37,7 @@ export function inputCueHarness(page='team',{search='',reduced=false,blockedStor
  const sandbox={...foundationStub(events),...Experience,...Team,...Position,...Story,...Juke,passBallPosition,releaseLabel,YARD,sound,THREE:{...Three,WebGLRenderer:Renderer},document,HTMLButtonElement:class{},matchMedia:()=>({matches:reduced}),devicePixelRatio:1,innerWidth:900,innerHeight:640,performance:{now:()=>now},requestAnimationFrame:fn=>nextFrame=fn,addEventListener:(t,fn)=>listen(listeners,t,fn),localStorage:local,sessionStorage:local,location:{search,hash:'',assign(){}},URLSearchParams,URL,Blob,setTimeout(){},console};
  vm.createContext(sandbox);
  for(const file of ['characters.mjs','grounded-poses.mjs',...(page==='team'?['position-demo.mjs','journey.js']:['juke.js'])])vm.runInContext(readFileSync(new URL('../../dist/'+file,import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,''),sandbox,{filename:file});
- const g={elements,storage,events,read:s=>vm.runInContext(s,sandbox),run:s=>vm.runInContext(s,sandbox),click:s=>el(s).onclick(),soundEnabled:()=>enabled,toggles:()=>toggles,
+ const g={elements,directions,storage,events,read:s=>vm.runInContext(s,sandbox),run:s=>vm.runInContext(s,sandbox),click:s=>el(s).onclick(),soundEnabled:()=>enabled,toggles:()=>toggles,
   frame(seconds=1/60){for(let i=0;i<Math.ceil(seconds*60);i++){now+=1000/60;nextFrame(now);}},
   key(code,type='keydown',repeat=false){fire(listeners,type,{code,repeat,target:document.body,preventDefault(){}});},
   pointer(dir,type='pointerdown',pointerId=1){fire(directions.find(n=>n.dataset.dir===dir).handlers,type,{pointerId,preventDefault(){}});},

@@ -84,3 +84,9 @@ test('[I3-A6] absent debug flag creates no geometry; enabled circles use supplie
  assert.equal(debug.group.children[0].scale.x,.5);assert.equal(debug.group.children[1].scale.x,.75);assert.equal(debug.group.children[0].position.x,2);
  debug.update([{id:'hodu',x:4,z:4,radius:1.1}]);assert.equal(debug.group.children[0].scale.x,1.1);assert.equal(debug.group.children[1].visible,false);
 });
+
+test('[I3-A1] paused pointer still captures release without supplying movement',()=>{
+ const g=inputCueHarness();g.run('teamPaused=true');g.pointer('up');
+ assert.equal(g.directions[0].captured,1);assert.equal(g.read('held.size'),1);assert.equal(g.read('touch.size'),0);
+ g.pointer('up','lostpointercapture');assert.equal(g.read('held.size'),0);
+});
