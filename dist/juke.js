@@ -1,6 +1,6 @@
 import './i18n.mjs';
 import {startFoundation} from './foundation.mjs';
-import {renderExperience,evasionExperience,wireExperience,SIGNALS} from './experience.mjs';
+import {renderExperience,evasionExperience,wireExperience,SIGNALS,sidestepCue,createSidestepArrow,renderSidestepArrow,createContactDebug} from './experience.mjs';
 import {releaseLabel} from './release.mjs';
 // [L3] Use the same yard scale as the football chapters.
 import {YARD} from './rules.mjs';
@@ -16,6 +16,9 @@ const connected=params.get('lab')!=='1',inheritedHandoff=loadHandoff(key=>sessio
 // [P0] Funnel events and saved chapter for the connected story only.
 const foundation=startFoundation(connected?'evasion':'evasion_lab');
 let chapterAttempts=0,leaving=false;
+// [I3-A4] Record exposure, while retaining this page's visible hint until dismissed.
+let soundHintAvailable=true,soundHintVisible=false;
+try{soundHintAvailable=localStorage.getItem('hodu-sound-hint-seen')!=='1';}catch{}
 const STORAGE='hodu-juke-lab-1';let session=createSession(),storageOK=true;
 try{const saved=JSON.parse(localStorage.getItem(STORAGE)||'null');if(saved?.build===BUILD&&Array.isArray(saved.runs)&&Array.isArray(saved.restarts)&&Array.isArray(saved.pauses)&&Number.isFinite(saved.totalAttempts))session=saved;}catch{storageOK=false;}
 let config=settings({autoForward:params.get('auto')==='1',feedback:params.get('feedback')!=='0'}),m=createJuke(config),paused=false,tuning=false,logged=false,readyAt=null,eventCursor=0,notice=null,shake=0,crowd=0,absolute=0,last=performance.now();
@@ -43,6 +46,7 @@ const carrierDiamond=new THREE.Mesh(new THREE.OctahedronGeometry(.22),new THREE.
 const playerRing=ring(.66,SIGNALS.player,.95),commitRing=ring(.63,'#faf0c9',.6),warningRings=m.defenders.map(()=>ring(.85,SIGNALS.warning,.85));
 const reviewLine=box('#e7b95f',0,.15,0,.10,.02,2.8);reviewLine.material=new THREE.MeshBasicMaterial({color:'#e7b95f',transparent:true,opacity:.65});
 const marks=m.defenders.map(()=>{const group=new THREE.Group();for(const x of [-.27,.27]){const mark=box('#d6bc81',x,.15,0,.18,.02,.5,group);mark.material=new THREE.MeshBasicMaterial({color:'#d6bc81',transparent:true,opacity:.7});}scene.add(group);group.visible=false;return group;});
+const sidestepArrow=createSidestepArrow(THREE,scene),contactDebug=createContactDebug(THREE,scene,location.search);let sidestepState=null;
 function clearInput(){keys.clear();touch.clear();for(const b of document.querySelectorAll('[data-dir]'))b.classList.remove('pressed');}
 function input(){const values=[...touch.values()],has=(code,dir)=>keys.has(code)||values.includes(dir);return {x:Number(has('ArrowRight','right')||keys.has('KeyD'))-Number(has('ArrowLeft','left')||keys.has('KeyA')),z:Number(has('ArrowDown','down')||keys.has('KeyS'))-Number(has('ArrowUp','up')||keys.has('KeyW'))};}
 function save(){try{localStorage.setItem(STORAGE,JSON.stringify(session));storageOK=true;}catch{storageOK=false;}$('#storage-note').textContent=storageOK?'기록은 이 브라우저에만 저장돼. 서버로 보내지 않아.':'브라우저 저장이 불가능해. 페이지를 닫기 전에 기록을 내려받아줘.';}
@@ -53,6 +57,7 @@ addEventListener('pageshow',event=>{if(event.persisted){leaving=false;clearInput
 function pause(value){if(m.phase!=='running'||paused===value)return;paused=value;syncExperiencePause();clearInput();session.pauses.push({attempt:session.totalAttempts+1,sim:m.time,wall:m.wall,paused:value,at:new Date().toISOString()});if(session.pauses.length>200)session.pauses.shift();save();updateUI();}
 $('#pause').onclick=()=>pause(true);$('#resume').onclick=()=>pause(false);
 sound.bind({document,project:point=>new THREE.Vector3(point.x,1,point.z).project(camera).x});
+$('#sound-hint-enable').onclick=()=>{if(!sound.isEnabled())$('#sound').onclick();soundHintVisible=false;updateUI();};
 for(const button of document.querySelectorAll('[data-dir]')){button.addEventListener('pointerdown',e=>{if(m.phase!=='running'||paused||tuning)return;e.preventDefault();button.setPointerCapture(e.pointerId);touch.set(e.pointerId,button.dataset.dir);button.classList.add('pressed');});for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,e=>{touch.delete(e.pointerId);button.classList.toggle('pressed',[...touch.values()].includes(button.dataset.dir));});}
 function fillSettings(){for(const element of $('#tune-form').elements)if(element.name&&config[element.name]!==undefined)element.value=String(config[element.name]);}
 function toggleTuning(open){if(tuning!==open&&m.phase==='running'){session.pauses.push({attempt:session.totalAttempts+1,sim:m.time,wall:m.wall,paused:open,reason:'tuning',at:new Date().toISOString()});if(session.pauses.length>200)session.pauses.shift();save();}tuning=open;show('#tuning',open);show('#tune-toggle',true);clearInput();if(open){fillSettings();$('#tune-close').focus();}else $('#tune-toggle').focus();updateUI();}
@@ -68,6 +73,10 @@ addEventListener('keydown',e=>{const editing=/INPUT|SELECT|TEXTAREA/.test(e.targ
 // [D4] Zero evasions invites another try; passing a defender keeps the existing next step.
 function retryFirst(){return connected&&m.jukes+m.safe===0&&m.outcome!=='finish';}
 function updateUI(){renderExperience(document,evasionExperience(m,paused));
+ const hintEligible=m.phase==='ready'&&!tuning&&!sound.isEnabled();
+ if(hintEligible&&soundHintAvailable){soundHintVisible=true;soundHintAvailable=false;try{localStorage.setItem('hodu-sound-hint-seen','1');}catch{}}
+ if(!hintEligible)soundHintVisible=false;
+ show('#sound-hint',hintEligible&&soundHintVisible);
  $('#app').classList.toggle('between-defenders',connected&&m.phase==='running'&&m.active>0&&m.defenders[m.active]?.phase==='waiting'); // [U4]
  $('#app').classList.toggle('encounter',m.phase==='running'&&(['windup','lunge','recover'].includes(m.defenders[m.active]?.phase)||connected&&m.active>0)); // [A4]
  const running=m.phase==='running',result=m.phase==='result',active=running&&!paused&&!tuning;
@@ -80,7 +89,7 @@ function updateUI(){renderExperience(document,evasionExperience(m,paused));
  const gain=(COURSE.start-m.hero.z)/YARD,progressText=`${Number(Math.abs(gain).toFixed(1))}야드 ${gain<0?'후퇴':'전진'}`;
  const guide=m.config.autoForward?'자동 전진 <kbd>←</kbd><kbd>→</kbd> 피하기':'<kbd>↑</kbd> 달리기 <kbd>←</kbd><kbd>→</kbd> 피하기';if($('#key-guide').innerHTML!==guide)$('#key-guide').innerHTML=guide;$('#controls').classList.toggle('auto',m.config.autoForward);$('#controls-tip').textContent=m.config.autoForward?'자동 전진 · ← →':'방향키 / WASD';$('#attempt').textContent=connected?progressText:`도전 ${session.totalAttempts+(logged?0:1)}회`;$('#opponents').textContent=`수비 ${m.active} / 3`;
  $('#progress').style.width=`${Math.min(100,(COURSE.start-m.hero.z)/(COURSE.start-COURSE.goal)*100)}%`;
- const d=m.defenders[m.active];$('#cue').textContent=d?.phase==='windup'?(d.id==='54'?(connected?'아까 그 54번이야! 한 박자 늦게 와. 발을 봐!':'54번은 한 박자 더 기다려. 발을 봐!'):'계속 너를 보고 있어. 발을 딛는 순간을 봐!'):d?.phase==='lunge'?'달려든다! 옆으로 빠져!':m.active===3?'좋아, 끝 구역까지 달려!':m.active>0?(connected?`↑ 앞으로 계속 · 다음 수비는 ${d?.id}번이야.`:'숨 고르고, 다음 수비의 발을 봐.'):'몸을 낮추면 준비. 발을 딛고 달려들 때 옆으로!';
+ const d=m.defenders[m.active];$('#cue').textContent=d?.phase==='windup'?(d.id==='54'?(connected?'아까 그 54번이야! 한 박자 늦게 와. 발을 봐!':'54번은 한 박자 더 기다려. 발을 봐!'):'계속 너를 보고 있어. 발을 딛는 순간을 봐!'):d?.phase==='lunge'?'달려든다! 옆으로 빠져!':m.active===3?'좋아, 끝 구역까지 달려!':m.active>0?(connected?`↑ 앞으로 계속 · 다음 수비는 ${d?.id}번이야.`:'숨 고르고, 다음 수비의 발을 봐.'):'수비가 몸을 낮추면 곧 달려와. 달려드는 순간 옆으로 피해!';
  show('#combo',m.combo>0);$('#combo').textContent=`${m.combo} COMBO`;
  if(result){const copy=failureCopy(m);$('#result-kicker').textContent=m.outcome==='finish'?'THROUGH THE GAP':'ONE MORE TRY';$('#result-title').textContent=m.config.feedback||m.outcome!=='tackle'?copy.title:'태클. 다시 해볼까?';$('#result-copy').textContent=m.config.feedback?copy.detail:'같은 배치로 한 번 더 달릴 수 있어.';$('#result-stats').textContent=connected?`${progressText} · 수비 ${m.active}/3명 통과`:`JUKE ${m.jukes} · 최고 ${m.bestCombo}콤보 · 게임 ${m.time.toFixed(1)}초`;show('#review-legend',!!m.review?.commit&&m.config.feedback);$('#run-summary').textContent=`${session.totalAttempts}번째 달리기 · 재시작 ${session.restarts.length}회`;$('#restart').disabled=!canRestart(m);show('#continue-story',connected&&canRestart(m));$('#continue-story').disabled=leaving;show('#team-invitation',connected);$('#team-invitation').textContent=m.outcome==='finish'?'보리: “좋아! 이제 공을 건네줄 나와 수비를 막아줄 동료를 만나자.”':'보리: “괜찮아. 이번엔 수비를 막아줄 동료가 있어. 같이 뛰자.”';$('#result').classList.toggle('connected',connected);$('#result').classList.toggle('retry-first',retryFirst());}
  if(tuning){const compare=compareLastRuns(session);$('#telemetry').textContent=`${BUILD} · ${session.totalAttempts} runs / ${session.restarts.length} restarts\n현재: ${m.time.toFixed(2)}s game / ${m.wall.toFixed(2)}s active real\n`+m.defenders.filter(d=>d.encounter).map(d=>{const e=d.encounter;return `#${d.id} ${e.result??d.phase} · 거리 ${e.minDistance?.toFixed(2)??'—'} · 입력 ${e.timing?(e.timing.sim>=0?'+':'')+e.timing.sim.toFixed(3)+'s':'—'}`;}).join('\n')+'\n최근 두 판 (동일 설정만):\n'+compare.map(e=>`#${e.defender}: ${e.before.toFixed(3)} → ${e.after.toFixed(3)}s / ${e.beforeResult} → ${e.afterResult}`).join('\n');}
@@ -108,9 +117,13 @@ function render(dt){
  carrierDiamond.position.set(h.x,4.4,h.z);carrierDiamond.visible=m.phase!=='ready';playerRing.position.set(h.x,.15,h.z);playerRing.visible=m.phase!=='ready';
  for(let i=0;i<m.defenders.length;i++){const a=m.defenders[i],r=warningRings[i];r.visible=a.phase==='windup'&&m.phase==='running';r.position.set(a.x,.16,a.z);r.scale.setScalar(1+(reduced?0:Math.sin(absolute*12)*.06));const c=a.encounter?.commit;marks[i].visible=!!c&&m.time-c.sim<1;if(c){marks[i].position.set(c.defender.x,0,c.defender.z);marks[i].rotation.y=Math.atan2(c.direction.x,c.direction.z);}}
  const review=m.phase==='result'&&m.config.feedback?m.review?.commit:null;commitRing.visible=reviewLine.visible=!!review;if(review){commitRing.position.set(review.hero.x,.17,review.hero.z);reviewLine.position.set(review.defender.x+review.direction.x*1.4,.16,review.defender.z+review.direction.z*1.4);reviewLine.rotation.y=Math.atan2(review.direction.x,review.direction.z);}
- const cueVisible=m.phase==='running'&&!paused&&!tuning&&d&&['windup','lunge'].includes(d.phase);show('#defender-cue',!!cueVisible);if(cueVisible){const p=new THREE.Vector3(d.x,3.2,d.z).project(camera);$('#defender-cue').style.left=(p.x*.5+.5)*innerWidth+'px';$('#defender-cue').style.top=(-p.y*.5+.5)*innerHeight+'px';$('#defender-cue').textContent=d.phase==='windup'?`#${d.id} · ${connected?(d.clock<=.15?'곧!':'준비…'):d.id==='54'?'아직…':'준비…'}`:'지금!';$('#defender-cue').classList.toggle('committed',d.phase==='lunge');}
+ const cueVisible=m.phase==='running'&&!paused&&!tuning&&d&&['windup','lunge'].includes(d.phase);show('#defender-cue',!!cueVisible);if(cueVisible){const p=new THREE.Vector3(d.x,3.2,d.z).project(camera);$('#defender-cue').style.left=(p.x*.5+.5)*innerWidth+'px';$('#defender-cue').style.top=(-p.y*.5+.5)*innerHeight+'px';$('#defender-cue').textContent=d.phase==='windup'?`#${d.id} · ${connected?(d.clock<=.15?'곧 달려든다!':'달려들 준비'):d.id==='54'?'아직…':'달려들 준비'}`:'지금 옆으로!';$('#defender-cue').classList.toggle('committed',d.phase==='lunge');}
  show('#burst',!!notice&&absolute<notice.until&&!paused&&!tuning);if(notice){$('#burst').textContent=notice.text;$('#burst').classList.toggle('safe',notice.safe);}$('#impact-flash').style.opacity=reduced?0:m.impact*.9;
  for(const fan of fans)fan.mesh.position.y=fan.base+(reduced?0:Math.max(0,Math.sin(absolute*13+fan.seed))*.32*crowd);
+ sidestepState=sidestepCue(sidestepState,{chapter:'juke',connected,attempt:chapterAttempts+1,active:m.phase==='running',hero:h,defenders:m.defenders,left:COURSE.left,right:COURSE.right});
+ renderSidestepArrow(sidestepArrow,sidestepState,h,!paused&&!tuning);
+ // collisionRadius is the combined center-distance threshold, so each disk is half.
+ contactDebug?.update([{...h,id:'hodu'},...m.defenders].map(a=>({...a,radius:m.config.collisionRadius/2})));
  renderer.render(scene,camera);
 }
 function resize(){renderer.setSize(innerWidth,innerHeight);}addEventListener('resize',resize);resize();

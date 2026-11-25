@@ -106,10 +106,10 @@ test('shared pause and information menu stop evasion without changing the curren
 // [D1-D6] Camera and result behavior are story-only.
 test('[D1,D3,D4,D5,D6,L3] cue stages, side camera and retry-first zero-evasion result',()=>{
  const g=harness({width:900,height:640});assert.equal(g.elements.get('#welcome-title').textContent,'달려드는 순간, 옆으로!');g.click('#start');
- g.run("while(m.defenders[0].phase!=='windup')stepJuke(m,{z:-1},1/120)");g.frame();assert.match(g.elements.get('#defender-cue').textContent,/준비…/);
+ g.run("while(m.defenders[0].phase!=='windup')stepJuke(m,{z:-1},1/120)");g.frame();assert.match(g.elements.get('#defender-cue').textContent,/달려들 준비/);
  const angle=g.read('Math.atan2(camera.position.x-look.x,camera.position.z-look.z)*180/Math.PI');assert.ok(angle>=15&&angle<=20);assert.equal(g.read('camera.position.y-look.y'),20);
- g.run("m.defenders[0].clock=.14");g.frame();assert.match(g.elements.get('#defender-cue').textContent,/곧!/);
- g.run("while(m.defenders[0].phase!=='lunge')stepJuke(m,{z:-1},1/120)");g.frame();assert.equal(g.elements.get('#defender-cue').textContent,'지금!');
+ g.run("m.defenders[0].clock=.14");g.frame();assert.match(g.elements.get('#defender-cue').textContent,/곧 달려든다!/);
+ g.run("while(m.defenders[0].phase!=='lunge')stepJuke(m,{z:-1},1/120)");g.frame();assert.equal(g.elements.get('#defender-cue').textContent,'지금 옆으로!');
  g.run("while(m.phase==='running')stepJuke(m,{z:-1},1/120)");g.frame(.6);assert.equal(g.focused(),g.elements.get('#restart'));assert.equal(g.elements.get('#continue-story').hidden,false);
  assert.match(g.elements.get('#result-stats').textContent,/^[0-9.]+야드 전진 · 수비 0\/3명 통과$/);g.key('Enter');assert.equal(g.read('m.phase'),'running');assert.equal(g.navigation.length,0);
 });

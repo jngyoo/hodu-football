@@ -8,6 +8,25 @@ const plural = (n, one, many = one + 's') => `${n} ${Number(n) === 1 ? one : man
 const NAMES = '호두|보리|몬드|54번\\(공 든 상대\\)|54번|상대 라인|마지막 수비';
 
 const text = {
+  // [I3-A1,I3-A2,I3-A4,I3-A5] Owner-approved copy; retain historical/lab entries.
+  "손을 뗐다가 방향키를 다시 눌러 출발!": "Release, then press an arrow key again to go!",
+  "방향키를 누르면 빈 곳으로 출발": "Press an arrow key to run to open space",
+  "공을 받았어! 방향키를 누르면 출발": "You have the ball! Press an arrow key to run",
+  "54번이 공을 받았어! 방향키를 누르면 막으러 출발": "#54 has the ball! Press an arrow key to go stop them",
+  "센터가 쿼터백에게 공을 보냈어. 공이 호두에게 오면 출발할 수 있어.": "The center snaps to the quarterback. You can run once the ball reaches Hodu.",
+  "달려들 준비": "getting ready to charge",
+  "곧 달려든다!": "about to charge!",
+  "지금 옆으로!": "Sidestep now!",
+  "수비가 몸을 낮추면 곧 달려와. 달려드는 순간 옆으로 피해!": "When a defender crouches, a charge is coming. Sidestep as they lunge!",
+  "수비가 몸을 낮추면 잠깐 거리를 둬. “지금 옆으로!”가 보일 때 옆으로 빠져봐.": "When the defender crouches, keep some distance. When you see “Sidestep now!”, step aside.",
+  "수비는 한 번 달려들면 방향을 바꾸지 못해. “지금 옆으로!”가 보이면 옆으로 피하자.": "Once a defender lunges, they can’t change direction. When you see “Sidestep now!”, step aside.",
+  "수비가 아직 너를 보고 있었어. “지금 옆으로!”가 보이면 옆으로 빠져봐.": "The defender was still tracking you. When you see “Sidestep now!”, step aside.",
+  "옆으로 더 빠져야 했어. “곧 달려든다!”가 보이면 빈 쪽을 보고 움직여봐.": "You needed to get further aside. When you see “about to charge!”, look at the open side and move.",
+  "수비에게 잡혔어. 수비가 몸을 낮추는 순간, 옆으로 피해봐!": "The defender got you. When the defender crouches, sidestep!",
+  "호두가 고르는 길을 따라오는 수비수. 54번이 몸을 낮추고 발을 딛는 순간을 봐.": "A defender who follows the lane Hodu picks. Watch for #54 to crouch and plant.",
+  "소리를 켜면 수비가 달려드는 타이밍을 소리로도 들을 수 있어.": "Turn on sound to also hear when a defender is about to charge.",
+  "이 원에 서면 플레이 시작": "Stand here to start the play",
+
   // Sound
   '소리 켜짐': 'Sound on', '소리 꺼짐': 'Sound off', '소리 끄기 (M)': 'Sound off (M)', '소리 켜기 (M)': 'Sound on (M)',
   '소리 켜기': 'Turn sound on', '소리 켜고 끄기': 'Toggle sound',
@@ -312,6 +331,7 @@ const text = {
 };
 
 const patterns = [
+  [/^(\d+)번이 몸을 낮췄어 · 곧 달려와! 옆 빈 곳을 봐$/, m => `#${m[1]} is crouching · a charge is coming! Find space to the side`],
   [/^4번 중 (\d+)번째$/, m => `attempt ${m[1]} of 4`],
   [/^끝 구역까지 (\d+)야드$/, m => `${m[1]} yards to the end zone`],
   [/^(\d+)번째 시도( 끝)? \/ 최대 4번$/, m => `Attempt ${m[1]}${m[2] ? ' over' : ''} / 4 max`],

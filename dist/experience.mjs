@@ -3,6 +3,49 @@
 export const CHAPTERS=['첫 터치다운','상대와 첫 대결','피하는 순간','동료와 함께','공격과 수비','첫 성장','첫 패스'];
 export const SIGNALS=Object.freeze({player:'#73ded0',ball:'#ffcf68',warning:'#ef946c'});
 export const EVASION=Object.freeze({windup:.38,slowDuration:.3,slowScale:.35,nearMargin:.45});
+// [I3-A1] Readiness copy observes held controls; it never supplies movement input.
+export function awaitingRunCue({offense,receiving,held}){
+ if(held)return '손을 뗐다가 방향키를 다시 눌러 출발!';
+ if(receiving)return '방향키를 누르면 빈 곳으로 출발';
+ return offense?'공을 받았어! 방향키를 누르면 출발':'54번이 공을 받았어! 방향키를 누르면 막으러 출발';
+}
+export function awaitingRunScale(seconds,reduced=false){return reduced?1.15:1+.125*(1-Math.cos(seconds*Math.PI*2/.8));}
+// [I3-A3] Choose once per encounter; near alignment favors the wider sideline space.
+export function sidestepDirection(heroX,defenderX,left,right){
+ const dx=heroX-defenderX;
+ return Math.abs(dx)>=.3?Math.sign(dx):right-heroX>=heroX-left?1:-1;
+}
+export function sidestepCue(previous,{chapter,connected=true,attempt=1,offense=true,trial=false,receiving=false,plays=0,active=true,hero,defenders,left,right}){
+ const cue=previous??{seen:false,id:null,direction:1,visible:false};
+ const eligible=chapter==='juke'?connected&&attempt===1:chapter==='team'&&offense&&!trial&&!receiving&&plays===0;
+ if(!eligible||!active)return {...cue,id:null,visible:false};
+ const d=cue.id?defenders.find(d=>d.id===cue.id):!cue.seen?defenders.find(d=>d.phase==='windup'&&(chapter!=='juke'||d.id==='91')):null;
+ if(!d||!['windup','lunge'].includes(d.phase))return {...cue,id:null,visible:false};
+ return {seen:true,id:d.id,direction:cue.id?cue.direction:sidestepDirection(hero.x,d.x,left,right),visible:true};
+}
+export function createSidestepArrow(THREE,scene){
+ const arrow=new THREE.Group(),material=new THREE.MeshBasicMaterial({color:SIGNALS.player});
+ const body=new THREE.Mesh(new THREE.BoxGeometry(.18,.04,1.1),material);body.position.z=.25;arrow.add(body);
+ const tip=new THREE.Mesh(new THREE.ConeGeometry(.3,.5,3),material);tip.rotation.x=-Math.PI/2;tip.scale.z=.08;tip.position.z=-.55;arrow.add(tip);
+ arrow.visible=false;scene.add(arrow);return arrow;
+}
+export function renderSidestepArrow(arrow,cue,hero,visible=true){
+ arrow.visible=!!cue?.visible&&visible;
+ if(arrow.visible){arrow.position.set(hero.x+cue.direction,.16,hero.z);arrow.rotation.y=-cue.direction*Math.PI/2;}
+}
+// [I3-A6] Debug geometry only. Callers supply the radii used by their actual contact model.
+export function createContactDebug(THREE,scene,search){
+ if(new URLSearchParams(search).get('debug')!=='contact')return null;
+ const group=new THREE.Group(),circles=new Map();group.name='contact-debug';scene.add(group);
+ return {group,update(actors){
+  for(const circle of circles.values())circle.visible=false;
+  for(const actor of actors){
+   let circle=circles.get(actor.id);
+   if(!circle){circle=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshBasicMaterial({color:actor.id==='hodu'?SIGNALS.player:SIGNALS.warning,transparent:true,opacity:.3,side:THREE.DoubleSide,depthWrite:false}));circle.rotation.x=-Math.PI/2;circle.name=actor.id;group.add(circle);circles.set(actor.id,circle);}
+   circle.visible=true;circle.position.set(actor.x,.18,actor.z);circle.scale.setScalar(actor.radius);
+  }
+ }};
+}
 export function experienceView(chapter,goal,{ball='공 · 호두',control='호두 · 방향키로 이동',state='play',hidden=false}={}){
  return {chapter,heading:`${chapter+1} / ${CHAPTERS.length} · ${CHAPTERS[chapter]}`,goal,ball,control,state,hidden};
 }
