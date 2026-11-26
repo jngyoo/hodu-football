@@ -23,3 +23,6 @@ body .encounter #hud{top:68px;left:16px;transform:none;width:min(330px,calc(100%
 body .between-defenders #hud{top:106px}
 #result.connected #review-legend{font-size:12px;line-height:1.45}
 #result.connected #result-stats{font-size:13px}
+
+/* [I3-A4] Optional sound hint below the start action. */
+#sound-hint{margin:12px auto 0;max-width:440px;font-size:12px;line-height:1.5;color:#53624e}#sound-hint[hidden]{display:none}#sound-hint-enable{border:1px solid #728773;border-radius:8px;padding:6px 10px;margin:5px 0 0;background:#f4eedc;color:#294c3f;font:inherit;cursor:pointer}

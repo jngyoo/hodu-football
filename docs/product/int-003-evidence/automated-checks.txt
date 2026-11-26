@@ -1,0 +1,19 @@
+Source checked: ab399c0 + dist/journey.js A5 clamp (same content as remote 1b74e96)
+Command: node --test --test-reporter=tap tests/*.test.mjs
+Baseline: 275 passed, 0 failed
+Final result:
+1..320
+# tests 320
+# suites 0
+# pass 320
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2949.955417
+
+Protected-file diff against 47ae3ed: empty
+Existing experience.test.mjs: unchanged
+Existing juke-ui.test.mjs edit: only three owner-approved D3 expected strings
+Team model edit: only approved CAST copy
+Dependency additions: none

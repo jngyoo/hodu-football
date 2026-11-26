@@ -48,6 +48,7 @@ Copy `locales/en.mjs` to `locales/<code>.mjs`, translate, add the code to `LANGU
 | `milestone` | `first_touchdown`, `opening_done`, `evasion_done`, `growth_choice`, `first_catch`, `day_recap` |
 | `evasion_result` | Each evasion run result (`outcome`, `jukes`) |
 | `resume` | Continue button used |
+| `run_start` [I3-A1] | When the player starts after ball transfer (`waitSeconds`: seconds waited, rounded to one decimal; `heldDuringWait`: whether a direction was held during the wait; `via`: key, button or enter). |
 | `page_exit` | Page hidden or left, with the last phase — the drop-off point |
 
 Activation funnel (`FUNNEL` in `analytics.mjs`): open → start_play → first_touchdown → meet_rival → opening_done → evasion_run → evasion_done → team_live_play → growth_choice → first_catch → day_recap. A player counts for a step only after every earlier step.

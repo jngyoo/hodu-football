@@ -1,0 +1,636 @@
+{
+  "date": "2026-11-25",
+  "timezone": "America/Los_Angeles",
+  "screenshots": [
+    {
+      "file": "existing-growth-mixed-language-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 39495,
+      "sha256": "ffd79d03b5f15280964fbcb4308d0f4e97fd145ca97d31819bea8a503b69a98c",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "juke-contact-01-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 51723,
+      "sha256": "e948740e897c186e36da37321928156a0d4015b90a9c4de3591c157aa6cd80f3",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "juke-contact-02-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 51737,
+      "sha256": "17b93d5100d8355f351edab4f7d596329b77477ee6f485d81743bd6b4c60f8bb",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "juke-contact-03-result-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 49153,
+      "sha256": "e19408172ceb163734c6b0c94202b4e7bd293bc28c0cea5a035e093ac325ccdd",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "juke-contact-04-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 51766,
+      "sha256": "f99c4e50fa7d4ba342c9eaea5f9acae3faafa3f4646f84bf8223e7c949db8220",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "juke-contact-05-result-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 51751,
+      "sha256": "55dbcf04fb221647ae5d386920e6b35c19d0dbaf34f35ff83ea9d64b864b2583",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "juke-cue-imminent-en-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 62691,
+      "sha256": "e03c52a7c8c926de0216b3c49092e3b18655911da5ea5919f0f966be20004435",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "juke-cue-imminent-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 26095,
+      "sha256": "ac3be458b8818ce7d85a5e8c2601135b21d72287a4fa4ac4a5d9e81e3a732024",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "juke-cue-imminent-en-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 43861,
+      "sha256": "c08c47364227278539ef4baa6c66119b3e3fc28002071f96e5903095bd5a45da",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "juke-cue-imminent-ko-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 60811,
+      "sha256": "73c868f6fa5564f1f3b6c7905df852289c82d92f364c870248981548399a0818",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "juke-cue-imminent-ko-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 24349,
+      "sha256": "c10d9820644d311fc21cc1f99e0a45abdc8dffa7efe4862a3bfbc4b65da3584f",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "juke-cue-imminent-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 45799,
+      "sha256": "326fab0903e92a7e3cefca0cc5987c518134dd0af84904131956cf067a9f7055",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "juke-cue-lunge-en-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 59823,
+      "sha256": "a53f52d060b1480e9fa489caafaf4745c8705de8a8fa14c90c6e4171f55fd03d",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "juke-cue-lunge-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 23543,
+      "sha256": "99fa01a72d898a20dfc9dedd9eb15348198cdbf202e462cb8f8ba3cc56576952",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "juke-cue-lunge-en-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 41148,
+      "sha256": "83d94aca7fd556e2708aba8bb77a2cb1a4f38a6a6e01333b2f19b11be584f07b",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "juke-cue-lunge-ko-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 59016,
+      "sha256": "b537c8fd3487376d705aa3b61abc26a8e113bcff272d96b635bfcd3345b8cc19",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "juke-cue-lunge-ko-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 22692,
+      "sha256": "747925b86707360c563a1ec3d223716c0e6b113b8ea729e9ec5bc7e3e31d2b90",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "juke-cue-lunge-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 44079,
+      "sha256": "8de8de29b9e7750c526dfadb0810cfda3fab39789334cc0a75cd73404a915c6d",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "juke-cue-windup-en-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 62007,
+      "sha256": "dadd3b6850712b1d84d8a366fcf6f826e382002bfe992c612c99f998335a07c1",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "juke-cue-windup-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 27382,
+      "sha256": "c320eb882cf6caad8875947025005349d29fd4e6ea7dfc282061ded89b5b77d7",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "juke-cue-windup-en-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 44632,
+      "sha256": "9f7bf5dc8cc2bb7861dcb27e57cf7d4265575c4f9941ffe3149b7fa54c5fa9e7",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "juke-cue-windup-ko-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 60351,
+      "sha256": "0b93334ad3d84ea9b2b0c7cbbc699d1f990f42e390e115dd5cb5cb38b725d9e8",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "juke-cue-windup-ko-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 25970,
+      "sha256": "d651c4da854b866c82b5c699229b495d93581465bf1235598e79d697d268d5a5",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "juke-cue-windup-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 46263,
+      "sha256": "9c965a051853dd19415ec94ebfddae9baa0b969a44be342c3f8601c5213829ba",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "opening-contact-01-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 45606,
+      "sha256": "503d55a08e1252f57497b242ca68a33864f0448e5e4295706fdd5a4548f1ec89",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "opening-contact-04-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 46513,
+      "sha256": "419a3f5593f94755fbc0411e83bfd140f47dd4fc435e3b66aa235dce7b048b84",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "opening-contact-05-ko-1470x724.jpg",
+      "width": 1470,
+      "height": 724,
+      "bytes": 57556,
+      "sha256": "71fddb8f3877554585e6d3400dce357d50cf78c3d0991d4c02f979ea6d2233ef",
+      "requested_size": false,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "receiving-await-en-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 61262,
+      "sha256": "955d6e89279e97d2d70fb73e3d887a59ead89740beb199067fb4902ef6f30b56",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "receiving-await-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 37671,
+      "sha256": "529d2bd40bb9ee56a3dedc4d2b39ebc40ee422ff28acc4649655cb441d0348e4",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "receiving-await-en-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 50744,
+      "sha256": "9cd5b8378fa666723453d9f82324f735122347709090031adb6ad05073114815",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "receiving-held-en-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 61510,
+      "sha256": "a531f3b7157d8e583100461b7b0decf38e1f5be1d35bcd9480e286d54033fa75",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "receiving-held-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 37873,
+      "sha256": "79ae420ebde39c1dd874726e3891f3dad044a1ffad0f9e9b1ccda6c96bb5504c",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "receiving-held-en-900x506.jpg",
+      "width": 900,
+      "height": 506,
+      "bytes": 37784,
+      "sha256": "d8adb6c7a8ec2f7d9a21ab459a8161c1dfa3e31382b92d229a35da0bda5e5bb8",
+      "requested_size": false,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "receiving-ready-tag-clipped-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 44799,
+      "sha256": "78204d3e01fc90bfef115137175a6642de4220935a320b3b2b0c4c445f762e64",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "receiving-ready-tag-fixed-en-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 67824,
+      "sha256": "fc3dae7591412ad2a1f3783e154317552263e697298c795f07dbf162a243f76a",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "receiving-ready-tag-fixed-en-390x277-incomplete.jpg",
+      "width": 390,
+      "height": 277,
+      "bytes": 15120,
+      "sha256": "e720d5d728f47d0e7f13dc04ec4cbcb0c9bf8cbc36206cdb2fc7cdd2d85c52bc",
+      "requested_size": false,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "receiving-ready-tag-fixed-en-900x506.jpg",
+      "width": 900,
+      "height": 506,
+      "bytes": 41061,
+      "sha256": "6e76b9a0ff1ef65cc159c9b248b3cd78ba22aaf5b7949ba4a38c3ec4163568fd",
+      "requested_size": false,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "sound-hint-en-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 77389,
+      "sha256": "1ef47341b92d09b515e19d128992c138a4393aa3be4888c4b5a00d2558a9b564",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "sound-hint-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 41060,
+      "sha256": "d3339355a35474caf06ac81bffbdb06da65b084e6cc1b0436f9ce00d7fcb5200",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "sound-hint-en-900x506.jpg",
+      "width": 900,
+      "height": 506,
+      "bytes": 47107,
+      "sha256": "913d8db78cecb1fe343a475fada90cc70c9270afc6f9094ff32ff37a201877e3",
+      "requested_size": false,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "team-contact-01-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 49212,
+      "sha256": "772b58eb9c606156404d68d201c306081f57f8d86fc5b2e1351dff6f2e5f8ff5",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-contact-02-ko-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 35965,
+      "sha256": "26979155b60ed1fb70d619e83314896981fa11e519684b46f509872b548cd42c",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-contact-03-ko-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 37817,
+      "sha256": "fbbb1365fa9854ecd81e921ecfc515da1c56891106cabf28f4ce2b47b023162d",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-contact-04-ko-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 37989,
+      "sha256": "c1b3a6311fa9a8ed1ac9adc15ccad2a3112cd6f24ba3539eb6a42afea3b09a03",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-contact-05-ko-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 37842,
+      "sha256": "3dc4213e3bda8f236825b2bbcddcf4feada84de55afaa5359c7efa7e18187187",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-defense-await-en-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 68388,
+      "sha256": "601e957fd91abdbdba76223dcc7b11c6193fab29012293170a1188ab430b81e2",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-defense-await-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 40949,
+      "sha256": "fc1dc84bb28a914debae652570b713a3c1204a157413f3ecd9bda2082c094687",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-defense-await-en-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 56385,
+      "sha256": "d65cc183cea1c1f00770a9f4139107be3537542876f3c8886d0d910e14e37bc8",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-defense-await-ko-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 61106,
+      "sha256": "74ed3d4e55f629efbc7d286877ef84aed8253c16c686e144e10bebe466123bb4",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-defense-await-ko-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 37945,
+      "sha256": "10abb0453048df0fb47750568e63b3086c88b4d2f68a674f392d4d5db4889e2c",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-defense-await-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 50908,
+      "sha256": "4c18208ea85c911e62f15423830d2cdd9d585700162937fc1471eb2d98441856",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-defense-held-en-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 68542,
+      "sha256": "110acfecb18d096a2bfd33cc2e415c2dd3c7a5b1e7c4139a3b4b7a4ba6767e53",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "team-defense-held-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 40918,
+      "sha256": "001dfc7987aad11f4c2ca6061a0a824d6820bdb27e9a7e5cda379e5f862a638b",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "team-defense-held-en-900x506.jpg",
+      "width": 900,
+      "height": 506,
+      "bytes": 40202,
+      "sha256": "8b13a61ef34691fdf5b2c412dfed9b80bb1a503c47d35efd9c8a42fa59765747",
+      "requested_size": false,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "team-defense-result-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 40730,
+      "sha256": "fe93fefb44cdd5329a111c8664f33259ac3806efe1e3baa339f7ea8c0877237e",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-first-arrow-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 48585,
+      "sha256": "d1f8cd77311eeb871a2b3c41d5554c0e36a1d9bd7e4ead994d3a244c641e5ddb",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-mobile-fresh-press-result-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 42643,
+      "sha256": "b6330878dab2496717283739573e5b257257dd12509cc44119e18b90d5f41ab5",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "team-offense-await-en-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 67511,
+      "sha256": "154157747cf29e78d6eea774cbc3fea9650be3eca36972e8c2106d328972801a",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-offense-await-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 39414,
+      "sha256": "bc208c6b93d9ceb2562200a8b61e06051756f4e8a59c60920476545f87901fc9",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-offense-await-en-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 55525,
+      "sha256": "44ada5e4612bdbd99e3eee0b20482280dcdd5f01244d06c71d15bbb0d032fe46",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-offense-await-ko-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 62924,
+      "sha256": "c0d6c5b8b2bfbf68c444336e492db3f2d0348349da6f378040cc0af1a835e36d",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-offense-await-ko-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 35523,
+      "sha256": "08479f322f1817742886d93370d66bcb5b9f405e69146a3ffc27a412a4297945",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-offense-await-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 51367,
+      "sha256": "39ef0cbaa5d4fe9565587773db2a5068fae5378c29686c772619230d37fba39d",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-offense-held-key-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 51606,
+      "sha256": "9e0557868b939b768670c3bbb7964d270149bf5990bf452f543c4492a3e72967",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-offense-held-pad-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 39468,
+      "sha256": "521211e4a7bd7586dacfb8a2b9b1db2ff1df667418b108eeef0191ef90cb005e",
+      "requested_size": true,
+      "source": "1b74e96 preview"
+    },
+    {
+      "file": "team-ready-tag-en-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 72150,
+      "sha256": "7d7df78e92bbb2ef28f9ce609dcc5280d6cb39d11def720a848207ef9ad6fb73",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-ready-tag-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 45293,
+      "sha256": "6fff98115fa3c94e5fb7b5dbb92d60694539c70a104ea65a50d4ee22cf2b56e8",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-ready-tag-en-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 59378,
+      "sha256": "b24f8820894005722f17883dd5686456437ae85e99debb03c17aa86521acac3d",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-ready-tag-ko-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 41888,
+      "sha256": "94ff94006cf0aa31f6cdb2e93df1b2863efbaff9c1e26f528d3ad4d1733b9866",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    },
+    {
+      "file": "team-ready-tag-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 52808,
+      "sha256": "65364a214f83548349e33925f4bcec8f054b14005b7198ff271252d90aec09ae",
+      "requested_size": true,
+      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+    }
+  ]
+}
