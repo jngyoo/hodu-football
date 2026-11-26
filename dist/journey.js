@@ -64,7 +64,7 @@ const arrowTip = new THREE.Mesh(new THREE.ConeGeometry(.42,.75,3),mat('#f6ca60')
 arrowTip.rotation.x=-Math.PI/2;arrowTip.position.z=-2.45;attackArrow.add(arrowTip);
 scene.add(attackArrow);
 // [I3-A3,I3-A6] Presentation only; contact and movement models remain unchanged.
-const sidestepArrow=createSidestepArrow(THREE,scene),contactDebug=createContactDebug(THREE,scene,location.search);let sidestepState=null;
+const sidestepArrow=createSidestepArrow(THREE,scene,{outline:true}),contactDebug=createContactDebug(THREE,scene,location.search);let sidestepState=null;
 const looseBall=models.hodu.football.clone();looseBall.scale.setScalar(.65);scene.add(looseBall);
 const tags=new Map();for(const c of CAST){const el=document.createElement('button');el.className='player-tag '+(c.team==='away'?'away':'');el.setAttribute('aria-label',`${c.name} ${c.role} 보기`);el.innerHTML=`<b>${c.number}</b>${c.name}`;$('#player-tags').appendChild(el);tags.set(c.id,el);el.onclick=()=>{if(choosePlayer(m,c.id))clearInput();};}
 const stories=[
@@ -345,7 +345,7 @@ function render(dt){
  controlRing.visible=!story&&!modal;controlRing.position.set(hero.x,.17,hero.z);
  controlRing.scale.setScalar(m.awaitingRun?awaitingRunScale((performance.now()-(runWait?.since??performance.now()))/1000,reduced):1);
  sidestepState=sidestepCue(sidestepState,{chapter:'team',offense:off,trial:!!m.trial,receiving:!!m.receiving,plays:m.plays,active:p==='live'&&!m.awaitingRun,hero,defenders:m.actors.filter(a=>['rival','edge','safety'].includes(a.id)).map(a=>({...a,phase:a.mode})),left:-FIELD.width/2,right:FIELD.width/2});
- renderSidestepArrow(sidestepArrow,sidestepState,hero,!teamPaused&&!m.roleIntro&&!m.selected);
+ renderSidestepArrow(sidestepArrow,sidestepState,hero,!teamPaused&&!m.roleIntro&&!m.selected,1.4);
  contactDebug?.update(m.actors.map(a=>({...a,radius:BODY_DIAMETER/2})));
 
  const spot=teamSituation(m).spotZ; // [U10] Unlike the camera, this full-field reference never recenters.

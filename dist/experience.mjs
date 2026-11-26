@@ -23,15 +23,21 @@ export function sidestepCue(previous,{chapter,connected=true,attempt=1,offense=t
  if(!d||!['windup','lunge'].includes(d.phase))return {...cue,id:null,visible:false};
  return {seen:true,id:d.id,direction:cue.id?cue.direction:sidestepDirection(hero.x,d.x,left,right),visible:true};
 }
-export function createSidestepArrow(THREE,scene){
+export function createSidestepArrow(THREE,scene,{outline=false}={}){
  const arrow=new THREE.Group(),material=new THREE.MeshBasicMaterial({color:SIGNALS.player});
  const body=new THREE.Mesh(new THREE.BoxGeometry(.18,.04,1.1),material);body.position.z=.25;arrow.add(body);
  const tip=new THREE.Mesh(new THREE.ConeGeometry(.3,.5,3),material);tip.rotation.x=-Math.PI/2;tip.scale.z=.08;tip.position.z=-.55;arrow.add(tip);
+ if(outline){
+  const border=new THREE.MeshBasicMaterial({color:'#1f3b33'});
+  const bodyBorder=new THREE.Mesh(new THREE.BoxGeometry(.34,.04,1.1),border);bodyBorder.position.set(0,-.01,.25);arrow.add(bodyBorder);
+  const tipBorder=new THREE.Mesh(new THREE.ConeGeometry(.42,.5,3),border);tipBorder.rotation.x=-Math.PI/2;tipBorder.scale.z=.08;tipBorder.position.set(0,-.01,-.55);arrow.add(tipBorder);
+ }
  arrow.visible=false;scene.add(arrow);return arrow;
 }
-export function renderSidestepArrow(arrow,cue,hero,visible=true){
+export function renderSidestepArrow(arrow,cue,hero,visible=true,scale=1){
+ arrow.scale.setScalar(scale);
  arrow.visible=!!cue?.visible&&visible;
- if(arrow.visible){arrow.position.set(hero.x+cue.direction,.16,hero.z);arrow.rotation.y=-cue.direction*Math.PI/2;}
+ if(arrow.visible){arrow.position.set(hero.x+cue.direction*scale,.16,hero.z);arrow.rotation.y=-cue.direction*Math.PI/2;}
 }
 // [I3-A6] Debug geometry only. Callers supply the radii used by their actual contact model.
 export function createContactDebug(THREE,scene,search){

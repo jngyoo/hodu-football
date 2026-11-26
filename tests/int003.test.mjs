@@ -90,3 +90,23 @@ test('[I3-A1] paused pointer still captures release without supplying movement',
  assert.equal(g.directions[0].captured,1);assert.equal(g.read('held.size'),1);assert.equal(g.read('touch.size'),0);
  g.pointer('up','lostpointercapture');assert.equal(g.read('held.size'),0);
 });
+
+test('[I3-A3] outlined arrow adds a wider dark body and tip below the unchanged teal geometry',()=>{
+ const arrow=createSidestepArrow(Three,new Three.Scene(),{outline:true});
+ assert.equal(arrow.children.length,4);
+ const [body,tip,bodyBorder,tipBorder]=arrow.children;
+ assert.equal(body.geometry.parameters.width,.18);assert.equal(tip.geometry.parameters.radius,.3);
+ assert.equal(body.material.color.getHexString(),'73ded0');assert.equal(tip.material.color.getHexString(),'73ded0');
+ assert.equal(bodyBorder.geometry.parameters.width,.34);assert.equal(tipBorder.geometry.parameters.radius,.42);
+ for(const [border,fill] of [[bodyBorder,body],[tipBorder,tip]]){
+  assert.equal(border.material.color.getHexString(),'1f3b33');assert.equal(border.position.y,fill.position.y-.01);assert.equal(border.position.z,fill.position.z);
+ }
+ assert.equal(bodyBorder.geometry.parameters.depth,body.geometry.parameters.depth);
+ assert.equal(tipBorder.geometry.parameters.height,tip.geometry.parameters.height);
+});
+for(const direction of [-1,1])test('[I3-A3] team arrow scales to 1.4 with matching '+direction+' offset',()=>{
+ const arrow=createSidestepArrow(Three,new Three.Scene(),{outline:true}),hero={x:2,z:5};
+ renderSidestepArrow(arrow,{visible:true,direction},hero,true,1.4);
+ assert.deepEqual(arrow.scale.toArray(),[1.4,1.4,1.4]);assert.equal(arrow.position.x,hero.x+direction*1.4);assert.equal(arrow.position.z,hero.z);
+ assert.ok(Math.abs(new Three.Box3().setFromObject(arrow).getSize(new Three.Vector3()).x-1.6*1.4)<1e-6);
+});
