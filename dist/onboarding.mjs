@@ -244,7 +244,7 @@ export function onboardingView(o){
   if(o.phase==='pickup'&&o.hasBall)line='잡았다!';
   if(o.phase==='reveal')line='이걸 들고 저 끝까지 가면 돼.';
   if(o.phase==='memory')line=o.memoryStep?"공을 들고 끝 구역에 들어가면 '터치다운'. 6점이래!":'……나 해낸 거야?';
-  if(o.phase==='opponent_arrival'){line='저 54번은 상대 팀 수비야. 공 든 나를 잡으러 올 거야. 다시 해볼까?';button=o.time>=1.4;buttonLabel='상대와 연습하기';}
+  if(o.phase==='opponent_arrival'){line='저 피칸(54번)은 상대 팀 수비야. 공 든 나를 잡으러 올 거야. 다시 해볼까?';button=o.time>=1.4;buttonLabel='상대와 연습하기';}
   // [B1] One idea per Enter: distance, attempts, then start.
   if(o.phase==='rules_intro'){line=['저 노란 선까지 10야드야. 거기까지만 가도 성공이야!','기회는 4번. 태클로 멈추면 한 번이 끝나고, 그 자리에서 다시 시작해.',''][o.rulesStep??0];button=(o.rulesStep??0)===2;buttonLabel='첫 번째 시도 시작';}
   if(o.phase==='drive_caught'&&o.time>=.6){line=o.gain>0?'조금 더 가까워졌어!':o.gain<0?'뒤로 밀렸네. 다시 앞으로!':'이번엔 빈 곳으로 가보자.';button=!o.learning.seen.stopped_play;buttonLabel='다음 시도';}

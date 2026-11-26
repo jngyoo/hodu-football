@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-25",
+  "date": "2026-11-26",
   "timezone": "America/Los_Angeles",
   "screenshots": [
     {
@@ -336,6 +336,384 @@
       "source": "1b74e96 preview"
     },
     {
+      "file": "roles-defense-play-en-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 65152,
+      "sha256": "797863772e0aec6f8c7f643e4acb4c29a4311b8637b1b9ee935b767e277dda2d",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-defense-play-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 38103,
+      "sha256": "feaca3b74bda13eda71716f742a69d9946fad517db56b03390bb6292d31c7bc4",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-defense-play-en-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 52590,
+      "sha256": "8a75c0f80dab393ad8eb28d33725da829483206da7d1c0e8ba71b33d1458d06b",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-defense-play-ko-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 60295,
+      "sha256": "f77cbe4659b3dad8927a7dd19833d083d6bba13593d9b6ba22388287dee545f8",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-defense-play-ko-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 36246,
+      "sha256": "0ab368953a52a38eaaa1c1428776cf338a86de1eba0accc95e3bc6c00ffca280",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-defense-play-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 49252,
+      "sha256": "aef2efbc59cf2172501d07e22399636751d063fe4090eaaf91523868a6b10254",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-defense-wait-en-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 72560,
+      "sha256": "a61f9b306f38fc591b3d3e427ce46c4c3fc4c2bd71401ea73b113bc39f0c5fe2",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-defense-wait-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 42421,
+      "sha256": "6ac91b3066275f2ca2aaf2c818b98ab0193d23c6cf9aee37506f8d0401dfa078",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-defense-wait-en-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 59649,
+      "sha256": "843dc873ca321e59500fc55c0f43070eafb3a4d2bfd1425a4a903e4fd6bce70d",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-defense-wait-ko-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 65473,
+      "sha256": "677c08c3db7d6328854a61409f75d6fc70120971f779d8ff577c185de5580991",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-defense-wait-ko-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 39049,
+      "sha256": "a98609162913dbb484ff78871fb871a59af3fae9366436f8d867805fc86fa865",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-defense-wait-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 53793,
+      "sha256": "0bad71984f8efe9f05a0ef49c1cd8b97810b1a0dbaef850732c9655b0e97a578",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-intro-en-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 71995,
+      "sha256": "f9267b7e47cfcd5a33c50d47302e40045fb2b6655212d90bf4486db60d4c5e2e",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-intro-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 43865,
+      "sha256": "8459eff0b88f10810629ac9f7b6c23d4a48a97c5343ebeb77b47a9eff4218196",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-intro-en-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 56080,
+      "sha256": "49cca890579822d594a6d8f306bc6d54db759e7d6495b6c20e7067d3a1f33e3a",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-intro-ko-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 63092,
+      "sha256": "43041f2e8b62bcba3a986731d48019a06a3906f14e263887982e3711f1d9e567",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-intro-ko-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 37739,
+      "sha256": "f93f2d1fd9891047754d3df8ff3575ac1eab9917e45766a11e25ac8a8b8e53d4",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-intro-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 50890,
+      "sha256": "c51e4c2181e3751c10db7f4d138753681bce08918ea533cd7a31d69321e5144f",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-offense-play-en-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 66041,
+      "sha256": "0081224b77afd9fff5752497d7e3903ccaf1d610e484e011eaca37af02b82180",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-offense-play-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 37257,
+      "sha256": "d116e46349657d5e8ddee721055f476e9c6b811bc62354781ab417d9dbc65e78",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-offense-play-en-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 54226,
+      "sha256": "fa4238b0174393cc4c225e006d04b7989e22ea0a5eb47f1295d7db1dc0df4be7",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-offense-play-ko-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 58688,
+      "sha256": "d2aa2f20f7ad33b6e27babf928c1a49da12a050ba770449ebfdc42398f9d38c4",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-offense-play-ko-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 35061,
+      "sha256": "657fb15ce45d7f02c93b9959b4b9d78a1fdac50d8ce6c8e5f660f14577962645",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-offense-play-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 49050,
+      "sha256": "3811afb126f5e88cff9a1956defe5151e30bc7da801625614badce0593a5975f",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-offense-wait-en-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 69990,
+      "sha256": "7c9ae8b10fd0b091d1f1bb81ada7cf6e14b35142b237e60b9cb6baa7cbec3da2",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-offense-wait-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 40172,
+      "sha256": "36051484d68a8b6ac09026e7f839e82b3b0cb99c8f83aec5631735e2be7e168e",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-offense-wait-en-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 57054,
+      "sha256": "cf316b2e7e06e55335041260766b33711f3bb426c0f335a8c4adfabf1a9a1c50",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-offense-wait-ko-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 64101,
+      "sha256": "fc810ea144e14a49205f37d2374e0cca4a6bd9784a7a7b3f2beb47f98d1f7b58",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-offense-wait-ko-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 36301,
+      "sha256": "31e3f06a283c29a1e715351d5224ca7d6b03c4a3a9bf1d908d2dfff3da7822f3",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-offense-wait-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 52257,
+      "sha256": "32d6f56aa0c863e17c6a46fac2e3dc14e44302d96e92510eb68fa8ac700ddd8e",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-receiving-play-en-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 61346,
+      "sha256": "c8c52eb08318b1354d3795f0a0f44b93546f92b0468ac7325a65fe13eb4de245",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-receiving-play-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 34741,
+      "sha256": "76e24274eea49ccadd223dcb17a13534b2d9bc4e6710ba86a618ea6ffe3fb655",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-receiving-play-en-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 50079,
+      "sha256": "bab2e078f3c3c6a2bfeb536eb4a90f99152f3d4018a0cba6a443efdb354be790",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-receiving-play-ko-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 54739,
+      "sha256": "eb1c5eaeb93806072e2431d56f358435b334d4681cb3de75731fbf5b8c9d5243",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-receiving-play-ko-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 32593,
+      "sha256": "67b88bbebcb147250d30a50cb93c98a6e1ad5e18f24c81051bb54d6eb3ba160a",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-receiving-play-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 45044,
+      "sha256": "d911df5a221a2730f8f5552062a733e1846200e4bc512608060fc78872000f5b",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-receiving-wait-en-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 65214,
+      "sha256": "874ae47564b66ea9e322c73d74cb9de5e5a2acb1260dd654c6b8ad8bee7394a5",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-receiving-wait-en-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 39385,
+      "sha256": "bb8756716ec4a8c4f7240d80b9c5ccca6b91d154e2d93fc51936aaae00c3adf9",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-receiving-wait-en-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 53868,
+      "sha256": "da3572e6cb74c06a8f08ce9fd3630f07faf633bf46cb2fa1505100cd08970326",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-receiving-wait-ko-1280.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 59452,
+      "sha256": "a52c6ff8d9f3072a2c1474725a9e3f394a404a8f23f8a14444fcf1bb75107d5d",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-receiving-wait-ko-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 35755,
+      "sha256": "decef8d0862c86403fa3da503aaf8e3421f2f737b7e5e37703cdf3055a4e4503",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
+      "file": "roles-receiving-wait-ko-900.jpg",
+      "width": 900,
+      "height": 640,
+      "bytes": 48965,
+      "sha256": "aee66b5a4eeb15e688de63a66d72ab37d0d96bc8fbc4def793ffe342c9eeab43",
+      "requested_size": true,
+      "source": "PR-B local branch on a60ff13; Chrome; real keyboard/button progression"
+    },
+    {
       "file": "sound-hint-en-1280.jpg",
       "width": 1280,
       "height": 720,
@@ -498,13 +876,24 @@
       "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
     },
     {
+      "file": "team-first-arrow-ko-390.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 33173,
+      "sha256": "1860e8a25e39c4d91220d40f44650adc3f686ac467ad1812d8957d23912ee5ad",
+      "requested_size": true,
+      "source": "PR #17 follow-up f6c000a; exact corrected attachment",
+      "attachment": "https://github.com/user-attachments/assets/5b41fc07-2246-4d00-a04a-4ea4eb4327ed"
+    },
+    {
       "file": "team-first-arrow-ko-900.jpg",
       "width": 900,
       "height": 640,
-      "bytes": 48585,
-      "sha256": "d1f8cd77311eeb871a2b3c41d5554c0e36a1d9bd7e4ead994d3a244c641e5ddb",
+      "bytes": 48548,
+      "sha256": "162e02666906c4e0a768ff83b5ba63193a4eae2ff09f408bb8dc71c48f64b747",
       "requested_size": true,
-      "source": "branch preview before A5 clamp; loaded revision 78d278d/ab399c0"
+      "source": "PR #17 follow-up f6c000a; exact corrected attachment",
+      "attachment": "https://github.com/user-attachments/assets/961597d6-62e9-4d60-8467-d00196461a86"
     },
     {
       "file": "team-mobile-fresh-press-result-en-390.jpg",

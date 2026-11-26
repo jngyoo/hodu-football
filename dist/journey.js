@@ -1,6 +1,6 @@
 import './i18n.mjs';
 import {startFoundation} from './foundation.mjs';
-import {renderExperience,teamExperience,wireExperience,SIGNALS,EVASION,awaitingRunCue,awaitingRunScale,sidestepCue,createSidestepArrow,renderSidestepArrow,createContactDebug} from './experience.mjs';
+import {renderExperience,teamExperience,wireExperience,waitAssignments,SIGNALS,EVASION,awaitingRunCue,awaitingRunScale,sidestepCue,createSidestepArrow,renderSidestepArrow,createContactDebug} from './experience.mjs';
 import {releaseLabel} from './release.mjs';
 import {sound} from './audio.mjs';
 import {groundPose,missedTacklePose} from './grounded-poses.mjs';
@@ -71,7 +71,7 @@ const stories=[
  {speaker:'몬드 · 수비를 막아줄 동료',title:'달릴 길은 내가 열어줄게.',copy:'난 몬드야. 오늘 센터를 맡았어. 네가 달릴 수 있도록 수비를 막아줄게.',focus:'block'},
  {speaker:'보리 · 공을 건네줄 동료',title:'내가 공을 건네줄게.',copy:'아까 너를 불렀던 보리야! 나는 쿼터백. 몬드가 보낸 공을 너한테 건네줄게.',focus:'qb'},
  {speaker:'호두 · 함께 달릴 러닝백',title:'이번엔 우리 셋이 함께!',copy:'호두: “몬드가 길을 열고, 보리가 공을 주면… 내가 달리는 거구나!”',focus:'hodu'},
- {speaker:'공을 가진 선수를 막는 상대',title:'이번엔 내가 길을 막을 거야.',copy:'또 만났네, 호두! 나 54번. 오늘 너희 셋 상대는 우리 셋 — 54·91·21번이야.\n네 번 안에 노란 선까지 가봐. 잡혀도 기회가 남으면 계속이야. 득점하거나 기회를 다 쓰면 공수를 바꿔보자!',button:'공격 준비하기 →',focus:'rival'}
+ {speaker:'공을 가진 선수를 막는 상대',title:'이번엔 내가 길을 막을 거야.',copy:'또 만났네, 호두! 나 피칸이야. 오늘 너희 셋 상대는 우리 셋 — 나 피칸, 콩(91번), 밤(21번)이야.\n네 번 안에 노란 선까지 가봐. 잡혀도 기회가 남으면 계속이야. 득점하거나 기회를 다 쓰면 공수를 바꿔보자!',button:'공격 준비하기 →',focus:'rival'}
 ];
 if(inheritedHandoff?.juke){const j=inheritedHandoff.juke;stories[0].copy=(j.jukes>0?`방금 ${j.jukes}번 아슬아슬하게 피했네!\n`:'혼자 수비를 상대해봤지?\n')+stories[0].copy;}
 // [I3-A1] Physical holds survive transition clearing, for copy only.
@@ -212,10 +212,10 @@ function ui(){
  $('#team-chances').innerHTML=[1,2,3,4].map(n=>`<i class="${n<=used?'used':''}">${n}</i>`).join('');
  $('#team-chances').setAttribute('aria-label',p==='result'&&['touchdown','turnover','safety'].includes(m.rules.outcome)?'이번 공격권 끝':`남은 기회 ${4-used}번`);
  const control=['formation','live'].includes(p)&&!m.selected&&!m.roleIntro;show('#movement',control);show('#live-cue',control);
- const cue=p==='formation'?(off?'선수를 눌러 역할 확인 · 호두를 노란 원으로 옮겨봐':'호두를 노란 원으로 옮겨 수비 준비'):off?(m.trial?(m.training==='speed'?'빨라진 호두로 빈 공간을 찾아봐!':'수비가 다가오면 좌우로 꺾어봐!'):m.blockEngaged?'몬드가 왼쪽을 막았어 · 그 옆 밝은 길로 꺾어봐!':'정면 수비를 봐 · 몬드가 여는 길을 찾아봐!'):'54번(공 든 상대)의 앞길을 막아봐!';
+ const cue=p==='formation'?(off?'선수를 눌러 역할 확인 · 호두를 노란 원으로 옮겨봐':'호두를 노란 원으로 옮겨 수비 준비'):off?(m.trial?(m.training==='speed'?'빨라진 호두로 빈 공간을 찾아봐!':'수비가 다가오면 좌우로 꺾어봐!'):m.blockEngaged?'몬드가 왼쪽을 막았어 · 그 옆 밝은 길로 꺾어봐!':'정면 수비를 봐 · 몬드가 여는 길을 찾아봐!'):'피칸(공 든 상대)의 앞길을 막아봐!';
  $('#live-cue').textContent=m.prepared>0&&p==='formation'?`준비 중… 스냅까지 ${Math.max(.1,.65-m.prepared).toFixed(1)}초`:cue;
  if(p==='formation'&&!m.trial&&m.rules.history.length&&m.prepared===0)$('#live-cue').textContent=off?'공은 파란 선에 · 호두는 뒤쪽 노란 원에서 준비':'공은 새 파란 선에 · 노란 원에서 다음 수비 준비'; // [U10]
- if(p==='live'&&!m.awaitingRun&&!m.receiving){const h=getActor(m,'hodu');const threat=m.actors.filter(a=>['rival','edge','safety'].includes(a.id)&&['windup','lunge'].includes(a.mode)).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0];if(off&&threat)$('#live-cue').textContent=threat.mode==='windup'?`${CAST.find(c=>c.id===threat.id).number}번이 몸을 낮췄어 · 곧 달려와! 옆 빈 곳을 봐`:'달려든다! 바깥쪽으로 꺾어!';if(!off)$('#live-cue').textContent='공 든 상대를 막아! 54번이 달려가는 방향 앞, 파란 삼각형으로 먼저 가서 몸을 부딪쳐봐.';}
+ if(p==='live'&&!m.awaitingRun&&!m.receiving){const h=getActor(m,'hodu');const threat=m.actors.filter(a=>['rival','edge','safety'].includes(a.id)&&['windup','lunge'].includes(a.mode)).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0];if(off&&threat)$('#live-cue').textContent=threat.mode==='windup'?`${CAST.find(c=>c.id===threat.id).name}이 몸을 낮췄어 · 곧 달려와! 옆 빈 곳을 봐`:'달려든다! 바깥쪽으로 꺾어!';if(!off)$('#live-cue').textContent='공 든 상대를 막아! 피칸이 달려가는 방향 앞, 파란 삼각형으로 먼저 가서 몸을 부딪쳐봐.';}
  if(m.receiving){
   $('#pass-heading').textContent=`보리와 첫 패스 · ${m.receiving.attempt}번째 연습${p==='formation'?'\n보리: “끝 구역 가까이 왔어. 이번엔 패스로 끝내자!”':''}`;
   $('#down-distance').textContent=p==='result'?'이번 플레이 종료':m.receiving.stage==='flight'?'공이 날아오는 중 · 노란 표시로!':m.receiving.caught?'공을 받았어 · 이제 끝 구역으로!':'공은 보리에게 · 호두는 빈 공간으로';
@@ -227,12 +227,12 @@ function ui(){
 
  if(p==='result'&&(m.receiving||m.clock>=.5)&&!soundedResult){soundedResult=true;sound.play(m.rules.outcome==='touchdown'&&!m.receiving?'touchdown':'result');}
  const note=['snap','handoff','result','change'].includes(p);show('#play-note',note&&!m.selected&&!(p==='result'&&m.clock<.5&&!m.receiving));show('#note-next',false);$('#note-detail').textContent='';
- if(p==='snap'||p==='handoff'){$('#note-kicker').textContent=p==='snap'?'지금, 플레이 시작!':'플레이 진행 중';$('#note-title').textContent=p==='snap'?'스냅 · 센터 → 쿼터백':'핸드오프 · 쿼터백 → 러닝백';$('#note-copy').textContent=p==='snap'?(off?'센터가 쿼터백에게 공을 보냈어. 공이 호두에게 오면 출발할 수 있어.':'센터가 뒤로 공을 보내고 수비를 막으러 가.'):off?'공을 직접 건네는 중… 받은 다음 방향키로 출발!':'91번이 54번에게 건네는 중 · 받자마자 막으러 출발!';}
- if(p==='result'){const f=resultCopy(m);$('#note-kicker').textContent=m.receiving?'FIRST PASS':m.trial?'TRAINING RUN':m.mode==='practice'?'3대3 연습 결과':m.firstLesson?'처음 만난 경기 규칙':'PLAY RESULT';$('#note-title').textContent=f.title;$('#note-copy').textContent=f.text+(!off&&m.mode==='practice'&&m.rules.outcome==='touchdown'?'\n54번 옆으로 가면 늦어. 진행 방향 앞을 먼저 막아야 해.':'');$('#note-detail').textContent=f.detail;show('#note-next',(!m.receiving||m.receiving.caught||m.clock>=1)&&(m.mode==='practice'||m.firstLesson||!m.lesson||m.trial));$('#note-next').textContent=m.receiving?(m.receiving.caught?'보리와 이야기하기 →':'다시 패스 받아보기 →'):m.trial?'성장 결과 보기 →':m.mode==='practice'?(['continue','first_down'].includes(m.rules.outcome)?(off?`${5-m.rules.chances}번째 시도 준비 →`:'계속 수비하기 →'):(off?'수비로 교대하기 →':'호두 성장시키기 →')):'계속 →';}
+ if(p==='snap'||p==='handoff'){$('#note-kicker').textContent=p==='snap'?'지금, 플레이 시작!':'플레이 진행 중';$('#note-title').textContent=p==='snap'?'스냅 · 센터 → 쿼터백':'핸드오프 · 쿼터백 → 러닝백';$('#note-copy').textContent=p==='snap'?(off?'센터가 쿼터백에게 공을 보냈어. 공이 호두에게 오면 출발할 수 있어.':'센터가 뒤로 공을 보내고 수비를 막으러 가.'):off?'공을 직접 건네는 중… 받은 다음 방향키로 출발!':'콩이 피칸에게 건네는 중 · 받자마자 막으러 출발!';}
+ if(p==='result'){const f=resultCopy(m);$('#note-kicker').textContent=m.receiving?'FIRST PASS':m.trial?'TRAINING RUN':m.mode==='practice'?'3대3 연습 결과':m.firstLesson?'처음 만난 경기 규칙':'PLAY RESULT';$('#note-title').textContent=f.title;$('#note-copy').textContent=f.text+(!off&&m.mode==='practice'&&m.rules.outcome==='touchdown'?'\n피칸 옆으로 가면 늦어. 진행 방향 앞을 먼저 막아야 해.':'');$('#note-detail').textContent=f.detail;show('#note-next',(!m.receiving||m.receiving.caught||m.clock>=1)&&(m.mode==='practice'||m.firstLesson||!m.lesson||m.trial));$('#note-next').textContent=m.receiving?(m.receiving.caught?'보리와 이야기하기 →':'다시 패스 받아보기 →'):m.trial?'성장 결과 보기 →':m.mode==='practice'?(['continue','first_down'].includes(m.rules.outcome)?(off?`${5-m.rules.chances}번째 시도 준비 →`:'계속 수비하기 →'):(off?'수비로 교대하기 →':'호두 성장시키기 →')):'계속 →';}
  if(m.awaitingRun){$('#live-cue').textContent=awaitingRunCue({offense:off,receiving:!!m.receiving,held:held.size>0});$('#run-start').textContent=m.receiving?'빈 곳으로 뛰기 →':off?'공 받았어 · 달리기 →':'공 든 상대 막기 →';}
- if(p==='change'){$('#note-kicker').textContent='MINI MATCH';$('#note-title').textContent=m.drive%2===0?'다시, 우리 공격!':'이번엔 호두가 막을 차례';$('#note-copy').textContent=m.mode==='practice'?'막는 쪽을 알아야 잘 피하거든. 이번엔 54번(공 든 상대)의 앞길을 막아봐!':'미니경기 규칙: 새 공격권은 양 팀 모두 50야드에서 시작해.';$('#note-detail').textContent='같은 선수들이 공수를 바꿔 연습해요';show('#note-next',true);$('#note-next').textContent=m.mode==='practice'?'수비 준비 →':'다음 공격권으로 →';}
+ if(p==='change'){$('#note-kicker').textContent='MINI MATCH';$('#note-title').textContent=m.drive%2===0?'다시, 우리 공격!':'이번엔 호두가 막을 차례';$('#note-copy').textContent=m.mode==='practice'?'막는 쪽을 알아야 잘 피하거든. 이번엔 피칸(공 든 상대)의 앞길을 막아봐!':'미니경기 규칙: 새 공격권은 양 팀 모두 50야드에서 시작해.';$('#note-detail').textContent='같은 선수들이 공수를 바꿔 연습해요';show('#note-next',true);$('#note-next').textContent=m.mode==='practice'?'수비 준비 →':'다음 공격권으로 →';}
  if(p==='summary'){$('#summary-title').textContent=m.score[0]>m.score[1]?'우리 팀의 첫 승리!':m.score[0]===m.score[1]?'팽팽했던 첫 경기.':'다음엔, 한 발 더.';$('#summary-copy').textContent=`우리 ${m.score[0]} : ${m.score[1]} 상대 · 양 팀 공격권 두 차례 종료 · ${Math.floor(m.matchSeconds/60)}분 ${Math.round(m.matchSeconds%60)}초`;$('#stat-yards').textContent=Math.round(m.yards);$('#stat-firsts').textContent=m.firstDowns;$('#stat-blocks').textContent=m.blocks;$('#team-response').textContent=m.blocks?'쿼터백: “내가 건넨 공을 네가 옮겼어. 다음에도 함께 뛰자.”':'호두: “어디로 달려야 할지, 조금은 알 것 같아.”';$('#summary-next').textContent=m.training?'훈련 효과 다시 확인 →':'다음 경기를 위한 훈련 →';}
- if(p==='training')$('#training-context').textContent=m.mode==='practice'?`공격 · ${Math.round(m.yards*10)/10}야드 이동. ${m.blocks?'몬드가 수비를 막아줬어.':''}\n수비 · ${m.tackles?'호두가 직접 54번(공 든 상대)을 멈췄어!':m.history.at(-1)?.result==='touchdown'?'54번(공 든 상대)이 끝 구역에 도착했어. 다음엔 앞길을 막아보자.':'팀과 함께 상대의 공격을 막아봤어.'}\n어떤 강점을 키워 다시 달릴까?`:`${Math.floor(m.elapsed/60)}분 ${Math.round(m.elapsed%60)}초의 실제 달리기에서 ${m.plays}번 달려 ${Math.round(m.yards)}야드 전진했어. ${m.firstDowns}번 공격 기회를 이어갔고. 다음에는 어떤 강점을 키울까?`;
+ if(p==='training')$('#training-context').textContent=m.mode==='practice'?`공격 · ${Math.round(m.yards*10)/10}야드 이동. ${m.blocks?'몬드가 수비를 막아줬어.':''}\n수비 · ${m.tackles?'호두가 직접 피칸(공 든 상대)을 멈췄어!':m.history.at(-1)?.result==='touchdown'?'피칸(공 든 상대)이 끝 구역에 도착했어. 다음엔 앞길을 막아보자.':'팀과 함께 상대의 공격을 막아봤어.'}\n어떤 강점을 키워 다시 달릴까?`:`${Math.floor(m.elapsed/60)}분 ${Math.round(m.elapsed%60)}초의 실제 달리기에서 ${m.plays}번 달려 ${Math.round(m.yards)}야드 전진했어. ${m.firstDowns}번 공격 기회를 이어갔고. 다음에는 어떤 강점을 키울까?`;
  if(p==='trained'){show('#coach-invitation',true);$('#try-growth').textContent='같은 공격에서 성장 확인하기 →';const speed=m.training==='speed';$('#growth-title').textContent=speed?'호두의 발걸음이 빨라졌어.':'호두의 발끝이 가벼워졌어.';$('#growth-copy').textContent=speed?'주력 훈련 완료 · 빈 공간에서 속도를 내봐.':'방향 전환 훈련 완료 · 수비 앞에서 좌우로 꺾어봐.';$('#growth-value').textContent=speed?'9 → 10.8 야드/초':'좌우 전환 0.4 → 0.2초';}
  show('#trial-next',p==='trial_done'&&m.mode==='practice');show('#replay',p==='trial_done'&&m.mode!=='practice');
  if(p==='trial_done'){$('#trial-copy').textContent=(m.training==='speed'?'주력 +20%를 적용한 호두로 뛰었어.':'좌우 전환 반응이 빨라진 호두로 뛰었어.')+` 실제 달린 시간 ${(m.baseline?.seconds??0).toFixed(1)}초 → ${m.playTime.toFixed(1)}초. 경로에 따라 달라져.`;$('#before-gain').textContent=`${Math.round((m.baseline?.gain??0)*10)/10}야드`;$('#after-gain').textContent=`${Math.round(m.trialResult.gain*10)/10}야드`;}
@@ -241,7 +241,20 @@ function ui(){
  renderPassReview();
  card();
  positionIntroduction();
- for(const c of CAST){const el=tags.get(c.id);el.disabled=p!=='formation'||!!m.roleIntro;el.setAttribute('aria-label',`${c.id==='rival'&&!off?'54번(공 든 상대)':c.name} ${roleLesson(m,c.id).name} 보기`);el.classList.toggle('selected',m.selected===c.id);const blockingId=off?'block':'safety';const role=m.blockEngaged&&c.id===blockingId?'블로킹 중':p==='live'&&c.id===(off?'qb':'edge')?(m.receiving?(m.receiving.stage==='route'?'호두에게 패스 준비':'패스 전달'):'전달 완료 · 길 비켜주기'):roleLesson(m,c.id).label;const content=c.id==='rival'&&p!=='formation'?(off?'<b>54번</b>':'<b>54번(공 든 상대)</b>'):`<b>${c.team==='home'?c.name:c.number}</b>${p==='formation'?role:c.id==='hodu'?'':role}`;if(el.innerHTML!==content)el.innerHTML=content;}
+ // [I3-B1,B2] Waiting explains all six jobs; live play keeps the existing focus.
+ const assignments=m.awaitingRun?waitAssignments({offense:off,receiving:!!m.receiving}):null;
+ for(const c of CAST){
+  const el=tags.get(c.id),lesson=roleLesson(m,c.id);el.disabled=p!=='formation'||!!m.roleIntro;
+  el.setAttribute('aria-label',`${c.id==='rival'&&!off?'피칸(공 든 상대)':c.name} ${lesson.name} 보기`);
+  el.classList.toggle('selected',m.selected===c.id);
+  const blockingId=off?'block':'safety';
+  const role=m.blockEngaged&&c.id===blockingId?'블로킹 중':p==='live'&&c.id===(off?'qb':'edge')?(m.receiving?(m.receiving.stage==='route'?'호두에게 패스 준비':'패스 전달'):'전달 완료 · 길 비켜주기'):lesson.label;
+  const name=c.team==='home'?c.name:`${c.name} ${c.number}`;
+  const detail=assignments?assignments[c.id]:c.id==='rival'&&p!=='formation'?(off?'':'공 든 상대'):p==='formation'?role:c.id==='hodu'?'':role;
+  const content=`<b>${name}</b>${detail}`;
+  // Do not replace localized text every frame; bounds must measure its displayed language.
+  if(el.dataset.content!==content){el.innerHTML=content;el.dataset.content=content;}
+ }
 }
 function renderPassReview(){
  const review=m.receiving?.review,visible=m.phase==='result'&&review&&!m.receiving.caught;
@@ -258,6 +271,21 @@ function renderPassReview(){
 function position(el,x,y,z,visible,keepOnscreen=false){const p=new THREE.Vector3(x,y,z).project(camera),px=(p.x*.5+.5)*innerWidth,py=(-p.y*.5+.5)*innerHeight;el.style.left=px+'px';el.style.top=py+'px';el.classList.toggle('hidden',!visible||py<90||py>innerHeight-135||px<30||px>innerWidth-30);
  // [I3-A5] Keep the full ready-circle sentence readable near a phone's sideline.
  if(keepOnscreen&&!el.classList.contains('hidden')){const half=(el.offsetWidth||0)/2;el.style.left=Math.max(12+half,Math.min(innerWidth-12-half,px))+'px';}}
+// [I3-B2] Move only visible DOM tags, downward, for at most three passes.
+function separateWaitTags(){
+ const visible=[...tags.values()].filter(el=>!el.classList.contains('hidden'));
+ for(let pass=0;pass<3;pass++){
+  visible.sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
+  let moved=false;
+  for(let i=1;i<visible.length;i++)for(let j=0;j<i;j++){
+   const above=visible[j].getBoundingClientRect(),current=visible[i].getBoundingClientRect();
+   if(current.left<above.right&&current.right>above.left&&current.top<above.bottom&&current.bottom>above.top){
+    visible[i].style.top=`${parseFloat(visible[i].style.top)+above.bottom-current.top+4}px`;moved=true;
+   }
+  }
+  if(!moved)break;
+ }
+}
 function render(dt){
  const off=m.rules.direction<0,p=m.phase,r=runner(m),hero=getActor(m,'hodu'),story=p==='story',modal=['summary','training','trained','trial_done','receiving_done'].includes(p),mobile=innerWidth<650;
  let target;
@@ -291,7 +319,8 @@ function render(dt){
    c.arms.forEach(arm=>{arm.rotation.x=-1;arm.userData.elbow.rotation.x=-.2;});
   }
   if(['snap','handoff'].includes(p))c.football.visible=false;
-  position(tags.get(a.id),a.x,2.8,a.z,!story&&!modal&&(p==='formation'||['snap','handoff'].includes(p)||p==='live'&&(off?['hodu',m.blockEngaged?'block':'rival']:['hodu','rival']).includes(a.id)));}
+  position(tags.get(a.id),a.x,2.8,a.z,!story&&!modal&&(p==='formation'||['snap','handoff'].includes(p)||p==='live'&&(m.awaitingRun||(off?['hodu',m.blockEngaged?'block':'rival']:['hodu','rival']).includes(a.id))));}
+ if(m.awaitingRun)separateWaitTags();
  // [U10] The review and next formation use the same blue line at the stopped ball.
  const reviewSpot=p==='result'&&!m.trial&&!m.receiving&&['continue','first_down'].includes(m.rules.outcome)&&m.clock>=.5;
  centerLine.position.z=reviewSpot?m.rules.spotZ:m.rules.playStartZ;targetLine.position.z=m.rules.targetZ;centerLine.visible=!story&&!modal&&p!=='change'&&(p!=='result'||reviewSpot);targetLine.visible=centerLine.visible&&!m.receiving&&p!=='result';

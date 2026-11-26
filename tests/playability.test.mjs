@@ -53,6 +53,6 @@ test('failed forward route records real coverage positions and requires one seco
  assert.equal(m.receiving.reason,'route_out');const review=m.receiving.review;assert.ok(review.trace.length>10);assert.ok(review.blocked);
  const defender=review.blocked.actors.find(a=>a.id===review.blocked.defenderId),h=review.blocked.actors.find(a=>a.id==='hodu');
  assert.deepEqual({x:defender.x,z:defender.z},review.blocked.defender);assert.deepEqual({x:h.x,z:h.z},review.blocked.point);
- assert.match(T.resultCopy(m).text,/54번|21번|91번/);assert.equal(T.continueTeamMatch(m),false);
+ assert.match(T.resultCopy(m).text,/피칸|밤|콩/);assert.equal(T.continueTeamMatch(m),false);
  for(let i=0;i<61;i++)T.stepTeamMatch(m,idle,1/60);assert.equal(T.continueTeamMatch(m),true);assert.equal(m.receiving.attempt,2);
 });
