@@ -94,7 +94,8 @@ async function run(browser, width, height, lang, skip, mobile, throughRival=true
     await step(1700);assert.equal(await phase(),'memory');await press('Enter');await step(32);
     assert.match(await page.locator('#onboard-line').innerText(),lang==='en'?/six points/:/우리 팀이 6점/);
     await press('Enter');await step(1500);assert.equal(await phase(),'opponent_arrival');
-    const rival=await rects(['#opponent-label','#onboard-dialogue','#experience']);
+    const rival=await rects(['#opponent-label','#onboard-dialogue','#experience','#language-menu']);
+    separate(rival['#experience'],rival['#language-menu'],'rival HUD/language selector');
     separate(rival['#opponent-label'],rival['#onboard-dialogue'],'rival label/dialogue');
     separate(rival['#opponent-label'],rival['#experience'],'rival label/HUD');
     assert.equal((await phases()).filter(e=>e.milestone==='first_touchdown').length,1);

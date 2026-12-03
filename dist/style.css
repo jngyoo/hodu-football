@@ -151,4 +151,8 @@ body .onboarding #touchdown-banner.team-score{
   color:#a44732;text-shadow:none;font-size:clamp(21px,3.6vw,32px);
 }
 [data-story="connected"] #opponent-label{color:#264c4e;background:#e2f1ed;border:1px solid #84a5a0}
-@media(max-width:480px){body .onboarding #touchdown-banner.team-score{top:98px}}
+@media(max-width:480px){
+  body .onboarding #touchdown-banner.team-score{top:98px}
+  [data-story="connected"] .scored:has(#touchdown-banner.team-score) #experience[data-state="review"],
+  [data-story="connected"] #app:has(#opponent-label:not(.hidden)) #experience[data-state="review"]{top:98px}
+}
