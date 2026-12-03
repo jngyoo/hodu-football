@@ -6,6 +6,7 @@ permissions:
   contents: read
 jobs:
   game:
+    if: github.event.head_commit.message != 'Summarize captured opening frames'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,6 +20,7 @@ jobs:
           git -c user.name=QA -c user.email=qa@localhost merge --no-commit --no-ff FETCH_HEAD
           node --test tests/*.test.mjs | tail -10
   browser:
+    if: github.event.head_commit.message != 'Summarize captured opening frames'
     name: Browser case ${{ matrix.case }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -54,3 +56,46 @@ jobs:
           path: browser-evidence/
           if-no-files-found: ignore
           retention-days: 14
+  review-frames:
+    if: github.event.head_commit.message == 'Summarize captured opening frames'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 47230176301
+          github-token: ${{ github.token }}
+          pattern: opening-browser-evidence-*
+          path: captures
+      - name: Render contact sheets from actual game frames
+        run: |
+          python3 -m pip install --disable-pip-version-check --quiet --target "$RUNNER_TEMP/hodu-pillow" pillow==11.3.0
+          PYTHONPATH="$RUNNER_TEMP/hodu-pillow" python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          from io import BytesIO
+          import base64
+          root = Path('captures')
+          def sheet(tag, names, size):
+              imgs = []
+              for name in names:
+                  m = list(root.rglob(name))
+                  if m:
+                      img = Image.open(m[0]).convert('RGB')
+                      img.thumbnail(size)
+                      imgs.append(img)
+              if not imgs:
+                  return
+              dest = Image.new('RGB',(sum(im.width for im in imgs)+4*(len(imgs)-1),max(im.height for im in imgs)), '#ede8df')
+              x = 0
+              for im in imgs:
+                  dest.paste(im,(x,0))
+                  x += im.width+4
+              out = BytesIO()
+              dest.save(out, 'JPEG', quality=74, optimize=True)
+              print('HODU_FRAME_'+tag+'='+base64.b64encode(out.getvalue()).decode())
+          sheet('MOBILE',['390-844-ko-watch-offense.png','390-844-ko-watch-score.png','390-844-ko-watch-rival.png'],(300,650))
+          sheet('FIELD',['1280-720-ko-skip-teams.png','844-390-en-watch-defense.png'],(540,305))
+          PY
