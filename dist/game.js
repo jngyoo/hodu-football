@@ -405,6 +405,10 @@ function updateOnboarding(dt,elapsed=dt){
     if(resumeStory&&!['tying','greeting','move'].includes(phase))resumeStory.hidden=true;
     if(phase==='touchdown'&&!firstTouchdownLogged){firstTouchdownLogged=true;foundation.milestone('first_touchdown');}
     if(phase==='touchdown'){
+      const firstTeamScore=o.connected&&o.round===0;
+      const banner=$('#touchdown-banner');
+      banner.classList.toggle('team-score',firstTeamScore);
+      banner.textContent=firstTeamScore?'터치다운!\n우리 팀 +6점':'터치다운! 6점';
       sound.play('touchdown',{point:o.hero});
       for(const p of particles.slice(0,22)){p.o.visible=true;p.o.position.set(o.hero.x+(rand()-.5)*2,1.5+rand()*2,o.hero.z);p.v.set((rand()-.5)*2,2+rand()*2,(rand()-.5)*2);}
     }
@@ -464,7 +468,7 @@ function updateOnboarding(dt,elapsed=dt){
   if(v.celebrating){
     hodu.face=0;hodu.smile.scale.set(1.2,1.12,1);
     const lift=phase==='touchdown'?smooth((t-.3)/.55):1;
-    hodu.root.position.z=h.z-.65*(phase==='touchdown'?smooth(t/.8):1);
+    hodu.root.position.z=lerp(h.z,o.celebrationZ??h.z-.65,phase==='touchdown'?smooth(t/.8):1);
     hodu.body.rotation.x=0;hodu.body.position.y=0;
     hodu.arms[0].rotation.set(-.2,0,-2.55*lift);hodu.arms[1].rotation.set(-.2,0,2.65*lift);
     hodu.arms.forEach(a=>a.userData.elbow.rotation.x=-.25);
@@ -574,11 +578,6 @@ function updateLessonUI(o,v){
   $('#training-transition p').textContent=phase==='practice_restart'?'새 공격 연습을 시작해요':'공격 연습 끝 · 이번엔 우리 끝 구역을 지켜요';
   const contribution=phase==='complete'?'공을 끝 구역까지 옮겨 6점을 얻었어.':'';
   $('#contribution-note').textContent=contribution;show('#contribution-note',!!contribution);
-  if(phase==='touchdown'||phase==='memory'){
-    const firstTeamScore=o.connected&&o.round===0;
-    $('#touchdown-banner').classList.toggle('team-score',firstTeamScore);
-    $('#touchdown-banner').textContent=firstTeamScore?'터치다운!\n우리 팀 +6점':'터치다운! 6점';
-  }
 }
 function updateFieldLabels(){
   if(state!=='onboarding')return;
@@ -588,15 +587,15 @@ function updateFieldLabels(){
   if(v.showGain&&dialogue?.height)$('#gain-note').style.bottom=`${innerHeight-dialogue.top+10}px`;
   if(phase==='team_join'||v.contactFocus){for(const id of ['#target-label','#start-label','#measure-label','#end-label','#home-label','#carrier-label','#opponent-label'])show(id,false);targetMark.visible=lessonMarks.visible=false;return;}
   const mapping=['measure','defense_new_goal'].includes(phase)||phase==='regroup'&&o.afterRegroup==='defense_new_goal';
-  function label(id,text,x,z,visible,opacity=1,height=.36){
+  function label(id,text,x,z,visible,opacity=1,height=.36,offsetY=-22){
     const p=new THREE.Vector3(x,height,z).project(camera),px=(p.x*.5+.5)*innerWidth,py=(-p.y*.5+.5)*innerHeight;
-    const el=$(id);el.textContent=text;el.style.left=`${clamp(px,Math.min(100,innerWidth/4),innerWidth-Math.min(100,innerWidth/4))}px`;el.style.top=`${py-22}px`;el.style.opacity=opacity;
+    const el=$(id);el.textContent=text;el.style.left=`${clamp(px,Math.min(100,innerWidth/4),innerWidth-Math.min(100,innerWidth/4))}px`;el.style.top=`${py+offsetY}px`;el.style.opacity=opacity;
     // Keep the projected end-zone caption out of the fixed attempt/result HUD.
     const underHud=id==='#end-label'&&v.showChances&&py<250;
     show(id,visible&&!underHud&&py>70&&py<innerHeight-90);
   }
-  // [E1] Identify the first opponent at his actual projected head position.
-  label('#opponent-label',o.connected?'54 · 득점을 막는 수비':'54 · 상대 수비',o.defender.x,o.defender.z,phase==='opponent_arrival',1,3.8);
+  // The connected arrival labels the turf below the defender, clear of both faces.
+  label('#opponent-label',o.connected?'54 · 득점을 막는 수비':'54 · 상대 수비',o.defender.x,o.defender.z,phase==='opponent_arrival',1,o.connected ? .25 : 3.8,o.connected ? 18 : -22);
   const startLabel=lessonMarks.visible&&!v.controllable;
   label('#start-label',defense?'상대 출발':phase==='earned'||phase==='measure'?'다음 출발선':'이번 출발',-4.8,startMark.position.z,startLabel,1);
   label('#target-label',defense?'상대 공격 유지':'노란 목표선',-4.8,targetMark.position.z,targetMark.visible&&!v.controllable,targetMat.opacity);

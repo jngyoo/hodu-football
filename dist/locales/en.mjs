@@ -336,6 +336,7 @@ const text = {
   '수비는 공을 든 선수를 멈춰서 자기 엔드존을 지켜.': 'The defense protects its end zone by stopping the player with the ball.',
   '득점하는 방법은 여러 가지야. 먼저 공을 들고 엔드존에 들어가 보자.': 'There are a few ways to score. Let’s start by running the ball into the end zone.',
   '상대 엔드존': 'Their end zone',
+  '공을 든 선수': 'Ball carrier',
   '도입 건너뛰기': 'Skip intro',
   '우리 팀 +6점': 'Our team +6',
   '방금 한 게 터치다운이야. 우리 팀이 6점을 얻었어!': 'That was a touchdown. We scored six points!',

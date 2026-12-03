@@ -74,7 +74,7 @@ function startLesson(o){
 }
 function meetOpponent(o){
   // Match the celebration's visual position, so neither actor teleports on cut.
-  o.hero.z-=.65;o.hero.facing=0;
+  o.hero.z=o.celebrationZ??o.hero.z-.65;o.hero.facing=0;
   o.defender=actor(6.8,Math.max(-9.6,o.hero.z+2.4),-Math.PI/2);
   next(o,'opponent_arrival');
 }
@@ -199,6 +199,7 @@ export function stepOnboarding(o,input,dt,elapsed=dt){
     const goal=o.hasBall&&after<=GOAL?(before<=GOAL?0:(GOAL-before)/(after-before)):null;
     if(goal!==null&&(contact===null||goal<=contact)){
       interpolate(h,old,goal);o.scoreCount++;o.finishZ=h.z;
+      o.celebrationZ=o.connected&&o.round===0?Math.min(h.z-.65,GOAL-.6):h.z-.65;
       if(o.round>=2)finishPlay(o,GOAL);else stop(o,'touchdown');
     }else if(contact!==null){interpolate(h,old,contact);interpolate(d,oldD,contact);finishPlay(o);}
     else if(o.phase==='drive')o.crossed=carriedBallZ(h)<=o.targetZ;

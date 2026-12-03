@@ -89,6 +89,7 @@ test('connected first run awards once, then the existing defender and chapter ha
  assert.ok(g.read('endGlow.material.opacity')>0);
  until(g,"onboarding.phase==='memory'",2);
  assert.match(g.elements.get('#onboard-line').textContent,/해낸 거야/);
+ assert.ok(g.read('hodu.root.position.z') < -10.2,'the celebration finishes inside the end zone');
  press(g,'Enter');assert.match(g.elements.get('#onboard-line').textContent,/우리 팀이 6점/);
  press(g,'Enter');g.advance(1.5);
  assert.equal(g.read('defenders[0].root.visible'),true);

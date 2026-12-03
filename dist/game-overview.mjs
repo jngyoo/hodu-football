@@ -13,6 +13,7 @@ export function createGameOverview({doc, scene, hodu, runner, partner, defenders
   const field = doc.querySelector('#overview-field');
   const caption = doc.querySelector('#overview-caption');
   const tag = doc.querySelector('#overview-tag');
+  const runnerTag = doc.querySelector('#overview-runner-tag');
   const viewport = doc.documentElement;
   const teams = [runner, partner, ...defenders];
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 150);
@@ -23,7 +24,7 @@ export function createGameOverview({doc, scene, hodu, runner, partner, defenders
   const shape = new THREE.Shape();
   shape.moveTo(-.16, 0);
   for (const [x, y] of [[.16, 0], [.16, 3], [.67, 3], [0, 4.2], [-.67, 3], [-.16, 3]]) shape.lineTo(x, y);
-  const arrow = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({color: '#ffdf83'}));
+  const arrow = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({color: '#9a3f2f', toneMapped: false, fog: false}));
   arrow.rotation.x = -Math.PI / 2;
   arrow.visible = false;
   scene.add(arrow);
@@ -41,6 +42,11 @@ export function createGameOverview({doc, scene, hodu, runner, partner, defenders
     camera.top = cy / scale;
     camera.bottom = (cy - viewport.clientHeight) / scale;
     camera.updateProjectionMatrix();
+  }
+  function placeTag(element, x, y, z) {
+    point.set(x, y, z).project(camera);
+    element.style.left = (point.x + 1) * viewport.clientWidth / 2 + 'px';
+    element.style.top = (1 - point.y) * viewport.clientHeight / 2 + 'px';
   }
   function pose(actor, x, z, facing, speed, dt) {
     actor.root.position.set(x, .25, z);
@@ -60,8 +66,10 @@ export function createGameOverview({doc, scene, hodu, runner, partner, defenders
     if (current !== beat.id) {
       current = panel.dataset.beat = beat.id;
       caption.textContent = beat.line;
-      tag.hidden = !attacking && !defending;
-      tag.textContent = defending ? '수비' : '상대 엔드존';
+      tag.hidden = solo;
+      runnerTag.hidden = defending || solo;
+      tag.textContent = attacking ? '상대 엔드존' : defending ? '수비' : '상대 팀';
+      runnerTag.textContent = attacking ? '공을 든 선수' : '우리 팀';
       layout();
     }
     for (const actor of teams) actor.root.visible = !solo;
@@ -84,13 +92,9 @@ export function createGameOverview({doc, scene, hodu, runner, partner, defenders
     pose(defenders[1], 3.8 - 1.2 * close, -5.5 + .9 * close, -.7, defending && moving ? .8 : 0, seconds);
     marker.position.set(-1.8, 4.35, z);
     arrow.position.set(-1.8, .38, z - 2);
-    if (!tag.hidden) {
-      if (attacking) point.set(2.9, .35, -11.5);
-      else point.copy(defenders[0].root.position).y += 3.8;
-      point.project(camera);
-      tag.style.left = (point.x + 1) * viewport.clientWidth / 2 + 'px';
-      tag.style.top = (1 - point.y) * viewport.clientHeight / 2 + 'px';
-    }
+    if (attacking) placeTag(tag, 2.9, .35, -11.5);
+    else placeTag(tag, defenders[0].root.position.x, 4.1, defenders[0].root.position.z);
+    if (!runnerTag.hidden) placeTag(runnerTag, -3, 1.5, z);
     return false;
   }
   return {

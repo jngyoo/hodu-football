@@ -121,11 +121,12 @@
 #overview-score b{font:800 23px/1.2 Outfit,Arial,sans-serif}
 #overview-score .home-score b{color:#a84335}
 #overview-field{width:100%;min-height:0}
-#overview-tag{
+#overview-tag,#overview-runner-tag{
   position:fixed;transform:translate(-50%,-100%);padding:3px 8px;border-radius:7px;
   color:#763e30;background:#ffe7de;font-size:12px;font-weight:700;white-space:nowrap;
 }
-#game-overview[data-beat="defense"] #overview-tag{color:#264c4e;background:#e2f1ed}
+#overview-runner-tag{transform:translate(-100%,-50%)}
+#game-overview[data-beat="teams"] #overview-tag,#game-overview[data-beat="defense"] #overview-tag{color:#264c4e;background:#e2f1ed}
 .overview-footer{text-align:center;width:min(580px,100%)}
 #overview-caption{
   margin:0;color:#284b43;background:#fffaf1f5;border-radius:14px;padding:10px 16px;
@@ -146,6 +147,8 @@
 }
 body .onboarding #touchdown-banner.team-score{
   white-space:pre-line;text-align:center;line-height:1.1;letter-spacing:-.04em;
-  font-size:clamp(21px,3.6vw,38px);top:max(16%,82px);
+  top:62px;padding:6px 16px;border-radius:12px;background:#fffaf1f5;
+  color:#a44732;text-shadow:none;font-size:clamp(21px,3.6vw,32px);
 }
-@media(max-width:480px){body .onboarding #touchdown-banner.team-score{top:max(16%,96px)}}
+[data-story="connected"] #opponent-label{color:#264c4e;background:#e2f1ed;border:1px solid #84a5a0}
+@media(max-width:480px){body .onboarding #touchdown-banner.team-score{top:98px}}
