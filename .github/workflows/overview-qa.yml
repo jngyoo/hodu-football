@@ -1,0 +1,37 @@
+name: Opening browser verification
+on:
+  push:
+    branches: [qa/game-overview-render]
+  create:
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.ref == 'refs/heads/qa/game-overview-render'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run game tests
+        run: node --test tests/*.test.mjs
+      - name: Check the combined game with PR 18
+        run: |
+          git fetch origin refs/heads/feat/int-003-roles
+          git -c user.name=QA -c user.email=qa@localhost merge --no-commit --no-ff FETCH_HEAD
+          node --test tests/*.test.mjs | tail -10
+          git merge --abort
+      - name: Exercise desktop and touch layouts in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/hodu-browser" --no-audit --no-fund playwright-core@1.56.1
+          python3 -m http.server 8764 --bind 127.0.0.1 --directory dist > "$RUNNER_TEMP/hodu-http.log" 2>&1 &
+          NODE_PATH="$RUNNER_TEMP/hodu-browser/node_modules" node .qa/overview.cjs
+      - name: Save rendered frames and layout measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: opening-browser-evidence
+          path: browser-evidence/
+          if-no-files-found: ignore
+          retention-days: 14
