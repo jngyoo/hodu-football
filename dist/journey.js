@@ -148,6 +148,7 @@ function positionIntroduction() {
  $('#intro-title').textContent = lesson.title;
  $('#intro-copy').textContent = lesson.copy;
  $('#intro-detail').textContent = lesson.detail;
+ $('#intro-detail').hidden = !lesson.detail;
  $('#intro-cue').textContent = `${CAST.find(c=>c.id===lesson.actor).name} · ${lesson.cue}`;
  $('#intro-context').textContent = intro.side === 'offense'
   ? '정식 경기는 한 팀 11명. 여기서는 3대3으로 공 전달·달리기·막기를 연습해.'

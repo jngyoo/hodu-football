@@ -43,7 +43,7 @@ test('failed pass draws its recorded path and coverage snapshot, then reveals re
 });
 test('team arrival acknowledges real evasion results and retains only experienced rule lessons',()=>{
  const data={version:18,stage:'team',learning:{seen:{stopped_play:true,first_down:false}},introSeconds:20,juke:{outcome:'finish',jukes:2,bestCombo:2,attempts:2,seconds:11}};
- const url=S.handoffURL(data),g=harness(1360,900,url.slice(url.indexOf('#')));g.frame();assert.match(g.elements.get('#intro-greeting').textContent,/2번/);assert.match(g.elements.get('#intro-copy').textContent,/몬드/);assert.equal(g.read('m.learning.seen.stopped_play'),true);assert.equal(g.read('m.learning.seen.first_down'),undefined);assert.equal(g.read('m.stats.speed'),T.BASE.speed);
+ const url=S.handoffURL(data),g=harness(1360,900,url.slice(url.indexOf('#')));g.frame();assert.match(g.elements.get('#intro-greeting').textContent,/2번/);assert.match(g.elements.get('#intro-copy').textContent,/센터는/);assert.equal(g.read('m.learning.seen.stopped_play'),true);assert.equal(g.read('m.learning.seen.first_down'),undefined);assert.equal(g.read('m.stats.speed'),T.BASE.speed);
 });
 
 test('each arrival card connects greeting, position and demo without a second card sequence',()=>{
@@ -123,7 +123,7 @@ test('[C1-C3] practice keeps four chips with one used at the attack result',()=>
 
 // [E3-E7] Reintroductions and the recap use the existing match and replay paths.
 test('[E3,E4,E6,E7] named teammates lead into a reachable recap',()=>{
- const g=harness();g.frame();assert.match(g.elements.get('#intro-copy').textContent,/보리\(쿼터백\)에게/);
+ const g=harness();g.frame();assert.match(g.elements.get('#intro-copy').textContent,/쿼터백에게 공을 뒤로/);
  g.click('#intro-next');g.frame();assert.equal(g.elements.get('#intro-greeting').textContent,'아까 너를 불렀던 보리야! 나는 쿼터백. 몬드가 보낸 공을 너한테 건네줄게.');assert.match(g.elements.get('#intro-cue').textContent,/^보리 ·/);
  g.click('#intro-next');g.click('#intro-next');g.frame();assert.match(g.elements.get('#story-copy').textContent,/또 만났네, 호두! 나 피칸/);assert.match(g.elements.get('#story-copy').textContent,/잡혀도 기회가 남으면 계속/);
  g.run('startReceiving(m)');g.frame();assert.match(g.elements.get('#pass-heading').textContent,/끝 구역 가까이 왔어. 이번엔 패스로 끝내자!/);

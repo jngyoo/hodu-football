@@ -13,7 +13,7 @@ function finishIntroduction(match) {
 test('normal team entry teaches center/blocking, QB and Hodu in order and waits for the user', () => {
   const match = start();
   assert.equal(match.phase, 'story');
-  for (const role of ['몬드 · 센터(C) / 공격 라인','보리 · 쿼터백(QB)','러닝백 호두 · RB']) {
+  for (const role of ['몬드 · 센터(C)','보리 · 쿼터백(QB)','호두 · 러닝백(RB)']) {
     assert.equal(currentPositionIntro(match).role, role);
     const actors = structuredClone(match.actors);
     for (let i = 0; i < 200; i++) stepTeamMatch(match, {x:1,z:-1}, .1);
