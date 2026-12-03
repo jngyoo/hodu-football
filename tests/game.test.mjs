@@ -11,18 +11,102 @@ import {readFileSync} from 'node:fs';
 import * as S from '../dist/story-flow.mjs';
 import * as Three from '../dist/vendor/three.module.js';
 import {createMatch,stepMatch,demoInput} from '../dist/physics.mjs';
+import {createGameOverview} from '../dist/game-overview.mjs';
 import {createOnboarding,beginOnboarding,advanceOnboarding,stepOnboarding,onboardingView,attemptNumber,canSkipResult,PRACTICE_BALL,YARD} from '../dist/onboarding.mjs';
-function harness({blockedStorage=false}={}){
+function harness({blockedStorage=false,connected=false,reduced=false}={}){
  const elements=new Map(),listeners=new Map();let callback,now=0;
  const ctx={fillRect(){},fillText(){},createRadialGradient(){return {addColorStop(){}};}};
  const element=key=>{if(!elements.has(key)){const set=new Set(),events=new Map();elements.set(key,{events,style:{},textContent:'',classList:{add:x=>set.add(x),remove:x=>set.delete(x),toggle(x,force){if(force===undefined? !set.has(x):force)set.add(x);else set.delete(x);},contains:x=>set.has(x)},appendChild(){},setAttribute(){},setPointerCapture(){},addEventListener(name,fn){events.set(name,fn);},getContext:()=>ctx});}return elements.get(key);};
  class Renderer{constructor(){this.shadowMap={};this.domElement={};}setPixelRatio(){}setSize(){}render(){} }
  const navigation=[],storage=new Map();
  const sandbox={...foundationStub(),sound,...Experience,releaseLabel,...S,location:{search:'',assign:url=>navigation.push(url)},sessionStorage:{getItem:key=>storage.get(key)??null,setItem(key,value){if(blockedStorage)throw Error('storage blocked');storage.set(key,value);}},THREE:{...Three,WebGLRenderer:Renderer},createMatch,stepMatch,demoInput,createOnboarding,beginOnboarding,advanceOnboarding,stepOnboarding,onboardingView,attemptNumber,canSkipResult,PRACTICE_BALL,YARD,document:{querySelector:element,createElement:()=>({getContext:()=>ctx})},matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:1360,innerHeight:900,performance:{now:()=>now},requestAnimationFrame:fn=>callback=fn,addEventListener:(name,fn)=>listeners.set(name,fn),window:{addEventListener(){}},setTimeout:()=>{},console};
+ if(connected){
+   sandbox.document.body={dataset:{story:'connected'}};
+   sandbox.document.documentElement={clientWidth:1360,clientHeight:900};
+   sandbox.matchMedia=()=>({matches:reduced});
+   sandbox.createGameOverview=createGameOverview;
+   element('#game-overview').dataset={};
+   element('#overview-field').getBoundingClientRect=()=>({left:12,top:120,width:1336,height:620});
+ }
  sandbox.introRecorder=()=>()=>{};vm.createContext(sandbox);const code=readFileSync(new URL('../dist/game.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');vm.runInContext(code,sandbox);
  return {read:s=>vm.runInContext(s,sandbox),run:s=>vm.runInContext(s,sandbox),click:id=>element(id).onclick(),advance(seconds){for(let i=0;i<Math.ceil(seconds*60);i++){now+=1000/60;callback(now);}},elements,listeners,navigation,storage};
 }
 function startPractice(g){g.advance(4);g.click('#begin');g.advance(2);}
+const press=(g,code)=>g.listeners.get('keydown')({code,preventDefault(){}});
+const release=(g,code)=>g.listeners.get('keyup')({code});
+function until(g,condition,seconds){
+ for(let i=0;i<seconds*60&&!g.read(condition);i++)g.advance(1/60);
+ assert.ok(g.read(condition),condition);
+}
+test('watching and skipping at any beat begin the identical unplayed story',()=>{
+ let expected;
+ for(const skipAt of [0,4,8,11,null]){
+   const g=harness({connected:true});
+   const observed=new Set();
+   for(let i=0;i<900&&g.read("state==='overview'");i++){
+     observed.add(g.elements.get('#game-overview').dataset.beat);
+     press(g,'ArrowUp');
+     assert.equal(g.storage.size,0);
+     assert.equal(g.read('foundationLog.length'),0);
+     if(skipAt!==null&&i===skipAt*60){g.click('#overview-skip');break;}
+     g.advance(1/60);
+   }
+   if(skipAt===null)assert.deepEqual([...observed],['teams','offense','defense','practice']);
+   assert.equal(g.read('state'),'onboarding');
+   assert.equal(g.read('onboarding.phase'),'tying');
+   assert.equal(g.read('onboarding.metrics.totalSeconds'),0);
+   assert.equal(g.read('keys.size+directionPointers.size'),0);
+   assert.equal(g.read('hodu.root.visible&&!teammate.root.visible&&!defenders[0].root.visible'),true);
+   const snapshot=g.read('JSON.stringify([onboarding,foundationLog,camera.position,viewSize])');
+   if(expected===undefined)expected=snapshot;
+   else assert.equal(snapshot,expected);
+   g.advance(1);
+   assert.equal(g.read('onboarding.phase'),'greeting');
+   assert.equal(g.read('onboarding.movedFor'),0);
+ }
+});
+test('overview pause, reduced motion and fresh keyboard skip keep the drill available',()=>{
+ const g=harness({connected:true,reduced:true});
+ g.advance(4);
+ const position=g.read('teammate.root.position.z');
+ g.advance(1);
+ assert.equal(g.read('teammate.root.position.z'),position);
+ g.click('#experience-pause');g.advance(15);g.click('#overview-skip');
+ assert.equal(g.elements.get('#game-overview').dataset.beat,'offense');
+ assert.equal(g.read('state'),'overview');
+ g.click('#experience-resume');press(g,'Enter');
+ assert.equal(g.read('onboarding.phase'),'tying');
+ assert.equal(g.elements.get('#game-overview').hidden,true);
+});
+test('connected first run awards once, then the existing defender and chapter handoff follow',()=>{
+ const g=harness({connected:true});
+ g.click('#overview-skip');g.advance(.8);
+ press(g,'ArrowRight');g.advance(.32);release(g,'ArrowRight');
+ press(g,'ArrowUp');until(g,"onboarding.phase==='ready'",3);
+ assert.equal(g.read('hodu.football.visible'),true);
+ until(g,"onboarding.phase==='touchdown'",3);release(g,'ArrowUp');
+ assert.match(g.elements.get('#touchdown-banner').textContent,/우리 팀 \+6점/);
+ assert.ok(g.read('endGlow.material.opacity')>0);
+ until(g,"onboarding.phase==='memory'",2);
+ assert.match(g.elements.get('#onboard-line').textContent,/해낸 거야/);
+ press(g,'Enter');assert.match(g.elements.get('#onboard-line').textContent,/우리 팀이 6점/);
+ press(g,'Enter');g.advance(1.5);
+ assert.equal(g.read('defenders[0].root.visible'),true);
+ assert.equal(g.elements.get('#begin').textContent,'수비를 피해 득점해 보기');
+ assert.equal(g.read('onboarding.scoreCount'),1);
+ assert.equal(g.read("foundationLog.filter(e=>e.milestone==='first_touchdown').length"),1);
+ g.click('#begin');g.advance(3.1);
+ press(g,'Enter');press(g,'Enter');press(g,'Enter');
+ for(let i=0;i<3000&&!g.navigation.length;i++){
+   const {controllable,button}=g.read('onboardingView(onboarding)');
+   if(button)g.click('#begin');
+   if(controllable&&!g.read('onboarding.needsRelease'))press(g,'ArrowUp');
+   else release(g,'ArrowUp');
+   g.advance(1/60);
+ }
+ assert.equal(g.navigation.length,1);
+ assert.match(g.navigation[0],/juke\.html#story=/);
+});
 test('demo reaches results within eight seconds and replays with real geometry',()=>{const g=harness();g.click('#watch');g.advance(8);assert.equal(g.read('state'),'result');assert.equal(g.read('won'),true);assert.equal(g.elements.get('#result-title').textContent,'Touchdown!');g.click('#rewatch');assert.equal(g.read('state'),'running');assert.equal(g.read('won'),false);assert.equal(g.read('match.outcome'),null);g.advance(8);assert.equal(g.read('won'),true);});
 test('play contact holds at the hit, shows a tackle, and restarts cleanly',()=>{const g=harness();g.click('#play');g.run("match.blocker.x=-5;match.blocker.z=9;match.defenders[0].x=5;match.defenders[0].z=-8;match.defenders[1].x=0;match.defenders[1].z=4.5;keys.add('ArrowUp');");g.advance(1.3);assert.equal(g.read('state'),'tackled');const z=g.read('match.hero.z');g.advance(2);assert.equal(g.read('state'),'result');assert.equal(g.read('won'),false);assert.equal(g.read('match.hero.z'),z);g.click('#again');assert.equal(g.read('state'),'running');assert.equal(g.read('hodu.body.rotation.x'),0);assert.equal(g.read('match.outcome'),null);});
 test('pause freezes the match and touch input is cleared on restart',()=>{const g=harness();g.click('#play');g.advance(1);g.click('#pause');const before=g.read('time');g.advance(2);assert.equal(g.read('time'),before);g.click('#pause');g.advance(.2);assert.ok(g.read('time')>before);g.run('touchBoost=true;padInput.set(1,1)');g.click('#back');g.click('#play');assert.equal(g.read('touchBoost'),false);assert.equal(g.read('padInput.length()'),0);});

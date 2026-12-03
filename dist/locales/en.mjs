@@ -328,6 +328,19 @@ const text = {
 
   // Phase 0: resume and language
   '이어하기': 'Continue', '이어하기 →': 'Continue →', '피하기 연습부터': 'from dodge practice', '팀 연습부터': 'from team practice', '언어': 'Language',
+  // Game overview and first team score
+  '경기의 목표': 'The goal of the game',
+  '경기 종료 · 예시': 'Final score · Example',
+  '두 팀이 겨뤄. 경기가 끝났을 때 점수가 더 높은 팀이 이겨.': 'Two teams play. The team with more points at the end wins.',
+  '공격은 공을 들고 상대 엔드존에 들어가 점수를 얻으려 해.': 'The offense tries to score by carrying the ball into the other team’s end zone.',
+  '수비는 공을 든 선수를 멈춰서 자기 엔드존을 지켜.': 'The defense protects its end zone by stopping the player with the ball.',
+  '득점하는 방법은 여러 가지야. 먼저 공을 들고 엔드존에 들어가 보자.': 'There are a few ways to score. Let’s start by running the ball into the end zone.',
+  '상대 엔드존': 'Their end zone',
+  '도입 건너뛰기': 'Skip intro',
+  '우리 팀 +6점': 'Our team +6',
+  '방금 한 게 터치다운이야. 우리 팀이 6점을 얻었어!': 'That was a touchdown. We scored six points!',
+  '54 · 득점을 막는 수비': '#54 · Defends the end zone',
+  '수비를 피해 득점해 보기': 'Get past the defense and score',
 };
 
 const patterns = [
