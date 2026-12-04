@@ -102,3 +102,57 @@
 
 /* [B6] Wrap the near-end-zone explanation within the measured field label. */
 #measure-label{white-space:pre-line;max-width:min(270px,calc(100vw - 32px));text-align:center}
+.onboarding.overview-active#app{min-height:0}
+.overview-active #experience{display:none}
+#game-overview{
+  position:absolute;inset:64px 12px max(14px,env(safe-area-inset-bottom));z-index:6;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:5px;pointer-events:none;
+}
+#game-overview[hidden]{display:none}
+#overview-score{
+  display:grid;grid-template-columns:1fr 1fr;column-gap:18px;padding:7px 18px;
+  border:1px solid #d7dbca;border-radius:12px;background:#fffaf1;color:#30483e;
+}
+#game-overview:not([data-beat="teams"]) #overview-score{visibility:hidden}
+#overview-score small{grid-column:span 2;text-align:center;font-size:11px;font-weight:600}
+#overview-score span{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+#overview-score span::before{content:"";width:10px;height:10px;border-radius:50%;background:#a84335}
+#overview-score .away-score::before{background:#537f82}
+#overview-score b{font:800 23px/1.2 Outfit,Arial,sans-serif}
+#overview-score .home-score b{color:#a84335}
+#overview-field{width:100%;min-height:0}
+#overview-tag,#overview-runner-tag{
+  position:fixed;transform:translate(-50%,-100%);padding:3px 8px;border-radius:7px;
+  color:#763e30;background:#ffe7de;font-size:12px;font-weight:700;white-space:nowrap;
+}
+#overview-runner-tag{transform:translate(-100%,-50%)}
+#game-overview[data-beat="teams"] #overview-tag,#game-overview[data-beat="defense"] #overview-tag{color:#264c4e;background:#e2f1ed}
+.overview-footer{text-align:center;width:min(580px,100%)}
+#overview-caption{
+  margin:0;color:#284b43;background:#fffaf1f5;border-radius:14px;padding:10px 16px;
+  font-size:clamp(15px,2vw,19px);line-height:1.4;font-weight:600;text-wrap:balance;word-break:keep-all;
+}
+#overview-skip{
+  pointer-events:auto;min-height:44px;padding:4px 14px;border:0;background:transparent;
+  color:#40594d;font-size:13px;text-decoration:underline;text-underline-offset:3px;
+}
+.overview-active .resume-story{top:58px;bottom:auto;left:12px;transform:none}
+.overview-active:has(.resume-story:not([hidden])) #game-overview{top:100px}
+@media(max-width:480px){#game-overview{top:96px}}
+@media(max-height:480px) and (min-width:481px){
+  #game-overview{top:54px;bottom:4px;gap:0}
+  #overview-score{padding:3px 12px}
+  .overview-footer{display:flex;align-items:center;gap:8px;width:min(720px,100%)}
+  #overview-caption{flex:1;padding:6px 12px;font-size:14px}
+}
+body .onboarding #touchdown-banner.team-score{
+  white-space:pre-line;text-align:center;line-height:1.1;letter-spacing:-.04em;
+  top:62px;padding:6px 16px;border-radius:12px;background:#fffaf1f5;
+  color:#a44732;text-shadow:none;font-size:clamp(21px,3.6vw,32px);
+}
+[data-story="connected"] #opponent-label{color:#264c4e;background:#e2f1ed;border:1px solid #84a5a0}
+@media(max-width:480px){
+  body .onboarding #touchdown-banner.team-score{top:98px}
+  [data-story="connected"] .scored:has(#touchdown-banner.team-score) #experience[data-state="review"],
+  [data-story="connected"] #app:has(#opponent-label:not(.hidden)) #experience[data-state="review"]{top:98px}
+}

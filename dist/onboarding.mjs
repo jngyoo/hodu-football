@@ -74,7 +74,7 @@ function startLesson(o){
 }
 function meetOpponent(o){
   // Match the celebration's visual position, so neither actor teleports on cut.
-  o.hero.z-=.65;o.hero.facing=0;
+  o.hero.z=o.celebrationZ??o.hero.z-.65;o.hero.facing=0;
   o.defender=actor(6.8,Math.max(-9.6,o.hero.z+2.4),-Math.PI/2);
   next(o,'opponent_arrival');
 }
@@ -199,6 +199,7 @@ export function stepOnboarding(o,input,dt,elapsed=dt){
     const goal=o.hasBall&&after<=GOAL?(before<=GOAL?0:(GOAL-before)/(after-before)):null;
     if(goal!==null&&(contact===null||goal<=contact)){
       interpolate(h,old,goal);o.scoreCount++;o.finishZ=h.z;
+      o.celebrationZ=o.connected&&o.round===0?Math.min(h.z-.65,GOAL-.6):h.z-.65;
       if(o.round>=2)finishPlay(o,GOAL);else stop(o,'touchdown');
     }else if(contact!==null){interpolate(h,old,contact);interpolate(d,oldD,contact);finishPlay(o);}
     else if(o.phase==='drive')o.crossed=carriedBallZ(h)<=o.targetZ;
@@ -260,6 +261,8 @@ export function onboardingView(o){
   if(o.phase==='defense_missed'&&o.time>=1.2){line='앗, 들어갔다… 끝 구역을 지키는 건 쉽지 않네.';button=true;buttonLabel='연습 마치기';}
   if(o.phase==='practice_done'){line=o.defenseResult==='turnover'?'공을 되찾았다! 나도 수비할 수 있네.':'이번엔 놓쳤지만, 어디를 지켜야 하는지 알겠어.';button=true;buttonLabel='공격·수비 다시 연습';}
   if(feedback&&!feedback.first){button=false;line='';}
+  if(o.connected&&o.phase==='memory'&&o.memoryStep)line='방금 한 게 터치다운이야. 우리 팀이 6점을 얻었어!';
+  if(o.connected&&o.phase==='opponent_arrival')buttonLabel='수비를 피해 득점해 보기';
   if(o.connected&&['complete','exhausted','safety'].includes(o.phase)){line=o.phase==='complete'?'해냈다! 저쪽에서 누가 부르는데?':'혼자서는 쉽지 않네. 저쪽에서 누가 부르는데?';button=o.time>=1.2;buttonLabel='돌아보기';}
   if(o.phase==='team_join'){line='호두! 난 보리야. 우리 팀 쿼터백이야. 진짜 경기에선 상대 수비가 여러 명 달려들어. 피하는 법부터 연습하고, 그다음 우리 팀이랑 같이 뛰자!';button=true;buttonLabel='회피 연습하러 가기';}
   const controllable=['greeting','move','ready','drive','defend'].includes(o.phase);

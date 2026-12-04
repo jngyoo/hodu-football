@@ -4,6 +4,7 @@ import {sound} from './audio.mjs';
 import {renderExperience,openingExperience,wireExperience,SIGNALS,createContactDebug} from './experience.mjs';
 import {releaseLabel} from './release.mjs';
 import {introRecorder} from './intro-recording.mjs';
+import {createGameOverview} from './game-overview.mjs';
 import * as THREE from './vendor/three.module.js';
 import { createMatch, stepMatch, demoInput } from './physics.mjs';
 import {storyHandoff,handoffURL,STORY_KEY} from './story-flow.mjs';
@@ -214,13 +215,36 @@ sound.bind({document,project:point=>new THREE.Vector3(point.x,1,point.z).project
 function show(selector,yes){$(selector).classList.toggle('hidden',!yes);}
 function cue(message){$('#cue').textContent=message;}
 function resetActors(){match=createMatch();impact=0;celebrationTime=0;lastFootstep=0;tackleTime=0;burst=false;touchBoost=false;for(const c of [hodu,blocker,...defenders]){c.body.rotation.set(0,0,0);c.body.position.set(0,0,0);c.phase=0;} hodu.football.visible=true;hodu.football.rotation.z=-.25;hodu.smile.scale.set(1,1,1);hodu.root.position.set(0,.25,8);hodu.root.rotation.set(0,Math.PI,0);hodu.body.rotation.set(0,0,0);hodu.face=Math.PI;hodu.lean=0;blocker.root.position.set(match.blocker.x,.25,match.blocker.z);blocker.face=0;defenders.forEach((d,i)=>d.root.position.set(match.defenders[i].x,.25,match.defenders[i].z));for(const d of defenders){d.velocity.set(0,0);d.stumble=0;d.root.rotation.z=0;}}
-function intro(){startOnboarding();return;}
+const overview = onboarding.connected ? createGameOverview({
+  doc: document, scene, hodu, runner: teammate, partner: blocker, defenders,
+  animate: animateCharacter, practiceBall, marker: carrierDiamond, endGlow, reduced,
+}) : null;
+function intro(){
+  if(!overview){startOnboarding();return;}
+  state='overview';paused=false;
+  keys.clear();releaseDirections();
+  $('#app').classList.add('overview-active');
+  for(const id of ['#intro','#nameplate','#onboard-dialogue','#result','#controls','#hud','#cue','#back','#pause'])show(id,false);
+  ring.visible=pickupRing.visible=pickupGlow.visible=endText.visible=yardMarks.visible=false;
+  homeZone.visible=true;
+  overview.open();
+}
+function finishOverview(){
+  if(state!=='overview'||paused)return;
+  const skippedWithFocus=document.activeElement===$('#overview-skip');
+  overview.close();
+  $('#app').classList.remove('overview-active');
+  if(skippedWithFocus)$('#world').focus({preventScroll:true});
+  startOnboarding();
+  onboardingCamera(0,true);
+}
+if(overview)$('#overview-skip').onclick=finishOverview;
 function legacyIntro(){blocker.root.visible=false;defenders.forEach(d=>d.root.visible=false);state='intro';paused=false;keys.clear();time=0;won=false;resetActors();hodu.root.position.set(0,.25,6);hodu.face=0;hodu.root.rotation.y=0;show('#intro',true);show('#nameplate',true);for(const s of ['#hud','#controls','#cue','#result','#back','#pause'])show(s,false);particles.forEach(p=>p.o.visible=false);$('#pause').textContent='Ⅱ';}
 function start(nextMode){leaveOnboarding();blocker.root.visible=true;defenders.forEach(d=>d.root.visible=true);releaseDirections();mode=nextMode;state='running';paused=false;time=0;boost=1;won=false;resetActors();keys.clear();padInput.set(0,0);show('#intro',false);show('#nameplate',false);show('#result',false);show('#hud',true);show('#cue',true);show('#controls',mode==='play');show('#back',true);show('#pause',true);$('#mode-label').textContent=mode==='demo'?'HODU’S FIRST RUN':'YOUR FIRST TOUCHDOWN';$('#goal-label').textContent='공을 들고 끝 구역으로!';$('#pause').textContent='Ⅱ';cue(mode==='demo'?'호두의 첫 출전. 같이 응원해줘!':'끝 구역까지 달려봐!');particles.forEach(p=>p.o.visible=false);sound.play('snap');}
 function celebrate(){if(won)return;won=true;for(const p of particles){p.o.visible=true;p.o.position.copy(hodu.root.position).add(new THREE.Vector3((rand()-.5)*4,2+rand()*4,(rand()-.5)*3));p.v.set((rand()-.5)*3,2+rand()*4,(rand()-.5)*3);}cue('TOUCHDOWN! 호두가 해냈어! +6');$('#goal-label').textContent='호두의 첫 터치다운!';if(mode==='play'){state='celebrating';time=0;show('#controls',false);show('#hud',false);}}
 function finish(success){sound.play(success?'touchdown':'oops');state='result';hodu.face=0;hodu.body.rotation.z=0;won=success;show('#hud',false);show('#controls',false);show('#cue',false);show('#pause',false);show('#result',true);$('#result-kicker').textContent=success?'FIRST OF MANY':'EVERY ROOKIE STARTS SOMEWHERE';$('#result-title').textContent=success?'Touchdown!':'One more try?';$('#result-copy').textContent=success?'해냈다! 호두의 첫 터치다운.':match.outcome==='tackle'?'수비에게 잡혔어. 수비가 몸을 낮추는 순간, 옆으로 피해봐!':'시간이 다 됐어. 빈틈에서 가속해봐!';show('#reward',success);}
 $('#watch').onclick=()=>start('demo');$('#play').onclick=()=>start('play');$('#again').onclick=()=>start('play');$('#rewatch').onclick=()=>start('demo');$('#back').onclick=intro;
-function pauseToggle(){if(!['onboarding','running','celebrating','tackled'].includes(state))return;paused=!paused;keys.clear();releaseDirections();syncExperiencePause();$('#pause').textContent=paused?'▶':'Ⅱ';$('#pause').setAttribute('aria-label',paused?'계속하기':'일시 정지');}
+function pauseToggle(){if(!['overview','onboarding','running','celebrating','tackled'].includes(state))return;paused=!paused;keys.clear();releaseDirections();syncExperiencePause();$('#pause').textContent=paused?'▶':'Ⅱ';$('#pause').setAttribute('aria-label',paused?'계속하기':'일시 정지');}
 $('#pause').onclick=pauseToggle;
 function advanceDialogue(){
   if(state!=='onboarding'||paused)return false;
@@ -230,6 +254,12 @@ function advanceDialogue(){
 }
 addEventListener('keydown',e=>{
   if(paused&&e.code!=='Escape')return;
+  if(state==='overview'){
+    if(e.code==='Escape')pauseToggle();
+    // Keep native keyboard activation for Skip, Resume, language and menu buttons.
+    if(e.code==='Enter'&&!e.repeat&&!e.target?.closest?.('button, a, select')){e.preventDefault();finishOverview();}
+    return;
+  }
   if(e.code==='Enter'&&state==='onboarding'){
     e.preventDefault();if(!e.repeat)advanceDialogue();return;
   }
@@ -240,7 +270,7 @@ addEventListener('keydown',e=>{
   keys.add(e.code);if(e.code==='Escape')pauseToggle();
 });
 addEventListener('keyup',e=>keys.delete(e.code));
-addEventListener('blur',()=>{keys.clear();releaseDirections();touchBoost=false;if(['onboarding','running','celebrating','tackled'].includes(state)){paused=true;$('#pause').textContent='▶';syncExperiencePause();}});
+addEventListener('blur',()=>{keys.clear();releaseDirections();touchBoost=false;if(['overview','onboarding','running','celebrating','tackled'].includes(state)){paused=true;$('#pause').textContent='▶';syncExperiencePause();}});
 $('#dialogue-next').onclick=advanceDialogue;
 $('#onboard-dialogue').addEventListener('click',e=>{if(!e.target?.closest?.('button'))advanceDialogue();});
 $('#world').addEventListener('click',()=>{if(state==='onboarding'&&(onboardingView(onboarding).canAdvance||canSkipResult(onboarding)))advanceDialogue();});
@@ -268,7 +298,7 @@ for(const button of directionButtons){
   button.el.addEventListener('contextmenu',e=>e.preventDefault());
 }
 $('#boost').addEventListener('pointerdown',e=>{touchBoost=true;e.currentTarget.setPointerCapture(e.pointerId);});for(const type of ['pointerup','pointercancel'])$('#boost').addEventListener(type,()=>touchBoost=false);
-function resize(){renderer.setSize(innerWidth,innerHeight);projection();}function projection(){const aspect=innerWidth/innerHeight;camera.left=-viewSize*aspect/2;camera.right=viewSize*aspect/2;camera.top=viewSize/2;camera.bottom=-viewSize/2;camera.updateProjectionMatrix();}addEventListener('resize',resize);
+function resize(){renderer.setSize(innerWidth,innerHeight);projection();if(state==='overview')overview.layout();}function projection(){const aspect=innerWidth/innerHeight;camera.left=-viewSize*aspect/2;camera.right=viewSize*aspect/2;camera.top=viewSize/2;camera.bottom=-viewSize/2;camera.updateProjectionMatrix();}addEventListener('resize',resize);
 function animateCharacter(c,dt,speed,celebrating=false){
   // Longer strides lower the cadence without slowing the runner itself.
   // Stance span / stance duration equals actual speed, avoiding treadmill feet.
@@ -375,6 +405,10 @@ function updateOnboarding(dt,elapsed=dt){
     if(resumeStory&&!['tying','greeting','move'].includes(phase))resumeStory.hidden=true;
     if(phase==='touchdown'&&!firstTouchdownLogged){firstTouchdownLogged=true;foundation.milestone('first_touchdown');}
     if(phase==='touchdown'){
+      const firstTeamScore=o.connected&&o.round===0;
+      const banner=$('#touchdown-banner');
+      banner.classList.toggle('team-score',firstTeamScore);
+      banner.textContent=firstTeamScore?'터치다운!\n우리 팀 +6점':'터치다운! 6점';
       sound.play('touchdown',{point:o.hero});
       for(const p of particles.slice(0,22)){p.o.visible=true;p.o.position.set(o.hero.x+(rand()-.5)*2,1.5+rand()*2,o.hero.z);p.v.set((rand()-.5)*2,2+rand()*2,(rand()-.5)*2);}
     }
@@ -434,7 +468,7 @@ function updateOnboarding(dt,elapsed=dt){
   if(v.celebrating){
     hodu.face=0;hodu.smile.scale.set(1.2,1.12,1);
     const lift=phase==='touchdown'?smooth((t-.3)/.55):1;
-    hodu.root.position.z=h.z-.65*(phase==='touchdown'?smooth(t/.8):1);
+    hodu.root.position.z=lerp(h.z,o.celebrationZ??h.z-.65,phase==='touchdown'?smooth(t/.8):1);
     hodu.body.rotation.x=0;hodu.body.position.y=0;
     hodu.arms[0].rotation.set(-.2,0,-2.55*lift);hodu.arms[1].rotation.set(-.2,0,2.65*lift);
     hodu.arms.forEach(a=>a.userData.elbow.rotation.x=-.25);
@@ -544,7 +578,6 @@ function updateLessonUI(o,v){
   $('#training-transition p').textContent=phase==='practice_restart'?'새 공격 연습을 시작해요':'공격 연습 끝 · 이번엔 우리 끝 구역을 지켜요';
   const contribution=phase==='complete'?'공을 끝 구역까지 옮겨 6점을 얻었어.':'';
   $('#contribution-note').textContent=contribution;show('#contribution-note',!!contribution);
-  $('#touchdown-banner').textContent='터치다운! 6점';
 }
 function updateFieldLabels(){
   if(state!=='onboarding')return;
@@ -554,15 +587,15 @@ function updateFieldLabels(){
   if(v.showGain&&dialogue?.height)$('#gain-note').style.bottom=`${innerHeight-dialogue.top+10}px`;
   if(phase==='team_join'||v.contactFocus){for(const id of ['#target-label','#start-label','#measure-label','#end-label','#home-label','#carrier-label','#opponent-label'])show(id,false);targetMark.visible=lessonMarks.visible=false;return;}
   const mapping=['measure','defense_new_goal'].includes(phase)||phase==='regroup'&&o.afterRegroup==='defense_new_goal';
-  function label(id,text,x,z,visible,opacity=1,height=.36){
+  function label(id,text,x,z,visible,opacity=1,height=.36,offsetY=-22){
     const p=new THREE.Vector3(x,height,z).project(camera),px=(p.x*.5+.5)*innerWidth,py=(-p.y*.5+.5)*innerHeight;
-    const el=$(id);el.textContent=text;el.style.left=`${clamp(px,Math.min(100,innerWidth/4),innerWidth-Math.min(100,innerWidth/4))}px`;el.style.top=`${py-22}px`;el.style.opacity=opacity;
+    const el=$(id);el.textContent=text;el.style.left=`${clamp(px,Math.min(100,innerWidth/4),innerWidth-Math.min(100,innerWidth/4))}px`;el.style.top=`${py+offsetY}px`;el.style.opacity=opacity;
     // Keep the projected end-zone caption out of the fixed attempt/result HUD.
     const underHud=id==='#end-label'&&v.showChances&&py<250;
     show(id,visible&&!underHud&&py>70&&py<innerHeight-90);
   }
-  // [E1] Identify the first opponent at his actual projected head position.
-  label('#opponent-label','54 · 상대 수비',o.defender.x,o.defender.z,phase==='opponent_arrival',1,3.8);
+  // The connected arrival labels the turf below the defender, clear of both faces.
+  label('#opponent-label',o.connected?'54 · 득점을 막는 수비':'54 · 상대 수비',o.defender.x,o.defender.z,phase==='opponent_arrival',1,o.connected ? .25 : 3.8,o.connected ? 18 : -22);
   const startLabel=lessonMarks.visible&&!v.controllable;
   label('#start-label',defense?'상대 출발':phase==='earned'||phase==='measure'?'다음 출발선':'이번 출발',-4.8,startMark.position.z,startLabel,1);
   label('#target-label',defense?'상대 공격 유지':'노란 목표선',-4.8,targetMark.position.z,targetMark.visible&&!v.controllable,targetMat.opacity);
@@ -579,11 +612,13 @@ function updateFieldLabels(){
   const yards=Math.abs(to-from)/YARD;
   label('#measure-label',`${measuring?'다음 출발 → 목표':o.rules.history?.length?'이번 출발 → 목표':'출발 → 목표'}\n${Number(yards.toFixed(1))}야드 ≈ ${Number((yards*.9144).toFixed(1))}m${to===goal&&yards<10?'\n끝 구역이 10야드보다 가까우면, 이제 목표는 끝 구역!':''}`,-3.7,(from+to)/2,distanceGuide.visible&&(!measuring||t>=.55));
 }
-function onboardingCamera(dt){
+function onboardingCamera(dt,snap=false){
   const o=onboarding,p=hodu.root.position,mobile=innerWidth<580;
   const scored=['touchdown','memory','complete'].includes(o.phase);
-  const close=['tying','waiting'].includes(o.phase)||scored;
+  const firstCrossing=o.connected&&o.round===0&&o.phase==='touchdown';
+  const close=['tying','waiting'].includes(o.phase)||scored&&!firstCrossing;
   if(o.phase==='team_join'){camTarget.set(1.7,1,o.hero.z+.8);camPos.copy(camTarget).add(new THREE.Vector3(0,10,14));}
+  else if(firstCrossing){camTarget.set(p.x*.65,.7,-9.7);camPos.copy(camTarget).add(new THREE.Vector3(0,17,19));}
   else if(onboardingView(o).contactFocus){camTarget.set((o.hero.x+o.defender.x)/2,.8,(o.hero.z+o.defender.z)/2+1);camPos.copy(camTarget).add(new THREE.Vector3(0,17,19));}
   else if(o.phase==='establish'){
     const sweep=reduced?.5:smooth(o.time/2.4);
@@ -613,7 +648,7 @@ function onboardingCamera(dt){
   // Orthographic framing stays identical when pulled back along the viewing axis.
   // Keep foreground opponents behind the near plane during the victory close-up.
   camPos.addScaledVector(camPos.clone().sub(camTarget).normalize(),14);
-  const s=ready?1-Math.exp(-dt*(close?6:8)):1;
+  const s=ready&&!snap?1-Math.exp(-dt*(close?6:8)):1;
   camera.position.lerp(camPos,s);camera.userData.target??=camTarget.clone();camera.userData.target.lerp(camTarget,s);camera.lookAt(camera.userData.target);
   viewSize=lerp(viewSize,o.phase==='team_join'?16:o.phase==='establish'?(mobile?38:34):close?(mobile?9.7:9.0):o.phase==='opponent_arrival'?(mobile?22:17):o.phase==='lineup'?(mobile?28:25):o.phase==='opponent'?(mobile?22:17):o.round>=2?(mobile?26:24):(mobile?23:20),s);projection();
 }
@@ -624,7 +659,18 @@ function updateCamera(dt){if(state==='onboarding'){onboardingCamera(dt);return;}
 let previous=performance.now();
 addEventListener('visibilitychange',()=>{previous=performance.now();keys.clear();releaseDirections();});
 const recordIntro=introRecorder(renderer.domElement,()=>onboardingView(onboarding).line||document.querySelector('#lesson-status').textContent);
-function frame(now){sound.setFrame(now);sound.setScene({playing:state==='running'||state==='onboarding'&&onboardingView(onboarding).controllable,paused,activity:state==='running'||state==='onboarding'&&onboarding.hasBall?1:0,progress:state==='onboarding'?(8-onboarding.hero.z)/20:0,speed:state==='onboarding'?Math.hypot(onboarding.hero.vx,onboarding.hero.vz):0,time:absolute,point:state==='onboarding'?onboarding.hero:match.hero});requestAnimationFrame(frame);const elapsed=document.hidden?0:(now-previous)/1000,dt=Math.min(elapsed,.04);previous=now;if(!paused){absolute+=dt;if(state==='onboarding'){updateOnboarding(dt,elapsed);}else if(state==='running'){time+=dt;runStep(dt);$('#timer').textContent=Math.max(0,15-time).toFixed(1);$('#progress-bar').style.width=`${clamp((8-hodu.root.position.z)/18.3,0,1)*100}%`;}else if(state==='tackled'){tackleStep(dt);}else if(state==='celebrating'){time+=dt;hodu.face=0;animateCharacter(hodu,dt,0,true);if(time>2.4)finish(true);}else if(state==='intro'||won){animateCharacter(hodu,dt,0,state==='result'&&won);}for(const p of particles)if(p.o.visible){p.v.y-=dt*2;p.o.position.addScaledVector(p.v,dt);p.o.rotation.x+=dt*p.spin;p.o.rotation.z+=dt*2;if(p.o.position.y<.25)p.o.visible=false;}const carrier=state==='onboarding'&&onboarding.defenseLesson?defenders[0].root:hodu.root;ring.position.set(hodu.root.position.x,.28,hodu.root.position.z);carrierDiamond.visible=state==='onboarding'?(onboarding.hasBall||onboarding.defenseLesson||practiceBall.visible):state==='running';if(state==='onboarding'&&!onboarding.hasBall&&!onboarding.defenseLesson&&practiceBall.visible)carrierDiamond.position.copy(practiceBall.position).add(new THREE.Vector3(0,.8,0));else carrierDiamond.position.set(carrier.position.x,4.6,carrier.position.z);ring.scale.setScalar(1+Math.sin(absolute*2)*.025);updateCamera(dt);updateFieldLabels();}if(contactDebug){
+function frame(now){
+  requestAnimationFrame(frame);
+  const elapsed=document.hidden?0:Math.max(0,(now-previous)/1000),dt=Math.min(elapsed,.04);
+  previous=now;
+  sound.setFrame(now);
+  if(state==='overview'){
+    if(!paused&&overview.step(ready?Math.min(elapsed,.5):0))finishOverview();
+    renderer.render(scene,state==='overview'?overview.camera:camera);
+    if(!ready){ready=true;$('#loading').classList.add('hidden');}
+    return;
+  }
+  sound.setScene({playing:state==='running'||state==='onboarding'&&onboardingView(onboarding).controllable,paused,activity:state==='running'||state==='onboarding'&&onboarding.hasBall?1:0,progress:state==='onboarding'?(8-onboarding.hero.z)/20:0,speed:state==='onboarding'?Math.hypot(onboarding.hero.vx,onboarding.hero.vz):0,time:absolute,point:state==='onboarding'?onboarding.hero:match.hero});if(!paused){absolute+=dt;if(state==='onboarding'){updateOnboarding(dt,elapsed);}else if(state==='running'){time+=dt;runStep(dt);$('#timer').textContent=Math.max(0,15-time).toFixed(1);$('#progress-bar').style.width=`${clamp((8-hodu.root.position.z)/18.3,0,1)*100}%`;}else if(state==='tackled'){tackleStep(dt);}else if(state==='celebrating'){time+=dt;hodu.face=0;animateCharacter(hodu,dt,0,true);if(time>2.4)finish(true);}else if(state==='intro'||won){animateCharacter(hodu,dt,0,state==='result'&&won);}for(const p of particles)if(p.o.visible){p.v.y-=dt*2;p.o.position.addScaledVector(p.v,dt);p.o.rotation.x+=dt*p.spin;p.o.rotation.z+=dt*2;if(p.o.position.y<.25)p.o.visible=false;}const carrier=state==='onboarding'&&onboarding.defenseLesson?defenders[0].root:hodu.root;ring.position.set(hodu.root.position.x,.28,hodu.root.position.z);carrierDiamond.visible=state==='onboarding'?(onboarding.hasBall||onboarding.defenseLesson||practiceBall.visible):state==='running';if(state==='onboarding'&&!onboarding.hasBall&&!onboarding.defenseLesson&&practiceBall.visible)carrierDiamond.position.copy(practiceBall.position).add(new THREE.Vector3(0,.8,0));else carrierDiamond.position.set(carrier.position.x,4.6,carrier.position.z);ring.scale.setScalar(1+Math.sin(absolute*2)*.025);updateCamera(dt);updateFieldLabels();}if(contactDebug){
  // [I3-A6] Connected onboarding uses sweepHit(...,1.5), unlike legacy physics actors.
  const actors=state==='onboarding'?[{...onboarding.hero,id:'hodu',radius:.75},...(defenders[0].root.visible?[{...onboarding.defender,id:'54',radius:.75}]:[])]:[match.hero,match.blocker,...match.defenders];
  contactDebug.update(actors);
