@@ -74,6 +74,22 @@ test('information menu pauses and restores the prior pause state without resumin
  renderExperience(doc,evasionExperience(J.createJuke()));assert.match(doc.querySelector('#experience-stage').textContent,/3 \/ 7/);
 });
 
+test('restart always opens the story introduction and drops chapter and lab settings', () => {
+ for (const page of ['index', 'practice', 'juke', 'team']) {
+  const html = readFileSync(new URL(`../dist/${page}.html`, import.meta.url), 'utf8');
+  assert.match(html, /id="experience-home" href="\.\/" data-story-home>.*게임 처음으로/, page);
+  for (const id of ['experience-paused', 'experience-details']) {
+   const surface = html.match(new RegExp(`id="${id}"[^>]*>(.*?)</(?:nav|section)>`, 's'));
+   assert.match(surface[1], /<a [^>]*href="\.\/"[^>]*data-story-home[^>]*>.*?게임 처음으로/s, `${page} ${id}`);
+  }
+  const current = new URL(`https://example.test/game/${page}.html?lab=1&legacy=1&record=1&events=0#story=fixture`);
+  const opening = new URL(S.storyStartURL('ko', current.search), current);
+  assert.equal(opening.href, 'https://example.test/game/?lang=ko&record=1&events=0');
+ }
+ assert.equal(S.storyStartURL('en'), './?lang=en');
+ assert.equal(new URL(S.storyStartURL('en', '', ''), 'file:///game/demo.html').href, 'file:///game/demo.html?lang=en');
+});
+
 test('deployment metadata records only a validated commit and does not invent a release',async()=>{
  const {mkdtempSync,mkdirSync,copyFileSync,rmSync}=await import('node:fs');const {tmpdir}=await import('node:os');const {join}=await import('node:path');const {execFileSync}=await import('node:child_process');
  const dir=mkdtempSync(join(tmpdir(),'hodu-build-'));

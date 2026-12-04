@@ -26,6 +26,14 @@ export function handoffURL(raw,search=''){
  const data=readHandoff(raw);if(!data)return './';const params=new URLSearchParams(search),query=params.get('record')==='1'?'?record=1':'';
  return `./${data.stage==='juke'?'juke':'team'}.html${query}#story=${encodeURIComponent(JSON.stringify(data))}`;
 }
+// Start a new visit to the opening, carrying only display and playtest settings.
+export function storyStartURL(language, search = '', entry = './') {
+ const current = new URLSearchParams(search), settings = new URLSearchParams({lang: language});
+ if (current.get('record') === '1') settings.set('record', '1');
+ const events = current.get('events');
+ if (events === '0' || events === '1') settings.set('events', events);
+ return entry + '?' + settings;
+}
 export function loadHandoff(readStorage,hash=''){
  const fromURL=readHandoff(new URLSearchParams(hash.replace(/^#/, '')).get('story'));if(fromURL)return fromURL;
  try{return readHandoff(readStorage(STORY_KEY))??readHandoff(readStorage(LEGACY_STORY_KEY));}catch{return null;}

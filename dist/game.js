@@ -210,7 +210,7 @@ let onboarding=createOnboarding({connected:document.body?.dataset?.story==='conn
 let state='intro', mode='demo',time=0,absolute=0,paused=false,boost=1,burst=false,won=false,ready=false;
 let match=createMatch(), tackleTime=0, impact=0, lastFootstep=0,celebrationTime=0;
 let viewSize=10,camTarget=new THREE.Vector3(),camPos=new THREE.Vector3();
-const keys=new Set(),padInput=new THREE.Vector2();let touchBoost=false;
+const keys=new Set(),padInput=new THREE.Vector2();let touchBoost=false, spectating=false;
 sound.bind({document,project:point=>new THREE.Vector3(point.x,1,point.z).project(camera).x});
 function show(selector,yes){$(selector).classList.toggle('hidden',!yes);}
 function cue(message){$('#cue').textContent=message;}
@@ -270,7 +270,7 @@ addEventListener('keydown',e=>{
   keys.add(e.code);if(e.code==='Escape')pauseToggle();
 });
 addEventListener('keyup',e=>keys.delete(e.code));
-addEventListener('blur',()=>{keys.clear();releaseDirections();touchBoost=false;if(['overview','onboarding','running','celebrating','tackled'].includes(state)){paused=true;$('#pause').textContent='▶';syncExperiencePause();}});
+addEventListener('blur',()=>{if(spectating)return;keys.clear();releaseDirections();touchBoost=false;if(['overview','onboarding','running','celebrating','tackled'].includes(state)){paused=true;$('#pause').textContent='▶';syncExperiencePause();}});
 $('#dialogue-next').onclick=advanceDialogue;
 $('#onboard-dialogue').addEventListener('click',e=>{if(!e.target?.closest?.('button'))advanceDialogue();});
 $('#world').addEventListener('click',()=>{if(state==='onboarding'&&(onboardingView(onboarding).canAdvance||canSkipResult(onboarding)))advanceDialogue();});
@@ -663,6 +663,7 @@ function frame(now){
   requestAnimationFrame(frame);
   const elapsed=document.hidden?0:Math.max(0,(now-previous)/1000),dt=Math.min(elapsed,.04);
   previous=now;
+  if(spectating)return;
   sound.setFrame(now);
   if(state==='overview'){
     if(!paused&&overview.step(ready?Math.min(elapsed,.5):0))finishOverview();
@@ -678,4 +679,8 @@ function frame(now){
 intro();resize();requestAnimationFrame(frame);
 window.addEventListener('error',()=>{if(!ready){$('#loading').classList.add('hidden');$('#error').classList.remove('hidden');}});
 
-const syncExperiencePause=wireExperience(document,{isPaused:()=>paused,setPaused:v=>{paused=v;keys.clear();releaseDirections();},release:releaseLabel()});
+const syncExperiencePause=wireExperience(document,{isPaused:()=>paused,setPaused:v=>{paused=v;keys.clear();releaseDirections();},
+ setSpectating:active=>{
+  spectating=active;previous=performance.now();keys.clear();releaseDirections();touchBoost=false;
+  if(active)sound.setScene({paused:true});
+ },tracker:foundation.tracker,release:releaseLabel()});

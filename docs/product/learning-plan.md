@@ -59,7 +59,7 @@ In documentation, **Stage N** means a roadmap stage; **Chapter N** means the gam
 
 ### Progression and development gates
 
-These questions belong to playtests, not a mandatory in-game quiz. In-game progression follows completion of the playable challenge and its brief outcome. It must not require verbal answers or force a player to fail first.
+Use these questions in moderated playtests. The main story advances through play and its brief outcome, without requiring a correct answer. The optional spectator practice asks players to predict the next play after three scripted tackles. A wrong prediction still allows the next scene. Finishing the activity records participation. Learning transfer needs observation with unfamiliar plays.
 
 For development, the evidence column is the acceptance target for each stage. If beginners need prompting or repeatedly misunderstand the outcome, revise that stage before increasing the learning burden. Successful code execution alone does not satisfy these gates. Establish a group-level threshold after the next small pilot rather than inventing a validated pass rate now.
 
@@ -87,7 +87,7 @@ These are owner decisions for subsequent implementation and validation, not resu
 
 - Keep the fresh-input rule after ball transfer; make the wait clearly read as “your turn”.
 - Keep one perspective, with no perspective switching; show every player's assignment during the wait.
-- No in-game quiz. Playtest questions stay outside the game.
+- Keep prediction questions in the optional spectator practice, available from the menu and first-day recap. Players can finish the main story without opening it.
 - Treat 7v7/11v11 progression as a Stage 6–7 direction, not near-term work.
 - Show side and role in the play-state goal chip.
 - Name the opponents: #54 Pecan (rival, LB), #91 Kong (DL), and #21 Bam (S).

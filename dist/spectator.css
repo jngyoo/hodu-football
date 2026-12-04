@@ -1,0 +1,81 @@
+.spectator-entry {
+  margin: 8px auto; padding: 10px 20px; border: 1px solid #d8c8a8; border-radius: 12px;
+  background: #fff8e9; color: #263f36; cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 700;
+}
+#day-recap .spectator-entry { display: block; }
+#spectator-dialog {
+  width: min(670px, calc(100% - 32px)); max-width: none; max-height: calc(100dvh - 32px);
+  margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain;
+  border: 1px solid #dbd7c5; border-radius: 21px;
+  background: #fffbf1; color: #233e35; box-shadow: 0 22px 80px #09271d55;
+  font: 500 15px/1.4 'DM Sans', system-ui, sans-serif; text-align: left;
+}
+#spectator-dialog::backdrop { background: rgb(16 40 32 / 84%); }
+#spectator-dialog [hidden] { display: none !important; }
+#spectator-dialog * { box-sizing: border-box; }
+.sp-sheet { padding: clamp(14px, 3vw, 28px); }
+.sp-head, .sp-status, .sp-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sp-head { flex-wrap: wrap; }
+.sp-navigation { display: flex; align-items: center; gap: 12px; margin-inline-start: auto; }
+#spectator-dialog h2, #spectator-dialog h3, #spectator-dialog p { margin: 0; color: inherit; letter-spacing: -.025em; }
+#spectator-dialog h2 { font-size: clamp(19px, 3vw, 25px); line-height: 1.2; }
+#spectator-dialog button {
+  appearance: none; color: #254439; background: #fffdf6; border: 1px solid #b9c3ac; border-radius: 10px;
+  padding: 9px 14px; min-height: 40px; font-family: inherit;
+  font-weight: 650; font-size: 14px; line-height: 1.35; cursor: pointer; touch-action: manipulation;
+}
+#spectator-dialog button:focus-visible, .spectator-entry:focus-visible { outline: 3px solid #ad6324; outline-offset: 2px; }
+#spectator-dialog .sp-exit { background: transparent; min-width: 58px; }
+.sp-status { margin: 17px 0 10px; }
+.sp-scene { color: #54705f; font-size: 12px; font-weight: 650; }
+#spectator-dialog .sp-situation { font-size: clamp(16px, 2.6vw, 20px); line-height: 1.25; }
+.sp-distance { color: #204f3d; background: #e5ecda; border-radius: 8px; padding: 5px 10px; white-space: nowrap; font-variant-numeric: tabular-nums; font-size: clamp(16px, 2.8vw, 22px); font-weight: 800; }
+.sp-field { position: relative; isolation: isolate; width: 100%; height: clamp(155px, 26dvh, 220px); margin: 0; overflow: hidden; border-radius: 12px; background: #dae4d1; }
+.sp-turf { position: absolute; inset: 23% 0 0; border-top: 3px solid #f8f2d8; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 28 - 1px), #dfe7c766 calc(100% / 28 - 1px) calc(100% / 28)), repeating-linear-gradient(90deg,#83a288 0 calc(100% / 28 * 5),#8eac90 calc(100% / 28 * 5) calc(100% / 28 * 10)); }
+.sp-turf::after { content: ''; position: absolute; inset: 79% 0 auto; border-top: 2px solid #e8eacd; }
+.sp-mark, .sp-field .sp-turf { top: max(33%, 48px); }
+.sp-field canvas { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sp-direction { position: absolute; top: 6px; left: 8px; padding: 2px 7px; border-radius: 5px; background: #fff8e9; color: #833d2b; font-size: 11px; font-weight: 750; }
+.sp-direction[data-side=opponent] { color: #205c62; }
+.sp-mark { position: absolute; bottom: 14%; border-left: 3px solid; font-style: normal; }
+.sp-mark b { position: absolute; z-index: 3; left: -1px; transform: translateX(-50%); padding: 2px 5px; border-radius: 4px; white-space: nowrap; font-size: clamp(10px, 1.65vw, 12px); line-height: 1.25; }
+.sp-mark[data-edge=right] b { transform: translateX(-78%); }
+.sp-mark[data-edge=left] b { transform: translateX(-22%); }
+.sp-target { border-color: #ffd754; box-shadow: -1px 0 #736224; }
+.sp-target b { bottom: 100%; background: #ffdf68; color: #483816; }
+.sp-old-target { border-left: 2px dashed #ffeb97; }
+.sp-old-target b { bottom: 100%; background: #e9eddb; color: #485b47; }
+.sp-start { border-color: #91cce4; }
+.sp-start b, .sp-spot b { top: 100%; color: #173943; background: #daeff5; }
+.sp-spot { border-color: #174d5c; }
+.sp-spot b { background: #174d5c; color: white; }
+.sp-spot::after { content: ''; position: absolute; z-index: 4; left: -8px; bottom: 1px; width: 12px; height: 7px; transform: rotate(-24deg); border: 2px solid #fff6d4; border-radius: 55%; background: #743e29; }
+.sp-gain { position: absolute; bottom: 16%; border-bottom: 4px solid #1d5360; }
+.sp-token { position: absolute; bottom: 27%; transform: translateX(-50%); padding: 3px; border-radius: 5px; color: #fff; background: #9f4433; }
+.sp-token:last-child { background: #36686b; }
+.sp-controls { margin-top: 15px; }
+#spectator-dialog .sp-prompt { font-size: clamp(17px, 2.8vw, 22px); line-height: 1.3; outline: none; }
+#spectator-dialog .sp-reason { margin-top: 6px; color: #435e50; font-size: 15px; line-height: 1.5; }
+.sp-choices { display: grid; gap: 6px; margin-top: 10px; }
+#spectator-dialog .sp-choices button { text-align: left; }
+#spectator-dialog .sp-choices button:hover { background: #ebf0df; }
+.sp-actions { margin-top: 14px; }
+#spectator-dialog .sp-primary { margin-left: auto; background: #264d3e; color: white; border-color: #264d3e; padding-inline: 20px; }
+@media (max-width: 560px) {
+  #spectator-dialog { width: calc(100% - 16px); max-height: calc(100dvh - 16px); border-radius: 16px; }
+  #spectator-dialog button { min-height: 44px; }
+  .sp-field { height: clamp(150px, 22dvh, 175px); }
+}
+@media (max-height: 490px) and (min-width: 580px) {
+  #experience-details { align-content: safe center; overflow-y: auto; padding: 12px max(64px, 12vw); }
+  #experience-details h2 { margin: 0 auto 4px; font-size: 18px; }
+  #experience-details p { margin: 3px auto; font-size: 12px; line-height: 1.35; }
+  #experience-details .spectator-entry, #experience-details .language-picker, #experience-details .primary { margin: 4px auto; }
+  .sp-sheet { display: grid; grid-template-columns: 1.15fr 1fr; gap: 4px 16px; padding: 12px 16px; align-items: start; }
+  .sp-head { grid-column: 1 / -1; }
+  .sp-status { grid-column: 1; margin: 4px 0; }
+  .sp-field { grid-column: 1; height: 140px; }
+  .sp-controls { grid-column: 2; grid-row: 2 / 4; margin-top: 4px; }
+  .sp-actions { margin-top: 7px; }
+  .sp-direction { font-size: 9px; }
+}
