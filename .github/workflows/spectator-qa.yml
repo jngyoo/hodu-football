@@ -1,0 +1,36 @@
+name: Spectator browser verification
+on:
+  push:
+    branches: [qa/spectator-browser]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [0, 1, 2, 3, 4]
+    env:
+      CASE: ${{ matrix.case }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare Chrome and Korean fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y fonts-noto-cjk
+          npm install --prefix "$RUNNER_TEMP/spectator" --no-audit --no-fund playwright-core@1.56.1
+      - name: Verify rendered sideline plays and host restoration
+        run: |
+          python3 -m http.server 8764 --bind 127.0.0.1 --directory dist > "$RUNNER_TEMP/http.log" 2>&1 &
+          NODE_PATH="$RUNNER_TEMP/spectator/node_modules" node .qa/spectator.cjs
+      - name: Capture screenshots and geometry
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spectator-screen-${{ matrix.case }}
+          path: browser-evidence/
+          retention-days: 14
