@@ -84,8 +84,8 @@ export function createSpectatorField(field, words) {
       p.face = facing; p.root.rotation.y = facing;
       p.phase = frame.time * 15 + i * .7;
       p.root.position.set(i ? frame.defender + scale * .22 : frame.ball - scale * .47, 0, i ? -.12 : .12);
-      animateCharacter(p, 0, moving ? 2.6 : 0, frame.time * 2, false, true);
       p.body.rotation.x = (i ? .88 : -.56) * frame.contact;
+      animateCharacter(p, 0, moving ? 2.6 : 0, frame.time * 2, false, true);
       p.body.rotation.z = (i ? .15 : -.18) * frame.contact;
       if (frame.contact > 0) {
         p.legs.forEach(leg => { leg.userData.knee.rotation.x += .55 * frame.contact; });
