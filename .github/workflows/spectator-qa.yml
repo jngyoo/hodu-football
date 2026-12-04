@@ -26,6 +26,7 @@ jobs:
       - name: Verify rendered sideline plays and host restoration
         run: |
           python3 -m http.server 8764 --bind 127.0.0.1 --directory dist > "$RUNNER_TEMP/http.log" 2>&1 &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8764/ -o /dev/null && break; sleep 1; done
           NODE_PATH="$RUNNER_TEMP/spectator/node_modules" node .qa/spectator.cjs
       - name: Capture screenshots and geometry
         if: always()
