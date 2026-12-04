@@ -14,6 +14,7 @@ export function spectatorWords(t = tr) {
     title: t('관전 연습'), scene: t('장면'), start: t('플레이 보기'), exit: t('나가기'),
     replay: t('다시 보기'), next: t('다음 장면'), finish: t('마치기'), teams, down,
     startLine: t('출발선'), target: t('목표선'), oldTarget: t('이전 목표선'), newTarget: t('새 목표선'), nextSpot: t('다음 출발점'),
+    tackle: p => t('태클 · {yards}야드 전진').replace('{yards}', gain(p)),
     setup: t('공과 노란 목표선을 눈여겨봐.'), playing: t('플레이 진행 중'), question: t('다음에는 어떻게 될까?'),
     choices: {continue: t('호두 팀이 같은 목표선을 향해 다시 공격해.'), first_down: t('호두 팀이 새 목표선을 향해 공격해.'), turnover: t('상대 팀이 공이 멈춘 자리에서 공격해.')},
     correct: t('맞았어!'), incorrect: t('실제 다음 상황'), before: t('시작 상황'), after: t('다음 상황'),
@@ -22,8 +23,9 @@ export function spectatorWords(t = tr) {
       first_down: p => t('{gain}야드를 전진해 노란 선을 넘었으니 호두 팀은 멈춘 자리에서 새 목표를 향해 첫 공격을 해.').replace('{gain}', gain(p)),
       turnover: p => t('마지막 기회에 목표까지 {yards}야드가 모자라서 상대 팀이 멈춘 자리에서 반대쪽으로 공격해.').replace('{yards}', p.before.toGo - gain(p)),
     },
-    fieldDescription: (p, reveal) => reveal
+    fieldDescription: (p, phase) => phase === 'feedback'
       ? t('공이 멈춘 자리와 다음 목표선. {team}, {down}.').replace('{team}', teams[p.after.team]).replace('{down}', down(p.after))
+      : phase === 'question' ? t('태클로 공이 {yards}야드 전진한 자리에서 멈췄어.').replace('{yards}', gain(p))
       : t('측면 경기장. 호두 팀은 오른쪽 노란 목표선으로 공격해.'),
   };
 }
