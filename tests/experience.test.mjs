@@ -77,7 +77,8 @@ test('information menu pauses and restores the prior pause state without resumin
 test('restart always opens the story introduction and drops chapter and lab settings', () => {
  for (const page of ['index', 'practice', 'juke', 'team']) {
   const html = readFileSync(new URL(`../dist/${page}.html`, import.meta.url), 'utf8');
-  for (const id of ['experience-actions', 'experience-paused', 'experience-details']) {
+  assert.match(html, /id="experience-home" href="\.\/" data-story-home>.*게임 처음으로/, page);
+  for (const id of ['experience-paused', 'experience-details']) {
    const surface = html.match(new RegExp(`id="${id}"[^>]*>(.*?)</(?:nav|section)>`, 's'));
    assert.match(surface[1], /<a [^>]*href="\.\/"[^>]*data-story-home[^>]*>.*?게임 처음으로/s, `${page} ${id}`);
   }

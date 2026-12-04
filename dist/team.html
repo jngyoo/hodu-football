@@ -12,6 +12,7 @@
 <main id="journey">
  <div id="pitch" aria-label="호두의 팀 경기장"></div>
  <header><button id="sound" aria-label="소리 켜고 끄기">소리 꺼짐</button><div class="edition">첫 팀 연습 <b></b></div></header>
+  <a id="experience-home" href="./" data-story-home><strong aria-hidden="true">HODU</strong><span>게임 처음으로</span></a>
  <section id="scoreboard" class="hidden" aria-label="경기 점수"><div><span>우리 팀</span><strong id="home-score">0</strong></div><i>:</i><div><span>상대 팀</span><strong id="away-score">0</strong></div><small id="possession-count"></small><!-- [C1] Practice still represents one of four attempts. --><div id="team-chances" class="hidden" aria-label="시도 4번"></div></section>
  <div id="pass-heading" class="hidden" role="status"></div>
  <div id="situation" class="hidden"><strong id="ownership"></strong><span id="down-distance"></span></div>
@@ -58,7 +59,7 @@
  <div id="loading">우리 팀이 준비하고 있어요…</div><div id="error" class="hidden">경기장을 열지 못했어요. 그래픽 가속이 켜진 브라우저에서 다시 열어주세요.</div>
 
 <section id="experience" aria-label="현재 목표"><span id="experience-stage"></span><strong id="experience-goal"></strong><div class="experience-meta"><span id="experience-ball"></span><span id="experience-control"></span></div></section>
-<nav id="experience-actions" aria-label="게임 메뉴"><a id="experience-home" href="./" data-story-home><strong aria-hidden="true">HODU</strong><span>게임 처음으로</span></a><button id="experience-pause" aria-label="일시정지">Ⅱ</button><button id="experience-info" aria-label="게임 정보">?</button></nav>
+<nav id="experience-actions" aria-label="게임 메뉴"><button id="experience-pause" aria-label="일시정지">Ⅱ</button><button id="experience-info" aria-label="게임 정보">?</button></nav>
 <section id="experience-paused" hidden aria-label="일시정지"><h2>잠깐, 숨 고르기.</h2><p>같은 장면에서 이어서 할 수 있어.</p><button id="experience-resume">계속하기 →</button><button type="button" class="spectator-entry" data-spectator-entry="pause">관전 연습</button><a class="story-home-link" href="./" data-story-home>게임 처음으로</a></section>
 <section id="experience-details" hidden role="dialog" aria-modal="true" aria-label="게임 정보"><h2>호두와 첫 팀 경기</h2><p><span class="legend-player">○ 청록색 원 · 내가 움직이는 호두</span><br><span class="legend-ball">◆ 금색 표시 · 공이 있는 곳</span></p><p>방향키 / 화면 버튼 · 이동<br>Enter · 화면에 표시된 다음 행동<br>Ⅱ · 잠시 멈춤</p><p>혼자 뛰기부터 피하기, 동료, 공격·수비,<br>성장과 첫 패스까지 이어지는 이야기야.</p><small id="experience-build"></small><button type="button" class="spectator-entry" data-spectator-entry="menu">관전 연습</button><a class="story-home-link" href="./" data-story-home>게임 처음으로</a><button id="experience-close" class="primary">닫고 돌아가기 →</button></section>
 </main><script type="module" src="./journey.js"></script>
