@@ -1,5 +1,6 @@
 name: Spectator browser verification
 on:
+  workflow_dispatch:
   push:
     branches: [qa/spectator-browser]
 permissions:
