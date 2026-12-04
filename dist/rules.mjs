@@ -32,3 +32,12 @@ export function resumePossession(s) {
   if(!s.playEnded || !['continue','first_down'].includes(s.outcome))return false;
   renewTarget(s);s.playStartZ=s.spotZ;s.outcome=null;s.playEnded=false;return true;
 }
+
+// A turnover on downs starts the other team's series at the dead-ball spot.
+export function possessionAfterTurnover(s) {
+  if (!s.playEnded || s.outcome !== 'turnover') return null;
+  return createPossession({
+    team: s.team === 'hodu' ? 'opponent' : 'hodu', direction: -s.direction,
+    spotZ: s.spotZ, goalZ: s.ownGoalZ, ownGoalZ: s.goalZ,
+  });
+}

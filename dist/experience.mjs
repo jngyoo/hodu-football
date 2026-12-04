@@ -1,3 +1,5 @@
+import {createSpectatorDialog} from './spectator-ui.mjs';
+
 // One vocabulary for the full journey. Progress describes experienced chapters,
 // never dialogue pages, local retry counts or software versions.
 export const CHAPTERS=['첫 터치다운','상대와 첫 대결','피하는 순간','동료와 함께','공격과 수비','첫 성장','첫 패스'];
@@ -79,7 +81,7 @@ export function renderExperience(doc,view){
  doc.querySelector('#experience').setAttribute('data-state',view.state);
  doc.querySelector('#experience').hidden=!!view.hidden; // [A1] Keep results and modal content clear.
 }
-export function wireExperience(doc,{isPaused,setPaused,release}){
+export function wireExperience(doc,{isPaused,setPaused,setSpectating,tracker,release}){
  const pause=doc.querySelector('#experience-pause'),resume=doc.querySelector('#experience-resume'),info=doc.querySelector('#experience-info'),panel=doc.querySelector('#experience-details'),close=doc.querySelector('#experience-close'),overlay=doc.querySelector('#experience-paused');
  let wasPaused=false,previousFocus=null;
  const sync=()=>{const p=isPaused();overlay.hidden=!p||!panel.hidden;pause.setAttribute('aria-label',p?'계속하기':'일시정지');pause.textContent=p?'▶':'Ⅱ';};
@@ -91,9 +93,25 @@ export function wireExperience(doc,{isPaused,setPaused,release}){
  };
  close.onclick=()=>{if(!panel.hidden)info.onclick();};
  for(const [surface,button] of [[panel,close],[overlay,resume]])surface.addEventListener('keydown',e=>{
-  if(e.code==='Tab'){e.preventDefault();button.focus?.();}
-  if(e.code==='Escape'){e.preventDefault();e.stopPropagation?.();button.onclick();}
+  e.stopPropagation();
+  if(e.code==='Escape'){e.preventDefault();button.onclick();return;}
+  if(e.code==='Tab'){
+   const items=[...surface.querySelectorAll('button:not(:disabled),select')];
+   const boundary=e.shiftKey?items[0]:items.at(-1);
+   if(doc.activeElement===boundary){e.preventDefault();(e.shiftKey?items.at(-1):items[0])?.focus();}
+  }
  });
+ let openPractice,entry,pausedAtEntry;
+ for(const button of doc.querySelectorAll?.('[data-spectator-entry]')??[]){
+  button.onclick=()=>{
+   entry=button;pausedAtEntry=isPaused();
+   openPractice??=createSpectatorDialog(doc,tracker.track,()=>{
+    if(isPaused()!==pausedAtEntry)setPaused(pausedAtEntry);
+    setSpectating(false);sync();entry.focus({preventScroll:true});
+   });
+   setSpectating(true);openPractice(button.dataset.spectatorEntry);
+  };
+ }
  doc.querySelector('#experience-build').textContent=release;
  return sync;
 }

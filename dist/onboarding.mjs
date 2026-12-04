@@ -1,6 +1,6 @@
 import { createLearning, lessonForPhase, resultFeedback } from './learning.mjs';
 import { moveRunner, sweepHit } from './physics.mjs';
-import { createPossession, resolvePlay, renewTarget, resumePossession, YARD } from './rules.mjs';
+import { createPossession, resolvePlay, renewTarget, resumePossession, possessionAfterTurnover, YARD } from './rules.mjs';
 export { YARD };
 export const PRACTICE_BALL = { x:2, z:0 };
 // Movement settings only; the profile describes play without invented ratings.
@@ -83,7 +83,7 @@ function startDefense(o,turnover){
   const spot=turnover?o.spotZ:0;
   o.defenseLesson=true;o.turnover=turnover;o.hasBall=false;o.round=3;
   o.defenseStart=spot;o.nextTargetZ=null;o.firstDowns=0;o.crossed=false;
-  o.rules=createPossession({team:'opponent',direction:1,spotZ:spot,goalZ:HOME_GOAL,ownGoalZ:GOAL});
+  o.rules=turnover?possessionAfterTurnover(o.rules):createPossession({team:'opponent',direction:1,spotZ:spot,goalZ:HOME_GOAL,ownGoalZ:GOAL});
   Object.assign(o,defenseFormation(spot));
   resetInput(o);beginPractice(o,'defense');next(o,'defense_pan');
 }

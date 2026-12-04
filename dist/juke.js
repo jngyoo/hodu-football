@@ -21,6 +21,7 @@ let soundHintAvailable=true,soundHintVisible=false;
 try{soundHintAvailable=localStorage.getItem('hodu-sound-hint-seen')!=='1';}catch{}
 const STORAGE='hodu-juke-lab-1';let session=createSession(),storageOK=true;
 try{const saved=JSON.parse(localStorage.getItem(STORAGE)||'null');if(saved?.build===BUILD&&Array.isArray(saved.runs)&&Array.isArray(saved.restarts)&&Array.isArray(saved.pauses)&&Number.isFinite(saved.totalAttempts))session=saved;}catch{storageOK=false;}
+let spectating=false,spectatorStartedAt=0;
 let config=settings({autoForward:params.get('auto')==='1',feedback:params.get('feedback')!=='0'}),m=createJuke(config),paused=false,tuning=false,logged=false,readyAt=null,eventCursor=0,notice=null,shake=0,crowd=0,absolute=0,last=performance.now();
 m.context=connected?'story':'lab';
 const scene=new THREE.Scene();scene.background=new THREE.Color('#eeecdf');scene.fog=new THREE.Fog('#eeecdf',46,100);
@@ -69,7 +70,7 @@ addEventListener('keydown',e=>{const editing=/INPUT|SELECT|TEXTAREA/.test(e.targ
  if(e.code==='KeyT'&&!e.repeat){e.preventDefault();toggleTuning(!tuning);return;}if(e.code==='Escape'&&!e.repeat){if(tuning)toggleTuning(false);else pause(!paused);return;}
  if(tuning)return;if(e.code==='Enter'&&!e.repeat&&e.target?.tagName!=='BUTTON'){e.preventDefault();if(m.phase==='ready')begin();else if(paused)pause(false);else if(canRestart(m)){if(connected&&!retryFirst())$('#continue-story').onclick();else begin(true);}return;}
  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD'].includes(e.code)){e.preventDefault();if(m.phase==='running'&&!paused&&(!e.repeat||keys.has(e.code)))keys.add(e.code);}
-});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{clearInput();pause(true);});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();pause(true);save();}});
+});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{if(spectating)return;clearInput();pause(true);});document.addEventListener('visibilitychange',()=>{if(document.hidden&&!spectating){clearInput();pause(true);save();}});
 // [D4] Zero evasions invites another try; passing a defender keeps the existing next step.
 function retryFirst(){return connected&&m.jukes+m.safe===0&&m.outcome!=='finish';}
 function updateUI(){renderExperience(document,evasionExperience(m,paused));
@@ -127,6 +128,13 @@ function render(dt){
  renderer.render(scene,camera);
 }
 function resize(){renderer.setSize(innerWidth,innerHeight);}addEventListener('resize',resize);resize();
-function frame(now){if(connected&&foundation.tracker.phase(m.phase)&&m.phase==='result')foundation.tracker.track('evasion_result',{outcome:m.outcome,jukes:m.jukes});sound.setFrame(now);sound.setScene({playing:m.phase==='running',paused:paused||tuning,activity:m.phase==='running'?1:0,progress:(COURSE.start-m.hero.z)/(COURSE.start-COURSE.goal),speed:Math.hypot(m.hero.vx,m.hero.vz),time:m.wall,point:m.hero});const dt=Math.max(0,Math.min((now-last)/1000,.1));last=now;const active=!document.hidden&&!paused&&!tuning;if(active){absolute+=dt;stepJuke(m,input(),dt);shake=Math.max(0,shake-dt);crowd=Math.max(0,crowd-dt*1.6);processEvents();}updateUI();render(dt);show('#loading',false);requestAnimationFrame(frame);}updateUI();requestAnimationFrame(frame);
+function frame(now){
+ if(spectating){last=now;requestAnimationFrame(frame);return;}
+ if(connected&&foundation.tracker.phase(m.phase)&&m.phase==='result')foundation.tracker.track('evasion_result',{outcome:m.outcome,jukes:m.jukes});sound.setFrame(now);sound.setScene({playing:m.phase==='running',paused:paused||tuning,activity:m.phase==='running'?1:0,progress:(COURSE.start-m.hero.z)/(COURSE.start-COURSE.goal),speed:Math.hypot(m.hero.vx,m.hero.vz),time:m.wall,point:m.hero});const dt=Math.max(0,Math.min((now-last)/1000,.1));last=now;const active=!document.hidden&&!paused&&!tuning;if(active){absolute+=dt;stepJuke(m,input(),dt);shake=Math.max(0,shake-dt);crowd=Math.max(0,crowd-dt*1.6);processEvents();}updateUI();render(dt);show('#loading',false);requestAnimationFrame(frame);}updateUI();requestAnimationFrame(frame);
 
-const syncExperiencePause=wireExperience(document,{isPaused:()=>paused,setPaused:v=>{if(m.phase==='running')pause(v);else paused=v;clearInput();},release:releaseLabel()});
+const syncExperiencePause=wireExperience(document,{isPaused:()=>paused,setPaused:v=>{if(m.phase==='running')pause(v);else paused=v;clearInput();},
+ setSpectating:active=>{
+  spectating=active;last=performance.now();clearInput();
+  if(active){spectatorStartedAt=last;sound.setScene({paused:true});}
+  else if(readyAt!==null)readyAt+=last-spectatorStartedAt;
+ },tracker:foundation.tracker,release:releaseLabel()});

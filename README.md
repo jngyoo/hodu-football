@@ -26,6 +26,8 @@ The game is available in Korean and English (language menu at the top right, or 
 
 ## Practice conventions and limits
 
+**Spectator practice** is optional. Open it from the information menu, pause screen or first-day recap. Watch three fixed sideline plays, predict who attacks next, then compare the stopped ball and target line. Any answer allows the next scene. Exit returns to the same screen and pause state. The examples use the shared possession rules and a separate practice state.
+
 This is reduced-team practice, not an 11v11 NFL simulation. Six featured players switch roles for defense. Receiving is a near-end-zone exercise, not a full passing game. Interceptions, contested catches, kicks, penalties, quarters, seasons and persistent career saves are not implemented.
 
 The opening uses a shortened practice field. Team play at `team.html` uses regulation proportions with a 100-yard field, 10-yard end zones and a minimap. Optional `practice.html` preserves the older separate exercise. The original four-possession team simulation remains covered by tests; the default team experience uses one full possession per side before growth.

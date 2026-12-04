@@ -82,6 +82,7 @@ export class SoundManager {
     let lastEnter = -Infinity;
     doc?.addEventListener?.('pointerdown', () => this.unlock(), true);
     doc?.addEventListener?.('keydown', event => {
+      if (event.target?.closest?.('#spectator-dialog')) return;
       this.unlock();
       if (/INPUT|TEXTAREA|SELECT/.test(event.target?.tagName) || event.target?.isContentEditable || event.repeat) return;
       if (event.code === 'KeyM') {event.preventDefault(); this.setEnabled(!this.enabled);}

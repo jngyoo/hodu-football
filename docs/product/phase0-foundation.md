@@ -48,6 +48,9 @@ Copy `locales/en.mjs` to `locales/<code>.mjs`, translate, add the code to `LANGU
 | `milestone` | `first_touchdown`, `opening_done`, `evasion_done`, `growth_choice`, `first_catch`, `day_recap` |
 | `evasion_result` | Each evasion run result (`outcome`, `jukes`) |
 | `resume` | Continue button used |
+| `spectator_start`, `spectator_exit` | Optional practice opened or closed. Each event includes the practice run, entry point and scene. Exit includes the reason, number of scenes answered and whether all three were answered. |
+| `spectator_first_answer`, `spectator_retry_answer` | First choice for a scene in this run or a later choice after replay. Includes attempt number, choice, rule outcome and correctness. |
+| `spectator_replay`, `spectator_next` | The player replayed a scene or moved on after feedback, including finishing the last scene. These events are outside the main story funnel. |
 | `run_start` [I3-A1] | When the player starts after ball transfer (`waitSeconds`: seconds waited, rounded to one decimal; `heldDuringWait`: whether a direction was held during the wait; `via`: key, button or enter). |
 | `page_exit` | Page hidden or left, with the last phase — the drop-off point |
 
