@@ -171,10 +171,10 @@ addEventListener('keydown', event => {
  if(m.awaitingRun&&event.code==='Enter'&&!event.repeat){event.preventDefault();startRun('enter');return;}
  if (m.roleIntro) {
   if (event.code === 'Tab') {
-   const buttons = [...$('#position-intro').querySelectorAll('button:not(:disabled)')];
-   const index = buttons.indexOf(document.activeElement);
+   const controls = [...$('#position-intro').querySelectorAll('button:not(:disabled),a[href]')];
+   const index = controls.indexOf(document.activeElement);
    event.preventDefault();
-   buttons[(index + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length].focus();
+   controls[(index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length].focus();
   } else if (event.code === 'Enter') {
    event.preventDefault();
    if (!event.repeat) document.activeElement?.closest('#position-intro button')?.click();

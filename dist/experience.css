@@ -6,7 +6,16 @@
 #experience-control{color:#51665d}#experience[data-state=review]{border-color:#d8c9a9}
 #experience-actions{position:fixed;z-index:60;top:16px;right:16px;display:flex;gap:8px}
 #experience-actions button{width:36px;height:36px;background:#fffaf1;color:#284b43;border:1px solid #d8decd;border-radius:50%;font-size:17px;cursor:pointer}
+#experience-home{position:fixed;top:10px;left:14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;box-sizing:border-box;min-height:44px;padding:4px 11px;border:1px solid #d8decd;border-radius:10px;background:#fffaf1f2;color:#284b43;text-decoration:none;font:650 12px/1.1 'DM Sans',system-ui,sans-serif}
+#experience-home strong{font:800 19px/1 Outfit,system-ui,sans-serif;letter-spacing:.02em}
+#experience-home span,.story-home-link{text-decoration:underline;text-underline-offset:3px}
+.story-home-link{display:inline-flex;justify-self:center;align-items:center;min-height:44px;padding:0 6px;color:inherit;font:650 14px/1.25 'DM Sans',system-ui,sans-serif}
+/* The role dialog traps Tab. Show its equivalent of the field link on keyboard focus. */
+.intro-home:not(:focus){position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#experience-home:focus-visible,.story-home-link:focus-visible{outline:3px solid #e5a545;outline-offset:2px}
+body:has(#experience-paused:not([hidden]),#experience-details:not([hidden])) #experience-home{visibility:hidden}
 #experience-paused,#experience-details{position:fixed;z-index:90;inset:0;background:#19362de0;display:grid;place-content:center;padding:24px;text-align:center;color:#fffaf1}
+#experience-paused,#experience-details{align-content:safe center;overflow-y:auto}
 #experience-paused[hidden],#experience-details[hidden]{display:none}
 #experience-details{z-index:55;padding-top:75px}#experience-details p{max-width:440px;margin:12px auto;line-height:1.7;font-size:14px}#experience-details small{font-size:11px;opacity:.8}
 #experience-resume{margin:24px auto;padding:16px 35px;border:0;border-radius:12px;background:#c8654d;color:white;font-size:16px}

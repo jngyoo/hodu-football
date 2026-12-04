@@ -36,7 +36,7 @@ export function createSpectatorDialog(doc, track, onClose) {
   dialog.id = 'spectator-dialog'; dialog.dataset.i18nSkip = '';
   dialog.setAttribute('aria-labelledby', 'spectator-title');
   dialog.innerHTML = [
-    '<div class="sp-sheet"><div class="sp-head"><h2 id="spectator-title"></h2><button type="button" class="sp-exit"></button></div>',
+    '<div class="sp-sheet"><div class="sp-head"><h2 id="spectator-title"></h2><div class="sp-navigation"><a class="sp-home story-home-link" href="./"></a><button type="button" class="sp-exit"></button></div></div>',
     '<div class="sp-status"><div><span class="sp-scene"></span><h3 class="sp-situation"></h3></div><span class="sp-distance"></span></div>',
     '<figure class="sp-field" role="img"><div class="sp-turf"></div><div class="sp-gain"></div><i class="sp-mark sp-start"><b></b></i><i class="sp-mark sp-old-target"><b></b></i><i class="sp-mark sp-target"><b></b></i><i class="sp-mark sp-spot"><b></b></i><span class="sp-direction"></span><canvas aria-hidden="true"></canvas><b class="sp-token" hidden>13</b><b class="sp-token" hidden>54</b></figure>',
     '<section class="sp-controls"><h3 class="sp-prompt" tabindex="-1" aria-live="polite"></h3><p class="sp-reason"></p><div class="sp-choices"></div><div class="sp-actions"><button type="button" class="sp-replay"></button><button type="button" class="sp-primary"></button></div></section></div>',
@@ -45,6 +45,8 @@ export function createSpectatorDialog(doc, track, onClose) {
   const get = name => dialog.querySelector('.sp-' + name);
   const prompt = get('prompt'), reason = get('reason'), replay = get('replay'), primary = get('primary'), choices = get('choices');
   dialog.querySelector('h2').textContent = w.title;
+  get('home').textContent = tr('게임 처음으로');
+  get('home').href = doc.querySelector('#experience-home').href;
   get('exit').textContent = w.exit; replay.textContent = w.replay;
   for (const id of CHOICES) {
     const button = doc.createElement('button');

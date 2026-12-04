@@ -26,7 +26,7 @@ The game is available in Korean and English (language menu at the top right, or 
 
 ## Practice conventions and limits
 
-**Spectator practice** is optional. Open it from the information menu, pause screen or first-day recap. Watch three fixed sideline plays, predict the next down or possession, then compare the stopped ball and target line. Any answer allows the next scene. Exit returns to the same screen and pause state. The examples use the shared possession rules and a separate practice state. [Watch the first play](docs/product/spectator-evidence/first-play.gif) · [Compare the three mobile results](docs/product/spectator-evidence/phone-scenes.jpg)
+**Spectator practice** is optional. Open it from the information menu, pause screen or first-day recap. Watch three fixed sideline plays, predict the next down or possession, then compare the stopped ball and target line. Any answer allows the next scene. Exit returns to the same screen and pause state. The examples use the shared possession rules and a separate practice state. **Restart game** opens the whole-field introduction from the upper-left HODU link, either menu, or spectator practice. Saved chapter progress stays available through Continue. [Watch the first play](docs/product/spectator-evidence/first-play.gif) · [Compare the three mobile results](docs/product/spectator-evidence/phone-scenes.jpg)
 
 This is reduced-team practice, not an 11v11 NFL simulation. Six featured players switch roles for defense. Receiving is a near-end-zone exercise, not a full passing game. Interceptions, contested catches, kicks, penalties, quarters, seasons and persistent career saves are not implemented.
 

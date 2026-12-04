@@ -1,4 +1,6 @@
 import {createSpectatorDialog} from './spectator-ui.mjs';
+import {lang} from './i18n.mjs';
+import {storyStartURL} from './story-flow.mjs';
 
 // One vocabulary for the full journey. Progress describes experienced chapters,
 // never dialogue pages, local retry counts or software versions.
@@ -83,6 +85,13 @@ export function renderExperience(doc,view){
 }
 export function wireExperience(doc,{isPaused,setPaused,setSpectating,tracker,release}){
  const pause=doc.querySelector('#experience-pause'),resume=doc.querySelector('#experience-resume'),info=doc.querySelector('#experience-info'),panel=doc.querySelector('#experience-details'),close=doc.querySelector('#experience-close'),overlay=doc.querySelector('#experience-paused');
+ for(const link of doc.querySelectorAll?.('[data-story-home]')??[]){
+  // A packaged single-file scene can only restart its own document.
+  const entry=doc.location.protocol==='file:'?'':link.getAttribute('href');
+  link.href=storyStartURL(lang, doc.location.search, entry);
+  // Enter on a link must navigate even when the field uses Enter to advance a play.
+  link.addEventListener('keydown', e=>{if(e.key==='Enter')e.stopPropagation();});
+ }
  let wasPaused=false,previousFocus=null;
  const sync=()=>{const p=isPaused();overlay.hidden=!p||!panel.hidden;pause.setAttribute('aria-label',p?'계속하기':'일시정지');pause.textContent=p?'▶':'Ⅱ';};
  pause.onclick=()=>{previousFocus=doc.activeElement;setPaused(!isPaused());sync();if(isPaused())resume.focus?.();};
@@ -96,7 +105,7 @@ export function wireExperience(doc,{isPaused,setPaused,setSpectating,tracker,rel
   e.stopPropagation();
   if(e.code==='Escape'){e.preventDefault();button.onclick();return;}
   if(e.code==='Tab'){
-   const items=[...surface.querySelectorAll('button:not(:disabled),select')];
+   const items=[...surface.querySelectorAll('button:not(:disabled),select,a[href]')];
    const boundary=e.shiftKey?items[0]:items.at(-1);
    if(doc.activeElement===boundary){e.preventDefault();(e.shiftKey?items.at(-1):items[0])?.focus();}
   }

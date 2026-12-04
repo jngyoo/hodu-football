@@ -315,7 +315,7 @@ const text = {
   '다른 길로 패스 받아보기 →': 'Catch a pass on another route →', '공격·수비 연습부터 다시': 'Restart from offense & defense practice', '호두의 첫날 정리 →': 'Hodu’s first day recap →', '호두의 첫날 정리': 'Hodu’s first day recap',
   '터치다운 = 끝 구역 + 6점': 'Touchdown = end zone + 6 points', '태클로 전진이 멈추면 시도 끝': 'A tackle that stops progress ends the attempt', '4번 안에 10야드': '10 yards in 4 tries', '스냅 → 핸드오프': 'Snap → handoff',
   '공격·수비 교대': 'Offense and defense switch', '핸드오프 vs 패스': 'Handoff vs. pass', '호두: “……나 해낸 거야?”': 'Hodu: “……Did I really do it?”', '보리: “응. 이번엔 우리 팀이랑.”': 'Bori: “Yeah. With our team this time.”',
-  '처음부터 다시': 'Start over', '첫 성장, 직접 뛰어봤어!': 'You tried your first growth yourself!', '첫 경기 첫 플레이': 'First play of the first game', '훈련 후 재도전': 'Retry after training',
+  '처음부터 다시': 'Start over', '게임 처음으로': 'Restart game', '첫 성장, 직접 뛰어봤어!': 'You tried your first growth yourself!', '첫 경기 첫 플레이': 'First play of the first game', '훈련 후 재도전': 'Retry after training',
   '같은 수비 배치에서 비교했어. 경로와 조작도 결과에 영향을 줘.': 'Compared against the same defense. Your route and controls affect the result too.',
   '보리: “이번엔 공 없이 오른쪽 앞 빈 곳으로 뛰어봐. 내가 던져줄게.”': 'Bori: “This time, run without the ball into the open space ahead on the right. I’ll throw it to you.”',
   '보리의 패스 받으러 가기 →': 'Go catch Bori’s pass →', '성장한 호두로 다시 연습 →': 'Practice again with the stronger Hodu →', '준비됐어 · 출발 →': 'Ready · go →', '녹화 저장': 'Save recording',
