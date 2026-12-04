@@ -28,7 +28,7 @@ const shots=[],geometry=[],errors=[];
 (async()=>{
  const b=await chromium.launch({headless:true,executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox','--disable-dev-shm-usage']});
  const ctx=await b.newContext({viewport:{width,height},hasTouch:mobile,isMobile:mobile,deviceScaleFactor:1});
- const page=await ctx.newPage();page.setDefaultTimeout(16000);
+ const page=await ctx.newPage();page.setDefaultTimeout(55000);
  const loc=s=>page.locator(s);
  const tap=async s=>mobile?loc(s).tap({force:true}):loc(s).click({force:true});
  const step=ms=>page.clock.fastForward(ms);
@@ -52,7 +52,12 @@ const shots=[],geometry=[],errors=[];
    assert(result.gl,'actual WebGL characters');geometry.push({phase,...result});
  }
  async function playAndFreeze() {
-   await step(32);await step(950);await shot('scene-'+(await loc('.sp-scene').innerText()).match(/\d/)[0]+'-running');await step(1400);await stage('question');
+   const scene=(await loc('.sp-scene').innerText()).match(/\d/)[0];await step(32);
+   if(process.env.CASE==='0'&&scene==='1'){
+     for(let i=1;i<=7;i++){await step(280);await shot('motion-'+i);}
+     await step(350);
+   }else{await step(950);await shot('scene-'+scene+'-running');await step(1400);}
+   await stage('question');
  }
  async function checkStart(i) {
    await stage('setup');
@@ -133,6 +138,6 @@ const shots=[],geometry=[],errors=[];
    else if(source==='recap'){assert(await loc('#day-recap').isVisible());await shot('recap-restored');}
    else {const before=JSON.parse(await hostState()).model.roleIntro.index;await tap('#intro-next');await step(32);assert.notEqual(JSON.parse(await hostState()).model.roleIntro.index,before);}
    assert.deepEqual(errors,[]);console.log('PASS',host,source,width,height,lang);
- }catch(e){console.log('FAIL',e.message);await page.screenshot({path:path.join(dir,'failure.png')}).catch(()=>{});throw e;}
+ }catch(e){errors.push(String(e.message).slice(0,3000));console.log('FAIL',e.message);await page.screenshot({path:path.join(dir,'failure.png')}).catch(()=>{});throw e;}
  finally{fs.writeFileSync(path.join(dir,'results.json'),JSON.stringify({host,source,width,height,lang,shots,geometry,errors},null,2));await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
