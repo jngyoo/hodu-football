@@ -46,6 +46,8 @@ export function createSpectatorField(field, words) {
   }
   function marker(el, yards, label) {
     el.style.left = percent(yards);
+    const fraction = (yards - LEFT) / (RIGHT - LEFT);
+    el.dataset.edge = fraction > .85 ? 'right' : fraction < .15 ? 'left' : 'middle';
     el.firstElementChild.textContent = label;
   }
   function annotate(play, phase) {
