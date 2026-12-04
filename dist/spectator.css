@@ -31,10 +31,11 @@
 .sp-field { position: relative; isolation: isolate; width: 100%; height: clamp(155px, 26dvh, 220px); margin: 0; overflow: hidden; border-radius: 12px; background: #dae4d1; }
 .sp-turf { position: absolute; inset: 23% 0 0; border-top: 3px solid #f8f2d8; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 28 - 1px), #dfe7c766 calc(100% / 28 - 1px) calc(100% / 28)), repeating-linear-gradient(90deg,#83a288 0 calc(100% / 28 * 5),#8eac90 calc(100% / 28 * 5) calc(100% / 28 * 10)); }
 .sp-turf::after { content: ''; position: absolute; inset: 79% 0 auto; border-top: 2px solid #e8eacd; }
+.sp-mark, .sp-field .sp-turf { top: max(33%, 48px); }
 .sp-field canvas { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .sp-direction { position: absolute; top: 6px; left: 8px; padding: 2px 7px; border-radius: 5px; background: #fff8e9; color: #833d2b; font-size: 11px; font-weight: 750; }
 .sp-direction[data-side=opponent] { color: #205c62; }
-.sp-mark { position: absolute; top: 23%; bottom: 14%; border-left: 3px solid; font-style: normal; }
+.sp-mark { position: absolute; bottom: 14%; border-left: 3px solid; font-style: normal; }
 .sp-mark b { position: absolute; z-index: 3; left: -1px; transform: translateX(-50%); padding: 2px 5px; border-radius: 4px; white-space: nowrap; font-size: clamp(10px, 1.65vw, 12px); line-height: 1.25; }
 .sp-target { border-color: #ffd754; box-shadow: -1px 0 #736224; }
 .sp-target b { bottom: 100%; background: #ffdf68; color: #483816; }
@@ -44,6 +45,7 @@
 .sp-start b, .sp-spot b { top: 100%; color: #173943; background: #daeff5; }
 .sp-spot { border-color: #174d5c; }
 .sp-spot b { background: #174d5c; color: white; }
+.sp-spot::after { content: ''; position: absolute; z-index: 4; left: -8px; bottom: 1px; width: 12px; height: 7px; transform: rotate(-24deg); border: 2px solid #fff6d4; border-radius: 55%; background: #743e29; }
 .sp-gain { position: absolute; bottom: 16%; border-bottom: 4px solid #1d5360; }
 .sp-token { position: absolute; bottom: 27%; transform: translateX(-50%); padding: 3px; border-radius: 5px; color: #fff; background: #9f4433; }
 .sp-token:last-child { background: #36686b; }

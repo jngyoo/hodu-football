@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {createCharacter, animateCharacter} from './characters.mjs';
+import {groundPose} from './grounded-poses.mjs';
 import {fieldYards, spectatorFrame} from './spectator.mjs';
 
 const LEFT = -12, RIGHT = 16;
@@ -53,17 +54,19 @@ export function createSpectatorField(field, words) {
     const next = fieldYards(play, play.after.targetZ);
     const end = fieldYards(play, play.stoppedZ);
     const changed = reveal && Math.abs(initial - next) > .01;
+    const stopped = reveal || phase === 'question';
     marker(start, 0, words.startLine); start.hidden = reveal;
+    start.firstElementChild.hidden = stopped;
     marker(target, reveal ? next : initial, changed ? words.newTarget : words.target);
     marker(oldTarget, initial, words.oldTarget); oldTarget.hidden = !changed;
-    marker(spot, end, words.nextSpot); spot.hidden = !reveal;
+    marker(spot, end, reveal ? words.nextSpot : words.tackle(play)); spot.hidden = !stopped;
     path.style.left = percent(0); path.style.width = end * 100 / (RIGHT - LEFT) + '%';
-    path.hidden = !reveal;
+    path.hidden = !stopped;
     const side = reveal ? play.after : play.before;
     const left = side.direction !== play.before.direction;
     direction.textContent = left ? '← ' + words.teams[side.team] : words.teams[side.team] + ' →';
     direction.dataset.side = side.team;
-    field.setAttribute('aria-label', words.fieldDescription(play, reveal));
+    field.setAttribute('aria-label', words.fieldDescription(play, phase));
   }
   function draw(play, elapsed) {
     size();
@@ -82,10 +85,21 @@ export function createSpectatorField(field, words) {
       p.phase = frame.time * 15 + i * .7;
       p.root.position.set(i ? frame.defender + scale * .22 : frame.ball - scale * .47, 0, i ? -.12 : .12);
       animateCharacter(p, 0, moving ? 2.6 : 0, frame.time * 2, false, true);
-      p.body.rotation.z = (i ? .25 : -.23) * frame.contact;
-      p.body.position.y -= .18 * frame.contact;
+      p.body.rotation.x = (i ? .88 : -.56) * frame.contact;
+      p.body.rotation.z = (i ? .15 : -.18) * frame.contact;
+      if (frame.contact > 0) {
+        p.legs.forEach(leg => { leg.userData.knee.rotation.x += .55 * frame.contact; });
+        if (i) p.arms.forEach(arm => { arm.rotation.x -= frame.contact; });
+        groundPose(p, .01);
+      }
     }
+    // Anchor the carried football, including during the tackle pose, to the
+    // same yard coordinate that resolves the play and positions the spot line.
+    const runner = players[0];
+    const ballWorld = runner.football.getWorldPosition(ballPosition);
+    runner.root.position.x += frame.ball - ballWorld.x;
     renderer.render(scene, camera);
   }
+  const ballPosition = new THREE.Vector3();
   return {annotate, draw};
 }

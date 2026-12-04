@@ -26,9 +26,10 @@ for (const [index, down, toGo, gain, outcome, team, nextDown, nextToGo, target, 
     assert.equal(end.contact, 1);
     assert.deepEqual(end, spectatorFrame(p, PLAY_SECONDS * 2));
     assert.match(english.reason[p.outcome](p), text);
-    assert.doesNotMatch(english.fieldDescription(p, true), /[가-힣{}]/);
+    assert.doesNotMatch(english.fieldDescription(p, 'feedback'), /[가-힣{}]/);
+    assert.match(english.fieldDescription(p, 'question'), /tackled/);
     assert.match(korean.reason[p.outcome](p), /[가-힣]/);
-    assert.doesNotMatch(korean.fieldDescription(p, true), /[{}]/);
+    assert.doesNotMatch(korean.fieldDescription(p, 'feedback'), /[{}]/);
     const snapshots = [0, .5, 1.3, PLAY_SECONDS].map(t => spectatorFrame(p, t));
     assert.deepEqual(snapshots, [0, .5, 1.3, PLAY_SECONDS].map(t => spectatorFrame(spectatorPlay(index), t)));
   });

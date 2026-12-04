@@ -329,6 +329,8 @@ const text = {
   // Phase 0: resume and language
   '이어하기': 'Continue', '이어하기 →': 'Continue →', '피하기 연습부터': 'from dodge practice', '팀 연습부터': 'from team practice', '언어': 'Language',
   // Optional spectator practice
+  "태클 · {yards}야드 전진": "Tackled · +{yards} yd",
+  "태클로 공이 {yards}야드 전진한 자리에서 멈췄어.": "The runner was tackled after gaining {yards} yards.",
   "장면": "Scene",
   "플레이 보기": "Watch play",
   "나가기": "Exit",
