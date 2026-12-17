@@ -7,9 +7,17 @@ const finite=(n,max=36000)=>typeof n==='number'&&Number.isFinite(n)&&n>=0?Math.m
 export function readHandoff(raw){
  try{const data=typeof raw==='string'?JSON.parse(raw):raw;if(!data||(data.schemaVersion!==undefined?data.schemaVersion!==STORY_SCHEMA:data.version!==18)||!['juke','team'].includes(data.stage))return null;
  const clean={schemaVersion:STORY_SCHEMA,stage:data.stage,learning:{seen:Object.fromEntries(lessons.filter(k=>data.learning?.seen?.[k]===true).map(k=>[k,true]))},introSeconds:finite(data.introSeconds)};
+ // MI01: the jersey number chosen at Level 1 travels to every later chapter.
+ if(['13','23','28'].includes(data.jersey))clean.jersey=data.jersey;
  if(data.stage==='team'&&['finish','tackle','timeout'].includes(data.juke?.outcome))clean.juke={outcome:data.juke.outcome,jukes:Math.floor(finite(data.juke.jukes,3)),bestCombo:Math.floor(finite(data.juke.bestCombo,3)),attempts:Math.max(1,Math.floor(finite(data.juke.attempts,1000))),seconds:finite(data.juke.seconds,45)};
  return clean;}catch{return null;}
 }
+// MI01: Rookie Training hands off to the dodging practice with its lessons and jersey.
+export function trainingHandoff(result,introSeconds=0){
+ return readHandoff({schemaVersion:STORY_SCHEMA,stage:'juke',learning:{seen:result?.learning??{}},introSeconds,jersey:result?.jerseyConfirmed?result.jersey:undefined});
+}
+// Jersey number for a chapter page: the handoff's choice, or the default 13.
+export const heroNumber=handoff=>readHandoff(handoff)?.jersey??'13';
 export function storyHandoff(o){
  if(!o.connected||o.phase!=='team_departure')return null;
  return readHandoff({schemaVersion:STORY_SCHEMA,stage:'juke',learning:o.learning,introSeconds:o.metrics.totalSeconds});

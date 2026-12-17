@@ -8,6 +8,7 @@ export const ROOKIE = Object.freeze({maxSpeed:6.2});
 const GOAL=-10.2, HOME_GOAL=10.8;
 const actor=(x,z,facing=Math.PI)=>({x,z,vx:0,vz:0,facing});
 const centerAt=(spot,direction)=>spot-(direction*.69-.22);
+import {ko} from './rookie-copy.mjs';
 export function createOnboarding({learning=createLearning(),connected=false}={}) {
   const o={connected,phase:'tying',time:0,hero:actor(0,11.2),defender:actor(0,-1),
     movedFor:0,idle:0,hasBall:false,memoryStep:0,rulesStep:0,round:0,scoreCount:0,crossed:false,firstDowns:0,rookie:ROOKIE,
@@ -114,7 +115,7 @@ export function advanceOnboarding(o){
   if(o.phase==='rules_intro'&&(o.rulesStep??0)<2){o.rulesStep=(o.rulesStep??0)+1;return true;} // [B1]
   const following={reveal:'ready',
     rules_intro:'drive',defense_intro:'defend',defense_new_goal:'defend'};
-  if(o.phase==='memory'){if(!o.memoryStep){o.memoryStep=1;return true;}meetOpponent(o);return true;} // [F2]
+  if(o.phase==='memory'){if(!o.memoryStep){o.memoryStep=1;return true;}if(o.connected){next(o,'training');return true;}meetOpponent(o);return true;} // [F2] MI01: the connected story continues into Rookie Training.
   if(following[o.phase]){o.idle=0;next(o,following[o.phase]);return true;}
   if(o.phase==='pickup'&&o.hasBall){next(o,'reveal');return true;}
   return beginOnboarding(o);
@@ -139,6 +140,8 @@ function moveHero(o,input,dt){
   if(Math.hypot(h.x-old.x,h.z-old.z)>.005&&Math.hypot(input.x||0,input.z||0)>.05){
     o.movedFor+=dt;o.idle=0;o.challengeStarted=true;
   }else o.idle+=dt;
+  // MI01: carrying the ball back toward our own end zone earns a pointer to the goal.
+  if(o.connected&&o.hasBall&&o.round===0)o.away=h.vz>1?(o.away??0)+dt:Math.max(0,(o.away??0)-dt*2);
   return old;
 }
 function interpolate(a,old,t){a.x=old.x+(a.x-old.x)*t;a.z=old.z+(a.z-old.z)*t;}
@@ -185,7 +188,7 @@ export function stepOnboarding(o,input,dt,elapsed=dt){
     const h=o.hero,d=o.defender,old=moveHero(o,input,dt),oldD={...d};
     if(['greeting','move'].includes(o.phase)){
       if(sweepHit(old,h,PRACTICE_BALL,PRACTICE_BALL,.95)!==null){o.hasBall=true;next(o,'ready');}
-      else if(o.phase==='greeting'&&o.time>=3&&o.movedFor>.1)next(o,'move');
+      else if(o.phase==='greeting'&&(o.connected?o.movedFor>.1:o.time>=3&&o.movedFor>.1))next(o,'move');
       return;
     }
     let contact=null;
@@ -240,8 +243,10 @@ export function stepOnboarding(o,input,dt,elapsed=dt){
 export function onboardingView(o){
   const feedback=resultFeedback(o);
   let line='',button=false,buttonLabel='함께 뛰기';
-  if(o.phase==='establish'||o.phase==='greeting')line='난 호두야! 방향키로 반짝이는 공까지 가서 주워봐.';
-  if(o.phase==='ready'&&o.time<2.5)line='잡았다! 공을 들고 끝 구역까지 달려봐.';
+  if(o.phase==='establish'||o.phase==='greeting')line=o.connected?ko('greet'):'난 호두야! 방향키로 반짝이는 공까지 가서 주워봐.';
+  if(o.phase==='ready'&&o.time<2.5)line=o.connected?ko('goal_run'):'잡았다! 공을 들고 끝 구역까지 달려봐.';
+  const pointBack=o.connected&&o.phase==='ready'&&(o.away??0)>.45;
+  if(pointBack)line=ko('point_back');
   if(o.phase==='pickup'&&o.hasBall)line='잡았다!';
   if(o.phase==='reveal')line='이걸 들고 저 끝까지 가면 돼.';
   if(o.phase==='memory')line=o.memoryStep?"공을 들고 끝 구역에 들어가면 '터치다운'. 6점이래!":'……나 해낸 거야?';
@@ -269,7 +274,7 @@ export function onboardingView(o){
   const stopped=['drive_caught','earned','exhausted','safety'].includes(o.phase);
   const defenseStopped=['defense_caught','defense_earned','defense_exhausted'].includes(o.phase);
   const contactFocus=(stopped||defenseStopped)&&o.time<.5;
-  return {feedback,line:contactFocus?'':line,controllable,button:contactFocus?false:button,buttonLabel,stopped,defenseStopped,contactFocus,speaker:o.phase==='team_join'?'보리 · 우리 팀 쿼터백 #7':'HODU 13',
+  return {feedback,pointBack,line:contactFocus?'':line,controllable,button:contactFocus?false:button,buttonLabel,stopped,defenseStopped,contactFocus,speaker:o.phase==='team_join'?'보리 · 우리 팀 쿼터백 #7':'HODU 13',
     canAdvance:o.phase==='rules_intro'&&(o.rulesStep??0)<2||['reveal','memory','defense_intro','defense_new_goal'].includes(o.phase)||(o.phase==='pickup'&&o.hasBall),
     celebrating:['touchdown','memory','complete'].includes(o.phase),
     showChances:!contactFocus&&!(o.phase==='rules_intro'&&(o.rulesStep??0)===0)&&o.round>=2&&!['team_join','team_departure','touchdown','complete','lineup','reset','turnover','return_ball','role_switch','practice_restart','practice_done','defense_pan','defense_missed','safety'].includes(o.phase)&&!(o.phase==='regroup'&&o.afterRegroup==='rules_intro'),

@@ -1,0 +1,188 @@
+// Major Iteration 01 copy. Each entry is written English first, then Korean.
+// Korean stays the in-game source text (see i18n.mjs); locales/en.mjs merges
+// these pairs, so both languages come from this one table.
+// Templates use {n} or {name}; translate the template, then fill it in.
+export const COPY = Object.freeze({
+  // L0 · Welcome to Football
+  l0_players: ['11 players per side', '한 팀에 11명'],
+  l0_yards: ['100 yards · about 91 m', '100야드 · 약 91m'],
+  l0_endzone10: ['End zone · 10 yards', '엔드존 · 10야드'],
+  l0_goal_line: ['Goal line', '골라인'],
+  l0_offense: ['The team with the ball is on offense.', '공을 가진 팀이 공격이야.'],
+  l0_defense: ['The defense guards this end zone.', '수비는 이쪽 엔드존을 지켜.'],
+  l0_goal: ['Run the ball into their end zone for a touchdown.', '공을 들고 상대 엔드존에 들어가면 터치다운이야.'],
+  l0_td: ['Touchdown! +6', '터치다운! +6'],
+  l0_quarters: ['Four quarters. Higher score wins.', '4쿼터가 끝났을 때 점수가 높은 팀이 이겨.'],
+  l0_your_turn: ['Your turn, Hodu.', '이제 네 차례야, 호두.'],
+  l0_practice: ['Practice · Smaller teams, same goal.', '연습 · 인원은 적어도 목표는 같아.'],
+  l0_tag_offense: ['Offense', '공격 팀'],
+  l0_tag_defense: ['Defense', '수비 팀'],
+  l0_tag_ball: ['Ball', '공 위치'],
+  l0_tag_endzone: ['Their end zone', '상대 팀 엔드존'],
+  l0_tag_hodu: ['Hodu', '호두'],
+  l0_score_kicker: ['Example game', '예시 경기'],
+  l0_title: ['Welcome to Football', '미식축구에 온 걸 환영해'],
+  l0_score_label: ['Example game score', '예시 경기 점수'],
+  l0_kicker_q1: ['Example game · Q1', '예시 경기 · 1쿼터'],
+  l0_home: ['Home', '홈 팀'],
+  l0_away: ['Away', '원정 팀'],
+  l0_skip: ['Skip', '건너뛰기'],
+  l0_bori: ['Bori · QB #7', '보리 · 쿼터백 #7'],
+
+  // Training chapters
+  chapter_count: ['Rookie Training · {n} of 4', '루키 훈련 · 4개 중 {n}번째'],
+  chapter_1: ['Score a Touchdown', '터치다운 해보기'],
+  chapter_2: ['How Football Works', '미식축구의 규칙'],
+  chapter_3: ['Stop Them', '상대를 막아라'],
+  chapter_4: ['Rookie Challenge', '루키 챌린지'],
+  chapter_1_sub: ['Play, then watch', '직접 뛰고, 지켜보기'],
+  chapter_2_sub: ['Watch and predict', '보고 예측하기'],
+  chapter_3_sub: ['Switch sides, then defend', '편을 바꿔 수비하기'],
+  chapter_4_sub: ['Play to level up', '레벨 업을 향해 뛰기'],
+  hook_empty: ['An empty hook · for now', '아직은 비어 있는 옷걸이'],
+  training_heading: ['Rookie Training', '루키 훈련'],
+
+  // L1-1 · Score a Touchdown
+  greet: ['Will you help me score my first touchdown?', '내 첫 터치다운, 같이 만들어 줄래?'],
+  goal_pickup: ['Pick up the ball', '공을 주워'],
+  goal_run: ['Run into the end zone · Touchdown +6', '엔드존으로 달려 · 터치다운 +6'],
+  point_back: ['End zone this way ↑', '엔드존은 이쪽이야 ↑'],
+  demo_watch: ['Watch · Here comes a defender', '보기 · 수비가 다가와'],
+  demo_tackle: ['That’s a tackle. This play is over.', '저게 태클이야. 이번 플레이는 끝났어.'],
+  demo_ask: ['Do they get the ball now?', '그럼 이제 상대가 공을 가져?'],
+  demo_answer: ['We still have it. Watch where we start.', '아직 우리 공이야. 어디서 시작하는지 봐.'],
+
+  // L1-2 · How Football Works
+  bori_four: ['We have four tries to gain ten yards.', '10야드를 가는 데 네 번의 기회가 있어.'],
+  bori_yellow: ['Reach yellow and we get four new tries.', '노란 선에 닿으면 새로 네 번을 받아.'],
+  caption_first: ['First try · 10 yards to go', '첫 번째 시도 · 10야드 남음'],
+  btn_watch: ['Watch play', '이번 플레이 보기'],
+  btn_replay: ['Replay', '같은 플레이 다시 보기'],
+  btn_continue: ['Continue', '다음으로'],
+  gain_yards: ['+{n} yards', '+{n}야드'],
+  gain_one: ['+1 yard', '+1야드'],
+  loss_one: ['−1 yard', '−1야드'],
+  to_go_one: ['1 yard to go', '1야드 남음'],
+  loss_yards: ['−{n} yards', '−{n}야드'],
+  no_gain: ['No gain', '전진 없음 · 0야드'],
+  to_go: ['{n} yards to go', '{n}야드 남음'],
+  to_go_short: ['{n} to go', '{n}야드 더'],
+  bori_down: ['That was one try, from snap to whistle. It’s called a down.', '스냅부터 휘슬까지가 한 번의 시도야. 이걸 다운이라고 해.'],
+  bracket_snap: ['Snap', '스냅'],
+  bracket_whistle: ['Whistle', '휘슬'],
+  bracket_down: ['One down', '다운 한 번'],
+  q_togo: ['How many yards to go?', '노란 선까지 몇 야드 남았을까?'],
+  a_three: ['Right. Three more yards to yellow.', '맞아. 노란 선까지 3야드 더.'],
+  a_six: ['We needed six. That run covered three.', '6야드가 필요했는데, 이번 달리기로 3야드를 왔어.'],
+  a_seven: ['Seven is how far we’ve come.', '7야드는 지금까지 온 거리야.'],
+  q_next: ['What do we get now?', '이제 우리는 뭘 받을까?'],
+  c_last: ['One last try', '마지막 한 번'],
+  c_new: ['Four new tries', '새로운 네 번'],
+  bori_third: ['We reached yellow on third down. We don’t need a fourth.', '세 번째 시도에서 노란 선에 닿았어. 네 번째는 필요 없어.'],
+  first_down: ['First down! Four new tries.', '퍼스트 다운! 새로 네 번.'],
+  hodu_made: ['They caught me, but we made it!', '잡혔지만, 해냈어!'],
+  ball_on: ['Ball on our {n}', '공 위치 · 우리 쪽 {n}야드'],
+  label_start: ['Start', '출발선'],
+  label_first_down: ['First down', '퍼스트 다운 선'],
+  label_old_line: ['Old line', '이전 노란 선'],
+  label_end_zone: ['End zone', '엔드존 · 득점'],
+  label_last_yard: ['Past yellow', '노란 선 통과'],
+  poss_us: ['Our ball', '우리 공'],
+  poss_them: ['Their ball', '상대 공'],
+  down_aria: ['{down} down, {n} yards to go', '{down} 다운, {n}야드 남음'],
+  down_aria_goal: ['{down} down, goal to go', '{down} 다운, 엔드존까지'],
+  marks_aria: ['Try {n} of 4', '4번 중 {n}번째 시도'],
+
+  // L1-3 · Stop Them
+  def_now: ['Now we defend.', '이제 우리가 수비야.'],
+  bori_def: ['We made the tackle. They made the first down.', '태클은 우리가 했지만, 퍼스트 다운은 상대가 했어.'],
+  new_situation: ['New situation · 4th & 2', '새 상황 · 4th & 2'],
+  going_for_it: ['They’re going for it.', '상대가 네 번째 시도에 도전해.'],
+  q_who: ['Who gets the ball next?', '다음엔 누가 공을 가질까?'],
+  c_our: ['Our team', '우리 팀이'],
+  c_their: ['Their team', '상대 팀이'],
+  short_ours: ['One yard short on fourth down. Our ball!', '네 번째 시도에서 1야드 모자랐어. 우리 공!'],
+  turnover_on_downs: ['Turnover on downs', '공격권 교체 · 다운 소진'],
+  new_drill: ['New drill · Their 4th & 3', '새 연습 · 상대 4th & 3'],
+  stop_runner: ['Stop the runner before yellow.', '노란 선 전에 공 든 선수를 막아.'],
+  stopped_short: ['Our ball! We stopped them short.', '우리 공! 선 앞에서 막았어.'],
+  they_reached: ['They reached the line. They keep the ball.', '상대가 선에 닿았어. 공은 상대가 계속 가져.'],
+  they_scored: ['They scored. Touchdown, +6 for them.', '상대가 득점했어. 상대 터치다운 +6.'],
+  btn_watch_replay: ['Watch replay', '리플레이 보기'],
+  btn_try_again: ['Try again', '한 번 더 해보기'],
+  press_ready: ['Press a direction when you’re ready', '준비되면 방향키를 눌러'],
+  release_ready: ['Let go, then press a direction to start', '손을 뗐다가 방향키를 눌러 시작'],
+
+  // L1-4 · Rookie Challenge
+  m1_title: ['Mission 1 · Earn a first down', '미션 1 · 퍼스트 다운 따내기'],
+  bori_gap: ['Find a gap. You’ve got four tries.', '빈틈을 찾아. 기회는 네 번이야.'],
+  m1_failed: ['Fourth down, {n} yards short. Their ball.', '네 번째 시도에서 {n}야드 모자랐어. 상대 공.'],
+  retry_series: ['Retry this series', '이 공격 다시 하기'],
+  slow_defenders: ['Try with slower defenders', '느린 수비로 해보기'],
+  touchdown_six: ['Touchdown! +6', '우리 터치다운! +6'],
+  honor: ['First down earned! One more challenge.', '퍼스트 다운 성공! 도전이 하나 더 있어.'],
+  m2_title: ['New challenge · 4th & 1', '새 도전 · 4th & 1'],
+  m2_bori: ['One yard. One last chance.', '1야드. 마지막 기회야.'],
+  m2_short: ['Short of the line. Their ball.', '선에 못 미쳤어. 상대 공.'],
+  m2_hint: ['The middle is crowded. Look for the wider lane.', '가운데는 막혀 있어. 넓은 쪽 길을 찾아봐.'],
+  goal_drive: ['Reach yellow before you’re stopped', '멈추기 전에 노란 선까지'],
+  goal_one_yard: ['Gain one yard', '1야드 전진하기'],
+  goal_watch: ['Watch the play', '플레이를 지켜봐'],
+  goal_answer: ['Answer to see what happens', '답을 고르면 결과가 보여'],
+  goal_listen: ['Listen to Bori', '보리의 말을 들어봐'],
+  goal_stop: ['Stop the runner before yellow', '노란 선 전에 막기'],
+  goal_jersey: ['Pick your number', '등번호 고르기'],
+  goal_result: ['See where the ball stopped', '공이 멈춘 곳을 확인해'],
+  control_move: ['Hodu · arrow keys to move', '호두 · 방향키로 이동'],
+  control_enter: ['Enter · continue', 'Enter · 계속'],
+  control_choose: ['Choose an answer', '답을 골라봐'],
+  control_watch: ['Watching', '보는 중'],
+  you_label: ['You', '너'],
+
+  // Judge from the sideline (accessibility path)
+  judge_setting: ['Judge from the sideline', '사이드라인에서 판단하기'],
+  judge_setting_note: ['Watch and call the result instead of running the final missions.', '마지막 미션을 직접 뛰는 대신 보고 판단해.'],
+  judge_title: ['Sideline call {n} of 2', '사이드라인 판단 · 2개 중 {n}번째'],
+  q_team: ['Who attacks next?', '다음엔 누가 공격할까?'],
+  q_reason: ['How do you know?', '왜 그렇게 생각해?'],
+  r_downs_left: ['Tries are left', '시도가 남아서'],
+  r_reached: ['They reached yellow', '노란 선에 닿아서'],
+  r_fourth_short: ['Short on fourth down', '네 번째 시도에서 모자라서'],
+  judge_right: ['Both calls are right.', '둘 다 맞았어.'],
+  judge_wrong: ['Not quite. Watch it again and call it.', '아쉬워. 다시 보고 골라봐.'],
+  btn_check: ['Check my call', '판단 확인하기'],
+
+  // Level up · My Jersey
+  level_one: ['Level 1 · Rookie', '레벨 1 · 루키'],
+  hook_line: ['That spot’s yours, Hodu. Pick a number.', '저 자리는 네 거야, 호두. 번호를 골라.'],
+  turn_jersey: ['Turn around', '뒤도 보기'],
+  turn_front: ['Show the front', '앞 보기'],
+  keep_number: ['Keep this number', '이 번호로 할래'],
+  jersey_option: ['Number {n}', '{n}번'],
+  team_photo: ['Team photo · #{n} Hodu', '팀 사진 · #{n} 호두'],
+  invite: ['Ready to make a defender miss?', '수비를 제쳐 볼 준비 됐어?'],
+  btn_dodge: ['Practice dodging', '피하기 연습하기'],
+  btn_save_exit: ['Save & exit', '저장하고 나가기'],
+  saved: ['Saved in this browser', '이 브라우저에 저장했어'],
+  not_saved: ['Couldn’t save in this browser. Progress lasts until you close this tab.', '이 브라우저에는 저장하지 못했어. 탭을 닫기 전까지만 이어져.'],
+  already_rookie: ['Already a Rookie · #{n}', '이미 루키야 · #{n}'],
+  resume_training: ['Rookie Training', '루키 훈련부터'],
+  resume_jersey: ['Jersey choice', '등번호 고르기부터'],
+  speaker_hodu: ['HODU {n}', '호두 {n}'],
+  speaker_bori: ['BORI · QB 7', '보리 · 쿼터백 7'],
+});
+
+// Korean source text for a key (what game code puts on screen).
+export const ko = key => COPY[key]?.[1] ?? key;
+// Korean source with {name} slots filled.
+export const fill = (key, vars = {}) => ko(key).replace(/\{(\w+)\}/g, (m, k) => String(vars[k] ?? m));
+const SLOT = /\{(\w+)\}/g;
+const escape = t => t.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+// Korean → English entries for the English locale (fixed lines).
+export const englishEntries = () => Object.fromEntries(Object.values(COPY).map(([en, k]) => [k, en]));
+// Filled templates: match the Korean with its slots, rebuild the English.
+export const englishPatterns = () => Object.values(COPY).filter(([, k]) => /\{\w+\}/.test(k)).map(([en, k]) => {
+  const names = [...k.matchAll(SLOT)].map(m => m[1]);
+  const re = new RegExp('^' + escape(k).replace(SLOT, (x, name) => name === 'n' ? '([\\d.]+)' : '(.+?)') + '$');
+  return [re, m => en.replace(SLOT, (x, name) => m[names.indexOf(name) + 1] ?? x)];
+});

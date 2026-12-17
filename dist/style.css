@@ -113,7 +113,6 @@
   display:grid;grid-template-columns:1fr 1fr;column-gap:18px;padding:7px 18px;
   border:1px solid #d7dbca;border-radius:12px;background:#fffaf1;color:#30483e;
 }
-#game-overview:not([data-beat="teams"]) #overview-score{visibility:hidden}
 #overview-score small{grid-column:span 2;text-align:center;font-size:11px;font-weight:600}
 #overview-score span{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
 #overview-score span::before{content:"";width:10px;height:10px;border-radius:50%;background:#a84335}
@@ -121,12 +120,22 @@
 #overview-score b{font:800 23px/1.2 Outfit,Arial,sans-serif}
 #overview-score .home-score b{color:#a84335}
 #overview-field{width:100%;min-height:0}
-#overview-tag,#overview-runner-tag{
+.overview-tag{
   position:fixed;transform:translate(-50%,-100%);padding:3px 8px;border-radius:7px;
-  color:#763e30;background:#ffe7de;font-size:12px;font-weight:700;white-space:nowrap;
+  color:#30483e;background:#fffaf1;border:1px solid #d7dbca;font-size:12px;font-weight:700;white-space:nowrap;
 }
-#overview-runner-tag{transform:translate(-100%,-50%)}
-#game-overview[data-beat="teams"] #overview-tag,#game-overview[data-beat="defense"] #overview-tag{color:#264c4e;background:#e2f1ed}
+.overview-tag[data-kind="home"]{color:#763e30;background:#ffe7de;border-color:#e9b9a8}
+.overview-tag[data-kind="away"]{color:#264c4e;background:#e2f1ed;border-color:#a9cdc6}
+.overview-tag[data-kind="ball"]{color:#5c4410;background:#fff0c4;border-color:#ffcf68}
+.overview-tag[data-kind="ball"]::before{content:"◆ ";color:#c99522}
+#game-overview.scored #overview-home{animation:score-pop .6s ease-out}
+@keyframes score-pop{0%{transform:scale(1.6)}100%{transform:scale(1)}}
+#overview-score b{display:inline-block}
+#overview-speaker{display:block;margin:0 auto 4px;width:max-content;padding:2px 10px;border-radius:999px;background:#284b43;color:#fffaf1;font-size:12px;font-weight:700}
+#overview-speaker[hidden]{display:none}
+#overview-fade{position:fixed;inset:0;background:#f6f1e7;opacity:0;transition:opacity .9s ease;pointer-events:none}
+#game-overview[data-fade="out"] #overview-fade{opacity:1}
+@media(prefers-reduced-motion:reduce){#game-overview.scored #overview-home{animation:none}#overview-fade{transition:none}}
 .overview-footer{text-align:center;width:min(580px,100%)}
 #overview-caption{
   margin:0;color:#284b43;background:#fffaf1f5;border-radius:14px;padding:10px 16px;

@@ -114,12 +114,14 @@ export class SoundManager {
     } catch {}
   }
   setFrame(frame) {this.frame = frame;}
-  setScene({playing = false, paused = false, activity = 0, progress = 0, speed = 0, time = 0, point} = {}) {
+  setScene({playing = false, paused = false, activity = 0, progress = 0, speed = 0, time = 0, point, theme = null, musicLevel = 1} = {}) {
     try {
       if (paused && !this.paused) {this.stopVoices(); this.restore();}
       if (playing && !this.playing) this.stopVoices('music');
       this.paused = paused; this.playing = playing;
       this.activity = clamp(activity, 0, 1); this.progress = clamp(progress, 0, 1);
+      // MI01: a scene may ask for the menu loop (locker) or a lower music level (questions).
+      this.theme = theme; this.musicLevel = clamp(musicLevel, 0, 1);
       this.mix();
       if (!playing || paused || speed < .5) this.lastStep = null;
       else if (this.lastStep === null || time < this.lastStep || time - this.lastStep >= clamp(.62 - speed * .06, .27, .5)) {this.lastStep = time; this.play('footstep', {point, intensity:clamp(speed / 6, .35, 1)});}
@@ -137,11 +139,11 @@ export class SoundManager {
       this.ensureTracks();
       if (this.playing) this.started = true;
       if (this.progress >= ENDZONE_PROGRESS) this.endzone = true; else if (this.progress < ENDZONE_RELEASE) this.endzone = false;
-      const scene = !this.started ? 'menu' : this.endzone && this.tracks.endzone ? 'endzone' : 'play';
-      const level = this.paused ? .35 : scene === 'menu' || this.playing ? 1 : .85;
+      const scene = !this.started || this.theme === 'menu' ? 'menu' : this.endzone && this.tracks.endzone ? 'endzone' : 'play';
+      const level = (this.paused ? .35 : scene === 'menu' || this.playing ? 1 : .85) * (this.musicLevel ?? 1);
       const stinging = c.currentTime < this.musicDuckUntil;
       const music = SOUND_MIX.music * (stinging ? .3 : duck < 1 ? .6 : 1);
-      const key = `${master}:${crowd.toFixed(2)}:${bed.toFixed(2)}:${this.paused}:${this.playing}:${scene}:${stinging}:${Object.keys(this.tracks).length}`;
+      const key = `${master}:${crowd.toFixed(2)}:${bed.toFixed(2)}:${this.paused}:${this.playing}:${scene}:${level.toFixed(2)}:${stinging}:${Object.keys(this.tracks).length}`;
       if (!force && key === this.lastMix) return;
       this.lastMix = key;
       this.master.gain.setTargetAtTime(master, c.currentTime, .04);

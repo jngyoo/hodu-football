@@ -1,0 +1,359 @@
+// Rookie Training stage: draws trainingView() with the game's existing field,
+// characters and camera, and owns the training HUD. All rules live in
+// rookie-training.mjs; this module only reads its view.
+import {ko, fill} from './rookie-copy.mjs';
+import {ACTORS, JERSEYS, GOAL, HOME_GOAL} from './rookie-training.mjs';
+import {YARD} from './rules.mjs';
+
+export const COLORS = Object.freeze({hodu: '#73ded0', ball: '#ffcf68', start: '#3b7fd9', firstDown: '#f2c230', gain: '#73ded0', missing: '#ef946c', last: '#8ed46f'});
+const BUTTONS = {watch: 'btn_watch', replay: 'btn_replay', continue: 'btn_continue', retry: 'btn_try_again', retry_series: 'retry_series',
+  slow: 'slow_defenders', replay_live: 'btn_watch_replay', dodge: 'btn_dodge', save_exit: 'btn_save_exit'};
+const ORDINAL = ['', '1st', '2nd', '3rd', '4th'];
+const LOCKER = {x: 40, z: 0};
+const FIELD_HALF = 6.6;
+
+// "3rd & 3" style down and distance, the same in every language.
+export function downLabel(hud) {
+  if (!hud) return '';
+  return `${ORDINAL[hud.down] ?? hud.down} & ${hud.goalToGo ? 'Goal' : hud.toGo}`;
+}
+export function downAria(hud) {
+  if (!hud) return '';
+  return hud.goalToGo ? fill('down_aria_goal', {down: ORDINAL[hud.down]}) : fill('down_aria', {down: ORDINAL[hud.down], n: hud.toGo});
+}
+// Arrow from the camera's point of view: sideline shows attack left→right for us.
+export function possessionArrow(dir, mode) {
+  if (mode === 'sideline' || mode === 'ballcut') return dir < 0 ? '→' : '←';
+  return dir < 0 ? '↑' : '↓';
+}
+
+export function createStage({doc, THREE, scene, setView, chars, animate, ring, diamond, practiceBall, labelTexture, setNumber, project, reduced, onAction}) {
+  const $ = s => doc.querySelector(s);
+  const root = $('#training');
+  const el = {
+    hud: $('#tr-hud'), poss: $('#tr-poss'), arrow: $('#tr-arrow'), downs: $('#tr-downs'), pips: [1, 2, 3, 4].map(i => $('#tr-pip-' + i)), spot: $('#tr-spot'),
+    chapter: $('#tr-chapter'), goal: $('#tr-goal'), status: $('#tr-status'), caption: $('#tr-caption'), bracket: $('#tr-bracket'),
+    line: $('#tr-line'), speaker: $('#tr-speaker'), text: $('#tr-text'), next: $('#tr-next'),
+    question: $('#tr-question'), prompt: $('#tr-prompt'), choices: [1, 2, 3].map(i => $('#tr-choice-' + i)),
+    judge: $('#tr-judge'), teams: {our: $('#tr-team-our'), their: $('#tr-team-their')},
+    reasons: {downs: $('#tr-reason-downs'), reached: $('#tr-reason-reached'), fourth: $('#tr-reason-fourth')}, check: $('#tr-check'), judgeNote: $('#tr-judge-note'),
+    buttons: [1, 2, 3].map(i => $('#tr-btn-' + i)), hint: $('#tr-hint'),
+    transition: $('#tr-transition'), count: $('#tr-count'), title: $('#tr-title'), sub: $('#tr-sub'), hook: $('#tr-hook'),
+    jersey: $('#tr-jersey'), numbers: Object.fromEntries(JERSEYS.map(n => [n, $('#tr-num-' + n)])), turn: $('#tr-turn'), keep: $('#tr-keep'),
+    photo: $('#tr-photo'), save: $('#tr-save'),
+    labels: Object.fromEntries(['start', 'yellow', 'old', 'gain', 'togo', 'end', 'last', 'missing', 'you', 'highlight'].map(k => [k, $('#tr-lab-' + k)])),
+  };
+  // Wire controls once; each just reports an intent to the game.
+  el.next.onclick = () => onAction({type: 'advance'});
+  el.choices.forEach(b => { b.onclick = () => b.getAttribute('data-choice') && onAction({type: 'choose', value: b.getAttribute('data-choice')}); });
+  for (const [v, b] of Object.entries(el.teams)) b.onclick = () => onAction({type: 'judge', part: 'team', value: v});
+  for (const [v, b] of Object.entries(el.reasons)) b.onclick = () => onAction({type: 'judge', part: 'reason', value: v});
+  // One button: check the call, then continue once both parts are right.
+  el.check.onclick = () => onAction({type: 'judge', part: last.judge?.checked === true ? 'next' : 'check'});
+  el.buttons.forEach(b => { b.onclick = () => b.getAttribute('data-id') && onAction({type: 'press', value: b.getAttribute('data-id')}); });
+  for (const [n, b] of Object.entries(el.numbers)) b.onclick = () => onAction({type: 'jersey', value: n});
+  el.turn.onclick = () => onAction({type: 'turn'});
+  el.keep.onclick = () => onAction({type: 'keep'});
+
+  // ---------- Field marks ----------
+  const group = new THREE.Group(); group.visible = false; scene.add(group);
+  const basic = (color, opacity = 1) => new THREE.MeshBasicMaterial({color, transparent: opacity < 1, opacity, depthWrite: opacity >= 1, toneMapped: false});
+  const flat = (w, d, mat, parent = group) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat); m.rotation.x = -Math.PI / 2; m.renderOrder = 2; parent.add(m); return m; };
+  const blue = flat(FIELD_HALF * 2, .13, basic(COLORS.start));
+  const dashes = (color, opacity) => { const g = new THREE.Group(); group.add(g); const mat = basic(color, opacity); for (let i = 0; i < 9; i++) { const d = flat(.95, .15, mat, g); d.position.x = -FIELD_HALF + .7 + i * 1.5; } return g; };
+  const yellow = dashes(COLORS.firstDown, 1), oldYellow = dashes(COLORS.firstDown, .35);
+  const band = (color, opacity) => flat(FIELD_HALF * 2, 1, basic(color, opacity));
+  const gainBand = band(COLORS.gain, .28), missingBand = band(COLORS.missing, .36), highlightBand = band(COLORS.ball, .32), lastBand = band(COLORS.last, .45);
+  const ticks = []; const tickMat = basic('#fffaf0', .9);
+  for (let i = 0; i < 11; i++) { const t = flat(.55, .07, tickMat); t.position.x = FIELD_HALF - .5; ticks.push(t); }
+  const endShade = flat(FIELD_HALF * 2, 2.4, basic('#ef9c88', .5));
+  const pathDots = []; const dotMat = basic(COLORS.missing, .8);
+  for (let i = 0; i < 12; i++) { const d = new THREE.Mesh(new THREE.CircleGeometry(.09, 10), dotMat); d.rotation.x = -Math.PI / 2; group.add(d); pathDots.push(d); }
+  for (const m of [blue, gainBand, missingBand, highlightBand, lastBand, endShade]) m.position.y = .31;
+  for (const g of [yellow, oldYellow]) g.position.y = .32;
+
+  // ---------- Locker ----------
+  const locker = new THREE.Group(); locker.position.set(LOCKER.x, 0, LOCKER.z); locker.visible = false; scene.add(locker);
+  const std = c => new THREE.MeshStandardMaterial({color: c, roughness: .9});
+  const box = (w, h, d, c, x, y, z, parent = locker) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), std(c)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  box(14, .2, 9, '#c9b28f', 0, .15, 0);
+  box(14, 7, .3, '#e9dcc3', 0, 3.6, -3.4);
+  for (const x of [-4.2, 0, 4.2]) { box(3.6, 6, .5, '#b9cfc4', x, 3.2, -3.0); box(.12, .5, .5, '#8a6a4a', x, 5.3, -2.6); }
+  box(10, .35, 1.1, '#a07850', 0, 1, 1.6); for (const x of [-4.4, 4.4]) box(.3, .9, .9, '#7d5b3d', x, .5, 1.6);
+  const jerseyMesh = (color, number) => {
+    const g = new THREE.Group();
+    const cloth = std(color);
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.7, .32), cloth); g.add(torso);
+    for (const s of [-1, 1]) { const sleeve = new THREE.Mesh(new THREE.BoxGeometry(.6, .5, .3), cloth); sleeve.position.set(s * .95, .5, 0); sleeve.rotation.z = s * -.5; g.add(sleeve); }
+    const planes = [1, -1].map(s => { const p = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map: labelTexture(number, '#fff1d6', null, 256, 256, 170), transparent: true, depthWrite: false})); p.position.z = s * .17; if (s < 0) p.rotation.y = Math.PI; g.add(p); return p; });
+    g.userData.setNumber = n => planes.forEach(p => { p.material.map?.dispose?.(); p.material.map = labelTexture(n, '#fff1d6', null, 256, 256, 170); p.material.needsUpdate = true; });
+    return g;
+  };
+  const boriJersey = jerseyMesh('#a84335', '7'); boriJersey.position.set(-4.2, 4.3, -2.5); boriJersey.rotation.y = Math.PI; locker.add(boriJersey);
+  const mondJersey = jerseyMesh('#bc5948', '72'); mondJersey.position.set(4.2, 4.3, -2.5); mondJersey.rotation.y = Math.PI; locker.add(mondJersey);
+  const preview = jerseyMesh('#a84335', '13'); preview.position.set(0, 4.3, -2.3); locker.add(preview);
+  const nameTag = (text, x) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .6), new THREE.MeshBasicMaterial({map: labelTexture(text, '#30483e', '#fffaf1', 512, 128, 70)})); m.position.set(x, 6.4, -2.74); locker.add(m); };
+  nameTag('BORI 7', -4.2); nameTag('MOND 72', 4.2); nameTag('HODU', 0);
+
+  // ---------- State ----------
+  let open = false, noticeAt = -1, last = {}, previewNumber = '13', worn = null, flashAt = -1, clock = 0;
+  const prevPos = {};
+  const v3 = new THREE.Vector3();
+  const show = (node, yes) => { if (node) node.hidden = !yes; };
+  const setText = (node, text) => { if (node && node.textContent !== text) node.textContent = text; };
+  function placeLabel(node, text, x, y, z, yes = true) {
+    if (!node) return;
+    if (!yes || !text) { node.hidden = true; return; }
+    const p = project(v3.set(x, y, z));
+    node.hidden = !p.visible;
+    setText(node, text);
+    node.style.left = p.x + 'px'; node.style.top = p.y + 'px';
+  }
+  function setBand(mesh, from, to, yes) {
+    mesh.visible = !!yes && from !== undefined && to !== undefined && Math.abs(to - from) > .01;
+    if (!mesh.visible) return;
+    mesh.scale.z = Math.abs(to - from); mesh.position.z = (from + to) / 2;
+  }
+
+  function drawMarks(v) {
+    const m = v.marks ?? {}, field = v.scene === 'field';
+    group.visible = field;
+    if (!field) return;
+    blue.visible = m.blue !== null && m.blue !== undefined; if (blue.visible) blue.position.z = m.blue;
+    yellow.visible = m.yellow !== null && m.yellow !== undefined; if (yellow.visible) yellow.position.z = m.yellow;
+    oldYellow.visible = m.oldYellow !== null && m.oldYellow !== undefined; if (oldYellow.visible) oldYellow.position.z = m.oldYellow;
+    setBand(gainBand, m.gain?.from, m.gain?.to, m.gain);
+    setBand(missingBand, m.missing?.from, m.missing?.to, m.missing);
+    setBand(highlightBand, m.highlight?.from, m.highlight?.to, m.highlight);
+    setBand(lastBand, m.lastYard?.from, m.lastYard?.to, m.lastYard);
+    // Ten yard ticks between the start and first-down lines.
+    const ticking = blue.visible && yellow.visible;
+    ticks.forEach((t, i) => {
+      t.visible = ticking && i <= Math.round(Math.abs(m.yellow - m.blue) / YARD);
+      if (t.visible) t.position.z = m.blue + Math.sign(m.yellow - m.blue) * i * YARD;
+    });
+    // The end zone the ball is moving toward.
+    const dir = m.arrow ?? v.hud?.dir ?? -1;
+    endShade.visible = true; endShade.position.z = dir < 0 ? GOAL - 1.2 : HOME_GOAL + 1.2;
+    // Control drill: the runner's straight line to yellow.
+    const runner = v.actors?.r54;
+    pathDots.forEach((d, i) => {
+      d.visible = !!m.path && !!runner && !runner.hidden && !v.live?.started && yellow.visible;
+      if (d.visible) { d.position.set(runner.x, .33, runner.z + (m.yellow - runner.z) * (i + 1) / pathDots.length); }
+    });
+  }
+  function drawLabels(v) {
+    const m = v.marks ?? {}, field = v.scene === 'field', x = FIELD_HALF - .2;
+    const moving = v.controllable && v.live?.started;
+    placeLabel(el.labels.start, ko('label_start'), x, .4, m.blue ?? 0, field && m.blue !== null && m.blue !== undefined && !moving);
+    placeLabel(el.labels.yellow, ko('label_first_down'), x, .4, m.yellow ?? 0, field && m.yellow !== null && m.yellow !== undefined && !moving);
+    placeLabel(el.labels.old, ko('label_old_line'), x, .4, m.oldYellow ?? 0, field && m.oldYellow !== null && m.oldYellow !== undefined);
+    const gain = m.gain, gainText = gain ? (gain.yards === 1 ? ko('gain_one') : gain.yards === -1 ? ko('loss_one') : gain.yards > 0 ? fill('gain_yards', {n: gain.yards}) : gain.yards < 0 ? fill('loss_yards', {n: Math.abs(gain.yards)}) : ko('no_gain')) : '';
+    placeLabel(el.labels.gain, gainText, -2.5, .4, gain ? (gain.from + gain.to) / 2 : 0, field && gain);
+    const togoYards = v.hud && m.blue !== null && m.yellow !== null && m.blue !== undefined && m.yellow !== undefined ? Math.round(Math.abs(m.yellow - m.blue) / YARD) : 0;
+    placeLabel(el.labels.togo, togoYards === 1 ? ko('to_go_one') : fill('to_go', {n: togoYards}), -2.5, .4, ((m.blue ?? 0) + (m.yellow ?? 0)) / 2, field && m.togo && togoYards && !m.gain);
+    const dir = m.arrow ?? v.hud?.dir ?? -1;
+    placeLabel(el.labels.end, ko('label_end_zone'), 0, .4, dir < 0 ? GOAL - 1 : HOME_GOAL + 1, field && !moving && (v.camera?.mode === 'sideline' || !v.controllable));
+    placeLabel(el.labels.last, ko('label_last_yard'), -2.5, .4, m.lastYard ? (m.lastYard.from + m.lastYard.to) / 2 : 0, field && m.lastYard);
+    placeLabel(el.labels.missing, m.missing ? fill('to_go_short', {n: m.missing.yards}) : '', -2.5, .4, m.missing ? (m.missing.from + m.missing.to) / 2 : 0, field && m.missing);
+    placeLabel(el.labels.highlight, m.highlight?.label ? fill('to_go_short', {n: m.highlight.label}) : '', -2.5, .4, m.highlight ? (m.highlight.from + m.highlight.to) / 2 : 0, field && m.highlight?.label);
+    const h = v.actors?.hodu;
+    placeLabel(el.labels.you, ko('you_label'), h?.x ?? 0, 4.2, h?.z ?? 0, field && v.controllable && !v.live?.started && h && !h.hidden);
+  }
+
+  function drawHud(v) {
+    const hud = v.hud, field = v.scene === 'field';
+    show(el.hud, field && !!hud);
+    if (hud) {
+      const changed = !!hud.changed;
+      const side = hud.side;
+      setText(el.poss, ko(side === 'us' ? 'poss_us' : 'poss_them'));
+      setText(el.arrow, possessionArrow(hud.dir, v.camera?.mode));
+      el.poss.setAttribute('data-side', side); el.arrow?.setAttribute('data-side', side);
+      setText(el.downs, downLabel(hud));
+      el.hud.setAttribute('aria-label', downAria(hud));
+      const spent = Math.max(0, hud.down - 1) + (hud.spent ? 1 : 0);
+      el.pips.forEach((p, i) => { p.classList.toggle('spent', i < spent); p.classList.toggle('now', i === spent && !changed); });
+      setText(el.spot, hud.spotYard <= 50 ? fill('ball_on', {n: hud.spotYard}) : '');
+      el.hud.classList.toggle('renewed', !!v.renewed);
+      el.hud.classList.toggle('link-down', v.link === 'down');
+      el.hud.classList.toggle('link-distance', v.link === 'distance');
+      el.hud.classList.toggle('changed', changed);
+    }
+    const chapter = v.chapter <= 4 ? fill('chapter_count', {n: v.chapter}) : ko('level_one');
+    setText(el.chapter, chapter);
+    setText(el.goal, v.goal ? ko(v.goal) : '');
+    setText(el.status, v.status ? fill(v.status, v.statusVars ?? {}) : '');
+    el.status.setAttribute('data-key', v.status || '');
+    show(el.status, !!v.status);
+    setText(el.caption, v.caption ? ko(v.caption) : ''); show(el.caption, !!v.caption);
+    show(el.bracket, !!v.marks?.bracket);
+  }
+  function drawDialog(v) {
+    show(el.line, !!v.line);
+    if (v.line) {
+      setText(el.speaker, v.line.who === 'hodu' ? fill('speaker_hodu', {n: v.jersey}) : ko('speaker_bori'));
+      el.line.setAttribute('data-who', v.line.who);
+      setText(el.text, ko(v.line.key));
+      show(el.next, v.canAdvance);
+    }
+    const q = v.question;
+    show(el.question, !!q);
+    if (q) {
+      setText(el.prompt, ko(q.prompt));
+      el.choices.forEach((b, i) => {
+        const o = q.options[i];
+        show(b, !!o);
+        if (o) { setText(b, o.label ?? ko(o.key)); b.setAttribute('data-choice', o.id); }
+      });
+    }
+    const j = v.judge;
+    show(el.judge, !!j);
+    if (j) {
+      for (const [k, b] of Object.entries(el.teams)) b.setAttribute('aria-pressed', String(j.team === k));
+      for (const [k, b] of Object.entries(el.reasons)) b.setAttribute('aria-pressed', String(j.reason === k));
+      el.check.disabled = !(j.team && j.reason);
+      setText(el.check, ko(j.checked === true ? 'btn_continue' : 'btn_check'));
+      el.check.classList.toggle('primary', true);
+      setText(el.judgeNote, j.checked === true ? ko('judge_right') : j.checked === false ? ko('judge_wrong') : '');
+      show(el.judgeNote, j.checked === true || j.checked === false);
+      el.judgeNote?.setAttribute('data-ok', String(j.checked === true));
+    }
+    el.buttons.forEach((b, i) => {
+      const id = v.buttons[i];
+      show(b, !!id);
+      if (id) { setText(b, ko(BUTTONS[id] ?? id)); b.setAttribute('data-id', id); b.classList.toggle('primary', i === 0); }
+      else b.setAttribute('data-id', '');
+    });
+    const hint = v.controllable ? (v.needsRelease ? 'release_ready' : v.waitingReady ? 'press_ready' : '') : '';
+    setText(el.hint, hint ? ko(hint) : ''); show(el.hint, !!hint);
+    show(el.transition, !!v.transition);
+    if (v.transition) {
+      setText(el.count, fill('chapter_count', {n: v.transition}));
+      setText(el.title, ko('chapter_' + v.transition));
+      setText(el.sub, ko('chapter_' + v.transition + '_sub'));
+      setText(el.hook, ko('hook_empty'));
+    }
+    show(el.jersey, !!v.jerseyOpen);
+    if (v.jerseyOpen) {
+      for (const [n, b] of Object.entries(el.numbers)) { setText(b, fill('jersey_option', {n})); b.setAttribute('aria-pressed', String(v.jersey === n)); }
+      setText(el.turn, ko(v.jerseyView === 'back' ? 'turn_front' : 'turn_jersey'));
+      setText(el.keep, ko('keep_number'));
+    }
+    const photo = v.scene === 'locker' && v.pose === 'photo';
+    show(el.photo, photo);
+    if (photo) setText(el.photo, fill('team_photo', {n: v.jersey}));
+  }
+
+  // ---------- Actors ----------
+  function drawActors(v, dt) {
+    const field = v.scene === 'field';
+    for (const id of ACTORS) {
+      const c = chars[id], a = v.actors?.[id];
+      if (!c) continue;
+      if (!field) { c.root.visible = false; continue; }
+      c.root.visible = !!a && !a.hidden;
+      if (!c.root.visible) continue;
+      const prev = prevPos[id] ?? {x: a.x, z: a.z};
+      const speed = dt > 0 ? Math.min(9, Math.hypot(a.x - prev.x, a.z - prev.z) / dt) : 0;
+      prevPos[id] = {x: a.x, z: a.z};
+      c.root.position.set(a.x, .25, a.z);
+      c.face = c.root.rotation.y = a.facing ?? 0;
+      const celebrating = v.celebrate && ((v.celebrate.side === 'us') === (['hodu', 'bori', 'mond'].includes(id))) && !a.fall && speed < .3;
+      animate(c, dt, reduced ? Math.min(speed, 2) : speed, !!celebrating);
+      const pose = a.pose;
+      const fall = a.fall ?? 0;
+      if (pose === 'tackled' || pose === 'tackling') { c.body.rotation.x = -1.15 * fall; c.body.position.y = -.55 * fall; }
+      else if (pose === 'windup') { c.body.rotation.x = -.42; c.body.position.y = -.32; }
+      else if (pose === 'lunge') { c.body.rotation.x = -.8; c.body.position.y = -.25; }
+      else if (pose === 'block') { c.body.rotation.x = -.32; c.body.position.y = -.12; }
+      c.root.rotation.z = 0;
+    }
+    if (field) {
+      const ball = v.ball ?? {};
+      for (const id of ACTORS) if (chars[id]) chars[id].football.visible = !ball.hidden && ball.holder === id && !v.actors?.[id]?.hidden;
+      const loose = !ball.hidden && !ball.holder && ball.x !== undefined;
+      practiceBall.visible = loose;
+      if (loose) practiceBall.position.set(ball.x, .7, ball.z);
+      const holder = ball.holder && chars[ball.holder]?.root;
+      diamond.visible = !ball.hidden && (!!holder || loose);
+      if (holder) diamond.position.set(holder.position.x, 4.6 * holder.scale.y, holder.position.z);
+      else if (loose) diamond.position.set(ball.x, 1.6, ball.z);
+      const h = v.actors?.hodu;
+      ring.visible = !!h && !h.hidden;
+      if (ring.visible) ring.position.set(h.x, .28, h.z);
+    }
+  }
+  // Locker scene: the three teammates in front of their hooks.
+  function drawLocker(v, dt) {
+    locker.visible = v.scene === 'locker';
+    if (!locker.visible) return;
+    const spots = {bori: [-4.2, 1.9], hodu: [0, 2.6], mond: [4.2, 1.9]};
+    for (const id of ACTORS) {
+      const c = chars[id]; if (!c) continue;
+      const s = spots[id];
+      c.root.visible = !!s;
+      if (!s) continue;
+      c.root.position.set(LOCKER.x + s[0], .25, LOCKER.z + s[1]);
+      c.face = c.root.rotation.y = 0;
+      c.football.visible = false;
+      animate(c, dt, 0, v.pose === 'photo' || v.pose === 'highfive');
+      if (v.pose === 'highfive' && id !== 'mond') { c.arms[id === 'hodu' ? 0 : 1].rotation.x = -2.7; }
+    }
+    ring.visible = false; diamond.visible = false; practiceBall.visible = false;
+    if (v.jersey !== previewNumber) { previewNumber = v.jersey; preview.userData.setNumber(previewNumber); }
+    preview.visible = !!v.jerseyOpen;
+    const targetTurn = v.jerseyView === 'back' ? Math.PI : 0;
+    preview.rotation.y += (targetTurn - preview.rotation.y) * (reduced ? 1 : Math.min(1, dt * 8));
+    if (v.pose === 'photo' && flashAt < 0) flashAt = clock;
+    root.classList?.toggle?.('flash', flashAt >= 0 && clock - flashAt < .35);
+  }
+  function wear(number) { if (worn !== number) { worn = number; setNumber(chars.hodu, number); } }
+
+  // ---------- Camera ----------
+  function frameCamera(v, dt, snap) {
+    const c = v.camera ?? {mode: 'sideline', z: 0, size: 14}, h = v.actors?.hodu ?? {x: 0, z: 0};
+    const portrait = (globalThis.innerWidth ?? 1360) < (globalThis.innerHeight ?? 900);
+    const aspect = (globalThis.innerWidth ?? 1360) / (globalThis.innerHeight ?? 900);
+    if (v.scene === 'locker') { setView([LOCKER.x, 4.2, LOCKER.z + 30], [LOCKER.x, 3.2, LOCKER.z], portrait ? 15 : 9.5, snap, dt); return; }
+    if (c.mode === 'sideline' || c.mode === 'ballcut') {
+      const z = c.z ?? 0, size = c.mode === 'ballcut' ? 5 : (c.size ?? 14);
+      const fit = portrait ? Math.pow(Math.max(1, 1.2 / aspect), .75) : 1;
+      setView([34, 11, z], [0, .9, z], size * 1.35 * fit, snap, dt);
+      return;
+    }
+    if (c.mode === 'behind') { setView([h.x * .3, 11, h.z + 15], [h.x * .3, .8, h.z - 2.8], portrait ? 15 : 12, snap, dt); return; }
+    // follow: our attack is up the screen; keep the runner and yellow in view.
+    const r = v.actors?.r54, control = v.live?.kind === 'control' && r && !r.hidden;
+    const z = control ? (h.z + r.z) / 2 + 1 : Math.min(h.z - 2.2, ((v.marks?.yellow ?? h.z) + h.z) / 2 + 1);
+    setView([h.x * .3, 17, z + 19], [h.x * .3, .6, z], portrait ? 22 : 16, snap, dt);
+  }
+
+  return {
+    get open() { return open; },
+    show(v) { open = true; root.hidden = false; last = {}; for (const id of ACTORS) delete prevPos[id]; this.update(v, 0, true); },
+    hide() {
+      open = false; root.hidden = true; group.visible = false; locker.visible = false;
+      for (const node of Object.values(el.labels)) if (node) node.hidden = true;
+    },
+    wear,
+    update(v, dt, snap = false) {
+      if (!open) return;
+      clock += dt;
+      if (noticeAt >= 0 && clock - noticeAt > 3.5 && el.save) { el.save.hidden = true; noticeAt = -1; }
+      if (v.pose !== 'photo') flashAt = -1;
+      root.setAttribute('data-scene', v.scene);
+      root.setAttribute('data-beat', v.beat ?? '');
+      drawActors(v, dt);
+      drawLocker(v, dt);
+      drawMarks(v);
+      frameCamera(v, dt, snap);
+      drawHud(v);
+      drawDialog(v);
+      drawLabels(v);
+      last = v;
+    },
+    saveNotice(ok) { if (!el.save) return; setText(el.save, ko(ok ? 'saved' : 'not_saved')); el.save.hidden = false; el.save.setAttribute('data-ok', String(ok)); noticeAt = clock; },
+    clearNotice() { if (el.save) el.save.hidden = true; },
+  };
+}

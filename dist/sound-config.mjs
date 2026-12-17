@@ -75,6 +75,11 @@ export const SOUND_CONFIG = {
     fallback:[tone(880, 880, .28, .45, 0, 'triangle', {attack:.004}), tone(1318.5, 1318.5, .42, .42, .11, 'triangle', {attack:.004}), ...cheer(.8, .9)]},
   touchdown: {bus:'sfx', gain:1, cooldown:.5, limit:1, musicDuck:9.6, layers:[sample('./sounds/sting-touchdown.m4a', 1), sample('./sounds/roar-big.m4a', .45, {bus:'crowd'})],
     fallback:[...cheer(2.2, 2.8, .9), ...fanfare, ...thump(110, 55, .35, 1)]},
+  // MI01 possession cues: the crowd reacts; Hodu being tackled never plays a failure sting.
+  away_first_down: {bus:'sfx', gain:.8, cooldown:.25, limit:1, layers:groan(.45, .8)},
+  home_cheer: {bus:'sfx', gain:1, cooldown:.4, limit:1, layers:[sample(ROARS, .6, {bus:'crowd', duration:1.6, fade:.7})], fallback:cheer(1, 1.1)},
+  possession_lost: {bus:'sfx', gain:.8, cooldown:.4, limit:1, layers:[tone(392, 330, .3, .28, 0, 'triangle'), ...groan(.55, .9)]},
+  away_touchdown: {bus:'sfx', gain:.9, cooldown:.5, limit:1, layers:groan(.9, 1.2)},
   turnover: {bus:'sfx', gain:.9, cooldown:.4, limit:1, musicDuck:5.6, layers:[sample('./sounds/sting-oops.m4a', 1)],
     fallback:[tone(440, 300, .32, .45, 0, 'triangle'), tone(350, 230, .42, .42, .18, 'triangle'), ...groan(1, 1.1)]},
   pass_throw: {bus:'sfx', gain:1, cooldown:.15, limit:1, layers:[noise(700, .32, .9, 0, 2200, {attack:.06}), noise(1400, .26, .4, .04, 3200)]},

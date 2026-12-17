@@ -14,7 +14,8 @@ function capsule(parent,color,pos,r,len){return mesh(new THREE.CapsuleGeometry(r
 function tube(parent,points,r,color){return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),24,r,8,false),color,parent);}
 function labelTexture(text,color,bg,w=512,h=256,font=140){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);}ctx.fillStyle=color;ctx.font=`900 ${font}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,w/2,h/2+4);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;return tx;}
 function textPlane(parent,text,color,pos,w,h,font=120,bg=null){const tx=labelTexture(text,color,bg,512,256,font);const m=new THREE.MeshBasicMaterial({map:tx,transparent:!bg,depthWrite:false,side:THREE.DoubleSide});const o=mesh(new THREE.PlaneGeometry(w,h),m,parent,pos);o.castShadow=false;return o;}
-function character({jersey='#a84335',pants='#e6d5b6',helmet='#d4a65d',skin='#efbc93',number='13',hair='#65402c',size=1}={}){
+// `hodu` marks the hero (hair, no helmet) whatever jersey number Hodu wears.
+function character({jersey='#a84335',pants='#e6d5b6',helmet='#d4a65d',skin='#efbc93',number='13',hair='#65402c',size=1,hodu=false}={}){
   const root=new THREE.Group();scene.add(root);root.scale.setScalar(size);
   const body=new THREE.Group();root.add(body);
   const skinMat=new THREE.MeshStandardMaterial({color:skin,roughness:.86});
@@ -82,7 +83,7 @@ function character({jersey='#a84335',pants='#e6d5b6',helmet='#d4a65d',skin='#efb
   for(const side of [-1,1])ball(helmetGroup,helmetMat,[side*.72,-.01,-.05],[.13,.32,.40]);
   tube(helmetGroup,[[0,1,-.09],[0,.85,.38],[0,.60,.65]],.045,'#fff1cf');
   tube(helmetGroup,[[-.73,.05,.29],[-.66,-.40,.66],[0,-.43,.83],[.66,-.40,.66],[.73,.05,.29]],.028,'#b7ad90');
-  helmetGroup.visible=number!=='13';hairGroup.visible=!helmetGroup.visible;
+  helmetGroup.visible=!hodu;hairGroup.visible=hodu;
   const arms=[];for(const side of [-1,1]){
     const arm=new THREE.Group();arm.position.set(side*.57,RIG.shoulder,0);body.add(arm);
     const sleeve=capsule(arm,cloth,[side*.025,-.12,0],.20,.18);sleeve.rotation.z=side*.12;

@@ -84,13 +84,13 @@ test('text generated during a full simulated journey translates completely', () 
   const seen = new Set(), idle = {x: 0, z: 0};
   const toward = (a, b) => { const x = b.x - a.x, z = b.z - a.z, n = Math.hypot(x, z); return n > .15 ? {x: x / n, z: z / n} : idle; };
   const o = O.createOnboarding({connected: true});
-  for (let i = 0; i < 6000 && o.phase !== 'team_departure'; i++) {
+  for (let i = 0; i < 6000 && o.phase !== 'training'; i++) {
     const v = O.onboardingView(o); strings(v, seen); strings(E.openingExperience(o, v), seen);
     if (v.button || v.canAdvance) O.advanceOnboarding(o);
     const input = !o.needsRelease && v.controllable ? ['greeting', 'move'].includes(o.phase) ? toward(o.hero, O.PRACTICE_BALL) : {x: 0, z: -1} : idle;
     O.stepOnboarding(o, input, 1 / 60);
   }
-  assert.equal(o.phase, 'team_departure');
+  assert.equal(o.phase, 'training', 'the connected opening continues into Rookie Training');
   for (const outcome of ['tackle', 'finish']) {
     const j = J.createJuke(); J.startJuke(j);
     for (let i = 0; i < 1800 && j.phase === 'running'; i++) {
@@ -187,7 +187,7 @@ test('funnel counts a player only after every earlier step', () => {
   ];
   const rows = funnelReport(events);
   assert.equal(rows.length, FUNNEL.length);
-  assert.deepEqual(rows.slice(0, 4).map(r => [r.step, r.players]), [['open', 2], ['start_play', 1], ['first_touchdown', 1], ['meet_rival', 0]]);
+  assert.deepEqual(rows.slice(0, 4).map(r => [r.step, r.players]), [['open', 2], ['start_play', 1], ['first_touchdown', 1], ['first_control', 0]]);
   assert.equal(rows[1].fromPrevious, 50);
   assert.deepEqual(dropOffs(events)[0], {where: 'opening:tying', exits: 2});
 });
