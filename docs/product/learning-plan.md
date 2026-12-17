@@ -120,7 +120,7 @@ These are long-term design directions, not scheduled features. Earlier stages sh
 
 ## Research and next validation
 
-The research foundation currently contains **three interviews**: [INT-001](../research/interviews/INT-001.md), [INT-002](../research/interviews/INT-002.md), and [INT-003](../research/interviews/INT-003.md). INT-003 is the first observation of a beginner playing the prototype; one participant, and speaker labels in the transcript are partly unreliable. These interviews identify useful problems but cannot establish how common they are or validate the learning gates. Owner feedback and product decisions remain separate from independent beginner evidence. Detailed findings are in [Development status](development-status.md#research-foundation).
+The [research before Major Iteration 1](../research/interviews/README.md) includes three beginner interviews (INT-001–003) and a later expert playtest (INT-004). INT-003 was the first observed beginner playtest, and some transcript speaker labels were unreliable. The expert's suggestions inform the [proposed redesign](../iterations/01-football-literacy/README.md). Beginner testing is still needed to validate the learning gates. See [Development status](development-status.md#research-foundation) for the original findings.
 
 **Next proposed pilot:** recruit 3–5 people who have not played this prototype and do not understand football. Run individual sessions of about 20 minutes, focused on the opening and team encounter.
 
