@@ -330,7 +330,7 @@ const BEATS = {
     fn(t => { t.chapter = 5; t.level = Math.max(1, t.level); checkpoint(t, 'jersey'); t.scene = 'locker'; t.marks = marks(); t.hud = null; t.ball = {holder: null, hidden: true}; t.celebrate = null; emit(t, 'theme', 'menu'); }),
     cam('locker'), say('hook_line'), goal('goal_jersey'),
     {jersey: true},
-    fn(t => { t.jerseyConfirmed = true; emit(t, 'save', 'jersey'); t.pose = 'highfive'; emit(t, 'sound', 'ui'); }), {wait: 1.1},
+    fn(t => { t.jerseyConfirmed = true; t.goal = null; emit(t, 'save', 'jersey'); t.pose = 'highfive'; emit(t, 'sound', 'ui'); }), {wait: 1.1},
     fn(t => { t.pose = 'photo'; emit(t, 'photo'); emit(t, 'sound', 'result'); }), {wait: 2.4},
     {beat: 'invite'},
   ],

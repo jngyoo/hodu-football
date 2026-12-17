@@ -17,7 +17,10 @@
 #tr-goal:empty{display:none}
 
 #tr-hud{position:absolute;top:58px;left:12px;display:grid;grid-template-columns:auto auto;align-items:center;gap:4px 10px;padding:8px 12px;border-radius:14px;background:#fffaf1f5;border:1px solid #d7dbca;min-width:132px}
-#tr-poss{grid-column:span 2;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;width:max-content;background:#ffe7de;color:#763e30}
+#tr-hud .tr-poss-row{grid-column:span 2;display:flex;align-items:center;gap:6px}
+#tr-arrow{font-size:18px;line-height:1;color:#763e30}
+#tr-arrow[data-side="them"]{color:#264c4e}
+#tr-poss{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;width:max-content;background:#ffe7de;color:#763e30}
 #tr-poss[data-side="them"]{background:#e2f1ed;color:#264c4e}
 #tr-downs{font:800 26px/1.05 Outfit,Arial,sans-serif;letter-spacing:-.02em}
 #tr-pips{display:flex;gap:4px}
@@ -43,8 +46,8 @@
 #tr-bracket strong{margin-left:6px;padding:2px 8px;border-radius:8px;background:#ffcf68}
 
 .tr-lab{position:fixed;transform:translate(-50%,-120%);padding:2px 8px;border-radius:8px;font-size:12px;font-weight:800;white-space:nowrap;background:#fffaf1;border:1.5px solid #c9d2bd}
-.tr-lab.start{border:2px solid #3b7fd9;color:#1f4f93}
-.tr-lab.yellow{border:2px dashed #c99a10;color:#6c5206;background:#fff6d4}
+.tr-lab.start{border:2px solid #3b7fd9;color:#1f4f93;transform:translate(-100%,-120%) translateX(-4px)}
+.tr-lab.yellow{border:2px dashed #c99a10;color:#6c5206;background:#fff6d4;transform:translate(4px,-120%)}
 .tr-lab.old{opacity:.6;border:2px dashed #c99a10}
 .tr-lab.gain{background:#e3f7f3;border-color:#2f9c8f;color:#1d5c55;font-size:14px}
 .tr-lab.togo{background:#fff6d4;border-color:#c99a10;font-size:14px}
@@ -89,7 +92,7 @@
 @media(max-width:580px){
   #tr-hud{top:auto;bottom:auto;top:96px;left:8px;padding:6px 10px;min-width:0}
   #tr-downs{font-size:21px}
-  #tr-strip{top:56px;max-width:60%;left:auto;right:8px;transform:none;align-items:flex-end}
+  #tr-strip{top:184px;max-width:92%;left:50%;right:auto;transform:translateX(-50%);align-items:center}
   #tr-status{top:auto;bottom:calc(200px + env(safe-area-inset-bottom));font-size:16px}
   #tr-caption,#tr-bracket{top:170px}
   #tr-text{font-size:16px}
@@ -107,3 +110,14 @@
 #training.card-only #tr-transition{pointer-events:none}
 #tr-judge-note{margin:0 0 8px;font-weight:800;color:#8a3d1c}
 #tr-judge-note[data-ok="true"]{color:#2f7d5a}
+
+/* Judge-from-the-sideline switch in the pause card */
+.judge-toggle{display:flex;align-items:center;gap:12px;margin:14px auto 0;max-width:340px;padding:10px 14px;border-radius:14px;border:1px solid rgba(40,77,62,.25);background:#fffaf0;color:#284d3e;text-align:left;font:inherit;cursor:pointer}
+.judge-toggle[hidden]{display:none}
+.judge-toggle b{display:block;font-size:15px}.judge-toggle small{display:block;font-size:12px;opacity:.75;margin-top:2px}
+.judge-knob{flex:none;position:relative;width:40px;height:24px;border-radius:12px;background:#c9c2b0;transition:background .2s}
+.judge-knob::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.judge-toggle[aria-checked="true"] .judge-knob{background:#2f6b57}
+.judge-toggle[aria-checked="true"] .judge-knob::after{transform:translateX(16px)}
+.judge-toggle:focus-visible{outline:3px solid #73ded0;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.judge-knob,.judge-knob::after{transition:none}}

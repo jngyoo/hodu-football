@@ -31,7 +31,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
   const $ = s => doc.querySelector(s);
   const root = $('#training');
   const el = {
-    hud: $('#tr-hud'), poss: $('#tr-poss'), downs: $('#tr-downs'), pips: [1, 2, 3, 4].map(i => $('#tr-pip-' + i)), spot: $('#tr-spot'),
+    hud: $('#tr-hud'), poss: $('#tr-poss'), arrow: $('#tr-arrow'), downs: $('#tr-downs'), pips: [1, 2, 3, 4].map(i => $('#tr-pip-' + i)), spot: $('#tr-spot'),
     chapter: $('#tr-chapter'), goal: $('#tr-goal'), status: $('#tr-status'), caption: $('#tr-caption'), bracket: $('#tr-bracket'),
     line: $('#tr-line'), speaker: $('#tr-speaker'), text: $('#tr-text'), next: $('#tr-next'),
     question: $('#tr-question'), prompt: $('#tr-prompt'), choices: [1, 2, 3].map(i => $('#tr-choice-' + i)),
@@ -96,7 +96,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
   nameTag('BORI 7', -4.2); nameTag('MOND 72', 4.2); nameTag('HODU', 0);
 
   // ---------- State ----------
-  let open = false, last = {}, previewNumber = '13', worn = null, flashAt = -1, clock = 0;
+  let open = false, noticeAt = -1, last = {}, previewNumber = '13', worn = null, flashAt = -1, clock = 0;
   const prevPos = {};
   const v3 = new THREE.Vector3();
   const show = (node, yes) => { if (node) node.hidden = !yes; };
@@ -148,10 +148,10 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     placeLabel(el.labels.start, ko('label_start'), x, .4, m.blue ?? 0, field && m.blue !== null && m.blue !== undefined && !moving);
     placeLabel(el.labels.yellow, ko('label_first_down'), x, .4, m.yellow ?? 0, field && m.yellow !== null && m.yellow !== undefined && !moving);
     placeLabel(el.labels.old, ko('label_old_line'), x, .4, m.oldYellow ?? 0, field && m.oldYellow !== null && m.oldYellow !== undefined);
-    const gain = m.gain, gainText = gain ? (gain.yards > 0 ? fill('gain_yards', {n: gain.yards}) : gain.yards < 0 ? fill('loss_yards', {n: Math.abs(gain.yards)}) : ko('no_gain')) : '';
+    const gain = m.gain, gainText = gain ? (gain.yards === 1 ? ko('gain_one') : gain.yards === -1 ? ko('loss_one') : gain.yards > 0 ? fill('gain_yards', {n: gain.yards}) : gain.yards < 0 ? fill('loss_yards', {n: Math.abs(gain.yards)}) : ko('no_gain')) : '';
     placeLabel(el.labels.gain, gainText, -2.5, .4, gain ? (gain.from + gain.to) / 2 : 0, field && gain);
     const togoYards = v.hud && m.blue !== null && m.yellow !== null && m.blue !== undefined && m.yellow !== undefined ? Math.round(Math.abs(m.yellow - m.blue) / YARD) : 0;
-    placeLabel(el.labels.togo, fill('to_go', {n: togoYards}), -2.5, .4, ((m.blue ?? 0) + (m.yellow ?? 0)) / 2, field && m.togo && togoYards);
+    placeLabel(el.labels.togo, togoYards === 1 ? ko('to_go_one') : fill('to_go', {n: togoYards}), -2.5, .4, ((m.blue ?? 0) + (m.yellow ?? 0)) / 2, field && m.togo && togoYards && !m.gain);
     const dir = m.arrow ?? v.hud?.dir ?? -1;
     placeLabel(el.labels.end, ko('label_end_zone'), 0, .4, dir < 0 ? GOAL - 1 : HOME_GOAL + 1, field && !moving && (v.camera?.mode === 'sideline' || !v.controllable));
     placeLabel(el.labels.last, ko('label_last_yard'), -2.5, .4, m.lastYard ? (m.lastYard.from + m.lastYard.to) / 2 : 0, field && m.lastYard);
@@ -167,8 +167,9 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     if (hud) {
       const changed = !!hud.changed;
       const side = hud.side;
-      setText(el.poss, `${ko(side === 'us' ? 'poss_us' : 'poss_them')} ${possessionArrow(hud.dir, v.camera?.mode)}`);
-      el.poss.setAttribute('data-side', side);
+      setText(el.poss, ko(side === 'us' ? 'poss_us' : 'poss_them'));
+      setText(el.arrow, possessionArrow(hud.dir, v.camera?.mode));
+      el.poss.setAttribute('data-side', side); el.arrow?.setAttribute('data-side', side);
       setText(el.downs, downLabel(hud));
       el.hud.setAttribute('aria-label', downAria(hud));
       const spent = Math.max(0, hud.down - 1) + (hud.spent ? 1 : 0);
@@ -318,10 +319,10 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     if (c.mode === 'sideline' || c.mode === 'ballcut') {
       const z = c.z ?? 0, size = c.mode === 'ballcut' ? 5 : (c.size ?? 14);
       const fit = portrait ? Math.pow(Math.max(1, 1.2 / aspect), .75) : 1;
-      setView([34, 13, z], [0, .8, z], size * fit, snap, dt);
+      setView([34, 11, z], [0, .9, z], size * 1.35 * fit, snap, dt);
       return;
     }
-    if (c.mode === 'behind') { setView([h.x * .3, 10, h.z + 15], [h.x * .3, .8, h.z - 2.4], portrait ? 11 : 8.5, snap, dt); return; }
+    if (c.mode === 'behind') { setView([h.x * .3, 11, h.z + 15], [h.x * .3, .8, h.z - 2.8], portrait ? 15 : 12, snap, dt); return; }
     // follow: our attack is up the screen; keep the runner and yellow in view.
     const r = v.actors?.r54, control = v.live?.kind === 'control' && r && !r.hidden;
     const z = control ? (h.z + r.z) / 2 + 1 : Math.min(h.z - 2.2, ((v.marks?.yellow ?? h.z) + h.z) / 2 + 1);
@@ -339,6 +340,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     update(v, dt, snap = false) {
       if (!open) return;
       clock += dt;
+      if (noticeAt >= 0 && clock - noticeAt > 3.5 && el.save) { el.save.hidden = true; noticeAt = -1; }
       if (v.pose !== 'photo') flashAt = -1;
       root.setAttribute('data-scene', v.scene);
       root.setAttribute('data-beat', v.beat ?? '');
@@ -351,7 +353,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       drawLabels(v);
       last = v;
     },
-    saveNotice(ok) { if (!el.save) return; setText(el.save, ko(ok ? 'saved' : 'not_saved')); el.save.hidden = false; el.save.setAttribute('data-ok', String(ok)); },
+    saveNotice(ok) { if (!el.save) return; setText(el.save, ko(ok ? 'saved' : 'not_saved')); el.save.hidden = false; el.save.setAttribute('data-ok', String(ok)); noticeAt = clock; },
     clearNotice() { if (el.save) el.save.hidden = true; },
   };
 }

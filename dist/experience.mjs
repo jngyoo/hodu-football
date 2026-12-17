@@ -4,7 +4,7 @@ import {storyStartURL} from './story-flow.mjs';
 
 // One vocabulary for the full journey. Progress describes experienced chapters,
 // never dialogue pages, local retry counts or software versions.
-export const CHAPTERS=['첫 터치다운','상대와 첫 대결','피하는 순간','동료와 함께','공격과 수비','첫 성장','첫 패스'];
+export const CHAPTERS=['첫 터치다운','루키 훈련','피하는 순간','동료와 함께','공격과 수비','첫 성장','첫 패스'];
 export const SIGNALS=Object.freeze({player:'#73ded0',ball:'#ffcf68',warning:'#ef946c'});
 export const EVASION=Object.freeze({windup:.38,slowDuration:.3,slowScale:.35,nearMargin:.45});
 // [I3-A1] Readiness copy observes held controls; it never supplies movement input.

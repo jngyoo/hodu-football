@@ -2,7 +2,7 @@
 
 **Why would fans cheer when their own runner gets tackled?** On third down with two yards to go, a three-yard run earns a fresh set of downs. The tackle ends the play, but the offense has achieved its goal.
 
-**Stage** · Design proposed. Beginner testing is pending.
+**Stage** · First build in review (feature branch `feat/mi01-football-literacy`). Beginner testing is pending.
 
 [How Hodu evolved from its first playable build to the reference build](../00-initial-development/README.md)
 
@@ -25,6 +25,20 @@ The [reference build](https://github.com/jngyoo/hodu-football/tree/4036c04d09ff8
 | Keep the first touchdown playable. Introduce a tackle as the end of one attempt. | Preserve the fun of running and give one down a visible start and end. |
 | Bring sideline practice into the main path. Show “1st & 10” beside the ball and target line from the first snap. | Let players watch the starting spot move while the target stays put. Ask for a prediction before showing the result. |
 | Show the same stop from both teams' perspectives. Then let the player defend and run a separate fourth-and-one challenge. | A defender can make a tackle and still concede a first down. A separate challenge lets every player experience the stakes without forcing three failed attempts. |
+
+## What the first build contains
+
+| Part | What the player sees and does |
+| --- | --- |
+| L0 · Opening | A 22-player scoring drive in four shots (field, snap, touchdown, “your turn”), about 18 seconds. Skip is always visible and lands in the same playable state. No quiz. |
+| L1-1 · First touchdown | Hodu can move during Bori's greeting. “Pick up the ball”, then “Run into the end zone · Touchdown +6”; Bori points back if Hodu runs the wrong way. A sideline demo then shows a tackle ending one down. |
+| L1-2 · Sideline series | A 3-on-3 series with Start (solid blue) and First down (dashed yellow) lines. The HUD freezes before each prediction and only updates after the answer. Replays never use a down or log a second first answer. |
+| L1-3 · Defense | Same stop seen from the other side, then a 4th & 2 turnover on downs and a “Take control” 4th & 3 drill. |
+| L1-4 · Missions | Mission 1 (1st & 10, live) and Mission 2 (4th & 1). After two failures Hodu can choose slower defenders. “Judge from the sideline” in the pause card replaces both runs with watch-and-call scenes. |
+| Level 1 · Locker | Level 1 is saved before the locker. Hodu picks #13, #23 or #28 next to Bori #7 and Mond #72, previews front and back, keeps the number, then high-fives and poses for a team photo. “Practice dodging” or “Save & exit”. |
+| Carry-over | The chosen number appears in dodging, team practice, receiving, replays and labels. A saved player resumes at an unclaimed jersey or the next unfinished practice. |
+
+Visual language: teal ring `#73ded0` marks Hodu, a gold diamond `#ffcf68` marks the ball. Line styles and text labels keep them distinct without color or sound. With `?events=1` the funnel adds first control, first prediction, Level 1 and jersey confirmed.
 
 ## What would count as progress?
 

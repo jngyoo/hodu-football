@@ -124,7 +124,7 @@ test('[C1-C3] practice keeps four chips with one used at the attack result',()=>
 // [E3-E7] Reintroductions and the recap use the existing match and replay paths.
 test('[E3,E4,E6,E7] named teammates lead into a reachable recap',()=>{
  const g=harness();g.frame();assert.match(g.elements.get('#intro-copy').textContent,/보리\(쿼터백\)에게/);
- g.click('#intro-next');g.frame();assert.equal(g.elements.get('#intro-greeting').textContent,'아까 너를 불렀던 보리야! 나는 쿼터백. 몬드가 보낸 공을 너한테 건네줄게.');assert.match(g.elements.get('#intro-cue').textContent,/^보리 ·/);
+ g.click('#intro-next');g.frame();assert.equal(g.elements.get('#intro-greeting').textContent,'루키 훈련에서 같이 뛴 보리야! 나는 쿼터백. 몬드가 보낸 공을 너한테 건네줄게.');assert.match(g.elements.get('#intro-cue').textContent,/^보리 ·/);
  g.click('#intro-next');g.click('#intro-next');g.frame();assert.match(g.elements.get('#story-copy').textContent,/또 만났네, 호두! 나 54번/);assert.match(g.elements.get('#story-copy').textContent,/잡혀도 기회가 남으면 계속/);
  g.run('startReceiving(m)');g.frame();assert.match(g.elements.get('#pass-heading').textContent,/끝 구역 가까이 왔어. 이번엔 패스로 끝내자!/);
  g.run("m.receiving.caught=true;m.receiving.catchZ=-12;m.phase='receiving_done'");g.frame();assert.equal(g.hidden('#pass-result'),false);g.click('#day-recap-open');g.frame();assert.equal(g.hidden('#day-recap'),false);assert.equal(g.hidden('#pass-result'),true);assert.equal(g.read('m.phase'),'receiving_done');

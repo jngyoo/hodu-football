@@ -10,7 +10,7 @@ import {renderPositionDemo} from './position-demo.mjs';
 import * as THREE from './vendor/three.module.js';
 import {createCharacter,animateCharacter} from './characters.mjs';
 import {createTeamMatch,stepTeamMatch,continueTeamMatch,choosePlayer,closeCard,train,replayMatch,retryReceiving,receivingHintTarget,defenseHintTarget,beginTeamRun,BODY_DIAMETER,CAST,roleLesson,FIELD,getActor,runner,resultCopy,teamSituation} from './team-match.mjs';
-import {readStory,STORY_KEY,loadHandoff} from './story-flow.mjs';
+import {readStory,STORY_KEY,loadHandoff,heroNumber} from './story-flow.mjs';
 import {YARD} from './rules.mjs';
 const $=s=>document.querySelector(s),show=(s,yes)=>$(s).classList.toggle('hidden',!yes);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -58,7 +58,9 @@ const laneGlow=box('#e6df91',0,.14,0,1.5,.02,4);laneGlow.material=new THREE.Mesh
 const catchRing=new THREE.Mesh(new THREE.RingGeometry(1.45,1.65,40),new THREE.MeshBasicMaterial({color:'#ffdf70',side:THREE.DoubleSide}));catchRing.rotation.x=-Math.PI/2;scene.add(catchRing);
 const interceptRing=new THREE.Mesh(new THREE.RingGeometry(.65,.86,3),new THREE.MeshBasicMaterial({color:'#7bb1e4',side:THREE.DoubleSide,transparent:true,opacity:.8}));interceptRing.rotation.x=-Math.PI/2;scene.add(interceptRing);
 const threatRings=['rival','edge','safety'].map(id=>{const mesh=new THREE.Mesh(new THREE.RingGeometry(.62,.76,32),new THREE.MeshBasicMaterial({color:SIGNALS.warning,side:THREE.DoubleSide}));mesh.rotation.x=-Math.PI/2;scene.add(mesh);return {id,mesh};});
-const models={};for(const c of CAST){models[c.id]=createCharacter(scene,{number:c.number,size:.58,jersey:c.team==='home'?'#b34f3d':'#537f82',helmet:c.team==='home'?'#e4c795':'#a5beb1',skin:c.id==='block'?'#bf8864':'#efbc93'});models[c.id].football.visible=false;}
+// MI01: Hodu wears the number chosen at Level 1 in every later practice and replay.
+const heroNo=heroNumber(inheritedHandoff),numberOf=c=>c.id==='hodu'?heroNo:c.number;
+const models={};for(const c of CAST){models[c.id]=createCharacter(scene,{number:numberOf(c),hodu:c.id==='hodu',size:.58,jersey:c.team==='home'?'#b34f3d':'#537f82',helmet:c.team==='home'?'#e4c795':'#a5beb1',skin:c.id==='block'?'#bf8864':'#efbc93'});models[c.id].football.visible=false;}
 const attackArrow = new THREE.Group();
 box('#f6ca60',0,0,-1.1,.2,.04,2.2,attackArrow);
 const arrowTip = new THREE.Mesh(new THREE.ConeGeometry(.42,.75,3),mat('#f6ca60'));
@@ -70,7 +72,7 @@ const looseBall=models.hodu.football.clone();looseBall.scale.setScalar(.65);scen
 const tags=new Map();for(const c of CAST){const el=document.createElement('button');el.className='player-tag '+(c.team==='away'?'away':'');el.setAttribute('aria-label',`${c.name} ${c.role} 보기`);el.innerHTML=`<b>${c.number}</b>${c.name}`;$('#player-tags').appendChild(el);tags.set(c.id,el);el.onclick=()=>{if(choosePlayer(m,c.id))clearInput();};}
 const stories=[
  {speaker:'몬드 · 수비를 막아줄 동료',title:'달릴 길은 내가 열어줄게.',copy:'난 몬드야. 오늘 센터를 맡았어. 네가 달릴 수 있도록 수비를 막아줄게.',focus:'block'},
- {speaker:'보리 · 공을 건네줄 동료',title:'내가 공을 건네줄게.',copy:'아까 너를 불렀던 보리야! 나는 쿼터백. 몬드가 보낸 공을 너한테 건네줄게.',focus:'qb'},
+ {speaker:'보리 · 공을 건네줄 동료',title:'내가 공을 건네줄게.',copy:'루키 훈련에서 같이 뛴 보리야! 나는 쿼터백. 몬드가 보낸 공을 너한테 건네줄게.',focus:'qb'},
  {speaker:'호두 · 함께 달릴 러닝백',title:'이번엔 우리 셋이 함께!',copy:'호두: “몬드가 길을 열고, 보리가 공을 주면… 내가 달리는 거구나!”',focus:'hodu'},
  {speaker:'공을 가진 선수를 막는 상대',title:'이번엔 내가 길을 막을 거야.',copy:'또 만났네, 호두! 나 54번. 오늘 너희 셋 상대는 우리 셋 — 54·91·21번이야.\n네 번 안에 노란 선까지 가봐. 잡혀도 기회가 남으면 계속이야. 득점하거나 기회를 다 쓰면 공수를 바꿔보자!',button:'공격 준비하기 →',focus:'rival'}
 ];
@@ -257,7 +259,7 @@ function renderPassReview(){
  const path=review.trace.map((a,i)=>`${i?'L':'M'}${x(a.x).toFixed(1)},${z(a.z).toFixed(1)}`).join(' ');
  $('#review-route').setAttribute('d',path);
  const actors=review.blocked?.actors??review.actors;
- $('#review-players').innerHTML=actors.map(a=>`<circle cx="${x(a.x)}" cy="${z(a.z)}" r="${a.id==='hodu'?4:3}" fill="${['hodu','qb','block'].includes(a.id)?'#cf7459':'#557f88'}"/><text x="${x(a.x)+4}" y="${z(a.z)-4}" font-size="7" fill="#284d3e">${CAST.find(c=>c.id===a.id).number}</text>`).join('');
+ $('#review-players').innerHTML=actors.map(a=>`<circle cx="${x(a.x)}" cy="${z(a.z)}" r="${a.id==='hodu'?4:3}" fill="${['hodu','qb','block'].includes(a.id)?'#cf7459':'#557f88'}"/><text x="${x(a.x)+4}" y="${z(a.z)-4}" font-size="7" fill="#284d3e">${numberOf(CAST.find(c=>c.id===a.id))}</text>`).join('');
  const blocked=review.blocked?.point;$('#review-blocked').setAttribute('visibility',blocked?'visible':'hidden');
  if(blocked){$('#review-blocked').setAttribute('cx',x(blocked.x));$('#review-blocked').setAttribute('cy',z(blocked.z));}
 }

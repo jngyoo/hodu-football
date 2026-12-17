@@ -187,7 +187,7 @@ test('funnel counts a player only after every earlier step', () => {
   ];
   const rows = funnelReport(events);
   assert.equal(rows.length, FUNNEL.length);
-  assert.deepEqual(rows.slice(0, 4).map(r => [r.step, r.players]), [['open', 2], ['start_play', 1], ['first_touchdown', 1], ['meet_rival', 0]]);
+  assert.deepEqual(rows.slice(0, 4).map(r => [r.step, r.players]), [['open', 2], ['start_play', 1], ['first_touchdown', 1], ['first_control', 0]]);
   assert.equal(rows[1].fromPrevious, 50);
   assert.deepEqual(dropOffs(events)[0], {where: 'opening:tying', exits: 2});
 });

@@ -141,3 +141,14 @@ test('copy: English first, Korean through the locale, templates fill both ways',
   assert.equal(downLabel({down: 1, toGo: 10, goalToGo: true}), '1st & Goal');
   assert.equal(possessionArrow(-1, 'sideline'), '→'); assert.equal(possessionArrow(1, 'sideline'), '←');
 });
+
+test('later practices dress Hodu in the saved jersey, not a hard-coded 13', async () => {
+  const {readFile} = await import('node:fs/promises');
+  const read = name => readFile(new URL(`../dist/${name}`, import.meta.url), 'utf8');
+  const [juke, journey, spectator, characters] = await Promise.all(['juke.js', 'journey.js', 'spectator-field.mjs', 'characters.mjs'].map(read));
+  assert.match(juke, /hodu:true,number:heroNumber\(inheritedHandoff\)/);
+  assert.match(journey, /numberOf=c=>c\.id==='hodu'\?heroNo:c\.number/);
+  assert.match(journey, /numberOf\(CAST\.find/);
+  assert.match(spectator, /number: savedNumber\(\), hodu: true/);
+  assert.doesNotMatch(characters, /number!=='13'/);
+});

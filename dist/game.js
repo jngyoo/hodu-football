@@ -251,6 +251,11 @@ if(overview)$('#overview-skip').onclick=finishOverview;
 // rookie-training.mjs; the stage draws it with this page's field and actors.
 let training=null,stage=null,trainingIntro=0,chapterCard=null;
 const judgeSetting={get on(){try{return localStorage.getItem('hodu-judge')==='1';}catch{return false;}},set on(v){try{v?localStorage.setItem('hodu-judge','1'):localStorage.removeItem('hodu-judge');}catch{}}};
+// Accessibility setting: judge the two final missions from the sideline instead of running them.
+// Training reads it when each mission begins, so a change in the pause card applies to the next mission.
+const judgeToggle=$('#judge-toggle');
+function syncJudgeToggle(){if(!judgeToggle)return;judgeToggle.hidden=state!=='training';judgeToggle.setAttribute('aria-checked',judgeSetting.on?'true':'false');}
+if(judgeToggle)judgeToggle.onclick=()=>{judgeSetting.on=!judgeSetting.on;if(training?.settings)training.settings.judge=judgeSetting.on;syncJudgeToggle();};
 const projected=new THREE.Vector3();
 function projectPoint(v){projected.copy(v).project(camera);return {x:(projected.x+1)*innerWidth/2,y:(1-projected.y)*innerHeight/2,visible:projected.z<1&&Math.abs(projected.x)<1.05&&Math.abs(projected.y)<1.05};}
 function setTrainingView(pos,target,size,snap,dt){
@@ -355,7 +360,7 @@ function start(nextMode){leaveOnboarding();blocker.root.visible=true;defenders.f
 function celebrate(){if(won)return;won=true;for(const p of particles){p.o.visible=true;p.o.position.copy(hodu.root.position).add(new THREE.Vector3((rand()-.5)*4,2+rand()*4,(rand()-.5)*3));p.v.set((rand()-.5)*3,2+rand()*4,(rand()-.5)*3);}cue('TOUCHDOWN! 호두가 해냈어! +6');$('#goal-label').textContent='호두의 첫 터치다운!';if(mode==='play'){state='celebrating';time=0;show('#controls',false);show('#hud',false);}}
 function finish(success){sound.play(success?'touchdown':'oops');state='result';hodu.face=0;hodu.body.rotation.z=0;won=success;show('#hud',false);show('#controls',false);show('#cue',false);show('#pause',false);show('#result',true);$('#result-kicker').textContent=success?'FIRST OF MANY':'EVERY ROOKIE STARTS SOMEWHERE';$('#result-title').textContent=success?'Touchdown!':'One more try?';$('#result-copy').textContent=success?'해냈다! 호두의 첫 터치다운.':match.outcome==='tackle'?'수비에게 잡혔어. 수비가 몸을 낮추는 순간, 옆으로 피해봐!':'시간이 다 됐어. 빈틈에서 가속해봐!';show('#reward',success);}
 $('#watch').onclick=()=>start('demo');$('#play').onclick=()=>start('play');$('#again').onclick=()=>start('play');$('#rewatch').onclick=()=>start('demo');$('#back').onclick=intro;
-function pauseToggle(){if(!['overview','onboarding','training','running','celebrating','tackled'].includes(state))return;paused=!paused;keys.clear();releaseDirections();syncExperiencePause();$('#pause').textContent=paused?'▶':'Ⅱ';$('#pause').setAttribute('aria-label',paused?'계속하기':'일시 정지');}
+function pauseToggle(){if(!['overview','onboarding','training','running','celebrating','tackled'].includes(state))return;paused=!paused;syncJudgeToggle();keys.clear();releaseDirections();syncExperiencePause();$('#pause').textContent=paused?'▶':'Ⅱ';$('#pause').setAttribute('aria-label',paused?'계속하기':'일시 정지');}
 $('#pause').onclick=pauseToggle;
 function advanceDialogue(){
   if(state!=='onboarding'||paused)return false;

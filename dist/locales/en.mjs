@@ -130,7 +130,7 @@ const text = {
   '몬드 · 수비를 막아줄 동료': 'Mond · the teammate who blocks', '달릴 길은 내가 열어줄게.': 'I’ll open a path for you.',
   '난 몬드야. 오늘 센터를 맡았어. 네가 달릴 수 있도록 수비를 막아줄게.': 'I’m Mond, playing center today. I’ll block defenders so you can run.',
   '보리 · 공을 건네줄 동료': 'Bori · the teammate who hands you the ball', '내가 공을 건네줄게.': 'I’ll hand you the ball.',
-  '아까 너를 불렀던 보리야! 나는 쿼터백. 몬드가 보낸 공을 너한테 건네줄게.': 'It’s Bori, who called you earlier! I’m the quarterback. I’ll hand you the ball Mond snaps to me.',
+  '루키 훈련에서 같이 뛴 보리야! 나는 쿼터백. 몬드가 보낸 공을 너한테 건네줄게.': 'It’s Bori from Rookie Training! I’m the quarterback. I’ll hand you the ball Mond snaps to me.',
   '호두 · 함께 달릴 러닝백': 'Hodu · our running back', '이번엔 우리 셋이 함께!': 'This time, the three of us together!',
   '호두: “몬드가 길을 열고, 보리가 공을 주면… 내가 달리는 거구나!”': 'Hodu: “Mond opens the way, Bori gives me the ball… and I run!”',
   '공을 가진 선수를 막는 상대': 'The rival who stops the ball carrier', '이번엔 내가 길을 막을 거야.': 'This time I’m blocking your path.',

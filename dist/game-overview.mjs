@@ -208,8 +208,8 @@ export function createGameOverview({doc, labelTexture, reduced, onCue = () => {}
     const mix = (a, b, k) => a + (b - a) * k;
     if (t < 4.5) {
       const k = still ? .5 : smooth(0, 4.5, t);
-      camera.position.set(mix(2, 18, k), mix(60, 46, k) * r, mix(50, 44, k) * r);
-      look.set(mix(10, 24, k), 0, 0);
+      camera.position.set(mix(10, 24, k), mix(58, 44, k) * r, mix(50, 42, k) * r);
+      look.set(mix(18, 30, k), 0, 0);
     } else if (t < 8.2) {
       const k = still ? .5 : smooth(4.5, 8.2, t);
       camera.position.set(mix(66, 63, k) + 4 * (r - 1), 6.5 + 2 * (r - 1), mix(9, 5, k) * r);

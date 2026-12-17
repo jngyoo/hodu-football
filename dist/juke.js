@@ -5,7 +5,7 @@ import {releaseLabel} from './release.mjs';
 // [L3] Use the same yard scale as the football chapters.
 import {YARD} from './rules.mjs';
 import {groundPose,missedTacklePose} from './grounded-poses.mjs';
-import {STORY_KEY,loadHandoff,jukeHandoff,handoffURL} from './story-flow.mjs';
+import {STORY_KEY,loadHandoff,jukeHandoff,handoffURL,heroNumber} from './story-flow.mjs';
 import * as THREE from './vendor/three.module.js';
 import {createCharacter,animateCharacter} from './characters.mjs';
 import {BUILD,COURSE,settings,createJuke,startJuke,stepJuke,canRestart,failureCopy,runRecord,createSession,recordRun,recordRestart,compareLastRuns} from './juke-model.mjs';
@@ -40,7 +40,7 @@ box('#edcd7c',0,.105,COURSE.goal,15,.02,.12);
 function textOnField(text,x,z,size,color='#efe2ba'){const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle=color;ctx.font='900 84px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,64);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const mesh=new THREE.Mesh(new THREE.PlaneGeometry(size,size/4),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));mesh.rotation.x=-Math.PI/2;mesh.position.set(x,.13,z);scene.add(mesh);}
 textOnField('HODU',0,-43,10);textOnField('ONE MORE RUN',0,17,10);
 const fans=[];for(const side of [-1,1])for(let z=-43;z<20;z+=2.3){box('#30533d',side*10.3,.1,z,4,.4,2.2);for(let row=0;row<2;row++){const mesh=new THREE.Mesh(new THREE.SphereGeometry(.22,6,5),mat(['#e3b571','#d9d7b0','#a87951'][Math.abs(Math.round(z+row))%3]));mesh.position.set(side*(9+row*.8),.6,z);scene.add(mesh);fans.push({mesh,base:.6,seed:z+row});}}
-const hero=createCharacter(scene,{size:.88,number:'13',jersey:'#ece2c2',pants:'#725238',helmet:'#805638',skin:'#efbc93'});hero.football.visible=true;
+const hero=createCharacter(scene,{size:.88,hodu:true,number:heroNumber(inheritedHandoff),jersey:'#ece2c2',pants:'#725238',helmet:'#805638',skin:'#efbc93'});hero.football.visible=true;
 const defenders=m.defenders.map(d=>createCharacter(scene,{size:.88,number:d.id,jersey:d.id==='54'?'#91452f':'#456e74',helmet:d.id==='54'?'#b7804a':'#a6b7a1',pants:'#ddd4b8'}));defenders.forEach(c=>c.football.visible=false);
 function ring(radius,color,opacity){const r=new THREE.Mesh(new THREE.RingGeometry(radius-.045,radius,48),new THREE.MeshBasicMaterial({color,transparent:true,opacity,side:THREE.DoubleSide,depthWrite:false}));r.rotation.x=-Math.PI/2;r.position.y=.16;scene.add(r);return r;}
 const carrierDiamond=new THREE.Mesh(new THREE.OctahedronGeometry(.22),new THREE.MeshBasicMaterial({color:SIGNALS.ball}));scene.add(carrierDiamond);
