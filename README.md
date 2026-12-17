@@ -4,6 +4,8 @@ A football game for beginners, combining a first team story, playable mini match
 
 [Play](https://project-w6d1t.vercel.app/) · Vercel Authentication required. Development workflow: [AGENTS.md](AGENTS.md).
 
+[Major Iteration 1 · Helping beginners read the next play](docs/iterations/01-football-literacy/README.md) · [Interview notes](docs/research/interviews/README.md) · [Product iterations](docs/iterations/README.md)
+
 ## Current connected development build
 
 The connected development build is promoted to the existing production URL at the owner’s request. It preserves the full journey and adds a shared player/ball/goal vocabulary, integrated greeting/cards/demos, deliberate readiness after ball transfer, and common pause and evasion feedback. See the [experience contract and validation](docs/product/experience-contract.md). Start at `/` for the complete game. This development build is identified by commit, not a new numbered Alpha release; see the [release policy](docs/product/release-policy.md).

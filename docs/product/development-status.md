@@ -112,7 +112,7 @@ The first-run ghost looked like a detached body/soul; v21.1 removed it. The owne
 
 ## Research foundation
 
-**Three interviews** are recorded: [INT-001](../research/interviews/INT-001.md), [INT-002](../research/interviews/INT-002.md), and [INT-003](../research/interviews/INT-003.md). They support problem discovery, not prevalence estimates or proof that the build solves those problems.
+This snapshot covers the three beginner interviews below. The [pre-iteration research index](../research/interviews/README.md) also includes a later [expert playtest](../research/interviews/INT-004.md). Together they inform [Major Iteration 1](../iterations/01-football-literacy/README.md). They cannot establish how common the problems are or whether the redesign solves them.
 
 INT-003 is the first observation of a beginner playing the prototype: one participant, with partly unreliable transcript speaker labels. Owner feedback and product decisions remain separate from participant evidence. The [next validation plan](learning-plan.md#research-and-next-validation) proposes a separate 3–5-person beginner pilot; it is not yet scheduled.
 
