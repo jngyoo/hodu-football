@@ -12,14 +12,17 @@ import * as S from '../dist/story-flow.mjs';
 import * as Three from '../dist/vendor/three.module.js';
 import {createMatch,stepMatch,demoInput} from '../dist/physics.mjs';
 import {createGameOverview} from '../dist/game-overview.mjs';
+import * as Training from '../dist/rookie-training.mjs';
+import {createStage} from '../dist/rookie-stage.mjs';
+import {ko,fill} from '../dist/rookie-copy.mjs';
 import {createOnboarding,beginOnboarding,advanceOnboarding,stepOnboarding,onboardingView,attemptNumber,canSkipResult,PRACTICE_BALL,YARD} from '../dist/onboarding.mjs';
-function harness({blockedStorage=false,connected=false,reduced=false}={}){
+function harness({blockedStorage=false,connected=false,reduced=false,judge=false}={}){
  const elements=new Map(),listeners=new Map();let callback,now=0;
  const ctx={fillRect(){},fillText(){},createRadialGradient(){return {addColorStop(){}};}};
  const element=key=>{if(!elements.has(key)){const set=new Set(),events=new Map();elements.set(key,{events,style:{},textContent:'',classList:{add:x=>set.add(x),remove:x=>set.delete(x),toggle(x,force){if(force===undefined? !set.has(x):force)set.add(x);else set.delete(x);},contains:x=>set.has(x)},appendChild(){},setAttribute(){},setPointerCapture(){},addEventListener(name,fn){events.set(name,fn);},getContext:()=>ctx});}return elements.get(key);};
  class Renderer{constructor(){this.shadowMap={};this.domElement={};}setPixelRatio(){}setSize(){}render(){} }
  const navigation=[],storage=new Map();
- const sandbox={...foundationStub(),sound,...Experience,releaseLabel,...S,location:{search:'',assign:url=>navigation.push(url)},sessionStorage:{getItem:key=>storage.get(key)??null,setItem(key,value){if(blockedStorage)throw Error('storage blocked');storage.set(key,value);}},THREE:{...Three,WebGLRenderer:Renderer},createMatch,stepMatch,demoInput,createOnboarding,beginOnboarding,advanceOnboarding,stepOnboarding,onboardingView,attemptNumber,canSkipResult,PRACTICE_BALL,YARD,document:{querySelector:element,createElement:()=>({getContext:()=>ctx})},matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:1360,innerHeight:900,performance:{now:()=>now},requestAnimationFrame:fn=>callback=fn,addEventListener:(name,fn)=>listeners.set(name,fn),window:{addEventListener(){}},setTimeout:()=>{},console};
+ const sandbox={...foundationStub(),sound,...Experience,releaseLabel,...S,...Training,createStage,ko,copyFill:fill,localStorage:{getItem:key=>key==='hodu-judge'&&judge?'1':null,setItem(){},removeItem(){}},location:{search:'',assign:url=>navigation.push(url)},sessionStorage:{getItem:key=>storage.get(key)??null,setItem(key,value){if(blockedStorage)throw Error('storage blocked');storage.set(key,value);}},THREE:{...Three,WebGLRenderer:Renderer},createMatch,stepMatch,demoInput,createOnboarding,beginOnboarding,advanceOnboarding,stepOnboarding,onboardingView,attemptNumber,canSkipResult,PRACTICE_BALL,YARD,document:{querySelector:element,createElement:()=>({getContext:()=>ctx})},matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:1360,innerHeight:900,performance:{now:()=>now},requestAnimationFrame:fn=>callback=fn,addEventListener:(name,fn)=>listeners.set(name,fn),window:{addEventListener(){}},setTimeout:()=>{},console};
  if(connected){
    sandbox.document.body={dataset:{story:'connected'}};
    sandbox.document.documentElement={clientWidth:1360,clientHeight:900};
@@ -40,10 +43,10 @@ function until(g,condition,seconds){
 }
 test('watching and skipping at any beat begin the identical unplayed story',()=>{
  let expected;
- for(const skipAt of [0,4,8,11,null]){
+ for(const skipAt of [0,4,8,11,16,null]){
    const g=harness({connected:true});
    const observed=new Set();
-   for(let i=0;i<900&&g.read("state==='overview'");i++){
+   for(let i=0;i<1300&&g.read("state==='overview'");i++){
      observed.add(g.elements.get('#game-overview').dataset.beat);
      press(g,'ArrowUp');
      assert.equal(g.storage.size,0);
@@ -51,7 +54,7 @@ test('watching and skipping at any beat begin the identical unplayed story',()=>
      if(skipAt!==null&&i===skipAt*60){g.click('#overview-skip');break;}
      g.advance(1/60);
    }
-   if(skipAt===null)assert.deepEqual([...observed],['teams','offense','defense','practice']);
+   if(skipAt===null)assert.deepEqual([...observed],['field','snap','score','turn']);
    assert.equal(g.read('state'),'onboarding');
    assert.equal(g.read('onboarding.phase'),'tying');
    assert.equal(g.read('onboarding.metrics.totalSeconds'),0);
@@ -68,18 +71,37 @@ test('watching and skipping at any beat begin the identical unplayed story',()=>
 test('overview pause, reduced motion and fresh keyboard skip keep the drill available',()=>{
  const g=harness({connected:true,reduced:true});
  g.advance(4);
- const position=g.read('teammate.root.position.z');
- g.advance(1);
- assert.equal(g.read('teammate.root.position.z'),position);
- g.click('#experience-pause');g.advance(15);g.click('#overview-skip');
- assert.equal(g.elements.get('#game-overview').dataset.beat,'offense');
+ const camera=g.read('overview.camera.position.toArray().join()');
+ g.advance(.4);
+ assert.equal(g.read('overview.camera.position.toArray().join()'),camera,'reduced motion holds each shot still');
+ g.advance(.6);
+ g.click('#experience-pause');const paused=g.read('overview.elapsed');g.advance(15);
+ assert.equal(g.read('overview.elapsed'),paused);g.click('#overview-skip');
+ assert.equal(g.elements.get('#game-overview').dataset.beat,'snap');
  assert.equal(g.read('state'),'overview');
  g.click('#experience-resume');press(g,'Enter');
  assert.equal(g.read('onboarding.phase'),'tying');
  assert.equal(g.elements.get('#game-overview').hidden,true);
 });
-test('connected first run awards once, then the existing defender and chapter handoff follow',()=>{
- const g=harness({connected:true});
+// Plays Rookie Training from the current state to its exit, answering correctly.
+const JUDGED={1:[['our','downs'],['our','reached']],2:[['their','fourth'],['our','reached']]};
+function playTraining(g,{exit='dodge',limit=12000}={}){
+ const seen=new Set();
+ for(let i=0;i<limit&&!g.navigation.length;i++){
+   const v=g.read('trainingView(training)');seen.add(v.beat);
+   if(v.question)g.run(`trainingAction({type:'choose',value:${JSON.stringify({togo:'3',next:'new',who:'our'}[v.question.id])}})`);
+   else if(v.judge){const [team,reason]=JUDGED[v.judge.mission][g.read('training.judgeIndex')];g.run(`trainingAction({type:'judge',part:'team',value:'${team}'});trainingAction({type:'judge',part:'reason',value:'${reason}'});trainingAction({type:'judge',part:'check'});trainingAction({type:'judge',part:'next'})`);}
+   else if(v.jerseyOpen)g.run("trainingAction({type:'jersey',value:'23'});trainingAction({type:'keep'})");
+   else if(v.buttons.includes('dodge'))g.run(`trainingAction({type:'press',value:'${exit==='dodge'?'dodge':'save_exit'}'})`);
+   else if(v.canAdvance)press(g,'Enter');
+   else if(v.buttons.some(b=>!b.startsWith('replay')))g.run(`trainingAction({type:'press',value:'${v.buttons.includes('continue')?'continue':v.buttons.find(b=>!b.startsWith('replay'))}'})`);
+   if(v.controllable&&!v.needsRelease)press(g,'ArrowUp');else release(g,'ArrowUp');
+   g.advance(1/60);
+ }
+ return seen;
+}
+test('connected first run awards once, then Rookie Training hands off with the chosen jersey',()=>{
+ const g=harness({connected:true,judge:true});
  g.click('#overview-skip');g.advance(.8);
  press(g,'ArrowRight');g.advance(.32);release(g,'ArrowRight');
  press(g,'ArrowUp');until(g,"onboarding.phase==='ready'",3);
@@ -91,22 +113,23 @@ test('connected first run awards once, then the existing defender and chapter ha
  assert.match(g.elements.get('#onboard-line').textContent,/해낸 거야/);
  assert.ok(g.read('hodu.root.position.z') < -10.2,'the celebration finishes inside the end zone');
  press(g,'Enter');assert.match(g.elements.get('#onboard-line').textContent,/우리 팀이 6점/);
- press(g,'Enter');g.advance(1.5);
- assert.equal(g.read('defenders[0].root.visible'),true);
- assert.equal(g.elements.get('#begin').textContent,'수비를 피해 득점해 보기');
+ press(g,'Enter');g.advance(.1);
+ assert.equal(g.read('state'),'training');
+ assert.equal(g.read('training.beat'),'demo');
  assert.equal(g.read('onboarding.scoreCount'),1);
  assert.equal(g.read("foundationLog.filter(e=>e.milestone==='first_touchdown').length"),1);
- g.click('#begin');g.advance(3.1);
- press(g,'Enter');press(g,'Enter');press(g,'Enter');
- for(let i=0;i<3000&&!g.navigation.length;i++){
-   const {controllable,button}=g.read('onboardingView(onboarding)');
-   if(button)g.click('#begin');
-   if(controllable&&!g.read('onboarding.needsRelease'))press(g,'ArrowUp');
-   else release(g,'ArrowUp');
-   g.advance(1/60);
- }
+ const beats=playTraining(g);
+ for(const beat of ['demo','series','defend','control','judge1','judge2','locker','invite'])assert.ok(beats.has(beat),beat);
  assert.equal(g.navigation.length,1);
  assert.match(g.navigation[0],/juke\.html#story=/);
+ const handoff=JSON.parse(decodeURIComponent(g.navigation[0].split('#story=')[1]));
+ assert.equal(handoff.jersey,'23');
+ assert.deepEqual(handoff.learning.seen,{stopped_play:true,first_down:true,turnover_on_downs:true});
+ assert.equal(g.read("foundationLog.filter(e=>e.milestone==='level_earned').length"),1);
+ assert.equal(g.read("foundationLog.filter(e=>e.milestone==='jersey_confirmed').length"),1);
+ assert.equal(g.read("foundationLog.filter(e=>e.name==='prediction'&&e.first).length"),3);
+ assert.equal(g.read("foundationLog.filter(e=>e.name==='first_control').length"),1);
+ assert.equal(g.read('hodu.helmet.visible'),false,'Hodu keeps his hair whatever the number');
 });
 test('demo reaches results within eight seconds and replays with real geometry',()=>{const g=harness();g.click('#watch');g.advance(8);assert.equal(g.read('state'),'result');assert.equal(g.read('won'),true);assert.equal(g.elements.get('#result-title').textContent,'Touchdown!');g.click('#rewatch');assert.equal(g.read('state'),'running');assert.equal(g.read('won'),false);assert.equal(g.read('match.outcome'),null);g.advance(8);assert.equal(g.read('won'),true);});
 test('play contact holds at the hit, shows a tackle, and restarts cleanly',()=>{const g=harness();g.click('#play');g.run("match.blocker.x=-5;match.blocker.z=9;match.defenders[0].x=5;match.defenders[0].z=-8;match.defenders[1].x=0;match.defenders[1].z=4.5;keys.add('ArrowUp');");g.advance(1.3);assert.equal(g.read('state'),'tackled');const z=g.read('match.hero.z');g.advance(2);assert.equal(g.read('state'),'result');assert.equal(g.read('won'),false);assert.equal(g.read('match.hero.z'),z);g.click('#again');assert.equal(g.read('state'),'running');assert.equal(g.read('hodu.body.rotation.x'),0);assert.equal(g.read('match.outcome'),null);});

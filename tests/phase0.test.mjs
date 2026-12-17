@@ -84,13 +84,13 @@ test('text generated during a full simulated journey translates completely', () 
   const seen = new Set(), idle = {x: 0, z: 0};
   const toward = (a, b) => { const x = b.x - a.x, z = b.z - a.z, n = Math.hypot(x, z); return n > .15 ? {x: x / n, z: z / n} : idle; };
   const o = O.createOnboarding({connected: true});
-  for (let i = 0; i < 6000 && o.phase !== 'team_departure'; i++) {
+  for (let i = 0; i < 6000 && o.phase !== 'training'; i++) {
     const v = O.onboardingView(o); strings(v, seen); strings(E.openingExperience(o, v), seen);
     if (v.button || v.canAdvance) O.advanceOnboarding(o);
     const input = !o.needsRelease && v.controllable ? ['greeting', 'move'].includes(o.phase) ? toward(o.hero, O.PRACTICE_BALL) : {x: 0, z: -1} : idle;
     O.stepOnboarding(o, input, 1 / 60);
   }
-  assert.equal(o.phase, 'team_departure');
+  assert.equal(o.phase, 'training', 'the connected opening continues into Rookie Training');
   for (const outcome of ['tackle', 'finish']) {
     const j = J.createJuke(); J.startJuke(j);
     for (let i = 0; i < 1800 && j.phase === 'running'; i++) {

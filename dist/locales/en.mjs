@@ -1,6 +1,8 @@
 // English display text. Keys are the Korean source strings in dist/.
 // `patterns` cover text composed with numbers or names; `sub` translates a
 // captured fragment. `html` replaces elements whose text spans inline markup.
+import {englishEntries, englishPatterns} from '../rookie-copy.mjs';
+
 const owner = w => (w === '우리' ? 'our' : 'their');
 const Owner = w => (w === '우리' ? 'Our' : 'Their');
 const team = w => (w === '우리' ? 'us' : 'them');
@@ -8,6 +10,8 @@ const plural = (n, one, many = one + 's') => `${n} ${Number(n) === 1 ? one : man
 const NAMES = '호두|보리|몬드|54번\\(공 든 상대\\)|54번|상대 라인|마지막 수비';
 
 const text = {
+  // Major Iteration 01 copy lives in rookie-copy.mjs, English first.
+  ...englishEntries(),
   // [I3-A1,I3-A2,I3-A4,I3-A5] Owner-approved copy; retain historical/lab entries.
   "손을 뗐다가 방향키를 다시 눌러 출발!": "Release, then press an arrow key again to go!",
   "방향키를 누르면 빈 곳으로 출발": "Press an arrow key to run to open space",
@@ -444,6 +448,8 @@ const patterns = [
   [new RegExp(`^(${NAMES}) (.+) 보기$`), (m, sub) => `View ${sub(m[1])} · ${sub(m[2])}`],
   [/^(\d+)번$/, m => `#${m[1]}`],
   [/^(.+) 이어하기 →$/, (m, sub) => `Continue ${sub(m[1])} →`],
+  // Major Iteration 01 templates, after the established patterns.
+  ...englishPatterns(),
 ];
 
 const html = {

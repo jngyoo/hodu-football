@@ -8,22 +8,58 @@
   <title>Hodu · First Day</title>
   <meta name="description" content="Meet Hodu. A short, playable 3D football adventure.">
   <link rel="stylesheet" href="./style.css">
-<link rel="stylesheet" href="./experience.css"><link rel="stylesheet" href="./spectator.css"></head>
+<link rel="stylesheet" href="./experience.css"><link rel="stylesheet" href="./spectator.css"><link rel="stylesheet" href="./rookie.css"></head>
 <body data-story="connected">
   <main id="app" class="onboarding">
     <div id="world" tabindex="-1" aria-label="호두의 3D 미식축구 경기장"></div>
-    <section id="game-overview" aria-label="경기의 목표" hidden>
-      <div id="overview-score">
-        <small>경기 종료 · 예시</small>
-        <span class="home-score">우리 팀 <b>14</b></span><span class="away-score">상대 팀 <b>7</b></span>
+    <section id="game-overview" aria-label="미식축구에 온 걸 환영해" hidden>
+      <div id="overview-score" aria-label="예시 경기 점수">
+        <small>예시 경기 · 1쿼터</small>
+        <span class="home-score">홈 팀 <b id="overview-home">0</b></span><span class="away-score">원정 팀 <b id="overview-away">0</b></span>
       </div>
       <div id="overview-field" aria-hidden="true">
-        <span id="overview-tag" hidden></span><span id="overview-runner-tag" hidden></span>
+        <span id="overview-tag-1" class="overview-tag" hidden></span><span id="overview-tag-2" class="overview-tag" hidden></span><span id="overview-tag-3" class="overview-tag" hidden></span>
       </div>
       <div class="overview-footer">
-        <p id="overview-caption" role="status" aria-atomic="true"></p>
-        <button type="button" id="overview-skip">도입 건너뛰기</button>
+        <span id="overview-speaker" hidden></span><p id="overview-caption" role="status" aria-atomic="true"></p>
+        <button type="button" id="overview-skip">건너뛰기</button>
       </div>
+      <div id="overview-fade" aria-hidden="true"></div>
+    </section>
+    <section id="training" aria-label="루키 훈련" hidden>
+      <div id="tr-strip"><span id="tr-chapter"></span><strong id="tr-goal"></strong></div>
+      <div id="tr-hud" role="group">
+        <span id="tr-poss"></span>
+        <b id="tr-downs"></b>
+        <span id="tr-pips" aria-hidden="true"><i id="tr-pip-1"></i><i id="tr-pip-2"></i><i id="tr-pip-3"></i><i id="tr-pip-4"></i></span>
+        <span id="tr-spot"></span>
+      </div>
+      <p id="tr-status" role="status" aria-live="polite" hidden></p>
+      <p id="tr-caption" hidden></p>
+      <p id="tr-bracket" hidden><span>스냅</span><i aria-hidden="true"></i><span>휘슬</span><strong>다운 한 번</strong></p>
+      <p id="tr-hint" hidden></p>
+      <div id="tr-labels" aria-hidden="true">
+        <span id="tr-lab-start" class="tr-lab start" hidden></span><span id="tr-lab-yellow" class="tr-lab yellow" hidden></span><span id="tr-lab-old" class="tr-lab old" hidden></span>
+        <span id="tr-lab-gain" class="tr-lab gain" hidden></span><span id="tr-lab-togo" class="tr-lab togo" hidden></span><span id="tr-lab-end" class="tr-lab end" hidden></span>
+        <span id="tr-lab-last" class="tr-lab last" hidden></span><span id="tr-lab-missing" class="tr-lab missing" hidden></span><span id="tr-lab-highlight" class="tr-lab highlight" hidden></span><span id="tr-lab-you" class="tr-lab you" hidden></span>
+      </div>
+      <div id="tr-panel">
+        <div id="tr-line" hidden><span id="tr-speaker"></span><p id="tr-text" aria-live="polite"></p><button type="button" id="tr-next" aria-label="다음으로">▶</button></div>
+        <div id="tr-question" hidden><p id="tr-prompt"></p><div class="tr-choices"><button type="button" id="tr-choice-1"></button><button type="button" id="tr-choice-2"></button><button type="button" id="tr-choice-3"></button></div></div>
+        <div id="tr-judge" hidden>
+          <p>다음엔 누가 공격할까?</p><div class="tr-choices"><button type="button" id="tr-team-our" aria-pressed="false">우리 팀이</button><button type="button" id="tr-team-their" aria-pressed="false">상대 팀이</button></div>
+          <p>왜 그렇게 생각해?</p><div class="tr-choices"><button type="button" id="tr-reason-downs" aria-pressed="false">시도가 남아서</button><button type="button" id="tr-reason-reached" aria-pressed="false">노란 선에 닿아서</button><button type="button" id="tr-reason-fourth" aria-pressed="false">네 번째 시도에서 모자라서</button></div>
+          <p id="tr-judge-note" role="status" hidden></p><button type="button" id="tr-check" class="primary">판단 확인하기</button>
+        </div>
+        <div id="tr-actions"><button type="button" id="tr-btn-1" hidden></button><button type="button" id="tr-btn-2" hidden></button><button type="button" id="tr-btn-3" hidden></button></div>
+        <div id="tr-jersey" hidden>
+          <div class="tr-choices"><button type="button" id="tr-num-13" aria-pressed="false"></button><button type="button" id="tr-num-23" aria-pressed="false"></button><button type="button" id="tr-num-28" aria-pressed="false"></button></div>
+          <button type="button" id="tr-turn"></button><button type="button" id="tr-keep" class="primary"></button>
+        </div>
+      </div>
+      <div id="tr-transition" hidden><span id="tr-count"></span><strong id="tr-title"></strong><small id="tr-sub"></small><p id="tr-hook-row"><i aria-hidden="true"></i><span id="tr-hook"></span></p></div>
+      <p id="tr-photo" hidden></p>
+      <p id="tr-save" role="status" hidden></p>
     </section>
     <header><div class="edition"><span class="live-dot"></span> HODU'S FIRST PLAY <span class="tag">FIRST TOUCHDOWN</span></div><button id="sound" class="icon-button" aria-label="소리 켜기" title="소리 켜기">♪ <span>OFF</span></button></header>
   <a id="experience-home" href="./" data-story-home><strong aria-hidden="true">HODU</strong><span>게임 처음으로</span></a>
