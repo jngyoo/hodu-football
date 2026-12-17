@@ -74,3 +74,12 @@ html.i18n-pending body{visibility:hidden}
 .events-panel{position:fixed;z-index:200;left:12px;bottom:12px;max-width:290px;background:#fffffff2;color:#22332c;border:1px solid #c9d1c0;border-radius:10px;padding:10px 12px;font:11px/1.5 ui-monospace,Menlo,monospace;box-shadow:0 6px 24px #0002}
 .events-panel table{border-collapse:collapse;margin:6px 0;width:100%}.events-panel td{padding:1px 6px 1px 0}.events-panel td:not(:first-child){text-align:right}
 .events-panel button{font:inherit;margin-right:6px;padding:3px 7px;border:1px solid #b8c3b0;border-radius:5px;background:#eef2e8;cursor:pointer}
+
+/* [I3-B2,B3] Static wait assignments and side/role chips. */
+body.awaiting-run .player-tag b{display:block;margin-right:0}
+#experience[data-state=play]{display:flex;align-items:center}
+#experience-role{font:700 11px 'DM Sans',Arial,sans-serif;padding:2px 8px;border-radius:999px;margin-right:8px;flex:none;color:#284b43}
+#experience-role[data-side=offense]{background:#73ded033}
+#experience-role[data-side=defense]{background:#ef946c33}
+#experience-role[hidden],#experience[data-state=review] #experience-role{display:none}
+#experience[data-state=play] #experience-goal{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}

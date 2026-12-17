@@ -1,0 +1,2568 @@
+{
+  "source": "Local app at http://127.0.0.1:8093; real keyboard/button progression",
+  "checks": [
+    {
+      "file": "roles-intro-ko-1280.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 720,
+      "role": "",
+      "stage": "4 / 7 · 동료와 함께",
+      "tags": [
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "호두",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "보리공 건네기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "몬드센터 · 길 열기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "피칸 54",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "콩 91앞쪽 길 막기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "밤 21뒤쪽 지키기",
+          "top": 0
+        }
+      ],
+      "width": 1280,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-intro-ko-900.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 640,
+      "role": "",
+      "stage": "4 / 7 · 동료와 함께",
+      "tags": [
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "호두",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "보리공 건네기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "몬드센터 · 길 열기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "피칸 54",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "콩 91앞쪽 길 막기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "밤 21뒤쪽 지키기",
+          "top": 0
+        }
+      ],
+      "width": 900,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-intro-ko-390.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 844,
+      "role": "",
+      "stage": "4 / 7 · 동료와 함께",
+      "tags": [
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "호두",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "보리공 건네기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "몬드센터 · 길 열기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "피칸 54",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "콩 91앞쪽 길 막기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "밤 21뒤쪽 지키기",
+          "top": 0
+        }
+      ],
+      "width": 390,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-offense-wait-ko-1280.jpg",
+      "awaiting": true,
+      "chipHidden": false,
+      "height": 720,
+      "role": "공격 · 러닝백",
+      "stage": "5 / 7 · 공격과 수비 · 공격 · 러닝백",
+      "tags": [
+        {
+          "bottom": 348.671875,
+          "hidden": false,
+          "left": 609.3828125,
+          "right": 686.6171875,
+          "text": "호두공 들고 달리기",
+          "top": 308.671875
+        },
+        {
+          "bottom": 392.671875,
+          "hidden": false,
+          "left": 575.0390625,
+          "right": 640.9609375,
+          "text": "보리길 비켜주기",
+          "top": 352.671875
+        },
+        {
+          "bottom": 285.203125,
+          "hidden": false,
+          "left": 465.359375,
+          "right": 513.984375,
+          "text": "몬드콩 막기",
+          "top": 245.203125
+        },
+        {
+          "bottom": 99.78125,
+          "hidden": false,
+          "left": 608.0546875,
+          "right": 687.9453125,
+          "text": "피칸 54공 든 호두 쫓기",
+          "top": 59.78125
+        },
+        {
+          "bottom": 241.203125,
+          "hidden": false,
+          "left": 450.71875,
+          "right": 525.28125,
+          "text": "콩 91몬드와 맞붙기",
+          "top": 201.203125
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "밤 21뒤쪽 지키기",
+          "top": 0
+        }
+      ],
+      "width": 1280,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-offense-wait-ko-900.jpg",
+      "awaiting": true,
+      "chipHidden": false,
+      "height": 640,
+      "role": "공격 · 러닝백",
+      "stage": "5 / 7 · 공격과 수비 · 공격 · 러닝백",
+      "tags": [
+        {
+          "bottom": 309.9375,
+          "hidden": false,
+          "left": 418.4921875,
+          "right": 495.7265625,
+          "text": "호두공 들고 달리기",
+          "top": 269.9375
+        },
+        {
+          "bottom": 353.9375,
+          "hidden": false,
+          "left": 388.5859375,
+          "right": 454.5078125,
+          "text": "보리길 비켜주기",
+          "top": 313.9375
+        },
+        {
+          "bottom": 258.390625,
+          "hidden": false,
+          "left": 292.0625,
+          "right": 340.6875,
+          "text": "몬드콩 막기",
+          "top": 218.390625
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "피칸 54공 든 호두 쫓기",
+          "top": 0
+        },
+        {
+          "bottom": 214.390625,
+          "hidden": false,
+          "left": 277.59375,
+          "right": 352.15625,
+          "text": "콩 91몬드와 맞붙기",
+          "top": 174.390625
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "밤 21뒤쪽 지키기",
+          "top": 0
+        }
+      ],
+      "width": 900,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-offense-wait-ko-390.jpg",
+      "awaiting": true,
+      "chipHidden": false,
+      "height": 844,
+      "role": "공격 RB",
+      "stage": "5 / 7 · 공격과 수비 · 공격 RB",
+      "tags": [
+        {
+          "bottom": 410.0625,
+          "hidden": false,
+          "left": 169.6875,
+          "right": 237.1875,
+          "text": "호두공 들고 달리기",
+          "top": 374.0625
+        },
+        {
+          "bottom": 450.0625,
+          "hidden": false,
+          "left": 132.5703125,
+          "right": 189.8984375,
+          "text": "보리길 비켜주기",
+          "top": 414.0625
+        },
+        {
+          "bottom": 336.671875,
+          "hidden": false,
+          "left": 15.53125,
+          "right": 57.28125,
+          "text": "몬드콩 막기",
+          "top": 300.671875
+        },
+        {
+          "bottom": 147.46875,
+          "hidden": false,
+          "left": 168.484375,
+          "right": 238.390625,
+          "text": "피칸 54공 든 호두 쫓기",
+          "top": 111.46875
+        },
+        {
+          "bottom": 296.671875,
+          "hidden": false,
+          "left": 2.0703125,
+          "right": 67.1796875,
+          "text": "콩 91몬드와 맞붙기",
+          "top": 260.671875
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "밤 21뒤쪽 지키기",
+          "top": 0
+        }
+      ],
+      "width": 390,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-offense-play-ko-390.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 844,
+      "role": "공격 RB",
+      "stage": "5 / 7 · 공격과 수비",
+      "tags": [
+        {
+          "bottom": 410.0625,
+          "hidden": false,
+          "left": 185.1484375,
+          "right": 221.7265625,
+          "text": "호두",
+          "top": 386.0625
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "보리전달 완료 · 길 비켜주기",
+          "top": 0
+        },
+        {
+          "bottom": 326.90625,
+          "hidden": false,
+          "left": 1.34375,
+          "right": 71.46875,
+          "text": "몬드블로킹 중",
+          "top": 302.90625
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "피칸 54",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "콩 91앞쪽 길 막기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "밤 21뒤쪽 지키기",
+          "top": 0
+        }
+      ],
+      "width": 390,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-offense-play-ko-900.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 640,
+      "role": "공격 · 러닝백",
+      "stage": "5 / 7 · 공격과 수비",
+      "tags": [
+        {
+          "bottom": 309.9375,
+          "hidden": false,
+          "left": 435.953125,
+          "right": 478.265625,
+          "text": "호두",
+          "top": 282.9375
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "보리전달 완료 · 길 비켜주기",
+          "top": 0
+        },
+        {
+          "bottom": 239.875,
+          "hidden": false,
+          "left": 276.5859375,
+          "right": 356.1640625,
+          "text": "몬드블로킹 중",
+          "top": 212.875
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "피칸 54",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "콩 91앞쪽 길 막기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "밤 21뒤쪽 지키기",
+          "top": 0
+        }
+      ],
+      "width": 900,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-offense-play-ko-1280.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 720,
+      "role": "공격 · 러닝백",
+      "stage": "5 / 7 · 공격과 수비",
+      "tags": [
+        {
+          "bottom": 348.671875,
+          "hidden": false,
+          "left": 626.84375,
+          "right": 669.15625,
+          "text": "호두",
+          "top": 321.671875
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "보리전달 완료 · 길 비켜주기",
+          "top": 0
+        },
+        {
+          "bottom": 269.859375,
+          "hidden": false,
+          "left": 449.8828125,
+          "right": 529.4609375,
+          "text": "몬드블로킹 중",
+          "top": 242.859375
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "피칸 54",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "콩 91앞쪽 길 막기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "밤 21뒤쪽 지키기",
+          "top": 0
+        }
+      ],
+      "width": 1280,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-defense-wait-ko-1280.jpg",
+      "awaiting": true,
+      "chipHidden": false,
+      "height": 720,
+      "role": "수비 · 라인배커",
+      "stage": "5 / 7 · 공격과 수비 · 수비 · 라인배커",
+      "tags": [
+        {
+          "bottom": 345.84375,
+          "hidden": false,
+          "left": 616.3046875,
+          "right": 696.1953125,
+          "text": "호두공 든 피칸 막기",
+          "top": 305.84375
+        },
+        {
+          "bottom": 487.265625,
+          "hidden": false,
+          "left": 701.9765625,
+          "right": 767.8984375,
+          "text": "보리뒤쪽 지키기",
+          "top": 447.265625
+        },
+        {
+          "bottom": 304.609375,
+          "hidden": false,
+          "left": 420.6484375,
+          "right": 489.2265625,
+          "text": "몬드앞쪽 길 막기",
+          "top": 264.609375
+        },
+        {
+          "bottom": 181.796875,
+          "hidden": false,
+          "left": 576.3203125,
+          "right": 653.5546875,
+          "text": "피칸 54공 들고 달리기",
+          "top": 141.796875
+        },
+        {
+          "bottom": 225.796875,
+          "hidden": false,
+          "left": 533.328125,
+          "right": 616.546875,
+          "text": "콩 91피칸에게 건네기",
+          "top": 185.796875
+        },
+        {
+          "bottom": 260.609375,
+          "hidden": false,
+          "left": 427.9765625,
+          "right": 485.2421875,
+          "text": "밤 21몬드 막기",
+          "top": 220.609375
+        }
+      ],
+      "width": 1280,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-defense-wait-ko-900.jpg",
+      "awaiting": true,
+      "chipHidden": false,
+      "height": 640,
+      "role": "수비 · 라인배커",
+      "stage": "5 / 7 · 공격과 수비 · 수비 · 라인배커",
+      "tags": [
+        {
+          "bottom": 307.421875,
+          "hidden": false,
+          "left": 424.5078125,
+          "right": 504.3984375,
+          "text": "호두공 든 피칸 막기",
+          "top": 267.421875
+        },
+        {
+          "bottom": 433.125,
+          "hidden": false,
+          "left": 501.4296875,
+          "right": 567.3515625,
+          "text": "보리뒤쪽 지키기",
+          "top": 393.125
+        },
+        {
+          "bottom": 275.65625,
+          "hidden": false,
+          "left": 251.2109375,
+          "right": 319.7890625,
+          "text": "몬드앞쪽 길 막기",
+          "top": 235.65625
+        },
+        {
+          "bottom": 161.59375,
+          "hidden": false,
+          "left": 389.1015625,
+          "right": 466.3359375,
+          "text": "피칸 54공 들고 달리기",
+          "top": 121.59375
+        },
+        {
+          "bottom": 205.59375,
+          "hidden": false,
+          "left": 350.5625,
+          "right": 433.78125,
+          "text": "콩 91피칸에게 건네기",
+          "top": 165.59375
+        },
+        {
+          "bottom": 231.65625,
+          "hidden": false,
+          "left": 258.3515625,
+          "right": 315.6171875,
+          "text": "밤 21몬드 막기",
+          "top": 191.65625
+        }
+      ],
+      "width": 900,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-defense-wait-ko-390.jpg",
+      "awaiting": true,
+      "chipHidden": false,
+      "height": 844,
+      "role": "수비 LB",
+      "stage": "5 / 7 · 공격과 수비 · 수비 LB",
+      "tags": [
+        {
+          "bottom": 407.078125,
+          "hidden": false,
+          "left": 177.203125,
+          "right": 247.109375,
+          "text": "호두공 든 피칸 막기",
+          "top": 371.078125
+        },
+        {
+          "bottom": 556.265625,
+          "hidden": false,
+          "left": 266.4921875,
+          "right": 323.8203125,
+          "text": "보리뒤쪽 지키기",
+          "top": 520.265625
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "몬드앞쪽 길 막기",
+          "top": 0
+        },
+        {
+          "bottom": 234,
+          "hidden": false,
+          "left": 134.8125,
+          "right": 202.3125,
+          "text": "피칸 54공 들고 달리기",
+          "top": 198
+        },
+        {
+          "bottom": 274,
+          "hidden": false,
+          "left": 89.9140625,
+          "right": 162.8046875,
+          "text": "콩 91피칸에게 건네기",
+          "top": 238
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "밤 21몬드 막기",
+          "top": 0
+        }
+      ],
+      "width": 390,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-defense-play-ko-390.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 844,
+      "role": "수비 LB",
+      "stage": "5 / 7 · 공격과 수비",
+      "tags": [
+        {
+          "bottom": 389.703125,
+          "hidden": false,
+          "left": 193.8671875,
+          "right": 230.4453125,
+          "text": "호두",
+          "top": 365.703125
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "보리뒤쪽 지키기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "몬드앞쪽 길 막기",
+          "top": 0
+        },
+        {
+          "bottom": 263.96875,
+          "hidden": false,
+          "left": 120.0234375,
+          "right": 204.7578125,
+          "text": "피칸 54공 든 상대",
+          "top": 239.96875
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "콩 91전달 완료 · 길 비켜주기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "밤 21블로킹 중",
+          "top": 0
+        }
+      ],
+      "width": 390,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-defense-play-ko-900.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 640,
+      "role": "수비 · 라인배커",
+      "stage": "5 / 7 · 공격과 수비",
+      "tags": [
+        {
+          "bottom": 287.125,
+          "hidden": false,
+          "left": 443.296875,
+          "right": 485.609375,
+          "text": "호두",
+          "top": 260.125
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "보리뒤쪽 지키기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "몬드앞쪽 길 막기",
+          "top": 0
+        },
+        {
+          "bottom": 191.578125,
+          "hidden": false,
+          "left": 360.90625,
+          "right": 456.71875,
+          "text": "피칸 54공 든 상대",
+          "top": 164.578125
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "콩 91전달 완료 · 길 비켜주기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "밤 21블로킹 중",
+          "top": 0
+        }
+      ],
+      "width": 900,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-defense-play-ko-1280.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 720,
+      "role": "수비 · 라인배커",
+      "stage": "5 / 7 · 공격과 수비",
+      "tags": [
+        {
+          "bottom": 317.703125,
+          "hidden": false,
+          "left": 635.09375,
+          "right": 677.40625,
+          "text": "호두",
+          "top": 290.703125
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "보리뒤쪽 지키기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "몬드앞쪽 길 막기",
+          "top": 0
+        },
+        {
+          "bottom": 221.625,
+          "hidden": false,
+          "left": 530.265625,
+          "right": 626.078125,
+          "text": "피칸 54공 든 상대",
+          "top": 194.625
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "콩 91전달 완료 · 길 비켜주기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "밤 21블로킹 중",
+          "top": 0
+        }
+      ],
+      "width": 1280,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-receiving-wait-ko-1280.jpg",
+      "awaiting": true,
+      "chipHidden": false,
+      "height": 720,
+      "role": "공격 · 패스 받기",
+      "stage": "7 / 7 · 첫 패스 · 공격 · 패스 받기",
+      "tags": [
+        {
+          "bottom": 348.671875,
+          "hidden": false,
+          "left": 626.703125,
+          "right": 712.578125,
+          "text": "호두빈 곳으로 달리기",
+          "top": 308.671875
+        },
+        {
+          "bottom": 348.671875,
+          "hidden": false,
+          "left": 488.4140625,
+          "right": 554.3359375,
+          "text": "보리패스 던지기",
+          "top": 308.671875
+        },
+        {
+          "bottom": 278.84375,
+          "hidden": false,
+          "left": 459.6796875,
+          "right": 525.6015625,
+          "text": "몬드쿼터백 보호",
+          "top": 238.84375
+        },
+        {
+          "bottom": 201.59375,
+          "hidden": false,
+          "left": 524.09375,
+          "right": 598.65625,
+          "text": "피칸 54호두 따라가기",
+          "top": 161.59375
+        },
+        {
+          "bottom": 229.890625,
+          "hidden": false,
+          "left": 355.4375,
+          "right": 447.3125,
+          "text": "콩 91보리에게 달려가기",
+          "top": 189.890625
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "밤 21뒤쪽 지키기",
+          "top": 0
+        }
+      ],
+      "width": 1280,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-receiving-wait-ko-900.jpg",
+      "awaiting": true,
+      "chipHidden": false,
+      "height": 640,
+      "role": "공격 · 패스 받기",
+      "stage": "7 / 7 · 첫 패스 · 공격 · 패스 받기",
+      "tags": [
+        {
+          "bottom": 309.9375,
+          "hidden": false,
+          "left": 433.421875,
+          "right": 519.296875,
+          "text": "호두빈 곳으로 달리기",
+          "top": 269.9375
+        },
+        {
+          "bottom": 309.9375,
+          "hidden": false,
+          "left": 311.5859375,
+          "right": 377.5078125,
+          "text": "보리패스 던지기",
+          "top": 269.9375
+        },
+        {
+          "bottom": 247.859375,
+          "hidden": false,
+          "left": 286.0546875,
+          "right": 351.9765625,
+          "text": "몬드쿼터백 보호",
+          "top": 207.859375
+        },
+        {
+          "bottom": 179.203125,
+          "hidden": false,
+          "left": 342.828125,
+          "right": 417.390625,
+          "text": "피칸 54호두 따라가기",
+          "top": 139.203125
+        },
+        {
+          "bottom": 204.34375,
+          "hidden": false,
+          "left": 191.953125,
+          "right": 283.828125,
+          "text": "콩 91보리에게 달려가기",
+          "top": 164.34375
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "밤 21뒤쪽 지키기",
+          "top": 0
+        }
+      ],
+      "width": 900,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-receiving-wait-ko-390.jpg",
+      "awaiting": true,
+      "chipHidden": false,
+      "height": 844,
+      "role": "공격 패스",
+      "stage": "7 / 7 · 첫 패스 · 공격 패스",
+      "tags": [
+        {
+          "bottom": 410.0625,
+          "hidden": false,
+          "left": 188.6328125,
+          "right": 263.9296875,
+          "text": "호두빈 곳으로 달리기",
+          "top": 374.0625
+        },
+        {
+          "bottom": 410.0625,
+          "hidden": false,
+          "left": 41.1796875,
+          "right": 98.5078125,
+          "text": "보리패스 던지기",
+          "top": 374.0625
+        },
+        {
+          "bottom": 336.375,
+          "hidden": false,
+          "left": 10.8671875,
+          "right": 68.1953125,
+          "text": "몬드쿼터백 보호",
+          "top": 300.375
+        },
+        {
+          "bottom": 254.890625,
+          "hidden": false,
+          "left": 79.4921875,
+          "right": 144.6015625,
+          "text": "피칸 54호두 따라가기",
+          "top": 218.890625
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "콩 91보리에게 달려가기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "밤 21뒤쪽 지키기",
+          "top": 0
+        }
+      ],
+      "width": 390,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-receiving-play-ko-390.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 844,
+      "role": "공격 패스",
+      "stage": "7 / 7 · 첫 패스",
+      "tags": [
+        {
+          "bottom": 410.0625,
+          "hidden": false,
+          "left": 207.9921875,
+          "right": 244.5703125,
+          "text": "호두",
+          "top": 386.0625
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "보리호두에게 패스 준비",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "몬드블로킹 중",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "피칸 54",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "콩 91앞쪽 길 막기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "밤 21뒤쪽 지키기",
+          "top": 0
+        }
+      ],
+      "width": 390,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-receiving-play-ko-900.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 640,
+      "role": "공격 · 패스 받기",
+      "stage": "7 / 7 · 첫 패스",
+      "tags": [
+        {
+          "bottom": 309.9375,
+          "hidden": false,
+          "left": 455.203125,
+          "right": 497.515625,
+          "text": "호두",
+          "top": 282.9375
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "보리호두에게 패스 준비",
+          "top": 0
+        },
+        {
+          "bottom": 240.875,
+          "hidden": false,
+          "left": 210.7734375,
+          "right": 290.3515625,
+          "text": "몬드블로킹 중",
+          "top": 213.875
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "피칸 54",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "콩 91앞쪽 길 막기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "밤 21뒤쪽 지키기",
+          "top": 0
+        }
+      ],
+      "width": 900,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-receiving-play-ko-1280.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 720,
+      "role": "공격 · 패스 받기",
+      "stage": "7 / 7 · 첫 패스",
+      "tags": [
+        {
+          "bottom": 348.671875,
+          "hidden": false,
+          "left": 648.484375,
+          "right": 690.796875,
+          "text": "호두",
+          "top": 321.671875
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "보리호두에게 패스 준비",
+          "top": 0
+        },
+        {
+          "bottom": 270.984375,
+          "hidden": false,
+          "left": 375.8515625,
+          "right": 455.4296875,
+          "text": "몬드블로킹 중",
+          "top": 243.984375
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "피칸 54",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "콩 91앞쪽 길 막기",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "밤 21뒤쪽 지키기",
+          "top": 0
+        }
+      ],
+      "width": 1280,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-intro-en-1280.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 720,
+      "role": "",
+      "stage": "4 / 7 · With teammates",
+      "tags": [
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Hodu",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "BoriHanding off",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "MondCenter · opening lanes",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Pecan 54",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Kong 91Blocking lanes up front",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Bam 21Guarding deep",
+          "top": 0
+        }
+      ],
+      "width": 1280,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-intro-en-900.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 640,
+      "role": "",
+      "stage": "4 / 7 · With teammates",
+      "tags": [
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Hodu",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "BoriHanding off",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "MondCenter · opening lanes",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Pecan 54",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Kong 91Blocking lanes up front",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Bam 21Guarding deep",
+          "top": 0
+        }
+      ],
+      "width": 900,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-intro-en-390.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 844,
+      "role": "",
+      "stage": "4 / 7 · With teammates",
+      "tags": [
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Hodu",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "BoriHanding off",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "MondCenter · opening lanes",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Pecan 54",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Kong 91Blocking lanes up front",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Bam 21Guarding deep",
+          "top": 0
+        }
+      ],
+      "width": 390,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-offense-wait-en-1280.jpg",
+      "awaiting": true,
+      "chipHidden": false,
+      "height": 720,
+      "role": "Offense · RB",
+      "stage": "5 / 7 · Offense & defense · Offense · RB",
+      "tags": [
+        {
+          "bottom": 348.421875,
+          "hidden": false,
+          "left": 589.78125,
+          "right": 705.84375,
+          "text": "HoduRunning with the ball",
+          "top": 308.421875
+        },
+        {
+          "bottom": 392.421875,
+          "hidden": false,
+          "left": 559.3515625,
+          "right": 656.2734375,
+          "text": "BoriClearing the way",
+          "top": 352.421875
+        },
+        {
+          "bottom": 284.9375,
+          "hidden": false,
+          "left": 447.4375,
+          "right": 531.53125,
+          "text": "MondBlocking Kong",
+          "top": 244.9375
+        },
+        {
+          "bottom": 99.515625,
+          "hidden": false,
+          "left": 605.5625,
+          "right": 690.0625,
+          "text": "Pecan 54Chasing Hodu",
+          "top": 59.515625
+        },
+        {
+          "bottom": 240.9375,
+          "hidden": false,
+          "left": 441.6015625,
+          "right": 534.0234375,
+          "text": "Kong 91Taking on Mond",
+          "top": 200.9375
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Bam 21Guarding deep",
+          "top": 0
+        }
+      ],
+      "width": 1280,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-offense-wait-en-900.jpg",
+      "awaiting": true,
+      "chipHidden": false,
+      "height": 640,
+      "role": "Offense · RB",
+      "stage": "5 / 7 · Offense & defense · Offense · RB",
+      "tags": [
+        {
+          "bottom": 309.84375,
+          "hidden": false,
+          "left": 399.015625,
+          "right": 515.078125,
+          "text": "HoduRunning with the ball",
+          "top": 269.84375
+        },
+        {
+          "bottom": 353.84375,
+          "hidden": false,
+          "left": 373.0234375,
+          "right": 469.9453125,
+          "text": "BoriClearing the way",
+          "top": 313.84375
+        },
+        {
+          "bottom": 258.3125,
+          "hidden": false,
+          "left": 274.265625,
+          "right": 358.359375,
+          "text": "MondBlocking Kong",
+          "top": 218.3125
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Pecan 54Chasing Hodu",
+          "top": 0
+        },
+        {
+          "bottom": 214.3125,
+          "hidden": false,
+          "left": 268.6015625,
+          "right": 361.0234375,
+          "text": "Kong 91Taking on Mond",
+          "top": 174.3125
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Bam 21Guarding deep",
+          "top": 0
+        }
+      ],
+      "width": 900,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-offense-wait-en-390.jpg",
+      "awaiting": true,
+      "chipHidden": false,
+      "height": 844,
+      "role": "OFF RB",
+      "stage": "5 / 7 · Offense & defense · OFF RB",
+      "tags": [
+        {
+          "bottom": 410.015625,
+          "hidden": false,
+          "left": 152.171875,
+          "right": 254.640625,
+          "text": "HoduRunning with the ball",
+          "top": 375.015625
+        },
+        {
+          "bottom": 449.015625,
+          "hidden": false,
+          "left": 118.5859375,
+          "right": 203.8203125,
+          "text": "BoriClearing the way",
+          "top": 414.015625
+        },
+        {
+          "bottom": 335.625,
+          "hidden": false,
+          "left": -0.46875,
+          "right": 73.21875,
+          "text": "MondBlocking Kong",
+          "top": 300.625
+        },
+        {
+          "bottom": 147.4375,
+          "hidden": false,
+          "left": 166.375,
+          "right": 240.4375,
+          "text": "Pecan 54Chasing Hodu",
+          "top": 112.4375
+        },
+        {
+          "bottom": 296.625,
+          "hidden": false,
+          "left": -5.9765625,
+          "right": 75.1953125,
+          "text": "Kong 91Taking on Mond",
+          "top": 261.625
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Bam 21Guarding deep",
+          "top": 0
+        }
+      ],
+      "width": 390,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-offense-play-en-390.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 844,
+      "role": "OFF RB",
+      "stage": "5 / 7 · Offense & defense",
+      "tags": [
+        {
+          "bottom": 410.0625,
+          "hidden": false,
+          "left": 181.953125,
+          "right": 224.921875,
+          "text": "Hodu",
+          "top": 386.0625
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "BoriHandoff done · clearing the way",
+          "top": 0
+        },
+        {
+          "bottom": 326.90625,
+          "hidden": false,
+          "left": -3.203125,
+          "right": 76.015625,
+          "text": "MondBlocking",
+          "top": 302.90625
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Pecan 54",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Kong 91Blocking lanes up front",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Bam 21Guarding deep",
+          "top": 0
+        }
+      ],
+      "width": 390,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-offense-play-en-900.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 640,
+      "role": "Offense · RB",
+      "stage": "5 / 7 · Offense & defense",
+      "tags": [
+        {
+          "bottom": 309.9375,
+          "hidden": false,
+          "left": 432.40625,
+          "right": 481.8125,
+          "text": "Hodu",
+          "top": 282.9375
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "BoriHandoff done · clearing the way",
+          "top": 0
+        },
+        {
+          "bottom": 239.875,
+          "hidden": false,
+          "left": 271.53125,
+          "right": 361.21875,
+          "text": "MondBlocking",
+          "top": 212.875
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Pecan 54",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Kong 91Blocking lanes up front",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Bam 21Guarding deep",
+          "top": 0
+        }
+      ],
+      "width": 900,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-offense-play-en-1280.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 720,
+      "role": "Offense · RB",
+      "stage": "5 / 7 · Offense & defense",
+      "tags": [
+        {
+          "bottom": 348.671875,
+          "hidden": false,
+          "left": 623.296875,
+          "right": 672.703125,
+          "text": "Hodu",
+          "top": 321.671875
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "BoriHandoff done · clearing the way",
+          "top": 0
+        },
+        {
+          "bottom": 269.859375,
+          "hidden": false,
+          "left": 444.828125,
+          "right": 534.515625,
+          "text": "MondBlocking",
+          "top": 242.859375
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Pecan 54",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Kong 91Blocking lanes up front",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Bam 21Guarding deep",
+          "top": 0
+        }
+      ],
+      "width": 1280,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-defense-wait-en-1280.jpg",
+      "awaiting": true,
+      "chipHidden": false,
+      "height": 720,
+      "role": "Defense · LB",
+      "stage": "5 / 7 · Offense & defense · Defense · LB",
+      "tags": [
+        {
+          "bottom": 346,
+          "hidden": false,
+          "left": 609.65625,
+          "right": 702.15625,
+          "text": "HoduStopping Pecan",
+          "top": 306
+        },
+        {
+          "bottom": 487.421875,
+          "hidden": false,
+          "left": 691.90625,
+          "right": 780.71875,
+          "text": "BoriGuarding deep",
+          "top": 447.421875
+        },
+        {
+          "bottom": 304.765625,
+          "hidden": false,
+          "left": 393.6875,
+          "right": 518.9375,
+          "text": "MondBlocking lanes up front",
+          "top": 264.765625
+        },
+        {
+          "bottom": 181.953125,
+          "hidden": false,
+          "left": 558.28125,
+          "right": 674.34375,
+          "text": "Pecan 54Running with the ball",
+          "top": 141.953125
+        },
+        {
+          "bottom": 225.953125,
+          "hidden": false,
+          "left": 518.0625,
+          "right": 634.5625,
+          "text": "Kong 91Handing off to Pecan",
+          "top": 185.953125
+        },
+        {
+          "bottom": 260.765625,
+          "hidden": false,
+          "left": 414.15625,
+          "right": 501.84375,
+          "text": "Bam 21Blocking Mond",
+          "top": 220.765625
+        }
+      ],
+      "width": 1280,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-defense-wait-en-900.jpg",
+      "awaiting": true,
+      "chipHidden": false,
+      "height": 640,
+      "role": "Defense · LB",
+      "stage": "5 / 7 · Offense & defense · Defense · LB",
+      "tags": [
+        {
+          "bottom": 307.46875,
+          "hidden": false,
+          "left": 417.890625,
+          "right": 510.390625,
+          "text": "HoduStopping Pecan",
+          "top": 267.46875
+        },
+        {
+          "bottom": 433.171875,
+          "hidden": false,
+          "left": 491.203125,
+          "right": 580.015625,
+          "text": "BoriGuarding deep",
+          "top": 393.171875
+        },
+        {
+          "bottom": 275.703125,
+          "hidden": false,
+          "left": 224.09375,
+          "right": 349.34375,
+          "text": "MondBlocking lanes up front",
+          "top": 235.703125
+        },
+        {
+          "bottom": 161.640625,
+          "hidden": false,
+          "left": 370.90625,
+          "right": 486.96875,
+          "text": "Pecan 54Running with the ball",
+          "top": 121.640625
+        },
+        {
+          "bottom": 205.640625,
+          "hidden": false,
+          "left": 335.140625,
+          "right": 451.640625,
+          "text": "Kong 91Handing off to Pecan",
+          "top": 165.640625
+        },
+        {
+          "bottom": 231.703125,
+          "hidden": false,
+          "left": 244.375,
+          "right": 332.0625,
+          "text": "Bam 21Blocking Mond",
+          "top": 191.703125
+        }
+      ],
+      "width": 900,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-defense-wait-en-390.jpg",
+      "awaiting": true,
+      "chipHidden": false,
+      "height": 844,
+      "role": "DEF LB",
+      "stage": "5 / 7 · Offense & defense · DEF LB",
+      "tags": [
+        {
+          "bottom": 407.09375,
+          "hidden": false,
+          "left": 171.15625,
+          "right": 252.40625,
+          "text": "HoduStopping Pecan",
+          "top": 372.09375
+        },
+        {
+          "bottom": 556.296875,
+          "hidden": false,
+          "left": 257.6484375,
+          "right": 335.5703125,
+          "text": "BoriGuarding deep",
+          "top": 521.296875
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "MondBlocking lanes up front",
+          "top": 0
+        },
+        {
+          "bottom": 234.03125,
+          "hidden": false,
+          "left": 118.765625,
+          "right": 221.234375,
+          "text": "Pecan 54Running with the ball",
+          "top": 199.03125
+        },
+        {
+          "bottom": 273.03125,
+          "hidden": false,
+          "left": 76.390625,
+          "right": 179.234375,
+          "text": "Kong 91Handing off to Pecan",
+          "top": 238.03125
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Bam 21Blocking Mond",
+          "top": 0
+        }
+      ],
+      "width": 390,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-defense-play-en-390.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 844,
+      "role": "DEF LB",
+      "stage": "5 / 7 · Offense & defense",
+      "tags": [
+        {
+          "bottom": 389.703125,
+          "hidden": false,
+          "left": 190.296875,
+          "right": 233.265625,
+          "text": "Hodu",
+          "top": 365.703125
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "BoriGuarding deep",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "MondBlocking lanes up front",
+          "top": 0
+        },
+        {
+          "bottom": 263.96875,
+          "hidden": false,
+          "left": 112.453125,
+          "right": 215.203125,
+          "text": "Pecan 54ball carrier",
+          "top": 239.96875
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Kong 91Handoff done · clearing the way",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Bam 21Blocking",
+          "top": 0
+        }
+      ],
+      "width": 390,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-defense-play-en-900.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 640,
+      "role": "Defense · LB",
+      "stage": "5 / 7 · Offense & defense",
+      "tags": [
+        {
+          "bottom": 287.96875,
+          "hidden": false,
+          "left": 439.4375,
+          "right": 488.84375,
+          "text": "Hodu",
+          "top": 260.96875
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "BoriGuarding deep",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "MondBlocking lanes up front",
+          "top": 0
+        },
+        {
+          "bottom": 190.828125,
+          "hidden": false,
+          "left": 354.3984375,
+          "right": 470.2265625,
+          "text": "Pecan 54ball carrier",
+          "top": 163.828125
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Kong 91Handoff done · clearing the way",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Bam 21Blocking",
+          "top": 0
+        }
+      ],
+      "width": 900,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-defense-play-en-1280.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 720,
+      "role": "Defense · LB",
+      "stage": "5 / 7 · Offense & defense",
+      "tags": [
+        {
+          "bottom": 319.203125,
+          "hidden": false,
+          "left": 631.203125,
+          "right": 680.609375,
+          "text": "Hodu",
+          "top": 292.203125
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "BoriGuarding deep",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "MondBlocking lanes up front",
+          "top": 0
+        },
+        {
+          "bottom": 219.78125,
+          "hidden": false,
+          "left": 526.3671875,
+          "right": 642.1953125,
+          "text": "Pecan 54ball carrier",
+          "top": 192.78125
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Kong 91Handoff done · clearing the way",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Bam 21Blocking",
+          "top": 0
+        }
+      ],
+      "width": 1280,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-receiving-wait-en-1280.jpg",
+      "awaiting": true,
+      "chipHidden": false,
+      "height": 720,
+      "role": "Offense · Receiver",
+      "stage": "7 / 7 · First pass · Offense · Receiver",
+      "tags": [
+        {
+          "bottom": 348.671875,
+          "hidden": false,
+          "left": 606.8671875,
+          "right": 733.1640625,
+          "text": "HoduRunning to open space",
+          "top": 308.671875
+        },
+        {
+          "bottom": 348.671875,
+          "hidden": false,
+          "left": 472.65625,
+          "right": 567.125,
+          "text": "BoriThrowing a pass",
+          "top": 308.671875
+        },
+        {
+          "bottom": 278.84375,
+          "hidden": false,
+          "left": 418.65625,
+          "right": 563.65625,
+          "text": "MondProtecting the quarterback",
+          "top": 238.84375
+        },
+        {
+          "bottom": 201.59375,
+          "hidden": false,
+          "left": 514.875,
+          "right": 604.90625,
+          "text": "Pecan 54Following Hodu",
+          "top": 161.59375
+        },
+        {
+          "bottom": 229.890625,
+          "hidden": false,
+          "left": 361.4453125,
+          "right": 438.3359375,
+          "text": "Kong 91Rushing Bori",
+          "top": 189.890625
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Bam 21Guarding deep",
+          "top": 0
+        }
+      ],
+      "width": 1280,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-receiving-wait-en-900.jpg",
+      "awaiting": true,
+      "chipHidden": false,
+      "height": 640,
+      "role": "Offense · Receiver",
+      "stage": "7 / 7 · First pass · Offense · Receiver",
+      "tags": [
+        {
+          "bottom": 309.9375,
+          "hidden": false,
+          "left": 413.5390625,
+          "right": 539.8359375,
+          "text": "HoduRunning to open space",
+          "top": 269.9375
+        },
+        {
+          "bottom": 309.9375,
+          "hidden": false,
+          "left": 296,
+          "right": 390.46875,
+          "text": "BoriThrowing a pass",
+          "top": 269.9375
+        },
+        {
+          "bottom": 247.859375,
+          "hidden": false,
+          "left": 245.203125,
+          "right": 390.203125,
+          "text": "MondProtecting the quarterback",
+          "top": 207.859375
+        },
+        {
+          "bottom": 179.203125,
+          "hidden": false,
+          "left": 333.78125,
+          "right": 423.8125,
+          "text": "Pecan 54Following Hodu",
+          "top": 139.203125
+        },
+        {
+          "bottom": 204.34375,
+          "hidden": false,
+          "left": 198.1328125,
+          "right": 275.0234375,
+          "text": "Kong 91Rushing Bori",
+          "top": 164.34375
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Bam 21Guarding deep",
+          "top": 0
+        }
+      ],
+      "width": 900,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-receiving-wait-en-390.jpg",
+      "awaiting": true,
+      "chipHidden": false,
+      "height": 844,
+      "role": "OFF REC",
+      "stage": "7 / 7 · First pass · OFF REC",
+      "tags": [
+        {
+          "bottom": 410.0625,
+          "hidden": false,
+          "left": 170.8359375,
+          "right": 282.5078125,
+          "text": "HoduRunning to open space",
+          "top": 375.0625
+        },
+        {
+          "bottom": 410.0625,
+          "hidden": false,
+          "left": 26.7734375,
+          "right": 109.7890625,
+          "text": "BoriThrowing a pass",
+          "top": 375.0625
+        },
+        {
+          "bottom": 336.375,
+          "hidden": false,
+          "left": -26.3515625,
+          "right": 102.2890625,
+          "text": "MondProtecting the quarterback",
+          "top": 301.375
+        },
+        {
+          "bottom": 254.890625,
+          "hidden": false,
+          "left": 70.96875,
+          "right": 150,
+          "text": "Pecan 54Following Hodu",
+          "top": 219.890625
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Kong 91Rushing Bori",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Bam 21Guarding deep",
+          "top": 0
+        }
+      ],
+      "width": 390,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-receiving-play-en-390.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 844,
+      "role": "OFF REC",
+      "stage": "7 / 7 · First pass",
+      "tags": [
+        {
+          "bottom": 410.0625,
+          "hidden": false,
+          "left": 205.1875,
+          "right": 248.15625,
+          "text": "Hodu",
+          "top": 386.0625
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "BoriGetting ready to pass to Hodu",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "MondBlocking",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Pecan 54",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Kong 91Blocking lanes up front",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Bam 21Guarding deep",
+          "top": 0
+        }
+      ],
+      "width": 390,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-receiving-play-en-900.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 640,
+      "role": "Offense · Receiver",
+      "stage": "7 / 7 · First pass",
+      "tags": [
+        {
+          "bottom": 309.9375,
+          "hidden": false,
+          "left": 451.984375,
+          "right": 501.390625,
+          "text": "Hodu",
+          "top": 282.9375
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "BoriGetting ready to pass to Hodu",
+          "top": 0
+        },
+        {
+          "bottom": 240.875,
+          "hidden": false,
+          "left": 204.421875,
+          "right": 294.109375,
+          "text": "MondBlocking",
+          "top": 213.875
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Pecan 54",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Kong 91Blocking lanes up front",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Bam 21Guarding deep",
+          "top": 0
+        }
+      ],
+      "width": 900,
+      "overlaps": [],
+      "requested_size": true
+    },
+    {
+      "file": "roles-receiving-play-en-1280.jpg",
+      "awaiting": false,
+      "chipHidden": false,
+      "height": 720,
+      "role": "Offense · Receiver",
+      "stage": "7 / 7 · First pass",
+      "tags": [
+        {
+          "bottom": 348.671875,
+          "hidden": false,
+          "left": 645.3125,
+          "right": 694.71875,
+          "text": "Hodu",
+          "top": 321.671875
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "BoriGetting ready to pass to Hodu",
+          "top": 0
+        },
+        {
+          "bottom": 270.984375,
+          "hidden": false,
+          "left": 369.328125,
+          "right": 459.015625,
+          "text": "MondBlocking",
+          "top": 243.984375
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Pecan 54",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Kong 91Blocking lanes up front",
+          "top": 0
+        },
+        {
+          "bottom": 0,
+          "hidden": true,
+          "left": 0,
+          "right": 0,
+          "text": "Bam 21Guarding deep",
+          "top": 0
+        }
+      ],
+      "width": 1280,
+      "overlaps": [],
+      "requested_size": true
+    }
+  ],
+  "console": []
+}

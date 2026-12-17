@@ -7,7 +7,7 @@ import en from '../dist/locales/en.mjs';
 import {inputCueHarness,teamSnap} from './helpers/int003-harness.mjs';
 const waits=[
  [{offense:true},'공을 받았어! 방향키를 누르면 출발','You have the ball! Press an arrow key to run'],
- [{offense:false},'54번이 공을 받았어! 방향키를 누르면 막으러 출발','#54 has the ball! Press an arrow key to go stop them'],
+ [{offense:false},'피칸이 공을 받았어! 방향키를 누르면 막으러 출발','Pecan has the ball! Press an arrow key to go stop them'],
  [{offense:true,receiving:true},'방향키를 누르면 빈 곳으로 출발','Press an arrow key to run to open space']];
 for(const [args,ko,english] of waits)test('[I3-A1] readiness copy and English: '+JSON.stringify(args),()=>{
  assert.equal(awaitingRunCue({...args,held:false}),ko);assert.equal(translate(ko,en),english);

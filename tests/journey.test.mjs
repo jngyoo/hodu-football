@@ -43,7 +43,7 @@ test('failed pass draws its recorded path and coverage snapshot, then reveals re
 });
 test('team arrival acknowledges real evasion results and retains only experienced rule lessons',()=>{
  const data={version:18,stage:'team',learning:{seen:{stopped_play:true,first_down:false}},introSeconds:20,juke:{outcome:'finish',jukes:2,bestCombo:2,attempts:2,seconds:11}};
- const url=S.handoffURL(data),g=harness(1360,900,url.slice(url.indexOf('#')));g.frame();assert.match(g.elements.get('#intro-greeting').textContent,/2번/);assert.match(g.elements.get('#intro-copy').textContent,/몬드/);assert.equal(g.read('m.learning.seen.stopped_play'),true);assert.equal(g.read('m.learning.seen.first_down'),undefined);assert.equal(g.read('m.stats.speed'),T.BASE.speed);
+ const url=S.handoffURL(data),g=harness(1360,900,url.slice(url.indexOf('#')));g.frame();assert.match(g.elements.get('#intro-greeting').textContent,/2번/);assert.match(g.elements.get('#intro-copy').textContent,/센터는/);assert.equal(g.read('m.learning.seen.stopped_play'),true);assert.equal(g.read('m.learning.seen.first_down'),undefined);assert.equal(g.read('m.stats.speed'),T.BASE.speed);
 });
 
 test('each arrival card connects greeting, position and demo without a second card sequence',()=>{
@@ -53,7 +53,7 @@ test('each arrival card connects greeting, position and demo without a second ca
   assert.equal(g.read('currentPositionIntro(m).actor'),actor);assert.match(g.elements.get('#intro-greeting').textContent,new RegExp(actor==='hodu'?'호두':actor==='block'?'몬드':'보리'));
   assert.match(g.elements.get('#experience-stage').textContent,/4 \/ 7/);g.click('#intro-next');g.frame();
  }
- assert.equal(g.hidden('#story'),false);assert.match(g.elements.get('#story-copy').textContent,/54번/);
+ assert.equal(g.hidden('#story'),false);assert.match(g.elements.get('#story-copy').textContent,/피칸/);
  g.click('#story-next');g.frame();assert.equal(g.read('m.phase'),'formation');assert.equal(g.hidden('#position-intro'),true);
 });
 test('defense shows an interception target ahead of the visible ball carrier',()=>{
@@ -123,9 +123,9 @@ test('[C1-C3] practice keeps four chips with one used at the attack result',()=>
 
 // [E3-E7] Reintroductions and the recap use the existing match and replay paths.
 test('[E3,E4,E6,E7] named teammates lead into a reachable recap',()=>{
- const g=harness();g.frame();assert.match(g.elements.get('#intro-copy').textContent,/보리\(쿼터백\)에게/);
+ const g=harness();g.frame();assert.match(g.elements.get('#intro-copy').textContent,/쿼터백에게 공을 뒤로/);
  g.click('#intro-next');g.frame();assert.equal(g.elements.get('#intro-greeting').textContent,'아까 너를 불렀던 보리야! 나는 쿼터백. 몬드가 보낸 공을 너한테 건네줄게.');assert.match(g.elements.get('#intro-cue').textContent,/^보리 ·/);
- g.click('#intro-next');g.click('#intro-next');g.frame();assert.match(g.elements.get('#story-copy').textContent,/또 만났네, 호두! 나 54번/);assert.match(g.elements.get('#story-copy').textContent,/잡혀도 기회가 남으면 계속/);
+ g.click('#intro-next');g.click('#intro-next');g.frame();assert.match(g.elements.get('#story-copy').textContent,/또 만났네, 호두! 나 피칸/);assert.match(g.elements.get('#story-copy').textContent,/잡혀도 기회가 남으면 계속/);
  g.run('startReceiving(m)');g.frame();assert.match(g.elements.get('#pass-heading').textContent,/끝 구역 가까이 왔어. 이번엔 패스로 끝내자!/);
  g.run("m.receiving.caught=true;m.receiving.catchZ=-12;m.phase='receiving_done'");g.frame();assert.equal(g.hidden('#pass-result'),false);g.click('#day-recap-open');g.frame();assert.equal(g.hidden('#day-recap'),false);assert.equal(g.hidden('#pass-result'),true);assert.equal(g.read('m.phase'),'receiving_done');
  const html=readFileSync(new URL('../dist/team.html',import.meta.url),'utf8');for(const text of ['터치다운 = 끝 구역 + 6점','태클로 전진이 멈추면 시도 끝','4번 안에 10야드','스냅 → 핸드오프','공격·수비 교대','핸드오프 vs 패스','응. 이번엔 우리 팀이랑.','처음부터 다시'])assert.ok(html.includes(text),text);
@@ -134,9 +134,9 @@ test('[E3,E4,E6,E7] named teammates lead into a reachable recap',()=>{
 
 // [F4-F9] These messages depend on the actual side and ball holder.
 test('[F4-F9] defense handoff, interception hint, result lesson and caught-pass goal',()=>{
- const g=harness();g.run("m.drive=1;m.newDrive=true;formation(m);m.roleIntro=null;m.phase='handoff'");g.frame();assert.equal(g.elements.get('#note-copy').textContent,'91번이 54번에게 건네는 중 · 받자마자 막으러 출발!');
- g.run("m.phase='live';m.awaitingRun=false;m.ballOwner='rival'");g.frame();assert.match(g.elements.get('#live-cue').textContent,/54번이 달려가는 방향 앞, 파란 삼각형으로 먼저 가서 몸을 부딪쳐봐./);assert.equal(g.elements.get('#experience-ball').textContent,'공 · 54번');assert.equal(g.read("tags.get('rival').innerHTML"),'<b>54번(공 든 상대)</b>');
- g.run("finishTeamPlay(m,20,'touchdown')");g.frame();assert.match(g.elements.get('#note-copy').textContent,/54번 옆으로 가면 늦어. 진행 방향 앞을 먼저 막아야 해./);
+ const g=harness();g.run("m.drive=1;m.newDrive=true;formation(m);m.roleIntro=null;m.phase='handoff'");g.frame();assert.equal(g.elements.get('#note-copy').textContent,'콩이 피칸에게 건네는 중 · 받자마자 막으러 출발!');
+ g.run("m.phase='live';m.awaitingRun=false;m.ballOwner='rival'");g.frame();assert.match(g.elements.get('#live-cue').textContent,/피칸이 달려가는 방향 앞, 파란 삼각형으로 먼저 가서 몸을 부딪쳐봐./);assert.equal(g.elements.get('#experience-ball').textContent,'공 · 피칸');assert.equal(g.read("tags.get('rival').innerHTML"),'<b>피칸 54</b>공 든 상대');
+ g.run("finishTeamPlay(m,20,'touchdown')");g.frame();assert.match(g.elements.get('#note-copy').textContent,/피칸 옆으로 가면 늦어. 진행 방향 앞을 먼저 막아야 해./);
  g.run("m.phase='change'");g.frame();assert.equal(g.elements.get('#experience-ball').textContent,'공 · 상대 팀');
  g.run("startReceiving(m);m.phase='live';m.awaitingRun=false;m.receiving.caught=true");g.frame();assert.equal(g.elements.get('#experience-goal').textContent,'공을 받았어 · ↑ 끝 구역까지!');
  g.run("m.receiving=null;m.phase='story';m.story=3");g.frame();assert.equal(g.elements.get('#experience-goal').textContent,'상대 팀을 만나봐');assert.equal(g.elements.get('#experience-control').textContent,'Enter · 공격 준비');

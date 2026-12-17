@@ -1,0 +1,17 @@
+INT-003 PR-B verification, 2026-11-26 (America/Los_Angeles)
+Base main: a60ff1395dbc091d454d94f053d1810e61462fad (unchanged before work and draft preparation)
+Command: node --test tests/*.test.mjs
+Before: 323 pass, 0 fail
+After: 346 pass, 0 fail, 0 skipped, 0 cancelled (23 new tests)
+Existing test differences: mechanically verified as only approved expected names / rival tag HTML.
+Shared harness and tests/experience.test.mjs: byte-for-byte unchanged.
+Protected files/directories: no changes.
+Team model: exact comparison allows only approved names and presentation result-copy substitutions; all constants, speeds, movement, collision and decisions unchanged.
+Original position() culling and juke developer telemetry: byte-for-byte unchanged.
+New styles/roles/assignments: static, no added animation or dependency.
+git diff --check: pass
+Browser: 42 exact-size captures, no missing/partial PR-B matrix cells, 18 waits with zero tag-to-tag intersection; all 18 play chips visible.
+Manifest: all 113 image dimensions, byte counts and SHA-256 values checked.
+A3 evidence: exact corrected PR #17 images, 900x640 and 390x844; no A3 code changes.
+Limits: original culling may hide tags; existing HUD occlusion and 390px English Mond receiving-tag clipping remain. See response ledger.
+Tests and screenshots do not establish beginner understanding or enjoyment.
