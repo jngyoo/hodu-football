@@ -4,7 +4,7 @@ A football game for beginners, combining a first team story, playable mini match
 
 [Play](https://project-w6d1t.vercel.app/) · Vercel Authentication required. Development workflow: [AGENTS.md](AGENTS.md).
 
-[Major Iteration 1 · Helping beginners read the next play](docs/iterations/01-football-literacy/README.md) · [Interview notes](docs/research/interviews/README.md) · [Product iterations](docs/iterations/README.md)
+[How Hodu started](docs/iterations/00-initial-development/README.md) · [Major Iteration 1 · Football literacy](docs/iterations/01-football-literacy/README.md) · [Interview notes](docs/research/interviews/README.md) · [Product history](docs/iterations/README.md)
 
 ## Current connected development build
 

@@ -4,6 +4,8 @@
 
 **Stage** · Design proposed. Beginner testing is pending.
 
+[How Hodu evolved from its first playable build to the reference build](../00-initial-development/README.md)
+
 ## Why change the opening?
 
 The [original learning goal](../../product/learning-plan.md#how-we-will-recognize-success) was to help a beginner explain an unfamiliar NFL play. The interviews exposed a gap between what players could do in Hodu and what we could infer from watching them play.
