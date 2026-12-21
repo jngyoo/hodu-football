@@ -7,10 +7,11 @@ export const PRACTICE_BALL = { x:2, z:0 };
 export const ROOKIE = Object.freeze({maxSpeed:6.2});
 const GOAL=-10.2, HOME_GOAL=10.8;
 // MI01 first run: Bori kicks the ball to Hodu, the way the opening showed a
-// kickoff. Bori waits at `spot` and kicks on the player's first move, timed so
-// that a player who simply runs up the field meets the ball at PRACTICE_BALL.
+// kickoff. Bori waits at `spot` and kicks only once Hodu comes within `trigger`
+// of the ring, so there is no hurry before that. From there the ball takes about
+// as long as Hodu does, and it bends to Hodu's hands when Hodu is in the ring.
 // A ball nobody catches stays on the grass to be picked up.
-export const KICKOFF=Object.freeze({spot:{x:2.6,z:-5.2},windup:.4,flight:1.25,early:.3,nervous:1.3,reach:1.3,beside:3,together:2.1,sideline:6.2});
+export const KICKOFF=Object.freeze({spot:{x:2.6,z:-5.2},windup:.3,flight:.9,trigger:7,early:.1,grace:.5,nervous:1.3,reach:1.5,beside:3,together:2.1,sideline:6.2});
 export const CELEBRATIONS=Object.freeze(['spike','dance','jump']);
 export const CELEBRATION_SECONDS=2.8;
 const actor=(x,z,facing=Math.PI)=>({x,z,vx:0,vz:0,facing});
@@ -169,8 +170,8 @@ function stepBuddy(o,dt){
   if(o.phase==='tying')face(b,h);
   else if(['greeting','move'].includes(o.phase)){
     b.vx=b.vz=0;face(b,o.kick.clock===null?h:PRACTICE_BALL);
-    // The kick waits for the player's first move, so nobody misses it while reading.
-    if(o.kick.clock===null){if(o.phase==='move'||o.movedFor>.1)o.kick.clock=0;}else o.kick.clock+=dt;
+    // The kick waits until Hodu is on the way and close enough to arrive with the ball.
+    if(o.kick.clock===null){if((o.phase==='move'||o.movedFor>.1)&&Math.hypot(h.x-PRACTICE_BALL.x,h.z-PRACTICE_BALL.z)<=K.trigger)o.kick.clock=0;}else o.kick.clock+=dt;
   }else if(o.phase==='ready'){
     // Bori waits for Hodu to come level, then runs alongside a step ahead, cheering.
     // The side with more room is chosen once, so Bori stays on screen on a phone.
@@ -189,7 +190,13 @@ export function kickoffBall(o){
   const K=KICKOFF,c=o.kick.clock,tee={x:K.spot.x-.1,y:.2,z:K.spot.z+.95};
   if(c===null||c<K.windup)return {...tee,state:'tee'};
   const k=(c-K.windup)/K.flight;
-  if(k<1)return {x:tee.x+(PRACTICE_BALL.x-tee.x)*k,y:.2+Math.sin(k*Math.PI)*6,z:tee.z+(PRACTICE_BALL.z-tee.z)*k,state:'air',k};
+  if(k<1){
+    let x=tee.x+(PRACTICE_BALL.x-tee.x)*k,y=.2+Math.sin(k*Math.PI)*4.6,z=tee.z+(PRACTICE_BALL.z-tee.z)*k;
+    // Late in the flight the ball bends to Hodu's raised hands if Hodu is in the ring.
+    const h=o.hero,reaching=Math.hypot(h.x-PRACTICE_BALL.x,h.z-PRACTICE_BALL.z)<=K.reach;
+    if(reaching){const u=Math.max(0,Math.min(1,(k-.5)/.4)),pull=u*u*(3-2*u);x+=(h.x-x)*pull;z+=(h.z-z)*pull;y+=(2.3-y)*pull;}
+    return {x,y,z,state:'air',k,reaching};
+  }
   const since=c-K.windup-K.flight;
   return {x:PRACTICE_BALL.x,y:.2+Math.abs(Math.sin(since*6))*Math.exp(-since*3)*1.1,z:PRACTICE_BALL.z,state:'ground',since};
 }
@@ -244,7 +251,7 @@ export function stepOnboarding(o,input,dt,elapsed=dt){
       const ball=kickoffBall(o);
       // Hodu reaches up for a ball that is nearly down, so running through the ring still catches it.
       const near=Math.hypot(h.x-PRACTICE_BALL.x,h.z-PRACTICE_BALL.z)<=KICKOFF.reach,dropping=ball?.state==='air'&&(1-ball.k)*KICKOFF.flight<=KICKOFF.early;
-      if(near&&(dropping||ball?.state==='ground')){o.hasBall=true;o.caught=dropping||ball.since<.3?'caught':'picked';next(o,'ready');}
+      if(near&&(dropping||ball?.state==='ground')){o.hasBall=true;o.caught=dropping||ball.since<KICKOFF.grace?'caught':'picked';next(o,'ready');}
       else if(o.phase==='greeting'&&o.movedFor>.1)next(o,'move');
       return;
     }

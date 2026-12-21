@@ -25,6 +25,20 @@ for (const fps of [30, 60]) test(`played route: four chapters, Level 1 and the j
   assert.equal(tracked(events, 'jersey_confirmed').length, 1);
 });
 
+test('the first watched play states its purpose and ends in a question', () => {
+  const t = T.createTraining({start: 'demo'}), lines = [], events = [];
+  for (let i = 0; i < 60 * 40 && !t.question; i++) {
+    const v = T.trainingView(t);
+    if (v.line) { lines.push(v.line.key ?? v.line.text ?? v.line); if (t.time > .3) T.advanceTraining(t); }
+    T.stepTraining(t, {x: 0, z: 0}, 1 / 60);
+  }
+  assert.equal(t.question.id, 'still');
+  assert.ok(JSON.stringify(lines).includes('train_why') || JSON.stringify(lines).includes(ko('train_why')), 'Bori says why we watch before the play');
+  T.chooseTraining(t, 'their'); events.push(...T.drainTraining(t));
+  assert.equal(tracked(events, 'prediction')[0].correct, false);
+  assert.ok(JSON.stringify(T.trainingView(t).line).includes(ko('demo_wrong')) || JSON.stringify(T.trainingView(t).line).includes('demo_wrong'), 'a wrong call is corrected, not punished');
+});
+
 test('predictions log the first answer once; replays never log another first answer', () => {
   const t = T.createTraining({start: 'series'});
   const events = [];

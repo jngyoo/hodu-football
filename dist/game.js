@@ -621,6 +621,12 @@ function updateOnboarding(dt,elapsed=dt){
     hodu.face=0;const bend=Math.sin(Math.min(1,t/.65)*Math.PI);
     hodu.body.position.y=-.18*bend;hodu.body.rotation.x=.3*bend;
   }
+  // Hodu reaches up for Bori's kick while it comes down nearby.
+  const incoming=kickoffBall(o);
+  if(incoming?.state==='air'&&Math.hypot(h.x-PRACTICE_BALL.x,h.z-PRACTICE_BALL.z)<=KICKOFF.reach+1.6){
+    const up=smooth((incoming.k-.35)/.35);
+    hodu.arms[0].rotation.set(-.55*up,0,-2.2*up);hodu.arms[1].rotation.set(-.55*up,0,2.2*up);hodu.arms.forEach(a=>a.userData.elbow.rotation.x=-.3*up);hodu.head.rotation.x=-.25*up;
+  }else if(['greeting','move','ready'].includes(phase))hodu.head.rotation.x=0;
   // Nervous hands: a small tremble while Hodu admits to being scared.
   if(v.nervous&&!reduced)hodu.arms.forEach((a,i)=>{a.rotation.z+=(i?-1:1)*.05*Math.sin(absolute*40);a.rotation.x+=.03*Math.sin(absolute*33+i);});
   if(o.hasBall){

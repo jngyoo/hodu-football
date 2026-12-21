@@ -231,9 +231,14 @@ const fn = f => ({fn: f});
 const BEATS = {
   demo: () => [
     fn(t => { t.chapter = 1; t.series = stagedPossession({side: 'us', spotYard: 30, toGo: 10, down: 1}); place(t, formation(t.series.spotZ, -1, 'us')); t.marks = marks(); t.hud = null; t.ball = {holder: 'mond'}; }),
-    cam('sideline', {z: yardZ(31), size: 15}), status('demo_watch'), goal('goal_watch'), {wait: 1.4},
+    // Say why we are watching before the first play: the player calls what happens next.
+    cam('sideline', {z: yardZ(31), size: 15}), goal('goal_listen'), say('train_why'),
+    status('demo_watch'), goal('goal_watch'), {wait: 1},
     {play: () => scriptedPlay({side: 'us', spot: yardZ(30), stop: yardZ(34)}), demo: true},
-    status(''), say('demo_tackle'), say('demo_ask', 'hodu'),
+    status(''), say('demo_tackle'), goal('goal_answer'),
+    // The opening's Part 2 said one play uses one try; here the player applies it.
+    {ask: {id: 'still', prompt: 'q_still', options: [{id: 'our', key: 'c_still_our'}, {id: 'their', key: 'c_still_their'}], answer: 'our',
+      feedback: (t, choice) => [say(choice === 'our' ? 'demo_right' : 'demo_wrong')]}},
     {lineup: {side: 'us', spot: yardZ(34)}, seconds: 1.4},
     say('demo_answer'),
     fn(t => { t.learning.stopped_play = true; }),

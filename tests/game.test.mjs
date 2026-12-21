@@ -195,7 +195,7 @@ function playTraining(g,{exit='dodge',limit=12000}={}){
  const seen=new Set();
  for(let i=0;i<limit&&!g.navigation.length;i++){
    const v=g.read('trainingView(training)');seen.add(v.beat);
-   if(v.question)g.run(`trainingAction({type:'choose',value:${JSON.stringify({togo:'3',next:'new',who:'our'}[v.question.id])}})`);
+   if(v.question)g.run(`trainingAction({type:'choose',value:${JSON.stringify({still:'our',togo:'3',next:'new',who:'our'}[v.question.id])}})`);
    else if(v.judge){const [team,reason]=JUDGED[v.judge.mission][g.read('training.judgeIndex')];g.run(`trainingAction({type:'judge',part:'team',value:'${team}'});trainingAction({type:'judge',part:'reason',value:'${reason}'});trainingAction({type:'judge',part:'check'});trainingAction({type:'judge',part:'next'})`);}
    else if(v.jerseyOpen)g.run("trainingAction({type:'jersey',value:'23'});trainingAction({type:'keep'})");
    else if(v.buttons.includes('dodge'))g.run(`trainingAction({type:'press',value:'${exit==='dodge'?'dodge':'save_exit'}'})`);
@@ -213,11 +213,12 @@ test('connected first run awards once, then Rookie Training hands off with the c
  assert.deepEqual(JSON.parse(g.read('JSON.stringify([teammate.root.position.x,teammate.root.position.z])')),[KICKOFF.spot.x,KICKOFF.spot.z],'the figure stands where the rules place Bori');
  assert.deepEqual([line(),who()],['후… 손이 떨려.','hodu']);
  g.advance(.8);assert.equal(g.read('onboarding.phase'),'greeting','the nervous beat does not delay the first move');
- g.advance(1.4);assert.deepEqual([line(),who()],['나도 첫날엔 그랬어! 내가 공을 차 줄게. 준비되면 움직여 봐!','bori']);
+ g.advance(1.4);assert.deepEqual([line(),who()],['나도 첫날엔 그랬어! 내가 공을 차 줄게. 빛나는 원으로 와!','bori']);
  g.advance(1.2);assert.equal(g.read('kickoffBall(onboarding).state'),'tee','the kick waits for the player');
  press(g,'ArrowRight');g.advance(.32);release(g,'ArrowRight');
  press(g,'ArrowUp');until(g,"kickoffBall(onboarding)?.state==='air'",2);
- assert.equal(line(),'간다! 빛나는 원으로 가서 받아!');assert.equal(g.read('practiceBall.visible&&pickupRing.visible'),true);
+ assert.equal(line(),'간다! 원 안에서 받아!');assert.equal(g.read('practiceBall.visible&&pickupRing.visible'),true);
+ assert.ok(g.read('Math.hypot(onboarding.hero.x-PRACTICE_BALL.x,onboarding.hero.z-PRACTICE_BALL.z)<=KICKOFF.trigger+.2'),'Bori kicks once Hodu is close enough to arrive with the ball');
  until(g,"onboarding.phase==='ready'",3);
  assert.equal(g.read('onboarding.caught'),'caught');assert.equal(line(),'잡았다! 이제 상대 엔드존으로 달려!');
  assert.equal(g.read('hodu.football.visible'),true);
@@ -263,15 +264,19 @@ test('connected first run awards once, then Rookie Training hands off with the c
  assert.deepEqual(handoff.learning.seen,{stopped_play:true,first_down:true,turnover_on_downs:true});
  assert.equal(g.read("foundationLog.filter(e=>e.milestone==='level_earned').length"),1);
  assert.equal(g.read("foundationLog.filter(e=>e.milestone==='jersey_confirmed').length"),1);
- assert.equal(g.read("foundationLog.filter(e=>e.name==='prediction'&&e.first).length"),3);
+ assert.equal(g.read("foundationLog.filter(e=>e.name==='prediction'&&e.first).length"),4);
+ assert.equal(g.read("foundationLog.find(e=>e.name==='prediction').question"),'still','the first watched play ends in a question');
  assert.equal(g.read("foundationLog.filter(e=>e.name==='first_control').length"),1);
  assert.equal(g.read('hodu.helmet.visible'),false,'Hodu keeps his hair whatever the number');
 });
 test('a kick nobody catches never blocks the first run, and Bori points the way back',()=>{
  const g=harness({connected:true}),line=()=>g.elements.get('#onboard-line').textContent;
  g.click('#overview-skip');g.advance(.8);
- // One tap is enough to start the kick; Hodu then stands still and lets it drop.
- press(g,'ArrowLeft');g.advance(.2);release(g,'ArrowLeft');
+ // Moving about far from the ring never starts the kick: there is no hurry.
+ press(g,'ArrowLeft');g.advance(.2);release(g,'ArrowLeft');g.advance(6);
+ assert.equal(g.read('kickoffBall(onboarding).state'),'tee');
+ // Hodu heads for the ring, then stops short and lets the ball drop.
+ press(g,'ArrowUp');until(g,"kickoffBall(onboarding)?.state==='air'",3);release(g,'ArrowUp');
  until(g,"kickoffBall(onboarding)?.state==='ground'",5);g.advance(1);
  assert.equal(g.read('onboarding.phase'),'move');assert.equal(g.read('onboarding.hasBall'),false);
  assert.equal(line(),'괜찮아, 주워서 달리면 돼!');
@@ -287,6 +292,27 @@ test('a kick nobody catches never blocks the first run, and Bori points the way 
  until(g,"onboarding.phase==='celebrate'",2);g.advance(.5);
  press(g,'Digit3');assert.equal(g.read('onboarding.celebration'),'jump');
  press(g,'Digit1');assert.equal(g.read('onboarding.celebration'),'jump','the first choice stands');
+});
+test('the kick is caught by a runner who is early, on time or a little late',()=>{
+ for(const pause of [0,.35]){
+   const g=harness({connected:true});
+   g.click('#overview-skip');g.advance(.8);
+   press(g,'ArrowRight');g.advance(.32);release(g,'ArrowRight');
+   press(g,'ArrowUp');until(g,"kickoffBall(onboarding)?.state==='air'",3);
+   if(pause){release(g,'ArrowUp');g.advance(pause);press(g,'ArrowUp');}
+   until(g,"onboarding.phase==='ready'",3);
+   assert.equal(g.read('onboarding.caught'),'caught',`pause ${pause}`);
+ }
+ // Already standing in the ring: the ball comes to Hodu's hands.
+ const g=harness({connected:true});
+ g.click('#overview-skip');g.advance(.8);
+ g.run("onboarding.hero.x=PRACTICE_BALL.x+.6;onboarding.hero.z=PRACTICE_BALL.z+.9");
+ press(g,'ArrowLeft');g.advance(.15);release(g,'ArrowLeft');
+ until(g,"kickoffBall(onboarding)?.state==='air'&&kickoffBall(onboarding).k>.85",3);
+ const ball=JSON.parse(g.read('JSON.stringify(kickoffBall(onboarding))')),hero=JSON.parse(g.read('JSON.stringify(onboarding.hero)'));
+ assert.ok(Math.hypot(ball.x-hero.x,ball.z-hero.z)<.35&&ball.y<3,'the ball bends to where Hodu stands');
+ assert.ok(g.read('hodu.arms[1].rotation.z')>1.5,'Hodu reaches up for it');
+ until(g,"onboarding.phase==='ready'",2);assert.equal(g.read('onboarding.caught'),'caught');
 });
 test('each celebration poses Hodu and Bori, and a spiked ball leaves the hand',()=>{
  for(const [kind,key] of [['spike','Digit1'],['dance','Digit2'],['jump','Digit3']]){
