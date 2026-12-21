@@ -227,20 +227,27 @@ function show(selector,yes){$(selector).classList.toggle('hidden',!yes);}
 function cue(message){$('#cue').textContent=message;}
 function resetActors(){match=createMatch();impact=0;celebrationTime=0;lastFootstep=0;tackleTime=0;burst=false;touchBoost=false;for(const c of [hodu,blocker,...defenders]){c.body.rotation.set(0,0,0);c.body.position.set(0,0,0);c.phase=0;} hodu.football.visible=true;hodu.football.rotation.z=-.25;hodu.smile.scale.set(1,1,1);hodu.root.position.set(0,.25,8);hodu.root.rotation.set(0,Math.PI,0);hodu.body.rotation.set(0,0,0);hodu.face=Math.PI;hodu.lean=0;blocker.root.position.set(match.blocker.x,.25,match.blocker.z);blocker.face=0;defenders.forEach((d,i)=>d.root.position.set(match.defenders[i].x,.25,match.defenders[i].z));for(const d of defenders){d.velocity.set(0,0);d.stumble=0;d.root.rotation.z=0;}}
 let overviewBacks=0;
+const hostStyle=(/[?&]hosts=(a|b|classic)\b/.exec(location.search||'')||[])[1]||'a';
 // Hodu and Bori host the opening. They are separate figures from the playable Hodu.
 const overview = onboarding.connected ? createGameOverview({
   doc: document, reduced, labelTexture,
-  hosts: {hodu:character({hodu:true}),bori:character({number:'7',size:.9})},
+  // ?hosts=a (default) or b picks a redesign proposal; ?hosts=classic keeps the original figures for comparison.
+  ...(hostStyle==='classic'?{hosts:{hodu:character({hodu:true}),bori:character({number:'7',size:.9})}}:{hostStyle}),
   onCue: (name,params) => name==='stop' ? (sound.stopVoices('sfx'),sound.stopVoices('crowd')) : sound.play(name,params),
-  onScene: ({scene,index,via}) => {if(via==='back')overviewBacks++;foundation.tracker.track('overview_scene',{scene,index,via});},
+  onScene: ({scene,index,via,part}) => {if(via==='back')overviewBacks++;foundation.tracker.track('overview_scene',{scene,index,via,part});},
 }) : null;
 function intro(){
   if(!overview){startOnboarding();return;}
-  state='overview';paused=false;
+  openOverview(1);
+}
+// Part 1 opens the game. Part 2 plays after the first touchdown, before Rookie Training.
+function openOverview(part){
+  state='overview';paused=false;overviewBacks=0;
   keys.clear();releaseDirections();
   $('#app').classList.add('overview-active');
-  for(const id of ['#intro','#nameplate','#onboard-dialogue','#result','#controls','#hud','#cue','#back','#pause'])show(id,false);
-  overview.open();
+  for(const id of ['#intro','#nameplate','#onboard-dialogue','#result','#controls','#hud','#cue','#back','#pause','#begin','#move-hint','#touchdown-banner','#chances-hud','#gain-note','#line-feedback','#start-label','#target-label','#end-label','#measure-label','#lesson-status','#field-orientation','#carrier-label','#home-label','#opponent-label'])show(id,false);
+  if(part===2)$('#experience').hidden=true;
+  overview.open(part);
 }
 // The player turns every page: Next, a tap on the field, Enter, Space or an arrow key.
 function overviewNext(){
@@ -251,16 +258,18 @@ function overviewBack(){if(state==='overview'&&!paused)overview.back();}
 function finishOverview(how='skipped'){
   if(state!=='overview'||paused)return;
   const skippedWithFocus=[$('#overview-skip'),$('#overview-next')].includes(document.activeElement);
-  foundation.tracker.track('overview_done',{how,scene:overview.id,index:overview.index+1,backs:overviewBacks,seconds:Math.round(overview.total*10)/10});
+  const part=overview.part;
+  foundation.tracker.track('overview_done',{how,part,scene:overview.id,index:overview.index+1,backs:overviewBacks,seconds:Math.round(overview.total*10)/10});
   overview.close();
   keys.clear();releaseDirections();
   $('#app').classList.remove('overview-active');
   if(skippedWithFocus)$('#world').focus({preventScroll:true});
+  if(part===2){startTraining('demo');return;}
   startOnboarding();
   onboardingCamera(0,true);
   showChapterCard(1);
 }
-if(overview){$('#overview-skip').onclick=()=>finishOverview();$('#overview-next').onclick=overviewNext;$('#overview-field').onclick=overviewNext;$('#overview-back').onclick=overviewBack;}
+if(overview){$('#overview-skip').onclick=()=>finishOverview();$('#overview-next').onclick=overviewNext;$('#overview-field').onclick=overviewNext;$('#overview-back').onclick=overviewBack;$('#overview-more').onclick=()=>{if(state==='overview'&&!paused&&overview.ask())foundation.tracker.track('overview_more',{scene:overview.id,part:overview.part});};}
 // ---------- Rookie Training (Major Iteration 01) ----------
 // L1-1's tackle demo through the jersey choice. Rules and flow live in
 // rookie-training.mjs; the stage draws it with this page's field and actors.
@@ -538,7 +547,7 @@ addEventListener('pageshow',event=>{if(event.persisted&&onboarding.phase==='team
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
 function updateOnboarding(dt,elapsed=dt){
   const o=onboarding;stepOnboarding(o,playerInput(),dt,elapsed);
-  if(o.phase==='training'){startTraining('demo');return;}
+  if(o.phase==='training'){if(overview)openOverview(2);else startTraining('demo');return;}
   if(o.phase==='team_departure'){if(!storyNavigating){storyNavigating=true;const handoff=storyHandoff(o);try{sessionStorage.setItem(STORY_KEY,JSON.stringify(handoff));}catch{}foundation.progress.saveChapter(handoff);foundation.milestone('opening_done',{seconds:Math.round(o.metrics?.totalSeconds??0)});location.assign(handoffURL(handoff,location.search));}return;}
   const v=onboardingView(o),phase=o.phase,t=o.time;renderExperience(document,openingExperience(o,v));
   $('#app').classList.toggle('stopped-review',v.stopped||v.defenseStopped); // [A3]

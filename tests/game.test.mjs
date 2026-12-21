@@ -41,11 +41,11 @@ function until(g,condition,seconds){
  for(let i=0;i<seconds*60&&!g.read(condition);i++)g.advance(1/60);
  assert.ok(g.read(condition),condition);
 }
-const SCENE_IDS=['hello','field','goal','kickoff','return','snap','down','four','renew','score','turn'];
+const SCENE_IDS=['hello','field','goal','kickoff','return','score','turn'],PART2_IDS=['aim','snap','down','renew'];
 const scene=g=>g.elements.get('#game-overview').dataset.beat;
 test('the opening never turns its own page, and leaving at any scene begins the identical unplayed story',()=>{
  let expected;
- for(const skipAt of [0,1,2,3,4,5,6,7,8,9,10,null]){
+ for(const skipAt of [0,1,2,3,4,5,6,null]){
    const g=harness({connected:true}),observed=[];
    for(let i=0;i<SCENE_IDS.length;i++){
      observed.push(scene(g));
@@ -63,8 +63,8 @@ test('the opening never turns its own page, and leaving at any scene begins the 
    assert.equal(g.read('keys.size+directionPointers.size'),0);
    assert.equal(g.read('hodu.root.visible&&!teammate.root.visible&&!defenders[0].root.visible'),true);
    const events=g.read('foundationLog'),at=events.findIndex(e=>e.name==='overview_done'),done=events[at];
-   assert.ok(events.slice(0,at).every(e=>e.name==='overview_scene'),'the opening reports only its own scenes');
-   assert.deepEqual([done.name,done.how,done.index],['overview_done',skipAt===null?'watched':'skipped',(skipAt??10)+1]);
+   assert.ok(events.slice(0,at).every(e=>e.name==='overview_scene'&&e.part===1),'the opening reports only its own scenes');
+   assert.deepEqual([done.name,done.how,done.index,done.part],['overview_done',skipAt===null?'watched':'skipped',(skipAt??6)+1,1]);
    const snapshot=g.read('JSON.stringify([onboarding,camera.position,viewSize])');
    if(expected===undefined)expected=snapshot;
    else assert.equal(snapshot,expected);
@@ -76,6 +76,7 @@ test('the opening never turns its own page, and leaving at any scene begins the 
 test('opening pages turn by key, tap and button, both ways, without leaking into play',()=>{
  const g=harness({connected:true}),key=(code,repeat=false,target)=>g.listeners.get('keydown')({code,repeat,target,preventDefault(){}});
  assert.equal(g.elements.get('#overview-next-label').textContent,'경기 보러 가기','the title card says what Next will show');
+ assert.equal(g.elements.get('#overview-count').textContent,'1 / 7');
  key('ArrowRight');assert.equal(scene(g),'field');
  for(let i=0;i<20;i++)key('ArrowRight',true);
  assert.equal(scene(g),'field','a held key turns one page');
@@ -88,53 +89,91 @@ test('opening pages turn by key, tap and button, both ways, without leaking into
  key('Enter',false,{closest:q=>q.includes('button')?{}:null});assert.equal(scene(g),'goal');
  for(let i=0;i<12;i++)g.click('#overview-back');
  assert.equal(scene(g),'hello');
- for(let i=0;i<10;i++)key('ArrowRight');
+ for(let i=0;i<6;i++)key('ArrowRight');
  assert.equal(scene(g),'turn');assert.equal(g.elements.get('#overview-next-label').textContent,'직접 해 보기');
  key('ArrowRight');assert.equal(g.read('state'),'onboarding');
  assert.equal(g.read('keys.size'),0);key('ArrowRight',true);assert.equal(g.read('keys.size'),0,'the page-turning key does not start Hodu running');
  assert.equal(g.read("foundationLog.find(e=>e.name==='overview_done').backs"),4);
 });
 test('each opening scene answers a question: Hodu asks first, then Bori answers and both react',()=>{
- const g=harness({connected:true}),text=id=>g.elements.get(id).textContent,shown=n=>g.elements.get('#overview-line-'+n).classList.contains('shown');
+ const g=harness({connected:true}),text=id=>g.elements.get(id).textContent,el=id=>g.elements.get(id),shown=n=>el('#overview-line-'+n).classList.contains('shown');
+ assert.equal(el('#overview-more').hidden,true,'the title card has no extra question');
  for(let i=0;i<3;i++)g.click('#overview-next');
  assert.equal(scene(g),'kickoff');
  assert.deepEqual([text('#overview-who-1'),text('#overview-text-1'),shown(1),shown(2)],['호두',ko('l0_kickoff_1'),true,false],'the question lands alone');
  assert.equal(text('#overview-emote-hodu'),'?');assert.equal(g.read("overview.mood('hodu')"),'ask');
+ assert.equal(g.read("overview.face('hodu').mouth"),'round','the redesigned host asks with a rounded mouth');
  g.advance(.9);
  assert.deepEqual([text('#overview-who-2'),text('#overview-text-2'),shown(2)],['보리',ko('l0_kickoff_2'),true]);
+ assert.match(ko('l0_kickoff_2'),/동전/,'Bori says who decides the kick');
  assert.equal(g.read("overview.mood('bori')"),'explain');
- g.advance(.5);
+ assert.equal(el('#overview-pop').hidden,true,'the coin is tossed before anyone kicks');
+ g.advance(2);
  assert.equal(text('#overview-pop'),'뻥!','the kick pops a word out of the action');
  assert.deepEqual([g.read("overview.mood('hodu')"),text('#overview-emote-hodu')],['wow','!'],'Hodu reacts to the kick');
- g.advance(2.2);assert.equal(text('#overview-pop'),'잡았다!');
+ assert.equal(g.read("JSON.stringify(overview.face('hodu'))"),'{"mouth":"open","eyes":"wide"}','and the face shows it');
+ g.advance(2.3);assert.equal(text('#overview-pop'),'잡았다!');
+ // The optional extra question replaces the pair on the same card and never turns the page.
+ assert.equal(el('#overview-more').hidden,false);
+ g.click('#overview-more');
+ assert.deepEqual([scene(g),text('#overview-who-1'),text('#overview-text-1'),shown(1),shown(2),el('#overview-more').hidden],['kickoff','호두',ko('l0_kickoff_q'),true,false,true]);
+ g.advance(.9);
+ assert.deepEqual([text('#overview-who-2'),text('#overview-text-2'),shown(2)],['보리',ko('l0_kickoff_a'),true]);
+ assert.equal(g.read("JSON.stringify(foundationLog.filter(e=>e.name==='overview_more').map(e=>[e.scene,e.part]))"),'[["kickoff",1]]');
+ g.click('#overview-more');assert.equal(g.read("foundationLog.filter(e=>e.name==='overview_more').length"),1,'one extra question per scene');
+ g.click('#overview-next');
+ assert.deepEqual([scene(g),text('#overview-text-1'),el('#overview-more').hidden],['return',ko('l0_return_1'),true],'the next scene starts with its own question');
  g.click('#overview-back');
- assert.deepEqual([g.read("overview.mood('hodu')"),shown(2),g.elements.get('#overview-pop').hidden],['ask',false,true],'going back restarts the conversation');
+ assert.deepEqual([g.read("overview.mood('hodu')"),text('#overview-text-1'),shown(2),el('#overview-pop').hidden,el('#overview-more').hidden],['ask',ko('l0_kickoff_1'),false,true,false],'going back restarts the conversation');
  assert.ok(g.read('overview.fans')>200,'the stands are full');
 });
-test('the example drive counts four tries, renews them after 10 yards, and only then scores',()=>{
+test('part 1 leaves the four-try rule for later and scores only on the touchdown',()=>{
  const g=harness({connected:true}),text=id=>g.elements.get(id).textContent,el=id=>g.elements.get(id);
- const used=()=>[1,2,3,4].map(i=>el('#overview-pip-'+i).classList.contains('used')?'x':'o').join('');
- for(let i=0;i<6;i++)g.click('#overview-next');
- assert.equal(scene(g),'down');g.advance(4);
+ for(let i=0;i<4;i++)g.click('#overview-next');
+ assert.equal(scene(g),'return');g.advance(4);
  assert.equal(text('#overview-pop'),'태클!');
- assert.equal(el('#overview-note').hidden,true,'the play ends before the four-try rule is introduced');
- g.click('#overview-next');assert.equal(scene(g),'four');g.advance(3);
- assert.deepEqual([el('#overview-note').hidden,used(),text('#overview-tries')],[false,'xooo',ko('l0_try_used')]);
- assert.equal(el('#overview-rule').hidden,true);
- g.click('#overview-next');assert.equal(scene(g),'renew');g.advance(2);
- assert.deepEqual([used(),text('#overview-tries'),el('#overview-rule').hidden],['xooo',ko('l0_try2'),false],'both outcomes stay on screen while the second try runs');
- g.advance(3);
- assert.deepEqual([used(),text('#overview-tries'),text('#overview-pop')],['oooo',ko('l0_renewed'),'기회 네 번 새로!'],'crossing the line refills the four tries');
- assert.equal(text('#overview-home'),'0');
- g.click('#overview-next');g.advance(.5);assert.equal(text('#overview-home'),'0');
+ assert.equal(el('#overview-pips').hidden,true,'no tries are counted before the rule exists');
+ g.click('#overview-next');assert.equal(scene(g),'score');g.advance(.5);assert.equal(text('#overview-home'),'0');
+ assert.deepEqual([el('#overview-note').hidden,text('#overview-tries'),el('#overview-pips').hidden],[false,ko('l0_later'),true],'the scene admits it skipped ahead');
  g.advance(6);assert.equal(text('#overview-home'),'6');
  assert.deepEqual([g.read("overview.mood('hodu')"),g.read("overview.mood('bori')")],['wow','cheer'],'both hosts celebrate the touchdown');
- g.click('#overview-back');g.advance(.1);assert.deepEqual([scene(g),text('#overview-home')],['renew','0']);
+ g.click('#overview-back');g.advance(.1);assert.deepEqual([scene(g),text('#overview-home')],['return','0']);
  g.click('#overview-next');g.advance(.1);assert.equal(text('#overview-home'),'0','coming back replays the scoring scene from its start');
+ g.click('#overview-next');assert.equal(scene(g),'turn');
+ assert.match(text('#overview-text-1'),/뛰어 본 다음에 알려 줄게/,'Bori promises the rest for after the first run');
+});
+test('part 2 follows one series: the goal first, then one play uses one try, then both outcomes',()=>{
+ const g=harness({connected:true}),text=id=>g.elements.get(id).textContent,el=id=>g.elements.get(id);
+ const used=()=>[1,2,3,4].map(i=>el('#overview-pip-'+i).classList.contains('used')?'x':'o').join('');
+ g.click('#overview-skip');g.run('openOverview(2)');
+ assert.deepEqual([g.read('state'),scene(g),el('#game-overview').dataset.part,text('#overview-count'),text('#overview-next-label'),text('#overview-skip')],['overview','aim','2','1 / 4','다음','설명 건너뛰기']);
+ assert.deepEqual([4,5].map(i=>el('#overview-dot-'+i).hidden),[false,true],'four dots for four scenes');
+ assert.equal(el('#overview-pips').hidden,true);
+ g.advance(3);
+ assert.deepEqual([el('#overview-note').hidden,used(),text('#overview-tries'),el('#overview-rule').hidden],[false,'oooo',ko('l0_note_4'),true],'the goal is shown before any try is used');
+ g.click('#overview-next');assert.equal(scene(g),'snap');
+ g.advance(.6);assert.equal(text('#overview-pop'),'준비…');
+ g.advance(1.2);assert.equal(text('#overview-pop'),'스냅!','the word arrives with the motion');
+ g.advance(9);assert.equal(used(),'oooo');
+ const held=g.read('overview.ball');
+ g.click('#overview-next');assert.equal(scene(g),'down');
+ assert.deepEqual(g.read('overview.ball'),held,'the play carries on from the moment the snap scene stopped');
+ g.advance(2.1);assert.deepEqual([text('#overview-pop'),used(),text('#overview-tries')],['태클!','oooo',ko('l0_note_4')]);
+ g.advance(.8);assert.deepEqual([text('#overview-pop'),used(),text('#overview-tries')],['기회 한 번 씀','xooo',ko('l0_note_3')],'the end of the play is what uses the try');
+ g.click('#overview-next');assert.equal(scene(g),'renew');g.advance(2);
+ assert.deepEqual([used(),text('#overview-tries'),el('#overview-rule').hidden],['xooo',ko('l0_note_3'),false],'both outcomes stay on screen while the second try runs');
+ g.advance(3);
+ assert.deepEqual([used(),text('#overview-tries'),text('#overview-pop')],['oooo',ko('l0_renewed'),'기회 네 번 새로!'],'crossing the line refills the four tries');
+ assert.equal(text('#overview-next-label'),'훈련 시작');
+ g.click('#overview-next');
+ assert.deepEqual([g.read('state'),g.read('training.beat'),el('#game-overview').hidden],['training','demo',true]);
+ const done=g.read("foundationLog.filter(e=>e.name==='overview_done').at(-1)");
+ assert.deepEqual([done.part,done.how,done.index],[2,'watched',4]);
 });
 test('every opening scene has both of its lines in both languages, and no broadcast shorthand',async()=>{
- const {COPY}=await import('../dist/rookie-copy.mjs');
- for(const id of SCENE_IDS)for(const n of [1,2]){const [en,korean]=COPY[`l0_${id}_${n}`];assert.ok(en&&/[가-힣]/.test(korean),id+n);assert.doesNotMatch(en,/\b(1st|2nd|3rd|4th) & \d|quarterback/i,id+n);}
+ const {COPY}=await import('../dist/rookie-copy.mjs'),{SCENES,PARTS}=await import('../dist/game-overview.mjs');
+ assert.deepEqual(PARTS.map(part=>part.map(s=>s.id)),[SCENE_IDS,PART2_IDS]);
+ for(const s of SCENES)for(const n of [1,2,...(s.more?['q','a']:[])]){const [en,korean]=COPY[`l0_${s.id}_${n}`];assert.ok(en&&/[가-힣]/.test(korean),s.id+n);assert.doesNotMatch(en,/\b(1st|2nd|3rd|4th) & \d|quarterback/i,s.id+n);}
  assert.equal(Object.keys(COPY).filter(k=>/^l0_c_/.test(k)).length,0);
 });
 test('overview pause and reduced motion hold each scene still',()=>{
@@ -186,6 +225,8 @@ test('connected first run awards once, then Rookie Training hands off with the c
  assert.ok(g.read('hodu.root.position.z') < -10.2,'the celebration finishes inside the end zone');
  press(g,'Enter');assert.match(g.elements.get('#onboard-line').textContent,/우리 팀이 6점/);
  press(g,'Enter');g.advance(.1);
+ assert.deepEqual([g.read('state'),g.read('overview.part'),g.read('overview.id')],['overview',2,'aim'],'part 2 of the opening plays before training');
+ g.click('#overview-skip');
  assert.equal(g.read('state'),'training');
  assert.equal(g.read('training.beat'),'demo');
  assert.equal(g.read('yardMarks.visible||firstRunBoxes.some(m=>m.visible)'),false,'the first-run boxes leave with the run');

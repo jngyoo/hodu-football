@@ -1,10 +1,15 @@
 import * as THREE from './vendor/three.module.js';
 import {ko} from './rookie-copy.mjs';
+import {buildHost} from './overview-hosts.mjs';
 
-// L0 · Welcome to Football. A title card and ten short scenes with 22 players
-// on a regulation field, staged in their own scene graph so the practice field
-// stays untouched. Hodu asks what a newcomer would ask and Bori answers, so each
-// scene answers the question the one before it raised.
+// L0 · Welcome to Football, in two parts hosted by Hodu and Bori.
+// Part 1 opens the game: a title card and six scenes that say what the game is.
+// Part 2 plays after Hodu's first touchdown, right before Rookie Training: four
+// scenes on how an offense moves (four tries for 10 yards).
+// Hodu asks what a newcomer would ask and Bori answers. A scene may carry one
+// optional extra question that the player opens with a button.
+// 22 players stand on a regulation field in their own scene graph, so the
+// practice field stays untouched.
 // The player turns the pages: each scene plays its motion once, then holds until
 // Next. Nothing advances on a timer.
 // One world unit is one yard. Home attacks +x; their goal line is x = 50.
@@ -124,11 +129,50 @@ function kickoff(players) {
 }
 
 
+// Players never stand inside each other. After the paths are authored, anyone
+// closer than a body's width is nudged apart, and nobody runs over a player who
+// is lying on the grass. The ball carrier keeps the authored path, and a tackler
+// may reach the carrier. Each frame also records which way the player faces, so
+// a fallen player keeps lying the way they fell.
+function separate(tracks, players, runner, width = .95) {
+  const n = tracks.length, frames = Math.min(...tracks.map(t => t.length));
+  const heading = players.map(p => p.team === 'home' ? 0 : Math.PI);
+  const circles = (at, h, out) => {
+    const reach = at.fall * width, cx = Math.cos(h), cz = -Math.sin(h);
+    out[0] = at.x + cx * reach * .55; out[1] = at.z + cz * reach * .55; out[2] = at.x + cx * reach * 1.6; out[3] = at.z + cz * reach * 1.6;
+    return out;
+  };
+  const A = [0, 0, 0, 0], B = [0, 0, 0, 0];
+  for (let f = 0; f < frames; f++) {
+    for (let i = 0; i < n; i++) {
+      const at = tracks[i][f], was = tracks[i][Math.max(0, f - 3)], dx = at.x - was.x, dz = at.z - was.z;
+      if (at.fall < .02 && Math.hypot(dx, dz) > .05) heading[i] = Math.atan2(-dz, dx);
+    }
+    for (let pass = 0; pass < 4; pass++) for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const a = tracks[i][f], b = tracks[j][f];
+      if (Math.abs(a.x - b.x) > 5 * width || Math.abs(a.z - b.z) > 5 * width) continue;
+      if ((i === runner && b.fall > 0) || (j === runner && a.fall > 0)) continue;
+      const wa = i === runner ? 0 : 1, wb = j === runner ? 0 : 1, need = width * (1 + .15 * Math.max(a.fall, b.fall));
+      circles(a, heading[i], A); circles(b, heading[j], B);
+      let deep = 0, nx = 0, nz = 0;
+      for (let u = 0; u < 4; u += 2) for (let v = 0; v < 4; v += 2) {
+        const dx = B[v] - A[u], dz = B[v + 1] - A[u + 1], d = Math.hypot(dx, dz);
+        if (need - d > deep) {deep = need - d; nx = d > .001 ? dx / d : 0; nz = d > .001 ? dz / d : (i + j) % 2 ? 1 : -1;}
+      }
+      if (!deep) continue;
+      a.x -= nx * deep * wa / (wa + wb); a.z -= nz * deep * wa / (wa + wb);
+      b.x += nx * deep * wb / (wa + wb); b.z += nz * deep * wb / (wa + wb);
+    }
+    for (let i = 0; i < n; i++) tracks[i][f].h = heading[i];
+  }
+  return tracks;
+}
+
 function sample(track, p) {
   if (p <= 0) return track[0];
   const at = p / STEP, i = Math.min(track.length - 2, Math.floor(at)), k = Math.min(1, at - i);
   const a = track[i], b = track[i + 1];
-  return {x: mix(a.x, b.x, k), z: mix(a.z, b.z, k), fall: mix(a.fall, b.fall, k)};
+  return {x: mix(a.x, b.x, k), z: mix(a.z, b.z, k), fall: mix(a.fall, b.fall, k), h: a.h};
 }
 
 // ---------- Scenes ----------
@@ -152,49 +196,61 @@ const hold = (play, p, dx = 0) => ({play, p, dx});
 const walk = (from, to, k) => ({...to, from, k});
 const bump = (t, at, width) => Math.exp(-(((t - at) / width) ** 2));
 const SAY = .8, CATCH = KICK.land + .3, TACKLED = KICK.stop - CATCH;
-const SNAP = {set: 1.7, go: 2.9, slow: .3};
-const DOWN = {go: .7, end: .7 + RUN.stop, reset: 4.7, set: 6.3};
+const COIN = 1.7; // the coin toss before the kick
+// Part 2 follows one series: the snap scene stops `SNAP.hold` seconds into the
+// first run and the next scene carries on from that same moment.
+const SNAP = {set: .5, go: 1.7, slow: .3, hold: .6};
+const DOWN = {end: RUN.stop - SNAP.hold, used: RUN.stop - SNAP.hold + .6, reset: 4.2, set: 5.8};
 const NEW = {go: .9, end: .9 + RUN2.stop, made: 4.4, reset: 5.4, set: 7};
-export const SCENES = [
+const ASK = [['hodu', 'ask', '?'], ['bori', 'explain', '']];
+const PART1 = [
   {id: 'hello', seconds: 1.4, still: 1.4, lines: [['hodu', 'wave', '♪'], ['bori', 'wave', '']], cheer: () => .3,
     cam: [[0, box(-62, 62, -40, 40, 4), [.5, .5, 1]]], tall: [[0, box(-62, 62, -30, 30, 0), [-.7, .7, .35]]]},
-  {id: 'field', seconds: 2.6, still: 2.6, lines: [['hodu', 'wow', '!'], ['bori', 'explain', '']],
+  {id: 'field', seconds: 2.6, still: 2.6, more: true, lines: [['hodu', 'wow', '!'], ['bori', 'explain', '']],
     cam: [[0, box(-60, 60, -27, 31, 14), [0, .7, 1]], [2.6, FIELD, HIGH]], tall: [[0, FIELD, UP]]},
-  {id: 'goal', seconds: 2.8, still: 2.8, stage: () => hold('kick', 0), scale: 1.8, lines: [['hodu', 'ask', '?'], ['bori', 'explain', '']],
+  {id: 'goal', seconds: 2.8, still: 2.8, more: true, stage: () => hold('kick', 0), scale: 1.8, lines: ASK,
     cam: [[0, box(-47, 60, -24, 24), [0, .8, 1]]], tall: [[0, box(-47, 60, -24, 24), UP]]},
-  {id: 'kickoff', seconds: CATCH + .5, still: 2.3, stage: t => hold('kick', Math.min(t, CATCH)), scale: 1.4, lines: [['hodu', 'ask', '?'], ['bori', 'explain', '']],
-    cues: [[KICK.contact, 'snap'], [KICK.land, 'pass_catch']], pops: [[KICK.contact, 'l0_pop_kick', 'ball'], [KICK.land, 'l0_pop_catch', 'runner']],
-    react: [[KICK.contact + .2, 'hodu', 'wow', '!']], cheer: t => .25 + .55 * bump(t, KICK.contact + .5, .9),
-    cam: [[0, box(-4, 24, -14, 14), SIDE], [KICK.contact, box(-4, 24, -14, 14), SIDE], [1.9, box(-32, 6, -12, 14, 12), SIDE], [2.9, box(-49, -24, -10, 12), SIDE]],
-    tall: [[0, box(-2, 24, -14, 14), UP], [KICK.contact, box(-2, 24, -14, 14), UP], [2.6, box(-49, -20, -14, 14), UP]]},
-  {id: 'return', seconds: TACKLED + 1.4, still: TACKLED + 1.4, stage: t => hold('kick', CATCH + t), scale: 1.4, lines: [['hodu', 'ask', '?'], ['bori', 'explain', '']],
+  {id: 'kickoff', seconds: COIN + CATCH + .5, still: COIN + 2.3, more: true, stage: t => hold('kick', Math.min(Math.max(0, t - COIN), CATCH)), scale: 1.4, lines: ASK,
+    cues: [[.3, 'ui'], [COIN + KICK.contact, 'snap'], [COIN + KICK.land, 'pass_catch']], pops: [[COIN + KICK.contact, 'l0_pop_kick', 'ball'], [COIN + KICK.land, 'l0_pop_catch', 'runner']],
+    react: [[COIN + KICK.contact + .2, 'hodu', 'wow', '!']], cheer: t => .25 + .55 * bump(t, COIN + KICK.contact + .5, .9),
+    cam: [[0, box(-4, 24, -14, 14), SIDE], [COIN + KICK.contact, box(-4, 24, -14, 14), SIDE], [COIN + 1.9, box(-32, 6, -12, 14, 12), SIDE], [COIN + 2.9, box(-49, -24, -10, 12), SIDE]],
+    tall: [[0, box(-2, 24, -14, 14), UP], [COIN + KICK.contact, box(-2, 24, -14, 14), UP], [COIN + 2.6, box(-49, -20, -14, 14), UP]]},
+  {id: 'return', seconds: TACKLED + 1.4, still: TACKLED + 1.4, stage: t => hold('kick', CATCH + t), scale: 1.4, lines: ASK,
     cues: [[TACKLED, 'tackle'], [TACKLED + .25, 'down_end']], pops: [[TACKLED, 'l0_pop_tackle', 'runner']],
     react: [[TACKLED, 'hodu', 'wow', '!']], cheer: t => .35 + .4 * smooth(0, TACKLED, t) - .5 * smooth(TACKLED, TACKLED + .6, t),
     cam: [[0, box(-49, -24, -10, 12), SIDE], [.5, box(-49, -14, -12, 14), SIDE], [TACKLED, box(-36, -12, -9, 11), SIDE]],
     tall: [[0, box(-49, -20, -14, 14), UP], [TACKLED, box(-36, -10, -11, 13), UP]]},
-  {id: 'snap', seconds: 4.9, still: 4.9, lines: [['hodu', 'ask', '?'], ['bori', 'explain', '']],
-    stage: t => t < SNAP.set ? walk(hold('kick', 6.6), hold('run', 0), t / SNAP.set) : hold('run', Math.max(0, t - SNAP.go) * SNAP.slow),
-    crouch: t => t > SNAP.set - .15, cues: [[SNAP.go, 'snap']], pops: [[SNAP.set + .15, 'l0_pop_set', 'line'], [SNAP.go, 'l0_pop_snap', 'ball']],
-    cam: [[0, box(SPOT - 12, SPOT + 12, -9, 9), OVER], [SNAP.set, LINEUP, OVER], [SNAP.go, CLOSE, OVER]], tall: [[0, box(SPOT - 12, SPOT + 12, -9, 9), OVER], [SNAP.set, LINEUP, OVER], [SNAP.go, CLOSE, OVER]]},
-  {id: 'down', seconds: 6.8, still: 6.8, lines: [['hodu', 'ask', '?'], ['bori', 'explain', '']],
-    stage: t => t < DOWN.reset ? hold('run', t - DOWN.go) : walk(hold('run', DOWN.reset - DOWN.go), hold('run2', 0), (t - DOWN.reset) / (DOWN.set - DOWN.reset)),
-    crouch: t => t < DOWN.go || t > DOWN.set - .1, cues: [[DOWN.go, 'snap'], [DOWN.end, 'tackle'], [DOWN.end + .3, 'down_end']], pops: [[DOWN.end, 'l0_pop_tackle', 'runner']],
-    react: [[DOWN.end, 'hodu', 'wow', '!']], cheer: t => .25 + .3 * bump(t, DOWN.end, .5),
-    cam: [[0, SERIES, [.05, .6, 1]]], tall: [[0, SERIES, [.05, .6, 1]]]},
-  {id: 'four', seconds: 3, still: 3, stage: () => hold('run2', 0), crouch: () => true, lines: [['hodu', 'ask', '?'], ['bori', 'explain', '']],
-    cam: [[0, SERIES, [.05, .6, 1]], [1.5, TEN, [.05, .95, 1]]], tall: [[0, SERIES, [.05, .6, 1]], [1.5, TEN, [-.25, 1, .5]]]},
-  {id: 'renew', seconds: 7.4, still: 7.4, top: 44, lines: [['hodu', 'ask', '?'], ['bori', 'explain', '']],
-    stage: t => t < NEW.reset ? hold('run2', t - NEW.go) : walk(hold('run2', NEW.reset - NEW.go), hold('run2', 0, GAIN2), (t - NEW.reset) / (NEW.set - NEW.reset)),
-    crouch: t => t < NEW.go || t > NEW.set - .1, cues: [[NEW.go, 'snap'], [NEW.end, 'tackle'], [NEW.made, 'down_end']], pops: [[NEW.made, 'l0_pop_new', 'target']],
-    react: [[NEW.made, 'hodu', 'wow', '!'], [NEW.made, 'bori', 'cheer', '']], cheer: t => .25 + .6 * bump(t, NEW.made + .3, .9),
-    cam: [[0, TEN, [.05, .95, 1]], [NEW.made, TEN, [.05, .95, 1]], [NEW.reset + .6, TEN2, [.05, .95, 1]]], tall: [[0, TEN, [-.25, 1, .5]], [NEW.made, TEN, [-.25, 1, .5]], [NEW.reset + .6, TEN2, [-.25, 1, .5]]]},
-  {id: 'score', seconds: 5.6, still: 5.6, stage: t => hold('score', t - .7), crouch: t => t < .7, lines: [['hodu', 'ask', '?'], ['bori', 'explain', '']],
+  {id: 'score', seconds: 5.6, still: 5.6, more: true, stage: t => hold('score', t - .7), crouch: t => t < .7, lines: ASK,
     cues: [[.7, 'snap'], [.7 + SCORE.cross, 'touchdown']], pops: [[.7 + SCORE.cross, 'l0_pop_td', 'runner']],
     react: [[.7 + SCORE.cross, 'hodu', 'wow', '!'], [.7 + SCORE.cross, 'bori', 'cheer', '♪']], cheer: t => .3 + .7 * smooth(.2 + SCORE.cross, .9 + SCORE.cross, t),
     cam: [[0, box(31, 51, -6, 10), SIDE], [1.6, box(31, 51, -4, 12), SIDE], [4.2, box(44, 60, 0, 14), SIDE]], tall: [[0, box(31, 54, -7, 11), BEHIND], [4.2, box(44, 60, 1, 14), BEHIND]]},
   {id: 'turn', seconds: 2.4, still: 2.4, stage: () => hold('score', 6), lines: [['bori', 'explain', ''], ['hodu', 'pump', '!']], cheer: () => .7,
     cam: [[0, box(48, 58, 4, 12), SIDE], [2.2, box(26, 62, -16, 20), HIGH]], tall: [[0, box(48, 58, 4, 12), BEHIND], [2.2, box(26, 62, -18, 20), UP]]},
 ];
+const PART2 = [
+  // The goal comes first: 10 yards in four tries, none used yet.
+  {id: 'aim', seconds: 3, still: 3, more: true, stage: () => hold('run', 0), crouch: () => true, lines: ASK,
+    cam: [[0, SERIES, [.05, .6, 1]], [1.5, TEN, [.05, .95, 1]]], tall: [[0, SERIES, [.05, .6, 1]], [1.5, TEN, [-.25, 1, .5]]]},
+  // How one try begins.
+  {id: 'snap', seconds: SNAP.go + SNAP.hold / SNAP.slow, still: SNAP.go + SNAP.hold / SNAP.slow, more: true, lines: ASK,
+    stage: t => hold('run', Math.min(SNAP.hold, Math.max(0, t - SNAP.go) * SNAP.slow)), crouch: () => true,
+    cues: [[SNAP.go, 'snap']], pops: [[SNAP.set, 'l0_pop_set', 'line'], [SNAP.go, 'l0_pop_snap', 'ball']],
+    cam: [[0, LINEUP, OVER], [SNAP.go - .2, LINEUP, OVER], [SNAP.go + .5, CLOSE, OVER]], tall: [[0, LINEUP, OVER], [SNAP.go - .2, LINEUP, OVER], [SNAP.go + .5, CLOSE, OVER]]},
+  // How it ends: the same run carries on, the tackle ends the play and one try is used.
+  {id: 'down', seconds: 6.3, still: 6.3, more: true, lines: ASK,
+    stage: t => t < DOWN.reset ? hold('run', SNAP.hold + t) : walk(hold('run', SNAP.hold + DOWN.reset), hold('run2', 0), (t - DOWN.reset) / (DOWN.set - DOWN.reset)),
+    crouch: t => t > DOWN.set - .1, cues: [[DOWN.end, 'tackle'], [DOWN.used, 'down_end']], pops: [[DOWN.end, 'l0_pop_tackle', 'runner'], [DOWN.used + .1, 'l0_pop_used', 'runner']],
+    react: [[DOWN.end, 'hodu', 'wow', '!']], cheer: t => .25 + .3 * bump(t, DOWN.end, .5),
+    cam: [[0, SERIES, [.05, .6, 1]]], tall: [[0, SERIES, [.05, .6, 1]]]},
+  // Both outcomes: four new tries, or the other team's ball.
+  {id: 'renew', seconds: 7.4, still: 7.4, top: 44, more: true, lines: ASK,
+    stage: t => t < NEW.reset ? hold('run2', t - NEW.go) : walk(hold('run2', NEW.reset - NEW.go), hold('run2', 0, GAIN2), (t - NEW.reset) / (NEW.set - NEW.reset)),
+    crouch: t => t < NEW.go || t > NEW.set - .1, cues: [[NEW.go, 'snap'], [NEW.end, 'tackle'], [NEW.made, 'first_down']], pops: [[NEW.made, 'l0_pop_new', 'target']],
+    react: [[NEW.made, 'hodu', 'wow', '!'], [NEW.made, 'bori', 'cheer', '']], cheer: t => .25 + .6 * bump(t, NEW.made + .3, .9),
+    cam: [[0, TEN, [.05, .95, 1]], [NEW.made, TEN, [.05, .95, 1]], [NEW.reset + .6, TEN2, [.05, .95, 1]]], tall: [[0, TEN, [-.25, 1, .5]], [NEW.made, TEN, [-.25, 1, .5]], [NEW.reset + .6, TEN2, [-.25, 1, .5]]]},
+];
+export const PARTS = [PART1, PART2];
+export const SCENES = [...PART1, ...PART2];
 
 // A small deterministic generator keeps the crowd identical on every visit.
 function seeded(seed) {return () => {seed = seed * 1664525 + 1013904223 >>> 0; return seed / 4294967296;};}
@@ -249,12 +305,18 @@ function buildCrowd(scene) {
   const color = new THREE.Color(), m = new THREE.Matrix4();
   seats.forEach((s, i) => {bodies.setColorAt(i, color.set(s.shirt)); heads.setColorAt(i, color.set(s.skin));});
   scene.add(bodies, heads);
+  let level = .15;
   return {
     seats: seats.length,
-    update(T, cheer) {
-      const rate = 2.2 + cheer * 6, height = .1 + cheer * 1.1;
+    // Each fan carries its own beat forward, so a louder moment speeds the
+    // bouncing up without anyone jumping to a different point in their hop.
+    update(seconds, cheer) {
+      level += (cheer - level) * (seconds > 0 ? Math.min(1, seconds * 2.5) : 1);
+      const rate = 2.2 + level * 6, height = .1 + level * 1.1;
       for (let i = 0; i < seats.length; i++) {
-        const s = seats[i], hop = Math.max(0, Math.sin(T * rate + s.phase)) * height;
+        const s = seats[i];
+        s.phase += seconds * rate;
+        const hop = Math.max(0, Math.sin(s.phase)) * height;
         m.makeScale(.9 * s.size, 1.05 * s.size, .8 * s.size).setPosition(s.x, s.y + .9 * s.size + hop, s.z); bodies.setMatrixAt(i, m);
         m.makeScale(.6 * s.size, .6 * s.size, .6 * s.size).setPosition(s.x, s.y + 2.2 * s.size + hop, s.z); heads.setMatrixAt(i, m);
       }
@@ -310,22 +372,23 @@ function buildPlayer(scene, team, number, skin, labelTexture) {
 
 // Hodu and Bori host the opening from a small stage of their own, drawn over the
 // field into the rectangle that `#overview-hosts` occupies on the page.
-function buildBooth(hosts) {
+function buildBooth(hosts, redesigned) {
   const booth = new THREE.Scene();
-  booth.add(new THREE.HemisphereLight(0xfff7ed, 0xb9a48f, 2.1));
-  const key = new THREE.DirectionalLight(0xfff3e5, 1.9); key.position.set(-3, 6, 8); booth.add(key);
+  booth.add(redesigned ? new THREE.HemisphereLight(0xffffff, 0xf6dcc8, 2.7) : new THREE.HemisphereLight(0xfff7ed, 0xb9a48f, 2.1));
+  const key = new THREE.DirectionalLight(0xfff3e5, redesigned ? 1.1 : 1.9); key.position.set(redesigned ? -2 : -3, redesigned ? 5 : 6, redesigned ? 9 : 8); booth.add(key);
   const camera = new THREE.PerspectiveCamera(24, 1, .5, 60);
-  camera.position.set(0, 2.45, 10.6); camera.lookAt(0, 2.05, 0);
-  for (const [who, x] of [['hodu', -.95], ['bori', .95]]) {
+  if (redesigned) {camera.position.set(0, 2.5, 12); camera.lookAt(0, 2.12, 0);}
+  else {camera.position.set(0, 2.45, 10.6); camera.lookAt(0, 2.05, 0);}
+  for (const [who, x] of [['hodu', redesigned ? -1.14 : -.95], ['bori', redesigned ? 1.14 : .95]]) {
     const c = hosts[who];
     booth.add(c.root); c.root.visible = true; c.root.position.set(x, 0, 0); c.root.rotation.set(0, 0, 0);
-    c.football.visible = who === 'bori';
+    if (c.football) c.football.visible = who === 'bori';
     const shadow = new THREE.Mesh(new THREE.CircleGeometry(.75, 24), new THREE.MeshBasicMaterial({color: '#2f3d30', transparent: true, opacity: .2, depthWrite: false}));
     shadow.rotation.x = -Math.PI / 2; shadow.position.set(x, .01, 0); booth.add(shadow);
   }
   return {booth, camera};
 }
-// mood → [gesture arm: forward, out, elbow · head: nod, turn, tilt · hop height, hop rate, body turn]
+
 const MOODS = {
   listen: [-.2, .06, -.3, 0, .32, 0, 0, 0, .3],
   idle: [-.2, .06, -.3, 0, 0, 0, 0, 0, .1],
@@ -356,7 +419,7 @@ function poseHost(c, who, state, T, dt, reduced) {
   for (const eye of c.eyes) eye.scale.set(wide, wide * (1 - blink * .94), 1);
 }
 
-export function createGameOverview({doc, labelTexture, reduced, hosts = null, onCue = () => {}, onScene = () => {}}) {
+export function createGameOverview({doc, labelTexture, reduced, hosts = null, hostStyle = 'a', onCue = () => {}, onScene = () => {}}) {
   const $ = id => doc.querySelector('#overview-' + id);
   const panel = doc.querySelector('#game-overview');
   const homeScore = $('home'), awayScore = $('away');
@@ -364,7 +427,8 @@ export function createGameOverview({doc, labelTexture, reduced, hosts = null, on
   const back = $('back'), nextLabel = $('next-label'), count = $('count'), header = $('header'), talk = $('talk'), pop = $('pop');
   const rows = [1, 2].map(i => ({row: $('line-' + i), who: $('who-' + i), text: $('text-' + i)}));
   const hostBox = $('hosts'), emotes = {hodu: $('emote-hodu'), bori: $('emote-bori')};
-  const dots = SCENES.map((_, i) => $('dot-' + (i + 1)));
+  const dots = PART1.map((_, i) => $('dot-' + (i + 1)));
+  const more = $('more'), moreLabel = $('more-label'), skip = $('skip');
   const tags = [1, 2, 3].map(i => $('tag-' + i));
   const viewport = doc.documentElement;
   const scene = new THREE.Scene();
@@ -375,9 +439,10 @@ export function createGameOverview({doc, labelTexture, reduced, hosts = null, on
   const theirZone = buildField(scene, labelTexture);
   const crowd = buildCrowd(scene);
   const players = roster();
-  const plays = {kick: kickoff(players), run: choreograph(players, RUN), run2: choreograph(players, RUN2), score: choreograph(players, SCORE)};
-  const actors = players.map((p, i) => buildPlayer(scene, p.team, p.number, SKIN[(i * 7 + 3) % SKIN.length], labelTexture));
   const runnerIndex = players.findIndex(p => p.role === 'runner');
+  const plays = {kick: separate(kickoff(players), players, runnerIndex, .95 * 1.4), run: separate(choreograph(players, RUN), players, runnerIndex),
+    run2: separate(choreograph(players, RUN2), players, runnerIndex), score: separate(choreograph(players, SCORE), players, runnerIndex)};
+  const actors = players.map((p, i) => buildPlayer(scene, p.team, p.number, SKIN[(i * 7 + 3) % SKIN.length], labelTexture));
   const centerIndex = players.findIndex(p => p.role === 'center');
   const qbIndex = players.findIndex(p => p.role === 'qb');
   const kickerIndex = players.length - 1;
@@ -385,7 +450,13 @@ export function createGameOverview({doc, labelTexture, reduced, hosts = null, on
   scene.add(football);
   const diamond = new THREE.Mesh(new THREE.OctahedronGeometry(.42), new THREE.MeshBasicMaterial({color: '#ffcf68', fog: false}));
   scene.add(diamond);
-  const stage = hosts ? buildBooth(hosts) : null;
+  const coin = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, .16, 28), new THREE.MeshStandardMaterial({color: '#ffcf68', roughness: .35, metalness: .3, emissive: '#7a5a10', emissiveIntensity: .35}));
+  coin.visible = false; scene.add(coin);
+  // `hosts` are the original figures, kept for comparison; otherwise the redesign is built here.
+  const redesigned = !hosts;
+  if (redesigned) hosts = {hodu: buildHost('hodu', hostStyle, labelTexture), bori: buildHost('bori', hostStyle, labelTexture)};
+  const stage = buildBooth(hosts, redesigned);
+  panel.dataset.hosts = redesigned ? hostStyle : 'classic';
   const moods = {hodu: {mood: 'idle', talk: 0}, bori: {mood: 'idle', talk: 0}};
 
   // Teaching marks lie flat on the grass. Colors and dash styles match the
@@ -421,7 +492,8 @@ export function createGameOverview({doc, labelTexture, reduced, hosts = null, on
   const camera = new THREE.PerspectiveCamera(38, 1, .5, 700), probe = new THREE.PerspectiveCamera(38, 1, .5, 700);
   const look = new THREE.Vector3(), point = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), ballFrom = new THREE.Vector3();
   let index = 0, elapsed = 0, waved = 0, fired = 0, popped = 0, reacted = 0, said = 0, popAt = null, shown = -1, frames = null, total = 0;
-  const now = () => SCENES[index];
+  let list = PART1, part = 1, extra = false, saidFrom = 0;
+  const now = () => list[index];
   const time = () => reduced ? now().still : Math.min(elapsed, now().seconds);
 
   // ---------- Camera ----------
@@ -477,7 +549,7 @@ export function createGameOverview({doc, labelTexture, reduced, hosts = null, on
   // ---------- Players and ball ----------
   function where(i, st) {
     const to = sample(plays[st.play][i], st.p);
-    if (!st.from || st.k >= 1) return {x: to.x + st.dx, z: to.z, fall: to.fall};
+    if (!st.from || st.k >= 1) return {x: to.x + st.dx, z: to.z, fall: to.fall, h: to.h};
     const from = sample(plays[st.from.play][i], st.from.p), k = smooth(0, 1, THREE.MathUtils.clamp(st.k * 1.3 - (i % 11) / 11 * .3, 0, 1));
     return {x: mix(from.x + st.from.dx, to.x + st.dx, k), z: mix(from.z, to.z, k), fall: mix(from.fall, to.fall, Math.min(1, k * 3))};
   }
@@ -493,21 +565,23 @@ export function createGameOverview({doc, labelTexture, reduced, hosts = null, on
       a.root.position.set(at.x, 0, at.z);
       const enter = s.id === 'goal' && !reduced ? smooth(0, .4, t - (i % 11) * .06 - (home ? 0 : .5)) : 1;
       a.root.scale.setScalar(Math.max(.001, enter * (1 + .3 * Math.sin(enter * Math.PI)) * (s.scale ?? 1)));
-      const facing = speed > .4 ? Math.atan2(-(at.z - prev.z), at.x - prev.x) : home ? 0 : Math.PI;
+      const facing = at.h ?? (speed > .4 ? Math.atan2(-(at.z - prev.z), at.x - prev.x) : home ? 0 : Math.PI);
       const turn = Math.atan2(Math.sin(facing - a.root.rotation.y), Math.cos(facing - a.root.rotation.y));
       a.root.rotation.y += turn * (seconds > 0 ? Math.min(1, seconds * 12) : 1);
       if (!reduced) a.phase += seconds * Math.min(9, speed) * 1.6;
-      const live = reduced ? 0 : 1, stride = Math.min(.9, speed * .12), swing = live * Math.sin(a.phase) * stride;
+      const live = reduced ? 0 : 1, lying = at.fall, up = 1 - lying, stride = Math.min(.9, speed * .12) * up, swing = live * Math.sin(a.phase) * stride;
       const lineman = ['line', 'center', 'end', 'dline', 'shed'].includes(pl.role), down = crouching && lineman && speed < .4 ? .4 : 0;
-      const party = scored && home && i !== runnerIndex, sad = scored && !home;
+      const party = scored && home && i !== runnerIndex && !lying, sad = scored && !home && speed < .4 && !lying;
       const hop = party ? live * Math.abs(Math.sin(waved * 6.5 + i * 1.3)) * .55 : 0;
       a.legs[0].rotation.z = swing; a.legs[1].rotation.z = -swing;
-      a.arms[0].rotation.z = party ? 2.7 : -swing * .8 + down * 1.4; a.arms[1].rotation.z = party ? 2.7 : swing * .8 + down * 1.4;
-      a.body.rotation.z = -(at.fall * 1.35 + down + Math.min(.25, speed * .03) + (sad ? .12 : 0));
-      a.head.rotation.z = sad ? -.4 : down * .5;
+      // Arms: up for a party, forward on the grass after a fall, otherwise swinging.
+      a.arms[0].rotation.z = party ? 2.7 : mix(-swing * .8 + down * 1.4, 2.7, lying); a.arms[1].rotation.z = party ? 2.7 : mix(swing * .8 + down * 1.4, 2.7, lying);
+      // A fallen player lies flat on their front with the head up, never under the grass.
+      a.body.rotation.z = -(lying * 1.45 + down + Math.min(.25, speed * .03) * up + (sad ? .05 : 0));
+      a.head.rotation.z = lying * .55 + (sad ? -.22 : down * .5);
       // A small breath keeps a held scene from looking frozen; runners bounce.
-      const breath = live && speed < .4 && !at.fall ? Math.sin(waved * 2.2 + i * 1.7) * .035 : 0;
-      a.body.position.y = -at.fall * .1 + breath + hop + live * Math.abs(Math.sin(a.phase)) * stride * .16;
+      const breath = live && speed < .4 && !lying ? Math.sin(waved * 2.2 + i * 1.7) * .035 : 0;
+      a.body.position.y = lying * .32 + breath + hop + live * Math.abs(Math.sin(a.phase)) * stride * .16;
     }
     if (!st) return;
     const p = st.p;
@@ -553,7 +627,7 @@ export function createGameOverview({doc, labelTexture, reduced, hosts = null, on
       const reached = (st.p - KICK.contact) / (KICK.land - KICK.contact);
       trail.forEach((m, i) => {const k = (i + .5) / trail.length; m.visible = reached > k && st.p < KICK.land + 1; if (m.visible) kickArc(k, m.position);});
     }
-    diamond.position.set(football.position.x, football.position.y + (s.id === 'snap' ? 1.1 : 2.2 * big), football.position.z);
+    diamond.position.set(football.position.x, football.position.y + (s.id === 'snap' && t > SNAP.go - .2 ? 1.1 : 2.2 * big), football.position.z);
     if (!reduced) diamond.rotation.y = waved * 1.8;
     // Dizzy stars over a runner who has just been brought down.
     const down = where(runnerIndex, st).fall;
@@ -592,6 +666,8 @@ export function createGameOverview({doc, labelTexture, reduced, hosts = null, on
     el.style.top = at.y + 'px';
   }
   const made = t => now().id === 'renew' && t >= NEW.made;
+  // One try has been used once the first run of Part 2 is over.
+  const used = t => now().id === 'down' && t >= DOWN.used || now().id === 'renew' && !made(t);
   function placeMarks(t) {
     const id = now().id, grow = (from, to) => reduced ? 1 : Math.max(.001, smooth(from, to, t));
     ruler.visible = id === 'field';
@@ -604,14 +680,22 @@ export function createGameOverview({doc, labelTexture, reduced, hosts = null, on
       m.visible = id === 'goal' && (reduced || t > .9); m.position.x = x;
       m.material.opacity = .85 * Math.min(1, (x + 34) / 8, (43 - x) / 8);
     });
-    const from = made(t) ? SPOT + GAIN + GAIN2 : SPOT;
-    tenBox.visible = id === 'four' && (reduced || t > .5) || id === 'renew';
-    if (tenBox.visible) {const k = id === 'four' ? grow(.5, 1.6) : made(t) ? grow(NEW.made, NEW.made + .7) : 1; tenBox.scale.x = k; tenBox.position.x = from + 5 * k;}
-    target.visible = id === 'four' && (reduced || t > 1.5) || id === 'renew';
+    // The coin toss that decides who kicks.
+    coin.visible = id === 'kickoff' && !reduced && t < COIN;
+    if (coin.visible) {
+      const k = THREE.MathUtils.clamp((t - .25) / 1.05, 0, 1);
+      coin.position.set(7, .2 + Math.sin(k * Math.PI) * 4.5, 3); coin.rotation.set(k * Math.PI * 7, 0, k * Math.PI * 3);
+      coin.scale.setScalar(1.6 * (1 - smooth(COIN - .25, COIN, t)));
+    }
+    // Part 2 keeps the same line, box and target on the field for the whole series.
+    const series = part === 2, from = made(t) ? SPOT + GAIN + GAIN2 : SPOT;
+    tenBox.visible = series && (id !== 'aim' || reduced || t > .6);
+    if (tenBox.visible) {const k = id === 'aim' ? grow(.6, 1.6) : made(t) ? grow(NEW.made, NEW.made + .7) : 1; tenBox.scale.x = k; tenBox.position.x = from + 5 * k;}
+    target.visible = series && (id !== 'aim' || reduced || t > 1.6);
     target.position.x = from + 10;
-    startLine.visible = id === 'return' && t > TACKLED + .5 || ['snap', 'down', 'four', 'renew'].includes(id);
-    startLine.position.x = id === 'down' && t > DOWN.end + .5 || id === 'four' || id === 'renew' && !made(t) ? SPOT + GAIN : id === 'renew' ? SPOT + GAIN + GAIN2 : SPOT;
-    gained.visible = id === 'down' && t > DOWN.end + .5 || id === 'four' || id === 'renew' && !made(t);
+    startLine.visible = id === 'return' && t > TACKLED + .5 || series;
+    startLine.position.x = made(t) ? SPOT + GAIN + GAIN2 : used(t) ? SPOT + GAIN : SPOT;
+    gained.visible = used(t);
     const falling = id === 'turn' || id === 'score' && t > .7 + SCORE.cross;
     for (const m of confetti) {
       const u = m.userData, fall = reduced ? u.at : (u.at + waved * u.speed) % 14;
@@ -625,43 +709,54 @@ export function createGameOverview({doc, labelTexture, reduced, hosts = null, on
   }
   function placeLabels(t) {
     const s = now(), id = s.id, st = s.stage?.(t), p = st?.p ?? 0, ball = football.position, r = actors[runnerIndex].root.position;
-    let used = 0;
-    const tag = (key, x, y, z, kind) => placeTag(tags[used++], ko(key), x, y, z, kind);
+    let n = 0;
+    const tag = (key, x, y, z, kind) => placeTag(tags[n++], ko(key), x, y, z, kind);
     if (id === 'field') {tag('l0_tag_100', 0, 0, 29.4, 'ball'); tag('l0_tag_endzone_any', -55, 0, 0, 'field'); tag('l0_tag_endzone_any', 55, 0, 0, 'field');}
     else if (id === 'goal') {tag('l0_tag_us11', -20, 6, -14, 'home'); if (t > .5 || reduced) tag('l0_tag_them11', 16, 6, -14, 'away'); if (t > 1.2 || reduced) tag('l0_tag_goal', 55, 0, 4, 'home');}
     else if (id === 'kickoff') {
       const kicker = actors[kickerIndex].root.position;
-      if (p < KICK.contact + .25) tag('l0_tag_kicker', kicker.x, 4.6, kicker.z, 'away');
+      if (t < COIN) {if (coin.visible) tag('l0_tag_coin', coin.position.x, coin.position.y + 2.2, coin.position.z, 'ball');}
+      else if (p < KICK.contact + .25) tag('l0_tag_kicker', kicker.x, 4.6, kicker.z, 'away');
       else if (p < KICK.land) tag('l0_tag_ball', ball.x, ball.y + 3.2, ball.z, 'ball');
       else tag('l0_tag_catcher', r.x, 5.2, r.z, 'home');
     }
     else if (id === 'return') {if (t > TACKLED + .5) tag('l0_tag_start', SPOT, 0, 10, 'start'); else if (t < TACKLED) tag('l0_tag_catcher', r.x, 5.2, r.z, 'home');}
-    else if (id === 'snap') {if (t > SNAP.set - .3 && p < .7) tag('l0_tag_ball', ball.x, ball.y + 1.5, ball.z, 'ball');}
-    else if (id === 'down') {if (t > DOWN.end + .5) {tag('l0_tag_gain4', SPOT + GAIN / 2, 0, -6.5, 'gain'); if (t > DOWN.reset) tag('l0_tag_next', SPOT + GAIN, 0, 9, 'start');}}
-    else if (id === 'four') {if (t > 1.6 || reduced) {tag('l0_tag_10', SPOT + 5, 0, -8, 'ball'); tag('l0_tag_target', SPOT + 10, 0, 8, 'goal');}}
-    else if (id === 'renew') {if (!made(t)) tag('l0_tag_target', SPOT + 10, 0, 8, 'goal'); else if (t > NEW.made + .8) tag('l0_tag_10', SPOT + GAIN + GAIN2 + 5, 0, -8, 'ball');}
     else if (id === 'score') {if (p < SCORE.cross) tag('l0_tag_ball', ball.x, ball.y + 3.2, ball.z, 'ball'); tag('l0_tag_endzone', 55, 0, 13, 'away');}
-    for (; used < tags.length; used++) placeTag(tags[used], '');
+    else if (id === 'aim') {if (t < 1.5 && !reduced) tag('l0_tag_start', SPOT, 0, 10, 'start'); else {tag('l0_tag_10', SPOT + 5, 0, -8, 'ball'); tag('l0_tag_target', SPOT + 10, 0, 8, 'goal');}}
+    else if (id === 'snap') {if (t > SNAP.set && p < SNAP.hold) tag('l0_tag_ball', ball.x, ball.y + 1.5, ball.z, 'ball');}
+    else if (id === 'down') {if (used(t)) {if (reduced || t > DOWN.used + 1.5) tag('l0_tag_gain4', SPOT + GAIN / 2, 0, -6.5, 'gain'); if (t > DOWN.reset) tag('l0_tag_next', SPOT + GAIN, 0, 9, 'start'); else tag('l0_tag_target', SPOT + 10, 0, 8, 'goal');}}
+    else if (id === 'renew') {if (!made(t)) tag('l0_tag_target', SPOT + 10, 0, 8, 'goal'); else if (t > NEW.made + .8) tag('l0_tag_10', SPOT + GAIN + GAIN2 + 5, 0, -8, 'ball');}
+    for (; n < tags.length; n++) placeTag(tags[n], '');
     if (pop && popAt) {
       const at = project(...anchor(popAt.where));
       pop.style.left = Math.min(at.w - 60, Math.max(60, at.x)) + 'px'; pop.style.top = at.y + 'px';
       if (elapsed - popAt.at > 1.5) {pop.hidden = true; popAt = null;}
     }
   }
+  // The lines on the card: the scene's own pair, or its optional extra question.
+  const script = () => extra ? ASK : now().lines;
+  function setLines() {
+    const s = now();
+    rows.forEach(({row, who, text}, i) => {
+      const speaker = script()[i][0];
+      write(who, ko('l0_who_' + speaker)); write(text, ko(extra ? `l0_${s.id}_${i ? 'a' : 'q'}` : `l0_${s.id}_${i + 1}`));
+      row?.setAttribute('data-who', speaker);
+      row?.classList?.remove?.('shown');
+    });
+    if (more) more.hidden = !s.more || extra;
+  }
   function setText() {
     if (shown === index) return;
     shown = index;
-    const s = now();
-    panel.dataset.beat = s.id;
-    rows.forEach(({row, who, text}, i) => {
-      const speaker = s.lines[i][0];
-      write(who, ko('l0_who_' + speaker)); write(text, ko(`l0_${s.id}_${i + 1}`));
-      row?.setAttribute('data-who', speaker);
-    });
+    const s = now(), last = index === list.length - 1;
+    panel.dataset.beat = s.id; panel.dataset.part = String(part);
+    setLines();
     if (back) back.disabled = index === 0;
-    write(nextLabel, ko(index === SCENES.length - 1 ? 'l0_play' : index === 0 ? 'l0_start' : 'l0_next'));
-    write(count, `${index + 1} / ${SCENES.length}`);
-    dots.forEach((d, i) => {d?.classList?.toggle?.('on', i === index); d?.classList?.toggle?.('done', i < index);});
+    write(nextLabel, ko(last ? (part === 1 ? 'l0_play' : 'l0_train') : index === 0 && part === 1 ? 'l0_start' : 'l0_next'));
+    write(skip, ko(part === 1 ? 'l0_skip' : 'l0_skip2'));
+    write(moreLabel, ko('l0_more'));
+    write(count, `${index + 1} / ${list.length}`);
+    dots.forEach((d, i) => {if (d) d.hidden = i >= list.length; d?.classList?.toggle?.('on', i === index); d?.classList?.toggle?.('done', i < index);});
   }
   function emote(who, sign) {
     const el = emotes[who];
@@ -671,9 +766,9 @@ export function createGameOverview({doc, labelTexture, reduced, hosts = null, on
   }
   // Lines land one after the other; the hosts stand and react to match.
   function speak(t) {
-    const s = now(), due = reduced ? s.lines.length : Math.min(s.lines.length, 1 + Math.floor(elapsed / SAY));
+    const s = now(), lines = script(), due = reduced ? lines.length : Math.min(lines.length, 1 + Math.floor((elapsed - saidFrom) / SAY));
     for (; said < due; said++) {
-      const [who, mood, sign] = s.lines[said], other = who === 'hodu' ? 'bori' : 'hodu';
+      const [who, mood, sign] = lines[said], other = who === 'hodu' ? 'bori' : 'hodu';
       moods[who].mood = mood; moods[who].talk = 1.4; if (said === 0) moods[other].mood = 'listen'; else if (moods[other].mood === 'ask') moods[other].mood = 'listen';
       emote(who, sign);
       rows[said].row?.classList?.add?.('shown');
@@ -702,27 +797,30 @@ export function createGameOverview({doc, labelTexture, reduced, hosts = null, on
     if (homeScore) homeScore.textContent = scored ? '6' : '0';
     if (awayScore) awayScore.textContent = '0';
     panel.classList?.toggle?.('scored', scored);
-    panel.classList?.toggle?.('waiting', reduced || elapsed >= Math.max(s.seconds, SAY * 2));
+    panel.classList?.toggle?.('waiting', reduced || elapsed >= Math.max(s.seconds, saidFrom + SAY * 2));
     if (note) {
-      const counting = s.id === 'four' && (reduced || t > 1.7) || s.id === 'renew', fresh = made(t);
+      const counting = part === 2 && (s.id !== 'aim' || reduced || t > 1.9), fresh = made(t), spent = used(t);
       note.hidden = !counting && s.id !== 'score';
       if (pipRow) pipRow.hidden = !counting;
-      pips.forEach((pip, i) => {pip?.classList?.toggle?.('used', counting && !fresh && i === 0); pip?.classList?.toggle?.('now', s.id === 'renew' && !fresh && i === 1);});
-      note.classList?.toggle?.('fresh', fresh);
-      write(tries, ko(!counting ? 'l0_later' : fresh ? 'l0_renewed' : s.id === 'four' ? 'l0_try_used' : 'l0_try2'));
+      pips.forEach((pip, i) => {pip?.classList?.toggle?.('used', counting && spent && i === 0); pip?.classList?.toggle?.('now', s.id === 'renew' && spent && i === 1);});
+      note.classList?.toggle?.('fresh', fresh || s.id === 'aim');
+      write(tries, ko(!counting ? 'l0_later' : fresh ? 'l0_renewed' : spent ? 'l0_note_3' : 'l0_note_4'));
       if (rule) rule.hidden = s.id !== 'renew';
     }
     const moving = t < s.seconds ? seconds : 0;
     poseActors(t, moving);
     placeBall(t);
-    crowd.update(reduced ? 0 : waved, s.cheer?.(t) ?? .15);
+    crowd.update(reduced ? 0 : seconds, s.cheer?.(t) ?? .15);
     frameCamera(t);
     placeMarks(t);
     placeLabels(t);
-    if (hosts) for (const who of ['hodu', 'bori']) {moods[who].talk = Math.max(0, moods[who].talk - seconds); poseHost(hosts[who], who, moods[who], waved, seconds, reduced);}
+    for (const who of ['hodu', 'bori']) {
+      moods[who].talk = Math.max(0, moods[who].talk - seconds);
+      if (redesigned) hosts[who].pose(moods[who], waved, seconds, reduced); else poseHost(hosts[who], who, moods[who], waved, seconds, reduced);
+    }
   }
   function enter(i, via) {
-    index = i; elapsed = 0; fired = popped = reacted = said = 0; popAt = null;
+    index = i; elapsed = 0; fired = popped = reacted = said = 0; popAt = null; extra = false; saidFrom = 0;
     for (const a of actors) a.phase = 0;
     if (pop) pop.hidden = true;
     for (const {row} of rows) row?.classList?.remove?.('shown');
@@ -730,18 +828,23 @@ export function createGameOverview({doc, labelTexture, reduced, hosts = null, on
     setText();
     solveScene();
     render(0);
-    onScene({scene: now().id, index: i + 1, via});
+    onScene({scene: now().id, index: i + 1, via, part});
   }
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(layout).observe(viewport);
   return {
     camera, scene, layout, fans: crowd.seats,
     get index() {return index;},
     get id() {return now().id;},
+    get part() {return part;},
+    get length() {return list.length;},
+    get asking() {return extra;},
+    get ball() {return football.position.toArray().map(v => Math.round(v * 100) / 100);},
     // Seconds into the current scene, and seconds since the opening began.
     get elapsed() {return elapsed;},
     get total() {return total;},
     get waiting() {return reduced || elapsed >= now().seconds;},
     mood: who => moods[who].mood,
+    face: who => hosts[who].face?.(),
     // Plays the current scene and holds its last frame. It never turns the page.
     step(seconds) {elapsed += seconds; waved += seconds; total += seconds; render(seconds);},
     // Draws Hodu and Bori over the field, inside the page's host rectangle.
@@ -756,9 +859,17 @@ export function createGameOverview({doc, labelTexture, reduced, hosts = null, on
       renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h); renderer.autoClear = true;
     },
     // Turns the page; returns true when there is nothing left to show.
-    next() {if (index === SCENES.length - 1) return true; onCue('stop'); enter(index + 1, 'next'); return false;},
+    next() {if (index === list.length - 1) return true; onCue('stop'); enter(index + 1, 'next'); return false;},
     back() {if (index === 0) return; onCue('stop'); enter(index - 1, 'back');},
-    open() {
+    // Hodu asks the scene's extra question; Bori answers on the same card.
+    ask() {
+      if (!now().more || extra) return false;
+      extra = true; said = 0; saidFrom = elapsed;
+      setLines(); render(0);
+      return true;
+    },
+    open(which = 1) {
+      part = which === 2 ? 2 : 1; list = PARTS[part - 1];
       total = waved = 0; shown = -1;
       panel.hidden = false;
       const {w, h} = size(); camera.aspect = w / h; camera.updateProjectionMatrix();

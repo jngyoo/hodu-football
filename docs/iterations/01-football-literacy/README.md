@@ -30,7 +30,7 @@ The [reference build](https://github.com/jngyoo/hodu-football/tree/4036c04d09ff8
 
 | Part | What the player sees and does |
 | --- | --- |
-| L0 · Opening | A title card, then ten short scenes with 22 players. Hodu asks what a newcomer would ask and Bori answers: the field, how you win, the kickoff, the return, the snap, the end of a play, four tries for 10 yards, what happens when you make it or miss, a touchdown, Hodu's turn. Each scene holds until the player presses Next, taps or uses a key; Back replays the one before. Skip is always visible and lands in the same playable state. No quiz. |
+| L0 · Opening | Two parts hosted by Hodu and Bori: Hodu asks what a newcomer would ask and Bori answers. **Part 1** opens the game with a title card and six scenes on what the game is: the field, how you win, the coin toss and kickoff, the return, a touchdown, Hodu's turn. **Part 2** plays after Hodu's first touchdown, right before Rookie Training, with four scenes on how an offense moves: 10 yards in four tries, the snap, the end of a play, and making it or missing. Each scene holds until the player presses Next, taps or uses a key; Back replays the one before. Most scenes offer one optional extra question. Skip is always visible and lands in the same playable state. No quiz. |
 | L1-1 · First touchdown | Hodu can move during the greeting. “Pick up the ball”, then “Run into the end zone · Touchdown +6”. The run crosses the same gold 10-yard boxes the opening counted (“+10 yards”, “+20 yards”, “25 yards run”). Hodu gets a pointer back after running the wrong way. A sideline demo then shows a tackle ending one down. |
 | L1-2 · Sideline series | A 3-on-3 series with Start (solid blue) and First down (dashed yellow) lines. The HUD freezes before each prediction and only updates after the answer. Replays never use a down or log a second first answer. |
 | L1-3 · Defense | Same stop seen from the other side, then a 4th & 2 turnover on downs and a “Take control” 4th & 3 drill. |
@@ -46,13 +46,19 @@ The first version was an 18.6-second film. In the owner's own playthrough the ca
 
 The second version let the player turn eight pages. The owner's playthrough then found that each page stated a fact without answering the question the page before had raised: who kicks the ball to whom, where the offense starts after the catch, why the limit is four tries, and what “2nd & 6” means.
 
-- **The player turns the page.** Watching every scene's motion takes 44.8 seconds plus reading time. This replaces the earlier target of about 20 seconds to first control.
-- **Each scene answers a question.** Hodu, the newcomer, asks it. Bori answers. The kickoff and the return are separate scenes, so the picture shows who kicks and where the offense starts.
-- **A term is named after it is seen.** “Snap” and “tackle” appear as a word on the action, after the motion. “2nd & 6” and “quarterback” are left to Rookie Training.
-- **The four-try rule comes with its reason.** One scene shows the 10-yard box and four tries. The next shows both outcomes: four new tries, or the other team's ball.
-- **Charm carries the length.** A title card introduces the game. Hodu and Bori stand over the field and react to the action, the crowd bobs and jumps, and tackled players see stars.
+The third version was one conversation of eleven pages. The owner's playthrough found that the four middle pages (snap, tackle, four tries, renewal) still didn't connect: a play and a try were shown in separate pages and nothing said that one play uses one try.
 
-Pacing, order and tone are a design judgment that beginners other than the owner haven't tested. With `?events=1`, `overview_scene` and `overview_done` record which scenes were seen, how often Back was used, where Skip was pressed and the time taken.
+- **The player turns the page.** Part 1's motion takes 24.4 seconds and Part 2's 20.4 seconds, plus reading time. This replaces the earlier target of about 20 seconds to first control.
+- **Two parts.** Part 1 says what the game is and gets the player to the first run sooner. Part 2 explains how an offense moves after the player has run once, right before the training that uses it.
+- **Each scene answers a question.** Hodu, the newcomer, asks it. Bori answers. The coin toss says who kicks, and the return shows where the offense starts.
+- **The goal comes before the method.** Part 2 opens with the 10-yard box and four unused tries, then shows one play from snap to tackle without a cut. The tackle is what turns one try off.
+- **A term is named after it is seen.** “Snap” and “tackle” appear as a word on the action, after the motion. “2nd & 6” and “quarterback” are left to Rookie Training.
+- **Follow-up questions are optional.** One button per scene lets Hodu ask one more thing, such as what happens if the kick isn't caught. `overview_more` records which ones are opened.
+- **Charm carries the length.** Hodu and Bori stand beside the dialogue and react to the action, the crowd bobs and jumps, and tackled players see stars. The hosts are a redesign under review: `?hosts=a` (default) is a soft doll style, `?hosts=b` is a mascot style with a walnut cap and barley braids, and `?hosts=classic` keeps the original figures. The playable Hodu is unchanged.
+
+Rookie Training still opens with its own tackle demonstration, which now repeats part of Part 2. That overlap is the next thing to revise.
+
+Pacing, order and tone are a design judgment that beginners other than the owner haven't tested. With `?events=1`, `overview_scene`, `overview_more` and `overview_done` record, per part, which scenes were seen, how often Back was used, where Skip was pressed and the time taken.
 
 ## What would count as progress?
 
