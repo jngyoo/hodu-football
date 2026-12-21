@@ -33,10 +33,43 @@ test('the first watched play states its purpose and ends in a question', () => {
     T.stepTraining(t, {x: 0, z: 0}, 1 / 60);
   }
   assert.equal(t.question.id, 'still');
-  assert.ok(JSON.stringify(lines).includes('train_why') || JSON.stringify(lines).includes(ko('train_why')), 'Bori says why we watch before the play');
+  assert.ok(JSON.stringify(lines).includes('why2_a') || JSON.stringify(lines).includes(ko('why2_a')), 'Bori says why we watch before the play');
   T.chooseTraining(t, 'their'); events.push(...T.drainTraining(t));
   assert.equal(tracked(events, 'prediction')[0].correct, false);
   assert.ok(JSON.stringify(T.trainingView(t).line).includes(ko('demo_wrong')) || JSON.stringify(T.trainingView(t).line).includes('demo_wrong'), 'a wrong call is corrected, not punished');
+});
+
+// Collects the chapter cards and dialogue keys in the order the player meets them.
+function script({judge = false, start = 'demo', m1 = 'gap'} = {}) {
+  const t = T.createTraining({start, judge}), seen = [];
+  const note = x => { if (seen.at(-1) !== x) seen.push(x); };
+  for (let i = 0; i < 60 * 600 && !t.exit; i++) {
+    const v = T.trainingView(t);
+    if (v.transition) note('card' + v.transition); else if (v.line) note(v.line.key);
+    playTraining({training: t, seconds: 1 / 60, m1});
+  }
+  return seen;
+}
+test('each chapter says why it is there before it starts and what it taught before it ends', () => {
+  const seen = script(), at = key => { const i = seen.indexOf(key); assert.ok(i >= 0, key); return i; };
+  assert.deepEqual(seen.slice(0, 3), ['card2', 'why2_q', 'why2_a'], 'chapter 2 opens with its card, then its purpose');
+  assert.equal(seen.filter(x => x === 'card2').length, 1, 'the chapter 2 card shows once');
+  assert.ok(at('why2_a') < at('demo_tackle') && at('demo_tackle') < at('bori_read') && at('bori_read') < at('bori_down'));
+  assert.ok(at('hodu_made') < at('learn2') && at('learn2') < at('card3'), 'chapter 2 ends with what the player can now read');
+  assert.deepEqual(seen.slice(at('card3'), at('card3') + 3), ['card3', 'why3_q', 'why3_a']);
+  assert.ok(at('short_ours') < at('learn3') && at('learn3') < at('stop_runner'), 'the turnover is summed up before the player defends');
+  assert.deepEqual(seen.slice(at('card4'), at('card4') + 3), ['card4', 'why4_q', 'why4_a']);
+  assert.ok(at('why4_a') < at('bori_gap'));
+  for (const gone of ['bori_four', 'bori_yellow', 'train_why']) assert.equal(seen.includes(gone), false, `${gone} repeated the opening`);
+});
+test('the purpose lines are said once: not on a retry, and with the card when resuming', () => {
+  const retried = script({m1: 'straight'});
+  assert.equal(retried.filter(x => x === 'why4_a').length <= 1, true);
+  const resumed = script({start: 'series'});
+  assert.equal(resumed[0], 'card2', 'a resumed player still gets the chapter card');
+  assert.equal(resumed.includes('why2_q'), false);
+  const judged = script({judge: true});
+  assert.ok(judged.includes('why4_judge') && !judged.includes('why4_q'), 'the sideline route gets its own purpose line');
 });
 
 test('predictions log the first answer once; replays never log another first answer', () => {

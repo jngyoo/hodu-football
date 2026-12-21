@@ -231,8 +231,9 @@ const fn = f => ({fn: f});
 const BEATS = {
   demo: () => [
     fn(t => { t.chapter = 1; t.series = stagedPossession({side: 'us', spotYard: 30, toGo: 10, down: 1}); place(t, formation(t.series.spotZ, -1, 'us')); t.marks = marks(); t.hud = null; t.ball = {holder: 'mond'}; }),
-    // Say why we are watching before the first play: the player calls what happens next.
-    cam('sideline', {z: yardZ(31), size: 15}), goal('goal_listen'), say('train_why'),
+    // The first watched play opens chapter 2. Hodu asks why we watch; Bori answers.
+    cam('sideline', {z: yardZ(31), size: 15}), {transition: 2}, fn(t => { t.card = 2; }),
+    goal('goal_listen'), say('why2_q', 'hodu'), say('why2_a'),
     status('demo_watch'), goal('goal_watch'), {wait: 1},
     {play: () => scriptedPlay({side: 'us', spot: yardZ(30), stop: yardZ(34)}), demo: true},
     status(''), say('demo_tackle'), goal('goal_answer'),
@@ -245,11 +246,12 @@ const BEATS = {
     {goto: 'series'},
   ],
   series: () => [
-    {transition: 2}, fn(t => checkpoint(t, 'L1-2')),
+    // A player who resumes here has not seen the chapter card yet.
+    {branch: t => t.card === 2 ? [] : [{transition: 2}]}, fn(t => { t.card = 2; checkpoint(t, 'L1-2'); }),
     fn(t => { t.series = stagedPossession({side: 'us', spotYard: 20, toGo: 10, down: 1}); place(t, formation(t.series.spotZ, -1, 'us')); t.ball = {holder: 'mond'};
       syncHud(t); t.marks = marks({blue: t.series.spotZ, yellow: t.series.targetZ, arrow: -1}); t.linkAt = t.clock; t.caption = 'caption_first'; }),
     cam('sideline', {z: GOAL + 2, size: 15}), goal('goal_listen'), {wait: 1.6}, cam('sideline', {z: yardZ(25), size: 13}),
-    say('bori_four'), say('bori_yellow'),
+    say('bori_read'),
     ...watch('A', yardZ(24)),
     fn(t => { t.marks.bracket = true; }), say('bori_down'),
     // Spend one mark, slide blue, show the distance left, then the new down.
@@ -268,7 +270,7 @@ const BEATS = {
       feedback: (t, choice) => [fn(t => { t.marks.lastYard = {from: yardZ(30), to: yardZ(31)}; }), ...(choice === 'last' ? [say('bori_third')] : [{wait: 1}])]}},
     fn(t => { t.marks.lastYard = null; t.learning.first_down = true; emit(t, 'sound', 'first_down'); t.celebrate = {side: 'us', at: t.clock}; t.marks.oldYellow = t.marks.yellow; resume(t); t.renewedAt = t.clock; }),
     status('first_down'), {wait: 1.6}, fn(t => { t.marks.oldYellow = null; }),
-    say('hodu_made', 'hodu'), fn(t => { t.celebrate = null; }), status(''),
+    say('hodu_made', 'hodu'), fn(t => { t.celebrate = null; }), status(''), say('learn2'),
     {button: ['continue']},
     {goto: 'defend'},
   ],
@@ -276,7 +278,7 @@ const BEATS = {
     {transition: 3}, fn(t => checkpoint(t, 'L1-3')),
     fn(t => { t.series = stagedPossession({side: 'them', spotYard: 40, toGo: 3, down: 3}); place(t, formation(t.series.spotZ, 1, 'them')); t.ball = {holder: 'r91'}; syncHud(t);
       t.marks = marks({blue: t.series.spotZ, yellow: t.series.targetZ, arrow: 1}); }),
-    cam('sideline', {z: yardZ(38), size: 13}), status('def_now'),
+    cam('sideline', {z: yardZ(38), size: 13}), goal('goal_listen'), say('why3_q', 'hodu'), say('why3_a'), status('def_now'),
     ...watch('D', yardZ(36), {tackler: 'hodu', side: 'them'}),
     fn(t => { emit(t, 'sound', 'away_first_down'); t.celebrate = {side: 'them', at: t.clock}; resume(t); }), status(''),
     say('bori_def'), fn(t => { t.celebrate = null; }),
@@ -286,7 +288,7 @@ const BEATS = {
     ...watch('E', yardZ(29), {tackler: 'hodu', side: 'them'}),
     {ask: {id: 'who', prompt: 'q_who', options: [{id: 'our', key: 'c_our'}, {id: 'their', key: 'c_their'}], answer: 'our',
       feedback: () => [fn(t => { t.marks.missing = {from: yardZ(29), to: yardZ(28), yards: 1}; }), say('short_ours')]}},
-    fn(t => { t.learning.turnover_on_downs = true; t.marks.missing = null; turnover(t); emit(t, 'sound', 'home_cheer'); }), status('turnover_on_downs'), {wait: 2.2}, status(''),
+    fn(t => { t.learning.turnover_on_downs = true; t.marks.missing = null; turnover(t); emit(t, 'sound', 'home_cheer'); }), status('turnover_on_downs'), {wait: 2.2}, status(''), say('learn3'),
     // Take control: their 4th & 3, Hodu makes the stop.
     {beat: 'control'},
   ],
@@ -302,6 +304,8 @@ const BEATS = {
   ],
   m1: () => [
     fn(t => { t.series = stagedPossession({side: 'us', spotYard: 25, toGo: 10, down: 1}); syncHud(t); t.marks = marks({blue: t.series.spotZ, yellow: t.series.targetZ, arrow: -1}); t.mission = 1; t.missionPlays = 0; }),
+    // Chapter 4's purpose, said once: on the first entry, not on a retry.
+    {branch: t => t.card === 4 ? [] : [fn(t => { t.card = 4; }), goal('goal_listen'), ...(t.settings.judge ? [say('why4_judge')] : [say('why4_q', 'hodu'), say('why4_a')])]},
     {branch: t => t.settings.judge ? [{beat: 'judge1'}] : [
       fn(t => { t.live = liveSetup('m1', t.series, t.assist.m1); placeLive(t); }), cam('follow'), status('m1_title'), say('bori_gap'), status(''), {beat: 'm1_play'},
     ]},

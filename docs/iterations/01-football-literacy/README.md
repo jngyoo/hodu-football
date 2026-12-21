@@ -32,9 +32,9 @@ The [reference build](https://github.com/jngyoo/hodu-football/tree/4036c04d09ff8
 | --- | --- |
 | L0 · Opening | Two parts hosted by Hodu and Bori: Hodu asks what a newcomer would ask and Bori answers. **Part 1** opens the game with a title card and six scenes on what the game is: the field, how you win, the coin toss and kickoff, the return, a touchdown, Hodu's turn. **Part 2** plays after Hodu's first touchdown, right before Rookie Training, with four scenes on how an offense moves: 10 yards in four tries, the snap, the end of a play, and making it or missing. Each scene holds until the player presses Next, taps or uses a key; Back replays the one before. Most scenes offer one optional extra question. Skip is always visible and lands in the same playable state. No quiz. |
 | L1-1 · First touchdown | A small kickoff the player catches. Bori kicks once Hodu is on the way to the glowing ring; the ball comes down to Hodu's raised hands there, and a ball nobody catches waits on the grass. “Catch Bori’s kick”, then “Run into the end zone · Touchdown +6”, with no defender and no yard counting. Bori runs alongside and points the way back after a wrong turn. The player picks one of three celebrations, Bori joins in, and a photo of it becomes the “Hodu’s first touchdown” card. Two lines (“That was easier than I thought!” / “Because nobody was in your way!”) lead into Part 2. |
-| L1-2 · Sideline series | A 3-on-3 series with Start (solid blue) and First down (dashed yellow) lines. The HUD freezes before each prediction and only updates after the answer. Replays never use a down or log a second first answer. |
-| L1-3 · Defense | Same stop seen from the other side, then a 4th & 2 turnover on downs and a “Take control” 4th & 3 drill. |
-| L1-4 · Missions | Mission 1 (1st & 10, live) and Mission 2 (4th & 1). After two failures Hodu can choose slower defenders. “Judge from the sideline” in the pause card replaces both runs with watch-and-call scenes. |
+| L1-2 · Sideline series | Opens with why we watch, then a tackle and the question “Whose ball is it now?”. Then a 3-on-3 series with Start (solid blue) and First down (dashed yellow) lines. The HUD freezes before each prediction and only updates after the answer. Replays never use a down or log a second first answer. Ends with what the player can now read. |
+| L1-3 · Defense | Opens with why we switch sides. Same stop seen from the other side, then a 4th & 2 turnover on downs, a one-line summary and a “Take control” 4th & 3 drill. |
+| L1-4 · Missions | Opens with “Time to use what you've seen” and the reward. Mission 1 (1st & 10, live) and Mission 2 (4th & 1). After two failures Hodu can choose slower defenders. “Judge from the sideline” in the pause card replaces both runs with watch-and-call scenes. |
 | Level 1 · Locker | Level 1 is saved before the locker. Hodu picks #13, #23 or #28 next to Bori #7 and Mond #72, previews front and back, keeps the number, then high-fives and poses for a team photo. “Practice dodging” or “Save & exit”. |
 | Carry-over | The chosen number appears in dodging, team practice, receiving, replays and labels. A saved player resumes at an unclaimed jersey or the next unfinished practice. |
 
@@ -68,7 +68,23 @@ The first run used to count 10-yard boxes before Part 2 had explained them. It n
 
 Hodu's running speed and controls are unchanged.
 
-Rookie Training's first play used to be a tackle the player only watched, under the header “Watch the play”, right after Part 2 had shown the same thing. Bori now says why we watch (“We watch one play at a time, and you call what happens next”), and the tackle ends in a question: “Tackled! Whose ball is it now?”. Either answer leads to “We only used one of our four tries” and the restart at the spot. The header reads “Watch where the play stops”. Training now has four predictions; `prediction` events carry `question: "still"` for this one.
+### Every training chapter says why it is there
+
+The owner's playthrough: “I don't understand why we do L1-2, L1-3 and L1-4, or what they are meant to teach.” The chapters taught the right things but never said so, and the first ones repeated the opening's Part 2. The opening now tells; training applies.
+
+| Chapter | Opens with | The player does | Closes with |
+| --- | --- | --- | --- |
+| 1 of 4 · Score a Touchdown | Bori's kick | Catch, run, celebrate | The keepsake, then Part 2 |
+| 2 of 4 · How Football Works | Hodu: “I want to run! Why are we watching first?” Bori: “You run smarter once you can read the game.” | Calls four plays, starting with “Tackled! Whose ball is it now?” | “Now you can read it: which try, and how far to go.” |
+| 3 of 4 · Stop Them | Hodu: “Why are we on defense now?” Bori: “Because the ball changes hands! Same rule, seen from the other side.” | Sees a tackle that still gives up a first down, calls a fourth-down stop, then makes one | “Stop them short on the fourth try and the ball is ours. Now you make the stop!” |
+| 4 of 4 · Rookie Challenge | Hodu: “Now I get to run, right?” Bori: “Time to use what you've seen.” | Earns a first down, then one yard on the last try | Level 1 and the jersey |
+
+- **One card per chapter.** The first touchdown is chapter 1. The tackle that used to be watched under “Watch the play” is now the first question of chapter 2, so the card no longer says “1 of 4” after Part 2.
+- **No repeated rule.** “We have four tries to gain ten yards” and “Reach yellow and we get four new tries” are gone from chapter 2; Part 2 already says both. The one new thing is the notation: “On screen, ‘1st & 10’ means first try, 10 yards to go.” This departs from the brief's quoted lines.
+- **One Korean word.** Training said “시도” where the opening says “기회”. Training now says “기회” too. Older pages (team practice, the standalone practice page) still say “시도”.
+- **Said once.** The purpose lines don't repeat on a retry, and a player who resumes mid-training still gets the chapter card. The sideline-judging route has its own line for chapter 4.
+
+Training now has four predictions; `prediction` events carry `question: "still"` for the first.
 
 Pacing, order and tone are a design judgment that beginners other than the owner haven't tested. With `?events=1`, `overview_scene`, `overview_more` and `overview_done` record, per part, which scenes were seen, how often Back was used, where Skip was pressed and the time taken.
 
