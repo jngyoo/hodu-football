@@ -176,8 +176,6 @@
   position:absolute;left:2px;bottom:calc(100% - 96px);width:184px;height:184px;pointer-events:none;
   transition:left .5s cubic-bezier(.4,1.2,.5,1),bottom .5s cubic-bezier(.4,1.2,.5,1),width .5s cubic-bezier(.4,1.2,.5,1),height .5s cubic-bezier(.4,1.2,.5,1);
 }
-/* The redesigned hosts are shorter, so more of them stands above the card. */
-#game-overview:is([data-hosts="a"],[data-hosts="b"]):not([data-beat="hello"],[data-beat="turn"]) #overview-hosts{width:var(--peek,230px);height:var(--peek,230px);bottom:calc(100% - var(--peek,230px)*.5)}
 #game-overview:is([data-beat="hello"],[data-beat="turn"]) #overview-hosts{
   --hero:min(42vh,86vw,400px);left:calc(50% - var(--hero)/2);bottom:calc(100% + 52px);width:var(--hero);height:var(--hero);
 }
@@ -229,7 +227,6 @@
   .overview-nav button{min-width:86px;padding:6px 10px}
   .overview-dots i{width:5px;height:5px}
   #overview-hosts{width:150px;height:150px;bottom:calc(100% - 78px)}
-  #game-overview{--peek:196px}
   #overview-talk{padding:10px 12px}
 }
 @media(max-height:480px) and (min-width:481px){
@@ -244,7 +241,6 @@
   .overview-progress{display:none}
   .overview-line{font-size:14px}
   #overview-hosts{width:130px;height:130px;bottom:calc(100% - 66px)}
-  #game-overview{--peek:156px}
   #game-overview:is([data-beat="hello"],[data-beat="turn"]) #overview-hosts{--hero:min(45vh,190px);bottom:100%}
   #overview-title{padding:3px 14px 5px}
   #overview-title b{font-size:24px}

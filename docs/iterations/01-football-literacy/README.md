@@ -54,7 +54,7 @@ The third version was one conversation of eleven pages. The owner's playthrough 
 - **The goal comes before the method.** Part 2 opens with the 10-yard box and four unused tries, then shows one play from snap to tackle without a cut. The tackle is what turns one try off.
 - **A term is named after it is seen.** “Snap” and “tackle” appear as a word on the action, after the motion. “2nd & 6” and “quarterback” are left to Rookie Training.
 - **Follow-up questions are optional.** One button per scene lets Hodu ask one more thing, such as what happens if the kick isn't caught. `overview_more` records which ones are opened.
-- **Charm carries the length.** Hodu and Bori stand beside the dialogue and react to the action, the crowd bobs and jumps, and tackled players see stars. The hosts are a redesign under review: `?hosts=a` (default) is a soft doll style, `?hosts=b` is a mascot style with a walnut cap and barley braids, and `?hosts=classic` keeps the original figures. The playable Hodu is unchanged.
+- **Charm carries the length.** Hodu and Bori stand beside the dialogue and react to the action, the crowd bobs and jumps, and tackled players see stars.
 
 Rookie Training still opens with its own tackle demonstration, which now repeats part of Part 2. That overlap is the next thing to revise.
 

@@ -102,7 +102,6 @@ test('each opening scene answers a question: Hodu asks first, then Bori answers 
  assert.equal(scene(g),'kickoff');
  assert.deepEqual([text('#overview-who-1'),text('#overview-text-1'),shown(1),shown(2)],['호두',ko('l0_kickoff_1'),true,false],'the question lands alone');
  assert.equal(text('#overview-emote-hodu'),'?');assert.equal(g.read("overview.mood('hodu')"),'ask');
- assert.equal(g.read("overview.face('hodu').mouth"),'round','the redesigned host asks with a rounded mouth');
  g.advance(.9);
  assert.deepEqual([text('#overview-who-2'),text('#overview-text-2'),shown(2)],['보리',ko('l0_kickoff_2'),true]);
  assert.match(ko('l0_kickoff_2'),/동전/,'Bori says who decides the kick');
@@ -111,7 +110,6 @@ test('each opening scene answers a question: Hodu asks first, then Bori answers 
  g.advance(2);
  assert.equal(text('#overview-pop'),'뻥!','the kick pops a word out of the action');
  assert.deepEqual([g.read("overview.mood('hodu')"),text('#overview-emote-hodu')],['wow','!'],'Hodu reacts to the kick');
- assert.equal(g.read("JSON.stringify(overview.face('hodu'))"),'{"mouth":"open","eyes":"wide"}','and the face shows it');
  g.advance(2.3);assert.equal(text('#overview-pop'),'잡았다!');
  // The optional extra question replaces the pair on the same card and never turns the page.
  assert.equal(el('#overview-more').hidden,false);

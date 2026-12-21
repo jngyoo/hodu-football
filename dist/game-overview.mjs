@@ -1,6 +1,5 @@
 import * as THREE from './vendor/three.module.js';
 import {ko} from './rookie-copy.mjs';
-import {buildHost} from './overview-hosts.mjs';
 
 // L0 · Welcome to Football, in two parts hosted by Hodu and Bori.
 // Part 1 opens the game: a title card and six scenes that say what the game is.
@@ -372,17 +371,16 @@ function buildPlayer(scene, team, number, skin, labelTexture) {
 
 // Hodu and Bori host the opening from a small stage of their own, drawn over the
 // field into the rectangle that `#overview-hosts` occupies on the page.
-function buildBooth(hosts, redesigned) {
+function buildBooth(hosts) {
   const booth = new THREE.Scene();
-  booth.add(redesigned ? new THREE.HemisphereLight(0xffffff, 0xf6dcc8, 2.7) : new THREE.HemisphereLight(0xfff7ed, 0xb9a48f, 2.1));
-  const key = new THREE.DirectionalLight(0xfff3e5, redesigned ? 1.1 : 1.9); key.position.set(redesigned ? -2 : -3, redesigned ? 5 : 6, redesigned ? 9 : 8); booth.add(key);
+  booth.add(new THREE.HemisphereLight(0xfff7ed, 0xb9a48f, 2.1));
+  const key = new THREE.DirectionalLight(0xfff3e5, 1.9); key.position.set(-3, 6, 8); booth.add(key);
   const camera = new THREE.PerspectiveCamera(24, 1, .5, 60);
-  if (redesigned) {camera.position.set(0, 2.5, 12); camera.lookAt(0, 2.12, 0);}
-  else {camera.position.set(0, 2.45, 10.6); camera.lookAt(0, 2.05, 0);}
-  for (const [who, x] of [['hodu', redesigned ? -1.14 : -.95], ['bori', redesigned ? 1.14 : .95]]) {
+  camera.position.set(0, 2.45, 10.6); camera.lookAt(0, 2.05, 0);
+  for (const [who, x] of [['hodu', -.95], ['bori', .95]]) {
     const c = hosts[who];
     booth.add(c.root); c.root.visible = true; c.root.position.set(x, 0, 0); c.root.rotation.set(0, 0, 0);
-    if (c.football) c.football.visible = who === 'bori';
+    c.football.visible = who === 'bori';
     const shadow = new THREE.Mesh(new THREE.CircleGeometry(.75, 24), new THREE.MeshBasicMaterial({color: '#2f3d30', transparent: true, opacity: .2, depthWrite: false}));
     shadow.rotation.x = -Math.PI / 2; shadow.position.set(x, .01, 0); booth.add(shadow);
   }
@@ -419,7 +417,7 @@ function poseHost(c, who, state, T, dt, reduced) {
   for (const eye of c.eyes) eye.scale.set(wide, wide * (1 - blink * .94), 1);
 }
 
-export function createGameOverview({doc, labelTexture, reduced, hosts = null, hostStyle = 'a', onCue = () => {}, onScene = () => {}}) {
+export function createGameOverview({doc, labelTexture, reduced, hosts = null, onCue = () => {}, onScene = () => {}}) {
   const $ = id => doc.querySelector('#overview-' + id);
   const panel = doc.querySelector('#game-overview');
   const homeScore = $('home'), awayScore = $('away');
@@ -452,11 +450,7 @@ export function createGameOverview({doc, labelTexture, reduced, hosts = null, ho
   scene.add(diamond);
   const coin = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, .16, 28), new THREE.MeshStandardMaterial({color: '#ffcf68', roughness: .35, metalness: .3, emissive: '#7a5a10', emissiveIntensity: .35}));
   coin.visible = false; scene.add(coin);
-  // `hosts` are the original figures, kept for comparison; otherwise the redesign is built here.
-  const redesigned = !hosts;
-  if (redesigned) hosts = {hodu: buildHost('hodu', hostStyle, labelTexture), bori: buildHost('bori', hostStyle, labelTexture)};
-  const stage = buildBooth(hosts, redesigned);
-  panel.dataset.hosts = redesigned ? hostStyle : 'classic';
+  const stage = hosts ? buildBooth(hosts) : null;
   const moods = {hodu: {mood: 'idle', talk: 0}, bori: {mood: 'idle', talk: 0}};
 
   // Teaching marks lie flat on the grass. Colors and dash styles match the
@@ -814,10 +808,7 @@ export function createGameOverview({doc, labelTexture, reduced, hosts = null, ho
     frameCamera(t);
     placeMarks(t);
     placeLabels(t);
-    for (const who of ['hodu', 'bori']) {
-      moods[who].talk = Math.max(0, moods[who].talk - seconds);
-      if (redesigned) hosts[who].pose(moods[who], waved, seconds, reduced); else poseHost(hosts[who], who, moods[who], waved, seconds, reduced);
-    }
+    if (hosts) for (const who of ['hodu', 'bori']) {moods[who].talk = Math.max(0, moods[who].talk - seconds); poseHost(hosts[who], who, moods[who], waved, seconds, reduced);}
   }
   function enter(i, via) {
     index = i; elapsed = 0; fired = popped = reacted = said = 0; popAt = null; extra = false; saidFrom = 0;
@@ -844,7 +835,6 @@ export function createGameOverview({doc, labelTexture, reduced, hosts = null, ho
     get total() {return total;},
     get waiting() {return reduced || elapsed >= now().seconds;},
     mood: who => moods[who].mood,
-    face: who => hosts[who].face?.(),
     // Plays the current scene and holds its last frame. It never turns the page.
     step(seconds) {elapsed += seconds; waved += seconds; total += seconds; render(seconds);},
     // Draws Hodu and Bori over the field, inside the page's host rectangle.
