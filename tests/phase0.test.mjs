@@ -86,6 +86,7 @@ test('text generated during a full simulated journey translates completely', () 
   const o = O.createOnboarding({connected: true});
   for (let i = 0; i < 6000 && o.phase !== 'training'; i++) {
     const v = O.onboardingView(o); strings(v, seen); strings(E.openingExperience(o, v), seen);
+    if (v.choices) O.chooseCelebration(o, v.choices[0]);
     if (v.button || v.canAdvance) O.advanceOnboarding(o);
     const input = !o.needsRelease && v.controllable ? ['greeting', 'move'].includes(o.phase) ? toward(o.hero, O.PRACTICE_BALL) : {x: 0, z: -1} : idle;
     O.stepOnboarding(o, input, 1 / 60);

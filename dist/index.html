@@ -76,6 +76,7 @@
       </div>
       <div id="tr-transition" hidden><span id="tr-count"></span><strong id="tr-title"></strong><small id="tr-sub"></small><p id="tr-hook-row"><i aria-hidden="true"></i><span id="tr-hook"></span></p></div>
       <p id="tr-photo" hidden></p>
+      <figure id="tr-keepsake" hidden><img id="tr-keepsake-photo" alt=""><figcaption>호두의 첫 터치다운</figcaption></figure>
       <p id="tr-save" role="status" hidden></p>
     </section>
     <header><div class="edition"><span class="live-dot"></span> HODU'S FIRST PLAY <span class="tag">FIRST TOUCHDOWN</span></div><button id="sound" class="icon-button" aria-label="소리 켜기" title="소리 켜기">♪ <span>OFF</span></button></header>
@@ -108,6 +109,14 @@
     <div id="gain-note" class="hidden" role="status"></div>
     <div id="line-feedback" class="hidden" role="status"></div>
     <div id="touchdown-banner" class="hidden" role="status">터치다운!</div>
+    <div id="celebration-pick" class="hidden" role="group" aria-label="세리머니 고르기">
+      <button type="button" id="celebrate-spike"><span aria-hidden="true">💥</span><b>공 내리꽂기</b><kbd aria-hidden="true">1</kbd></button>
+      <button type="button" id="celebrate-dance"><span aria-hidden="true">🕺</span><b>춤추기</b><kbd aria-hidden="true">2</kbd></button>
+      <button type="button" id="celebrate-jump"><span aria-hidden="true">🙌</span><b>만세 점프</b><kbd aria-hidden="true">3</kbd></button>
+    </div>
+    <section id="keepsake" class="hidden" aria-label="첫 터치다운 기념 카드">
+      <div class="keepsake-card"><img id="keepsake-photo" alt="" hidden><span id="keepsake-blank" aria-hidden="true">🏈</span><b>호두의 첫 터치다운</b><small id="keepsake-note"></small></div>
+    </section>
     <section id="onboard-dialogue" aria-live="polite" aria-atomic="true">
       <span class="speaker">HODU <span>13</span></span>
       <p id="onboard-line"></p>

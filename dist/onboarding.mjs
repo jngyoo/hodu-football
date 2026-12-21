@@ -6,11 +6,19 @@ export const PRACTICE_BALL = { x:2, z:0 };
 // Movement settings only; the profile describes play without invented ratings.
 export const ROOKIE = Object.freeze({maxSpeed:6.2});
 const GOAL=-10.2, HOME_GOAL=10.8;
+// MI01 first run: Bori kicks the ball to Hodu, the way the opening showed a
+// kickoff. Bori waits at `spot` and kicks on the player's first move, timed so
+// that a player who simply runs up the field meets the ball at PRACTICE_BALL.
+// A ball nobody catches stays on the grass to be picked up.
+export const KICKOFF=Object.freeze({spot:{x:2.6,z:-5.2},windup:.4,flight:1.25,early:.3,nervous:1.3,reach:1.3,beside:3,together:2.1,sideline:6.2});
+export const CELEBRATIONS=Object.freeze(['spike','dance','jump']);
+export const CELEBRATION_SECONDS=2.8;
 const actor=(x,z,facing=Math.PI)=>({x,z,vx:0,vz:0,facing});
 const centerAt=(spot,direction)=>spot-(direction*.69-.22);
 import {ko} from './rookie-copy.mjs';
 export function createOnboarding({learning=createLearning(),connected=false}={}) {
   const o={connected,phase:'tying',time:0,hero:actor(0,11.2),defender:actor(0,-1),
+    ...(connected?{buddy:actor(KICKOFF.spot.x,KICKOFF.spot.z,-2),kick:{clock:null},caught:null,celebration:null}:{}),
     movedFor:0,idle:0,hasBall:false,memoryStep:0,rulesStep:0,round:0,scoreCount:0,crossed:false,firstDowns:0,rookie:ROOKIE,
     startLearned:false,learning,defenseLesson:false,practiceLog:[],practice:null,
     metrics:{totalSeconds:0,playSeconds:0,waitSeconds:0,presentationSeconds:0,firstLoopSeconds:null,offenseSeconds:null},
@@ -115,6 +123,8 @@ export function advanceOnboarding(o){
   if(o.phase==='rules_intro'&&(o.rulesStep??0)<2){o.rulesStep=(o.rulesStep??0)+1;return true;} // [B1]
   const following={reveal:'ready',
     rules_intro:'drive',defense_intro:'defend',defense_new_goal:'defend'};
+  if(o.phase==='celebrate')return false;
+  if(o.phase==='keepsake'){if(o.time<.5)return false;next(o,'memory');return true;}
   if(o.phase==='memory'){if(!o.memoryStep){o.memoryStep=1;return true;}if(o.connected){next(o,'training');return true;}meetOpponent(o);return true;} // [F2] MI01: the connected story continues into Rookie Training.
   if(following[o.phase]){o.idle=0;next(o,following[o.phase]);return true;}
   if(o.phase==='pickup'&&o.hasBall){next(o,'reveal');return true;}
@@ -145,6 +155,48 @@ function moveHero(o,input,dt){
   return old;
 }
 function interpolate(a,old,t){a.x=old.x+(a.x-old.x)*t;a.z=old.z+(a.z-old.z)*t;}
+const firstRun=o=>o.connected&&o.round===0&&!!o.buddy;
+// Bori jogs toward a point; true once there.
+function jog(b,x,z,speed,dt){
+  const dx=x-b.x,dz=z-b.z,d=Math.hypot(dx,dz),step=Math.min(d,speed*dt);
+  if(d<.03||!dt){b.vx=b.vz=0;return d<.03;}
+  b.x+=dx/d*step;b.z+=dz/d*step;b.vx=dx/d*step/dt;b.vz=dz/d*step/dt;b.facing=Math.atan2(dx,dz);
+  return d-step<.03;
+}
+const face=(b,to)=>{b.facing=Math.atan2(to.x-b.x,to.z-b.z);};
+function stepBuddy(o,dt){
+  const b=o.buddy,h=o.hero,K=KICKOFF;
+  if(o.phase==='tying')face(b,h);
+  else if(['greeting','move'].includes(o.phase)){
+    b.vx=b.vz=0;face(b,o.kick.clock===null?h:PRACTICE_BALL);
+    // The kick waits for the player's first move, so nobody misses it while reading.
+    if(o.kick.clock===null){if(o.phase==='move'||o.movedFor>.1)o.kick.clock=0;}else o.kick.clock+=dt;
+  }else if(o.phase==='ready'){
+    // Bori waits for Hodu to come level, then runs alongside a step ahead, cheering.
+    // The side with more room is chosen once, so Bori stays on screen on a phone.
+    o.buddySide??=h.x>1?-1:1;
+    const lane=Math.max(-K.sideline,Math.min(K.sideline,h.x+o.buddySide*K.beside));
+    const z=h.z-1<b.z?h.z-1:h.z-b.z>5?h.z-4:b.z;
+    if(jog(b,lane,Math.max(GOAL-.4,z),8.2,dt))face(b,h);
+  }else if(['touchdown','celebrate','keepsake','memory'].includes(o.phase)){
+    const side=o.buddySide??1,z=o.celebrationZ??h.z,x=Math.abs(h.x+side*K.together)>K.sideline?h.x-side*K.together:h.x+side*K.together;
+    if(jog(b,x,z+.05,8.2,dt))b.facing=0;
+  }
+}
+// Where the kicked ball is: carried to the spot, on the tee, in the air or on the grass.
+export function kickoffBall(o){
+  if(!firstRun(o)||o.hasBall||!['tying','greeting','move'].includes(o.phase))return null;
+  const K=KICKOFF,c=o.kick.clock,tee={x:K.spot.x-.1,y:.2,z:K.spot.z+.95};
+  if(c===null||c<K.windup)return {...tee,state:'tee'};
+  const k=(c-K.windup)/K.flight;
+  if(k<1)return {x:tee.x+(PRACTICE_BALL.x-tee.x)*k,y:.2+Math.sin(k*Math.PI)*6,z:tee.z+(PRACTICE_BALL.z-tee.z)*k,state:'air',k};
+  const since=c-K.windup-K.flight;
+  return {x:PRACTICE_BALL.x,y:.2+Math.abs(Math.sin(since*6))*Math.exp(-since*3)*1.1,z:PRACTICE_BALL.z,state:'ground',since};
+}
+export function chooseCelebration(o,kind){
+  if(o.phase!=='celebrate'||o.celebration||!CELEBRATIONS.includes(kind))return false;
+  o.celebration=kind;o.time=0;return true;
+}
 export function stepOnboarding(o,input,dt,elapsed=dt){
   // Foreground elapsed time is split into mutually exclusive categories.
   // Physics may clamp a slow frame; the observation clock must not lose it.
@@ -159,6 +211,7 @@ export function stepOnboarding(o,input,dt,elapsed=dt){
     input={x:0,z:0};
   }
   dt=Math.min(Math.max(dt,0),.1);o.time+=dt;if(o.practice)o.practice.seconds+=dt;
+  if(firstRun(o))stepBuddy(o,dt);
   if(o.phase==='tying'&&o.time>=.7)next(o,'greeting');
   else if(o.phase==='establish'&&o.time>=2.4)next(o,'greeting');
   else if(o.phase==='opponent_arrival'){
@@ -186,6 +239,15 @@ export function stepOnboarding(o,input,dt,elapsed=dt){
     if(o.time>=1.2){o.hero.z=8;resetInput(o);next(o,'move');}
   }else if(['greeting','move','ready','drive'].includes(o.phase)){
     const h=o.hero,d=o.defender,old=moveHero(o,input,dt),oldD={...d};
+    if(['greeting','move'].includes(o.phase)&&o.connected){
+      // The ball can be taken once it has come down: caught on arrival, or picked up later.
+      const ball=kickoffBall(o);
+      // Hodu reaches up for a ball that is nearly down, so running through the ring still catches it.
+      const near=Math.hypot(h.x-PRACTICE_BALL.x,h.z-PRACTICE_BALL.z)<=KICKOFF.reach,dropping=ball?.state==='air'&&(1-ball.k)*KICKOFF.flight<=KICKOFF.early;
+      if(near&&(dropping||ball?.state==='ground')){o.hasBall=true;o.caught=dropping||ball.since<.3?'caught':'picked';next(o,'ready');}
+      else if(o.phase==='greeting'&&o.movedFor>.1)next(o,'move');
+      return;
+    }
     if(['greeting','move'].includes(o.phase)){
       if(sweepHit(old,h,PRACTICE_BALL,PRACTICE_BALL,.95)!==null){o.hasBall=true;next(o,'ready');}
       else if(o.phase==='greeting'&&(o.connected?o.movedFor>.1:o.time>=3&&o.movedFor>.1))next(o,'move');
@@ -222,7 +284,8 @@ export function stepOnboarding(o,input,dt,elapsed=dt){
   else if(o.phase==='return_ball'&&o.time>=1.1){o.hasBall=true;next(o,'practice_done');}
   else if(o.phase==='defense_pan'&&o.time>=2.3)next(o,'defense_intro');
   else if(o.phase==='pickup'){if(o.time>=.35)o.hasBall=true;if(o.time>=1.3)next(o,'reveal');}
-  else if(o.phase==='touchdown'&&o.time>=1.6)next(o,o.round?'complete':'memory');
+  else if(o.phase==='touchdown'&&o.time>=1.6)next(o,o.round?'complete':o.connected?'celebrate':'memory');
+  else if(o.phase==='celebrate'&&o.celebration&&o.time>=CELEBRATION_SECONDS)next(o,'keepsake');
   else if(o.phase==='reset'&&o.time>=1.1)next(o,o.afterReset||'rules_intro');
   else if(o.phase==='measure'&&o.time>=2.4){
     renewTarget(o.rules);
@@ -243,7 +306,7 @@ export function stepOnboarding(o,input,dt,elapsed=dt){
 export function onboardingView(o){
   const feedback=resultFeedback(o);
   let line='',button=false,buttonLabel='함께 뛰기';
-  if(o.phase==='establish'||o.phase==='greeting')line=o.connected?ko('greet'):'난 호두야! 방향키로 반짝이는 공까지 가서 주워봐.';
+  if(o.phase==='establish'||o.phase==='greeting')line=o.connected?'':'난 호두야! 방향키로 반짝이는 공까지 가서 주워봐.';
   if(o.phase==='ready'&&o.time<2.5)line=o.connected?'':'잡았다! 공을 들고 끝 구역까지 달려봐.';
   const pointBack=o.connected&&o.phase==='ready'&&(o.away??0)>.45;
   if(pointBack)line=ko('point_back');
@@ -266,7 +329,19 @@ export function onboardingView(o){
   if(o.phase==='defense_missed'&&o.time>=1.2){line='앗, 들어갔다… 끝 구역을 지키는 건 쉽지 않네.';button=true;buttonLabel='연습 마치기';}
   if(o.phase==='practice_done'){line=o.defenseResult==='turnover'?'공을 되찾았다! 나도 수비할 수 있네.':'이번엔 놓쳤지만, 어디를 지켜야 하는지 알겠어.';button=true;buttonLabel='공격·수비 다시 연습';}
   if(feedback&&!feedback.first){button=false;line='';}
-  if(o.connected&&o.phase==='memory'&&o.memoryStep)line=ko('memory_yards');
+  // MI01 first run: Hodu and Bori carry on the opening's conversation.
+  let who=null,choices=null,nervous=false;
+  if(firstRun(o)){
+    const K=KICKOFF,c=o.kick.clock;
+    // Hodu's nerves never hold the player back: moving ends the line early.
+    nervous=o.phase==='tying'||o.phase==='greeting'&&o.time<K.nervous&&o.movedFor<=0;
+    if(nervous){line=ko('run_nervous');who='hodu';}
+    else if(o.phase==='greeting'||o.phase==='move'){line=ko(c!==null&&c>=K.windup+K.flight+.35?'run_missed':c!==null&&c>=K.windup?'run_spot':'run_offer');who='bori';}
+    if(o.phase==='ready'){line=pointBack?ko('point_back'):o.time<2.6?ko(o.caught==='caught'?'run_caught':'run_picked'):'';who='bori';}
+    if(o.phase==='celebrate'){line=o.celebration?'':ko('cele_pick');who='bori';if(!o.celebration&&o.time>=.4)choices=CELEBRATIONS;}
+    if(o.phase==='keepsake'){line='';button=o.time>=.5;buttonLabel=ko('keep_save');}
+    if(o.phase==='memory'){line=ko(o.memoryStep?'bridge_real':'bridge_easy');who=o.memoryStep?'bori':'hodu';}
+  }
   if(o.connected&&o.phase==='opponent_arrival')buttonLabel='수비를 피해 득점해 보기';
   if(o.connected&&['complete','exhausted','safety'].includes(o.phase)){line=o.phase==='complete'?'해냈다! 저쪽에서 누가 부르는데?':'혼자서는 쉽지 않네. 저쪽에서 누가 부르는데?';button=o.time>=1.2;buttonLabel='돌아보기';}
   if(o.phase==='team_join'){line='호두! 난 보리야. 우리 팀 쿼터백이야. 진짜 경기에선 상대 수비가 여러 명 달려들어. 피하는 법부터 연습하고, 그다음 우리 팀이랑 같이 뛰자!';button=true;buttonLabel='회피 연습하러 가기';}
@@ -274,9 +349,9 @@ export function onboardingView(o){
   const stopped=['drive_caught','earned','exhausted','safety'].includes(o.phase);
   const defenseStopped=['defense_caught','defense_earned','defense_exhausted'].includes(o.phase);
   const contactFocus=(stopped||defenseStopped)&&o.time<.5;
-  return {feedback,pointBack,line:contactFocus?'':line,controllable,button:contactFocus?false:button,buttonLabel,stopped,defenseStopped,contactFocus,speaker:o.phase==='team_join'?'보리 · 우리 팀 쿼터백 #7':'HODU 13',
+  return {feedback,pointBack,line:contactFocus?'':line,controllable,button:contactFocus?false:button,buttonLabel,stopped,defenseStopped,contactFocus,speaker:who?ko('l0_who_'+who):o.phase==='team_join'?'보리 · 우리 팀 쿼터백 #7':'HODU 13',voice:who,choices,nervous,keepsake:o.phase==='keepsake',
     canAdvance:o.phase==='rules_intro'&&(o.rulesStep??0)<2||['reveal','memory','defense_intro','defense_new_goal'].includes(o.phase)||(o.phase==='pickup'&&o.hasBall),
-    celebrating:['touchdown','memory','complete'].includes(o.phase),
+    celebrating:['touchdown','celebrate','keepsake','memory','complete'].includes(o.phase),
     showChances:!contactFocus&&!(o.phase==='rules_intro'&&(o.rulesStep??0)===0)&&o.round>=2&&!['team_join','team_departure','touchdown','complete','lineup','reset','turnover','return_ball','role_switch','practice_restart','practice_done','defense_pan','defense_missed','safety'].includes(o.phase)&&!(o.phase==='regroup'&&o.afterRegroup==='rules_intro'),
     showGain:(stopped||defenseStopped)&&o.time>=.5,
     hint:controllable&&(o.movedFor<1.25||o.idle>=10),nudge:controllable&&o.idle>=10};

@@ -9,9 +9,9 @@ import * as THREE from './vendor/three.module.js';
 import { createMatch, stepMatch, demoInput } from './physics.mjs';
 import {storyHandoff,trainingHandoff,handoffURL,STORY_KEY} from './story-flow.mjs';
 import {createTraining,advanceTraining,pressTraining,chooseTraining,judgeTraining,chooseJersey,turnJersey,keepJersey,stepTraining,trainingView,trainingResult,drainTraining,startBeatFor} from './rookie-training.mjs';
-import {createStage} from './rookie-stage.mjs';
+import {createStage,LOCKER} from './rookie-stage.mjs';
 import {ko,fill as copyFill} from './rookie-copy.mjs';
-import { createOnboarding, beginOnboarding, advanceOnboarding, stepOnboarding, onboardingView, canSkipResult, attemptNumber, PRACTICE_BALL, YARD } from './onboarding.mjs';
+import { createOnboarding, beginOnboarding, advanceOnboarding, stepOnboarding, onboardingView, canSkipResult, attemptNumber, PRACTICE_BALL, YARD, KICKOFF, kickoffBall, chooseCelebration } from './onboarding.mjs';
 
 const $ = (s) => document.querySelector(s);
 // [P0] Funnel events, saved chapter and resume. Opening = connected story.
@@ -74,8 +74,6 @@ const targetMat=new THREE.MeshBasicMaterial({color:'#f4bd36',transparent:true,op
 const targetMark=box(scene,targetMat,[0,.32,0],[13.35,.045,.17]);targetMark.visible=false;targetMark.castShadow=false;
 const distanceGuide=box(scene,new THREE.MeshBasicMaterial({color:'#f4bd36',transparent:true,opacity:1,depthWrite:false}),[-3.7,.35,0],[.1,.025,1]);distanceGuide.visible=false;distanceGuide.castShadow=false;
 // MI01: the first run crosses the same gold 10-yard boxes the opening counted.
-const firstRunBoxes=[0,1].map(i=>{const m=box(scene,new THREE.MeshBasicMaterial({color:'#ffcf68',transparent:true,opacity:.3,depthWrite:false}),[0,.265,PRACTICE_BALL.z-(i*10+5)*YARD],[13.1,.012,9.4*YARD]);m.visible=false;m.castShadow=false;return m;});
-let firstRunTens=0;
 const distanceCaps=[0,1].map(()=>box(scene,'#d59c16',[-3.7,.36,0],[.85,.035,.12]));
 distanceCaps.forEach(c=>c.visible=false);
 const distanceBand=box(scene,new THREE.MeshBasicMaterial({color:'#f4bd36',transparent:true,opacity:.15,depthWrite:false}),[-3.7,.34,0],[.85,.02,1]);distanceBand.visible=false;distanceBand.castShadow=false;
@@ -302,7 +300,7 @@ function hideChapterCard(){if(!chapterCard)return;chapterCard=null;$('#training'
 function startTraining(start='demo'){
   hideChapterCard();
   const saved=foundation.progress.load().training;
-  yardMarks.visible=false;firstRunBoxes.forEach(m=>{m.visible=false;});
+  yardMarks.visible=false;
   state='training';paused=false;keys.clear();releaseDirections();touchBoost=false;
   training=createTraining({start,judge:judgeSetting.on,level:saved?.level??0,jerseyConfirmed:!!saved?.jerseyConfirmed,jersey:saved?.jersey??'13',checkpoint:saved?.checkpoint??null});
   trainingIntro=onboarding.metrics?.totalSeconds??0;
@@ -367,7 +365,7 @@ function updateTraining(dt){
   stepTraining(training,playerInput(),dt);
   handleTrainingEvents();
   const v=trainingView(training);
-  trainingStage().update(v,dt);
+  trainingStage().update(v,dt);updateLockerKeepsake(v);
   if(v.exit)exitTraining(v.exit);
 }
 function trainingEnter(){
@@ -413,6 +411,7 @@ addEventListener('keydown',e=>{
     keys.add(e.code);return;
   }
   if(chapterCard&&state==='onboarding'&&(e.code==='Enter'||e.code.startsWith('Arrow')))hideChapterCard();
+  if(state==='onboarding'&&onboardingView(onboarding).choices&&/^(Digit|Numpad)[123]$/.test(e.code)){e.preventDefault();pickCelebration(['spike','dance','jump'][Number(e.code.at(-1))-1]);return;}
   if(e.code==='Enter'&&state==='onboarding'){
     e.preventDefault();if(!e.repeat)advanceDialogue();return;
   }
@@ -425,6 +424,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>{if(spectating)return;keys.clear();releaseDirections();touchBoost=false;if(['overview','onboarding','training','running','celebrating','tackled'].includes(state)){paused=true;$('#pause').textContent='▶';syncExperiencePause();}});
 $('#dialogue-next').onclick=advanceDialogue;
+for(const kind of ['spike','dance','jump'])$('#celebrate-'+kind).onclick=()=>pickCelebration(kind);
 $('#onboard-dialogue').addEventListener('click',e=>{if(!e.target?.closest?.('button'))advanceDialogue();});
 $('#world').addEventListener('click',()=>{if(state==='onboarding'&&(onboardingView(onboarding).canAdvance||canSkipResult(onboarding)))advanceDialogue();});
 const directionPointers=new Map();
@@ -532,6 +532,7 @@ function startOnboarding(){
   blocker.root.visible=false;defenders.forEach(d=>d.root.visible=false);particles.forEach(p=>p.o.visible=false);
   entrance.visible=true;practiceBall.visible=false;pickupGlow.visible=false;pickupRing.visible=false;endText.visible=false;endGlow.material.opacity=0;ring.visible=false;
   hodu.football.visible=false;hodu.root.position.set(0,.25,11.2);hodu.root.rotation.set(0,0,0);hodu.face=0;hodu.phase=0;
+  kickSounded=dropSounded=false;keepsakeShot=0;
   $('#begin').onclick=advanceDialogue;
   updateOnboarding(0);
 }
@@ -558,6 +559,8 @@ function updateOnboarding(dt,elapsed=dt){
     foundation.tracker.phase(phase);
     if(resumeStory&&!['tying','greeting','move'].includes(phase))resumeStory.hidden=true;
     if(phase==='touchdown'&&!firstTouchdownLogged){firstTouchdownLogged=true;foundation.milestone('first_touchdown');}
+    if(phase==='ready'&&o.connected&&o.round===0)foundation.tracker.track('first_catch',{how:o.caught,seconds:Math.round(o.metrics.totalSeconds*10)/10});
+    if(phase==='keepsake')sound.play('chapter');
     if(phase==='touchdown'){
       const firstTeamScore=o.connected&&o.round===0;
       const banner=$('#touchdown-banner');
@@ -570,16 +573,19 @@ function updateOnboarding(dt,elapsed=dt){
     sound.play(({ready:'pass_catch',drive:'snap',defend:'snap',earned:'first_down',defense_earned:'first_down',exhausted:'turnover',defense_exhausted:'first_down',defense_missed:'touchdown',team_join:'chapter',rules_intro:'chapter'})[phase],{point:o.hero});
     if(phase==='lineup')particles.forEach(p=>p.o.visible=false);
   }
-  if(v.line!==lastOnboardLine){if(v.line)sound.play('dialogue',{speaker:v.speaker});$('#onboard-line').textContent=v.line;lastOnboardLine=v.line;}
+  if(v.line!==lastOnboardLine){if(v.line)sound.play('dialogue',{speaker:v.voice??v.speaker});$('#onboard-line').textContent=v.line;lastOnboardLine=v.line;}
   $('#onboard-dialogue .speaker').textContent=v.speaker;
+  if(v.voice)$('#onboard-dialogue').setAttribute('data-who',v.voice);else $('#onboard-dialogue').removeAttribute('data-who');
   $('#onboard-dialogue').classList.toggle('moving-dialogue',v.controllable);
-  show('#onboard-dialogue',!v.contactFocus&&(!!v.line||v.button));$('#onboard-dialogue').classList.toggle('action-only',!v.line);show('#dialogue-next',v.canAdvance);$('#onboard-dialogue').classList.toggle('advanceable',v.canAdvance);$('#begin').textContent=v.buttonLabel;show('#begin',v.button);show('#touchdown-banner',phase==='touchdown'||phase==='memory'&&t<1.5);$('#app').classList.toggle('scored',v.celebrating||phase==='opponent'||v.stopped);show('#controls',v.controllable);show('#move-hint',v.hint);
+  show('#onboard-dialogue',!v.contactFocus&&(!!v.line||v.button));$('#onboard-dialogue').classList.toggle('action-only',!v.line);show('#dialogue-next',v.canAdvance);$('#onboard-dialogue').classList.toggle('advanceable',v.canAdvance);$('#begin').textContent=v.buttonLabel;show('#begin',v.button);show('#touchdown-banner',phase==='touchdown'||phase==='memory'&&t<1.5&&!o.connected);$('#app').classList.toggle('scored',v.celebrating||phase==='opponent'||v.stopped);show('#controls',v.controllable);show('#move-hint',v.hint);
   $('#move-hint').classList.toggle('nudge',v.nudge);$('#dpad').classList.toggle('idle-hint',v.nudge);
   $('#app').classList.toggle('practice',!['tying','establish','greeting','waiting'].includes(phase));
   show('#rookie-card',false);
   updateLessonUI(o,v);
-  const h=o.hero;teammate.root.visible=phase==='team_join';
-  if(teammate.root.visible){const walk=smooth(t/.9);teammate.root.position.set(lerp(6,3.4,walk),.25,h.z+1.5);teammate.face=t<.9?-Math.PI/2:Math.atan2(camera.position.x-teammate.root.position.x,camera.position.z-teammate.root.position.z);animateCharacter(teammate,dt,t<.9?2.8:0);teammate.arms[0].rotation.z=-2.2+(reduced?0:Math.sin(t*5)*.15);teammate.arms[0].userData.elbow.rotation.x=-.7;}
+  updateKeepsakeUI(o,v);
+  const h=o.hero,withBori=o.connected&&o.round===0&&!!o.buddy&&!['team_join','team_departure'].includes(phase);teammate.root.visible=phase==='team_join'||withBori;
+  if(withBori)poseBuddy(o,phase,t,dt);
+  if(phase==='team_join'){const walk=smooth(t/.9);teammate.root.position.set(lerp(6,3.4,walk),.25,h.z+1.5);teammate.face=t<.9?-Math.PI/2:Math.atan2(camera.position.x-teammate.root.position.x,camera.position.z-teammate.root.position.z);animateCharacter(teammate,dt,t<.9?2.8:0);teammate.arms[0].rotation.z=-2.2+(reduced?0:Math.sin(t*5)*.15);teammate.arms[0].userData.elbow.rotation.x=-.7;}
   hodu.root.position.set(h.x,.25,h.z);hodu.body.rotation.z=0;hodu.smile.scale.setScalar(1);hodu.arms.forEach(a=>a.scale.setScalar(1));
   const speed=Math.hypot(h.vx,h.vz);
   if((v.controllable||phase==='lineup')&&speed>.1)hodu.face=Math.atan2(h.vx,h.vz);
@@ -615,6 +621,8 @@ function updateOnboarding(dt,elapsed=dt){
     hodu.face=0;const bend=Math.sin(Math.min(1,t/.65)*Math.PI);
     hodu.body.position.y=-.18*bend;hodu.body.rotation.x=.3*bend;
   }
+  // Nervous hands: a small tremble while Hodu admits to being scared.
+  if(v.nervous&&!reduced)hodu.arms.forEach((a,i)=>{a.rotation.z+=(i?-1:1)*.05*Math.sin(absolute*40);a.rotation.x+=.03*Math.sin(absolute*33+i);});
   if(o.hasBall){
     hodu.football.position.set(.02,1.93,.69);hodu.football.rotation.z=Math.PI/2;
     hodu.arms[0].rotation.set(-.40,0,.35);hodu.arms[1].rotation.set(-.40,0,-.35);hodu.arms.forEach(a=>a.userData.elbow.rotation.x=-1.25);
@@ -629,6 +637,15 @@ function updateOnboarding(dt,elapsed=dt){
     hodu.root.updateMatrixWorld(true);
     const hand=hodu.arms[1].userData.hand.getWorldPosition(new THREE.Vector3());
     hodu.football.position.copy(hodu.body.worldToLocal(hand)).add(new THREE.Vector3(0,.12,.04));hodu.football.rotation.z=-.35;
+    // The chosen celebration replaces the plain arms-up pose until the talk resumes.
+    if(o.celebration&&phase!=='memory'){
+      const ct=phase==='celebrate'?t:absolute;
+      celebrationPose(hodu,o.celebration,o.celebration==='spike'&&phase!=='celebrate'?9:ct);
+      hodu.root.updateMatrixWorld(true);
+      hodu.football.position.copy(hodu.body.worldToLocal(hodu.arms[1].userData.hand.getWorldPosition(new THREE.Vector3()))).add(new THREE.Vector3(0,.12,.04));
+      if(phase==='celebrate'&&!keepsakeShot&&t>=(o.celebration==='spike'?1.25:1.1))keepsakeShot=1;
+    }
+    if(o.celebration==='spike'&&(phase!=='celebrate'||t>.62))hodu.football.visible=false;
   }
   const opponentVisible=['opponent_arrival','lineup','establish','opponent','reset','dodge','caught','regroup','rules_intro','drive','drive_caught','earned','exhausted','measure','new_goal','turnover','role_switch','defense_pan','defense_intro','defend','defense_caught','defense_earned','defense_new_goal','defense_exhausted','defense_missed','return_ball','practice_done','practice_restart','safety'].includes(phase)||(o.round>=1&&v.celebrating);
   const opponent=defenders[0];opponent.root.visible=opponentVisible;
@@ -658,7 +675,18 @@ function updateOnboarding(dt,elapsed=dt){
   }
   const ballVisible=['greeting','enter','coach','move','pickup'].includes(phase)&&!o.hasBall;
   practiceBall.visible=ballVisible;pickupGlow.visible=ballVisible;pickupRing.visible=ballVisible;
-  practiceBall.position.set(PRACTICE_BALL.x,.85+(reduced?0:Math.sin(absolute*2.4)*.06),PRACTICE_BALL.z);
+  practiceBall.position.set(PRACTICE_BALL.x,.85+(reduced?0:Math.sin(absolute*2.4)*.06),PRACTICE_BALL.z);practiceBall.rotation.set(0,0,Math.PI/2);
+  // First run: the ball is in Bori's hands, on the tee, in the air, then on the grass.
+  const kicked=kickoffBall(o);
+  if(kicked){
+    practiceBall.visible=true;pickupGlow.visible=pickupRing.visible=phase!=='tying';
+    practiceBall.position.set(kicked.x,kicked.y+.3,kicked.z);if(kicked.state==='air'&&!reduced)practiceBall.rotation.x=absolute*11;
+  }
+  // A spiked ball bounces away in front of Hodu and stays on the grass.
+  if(o.celebration==='spike'&&['celebrate','keepsake','memory'].includes(phase)&&(phase!=='celebrate'||t>.62)){
+    const since=phase==='celebrate'?t-.62:9;practiceBall.visible=true;
+    practiceBall.position.set(h.x+.45+Math.min(1.1,since*.8),.5+Math.abs(Math.sin(since*6.5))*1.7*Math.exp(-since*1.9),(o.celebrationZ??h.z)+.9+Math.min(.5,since*.4));
+  }
   if(phase==='turnover'||phase==='return_ball'){
     const pass=smooth(t/1.1),from=phase==='turnover'?h:o.defender,to=phase==='turnover'?o.defender:h;practiceBall.visible=true;
     practiceBall.position.set(lerp(from.x,to.x,pass),2.1+Math.sin(pass*Math.PI)*.7,lerp(from.z,to.z,pass));
@@ -669,18 +697,100 @@ function updateOnboarding(dt,elapsed=dt){
   ring.visible=(v.controllable||o.hasBall||o.defenseLesson)&&!['turnover','return_ball','role_switch','practice_restart','practice_done','tying','establish'].includes(phase);
   ring.material.color.set(SIGNALS.player); // [F3] The controlled Hodu ring keeps one meaning.
 }
+// The first run keeps the field's yard lines but counts nothing: 10 yards is Part 2's subject.
 function updateFirstRun(o,phase){
-  const running=o.connected&&o.round===0&&o.hasBall&&['ready','touchdown','memory'].includes(phase);
-  yardMarks.visible=o.connected&&o.round===0&&['greeting','move','ready','touchdown','memory'].includes(phase);
-  firstRunBoxes.forEach(m=>{m.visible=running;});
-  if(!running){firstRunTens=0;return;}
-  // Count from where the ball lay; running back never takes a box away.
-  const tens=Math.min(2,Math.floor((PRACTICE_BALL.z-o.hero.z)/(10*YARD)+1e-6));
-  if(tens>firstRunTens){firstRunTens=tens;if(phase==='ready')sound.play('ui');}
-  firstRunBoxes.forEach((m,i)=>{m.material.opacity=i<firstRunTens?.62:.3;});
-  const scored=phase==='touchdown';
-  show('#gain-note',scored||phase==='ready'&&firstRunTens>0);
-  $('#gain-note').textContent=scored?ko('run_total'):copyFill('gain_yards',{n:firstRunTens*10});
+  yardMarks.visible=o.connected&&o.round===0&&['tying','greeting','move','ready','touchdown','celebrate','keepsake','memory'].includes(phase);
+}
+// ---------- First run with Bori (Major Iteration 01) ----------
+// Bori kicks the ball to Hodu, runs the sideline cheering, joins the chosen
+// celebration and stands in the keepsake photo. Positions come from onboarding.mjs.
+const KEEPSAKE_KEY='hodu-first-touchdown-v1';
+let kickSounded=false,dropSounded=false,keepsakeShot=0; // 0 not taken · 1 due after this frame's render · 2 taken
+let keepsake=(()=>{try{return JSON.parse(sessionStorage.getItem(KEEPSAKE_KEY))??null;}catch{return null;}})();
+function celebrationPose(c,kind,t,partner=false){
+  const live=reduced?0:1,up=a=>{c.arms[0].rotation.set(-.2,0,-a);c.arms[1].rotation.set(-.2,0,a);c.arms.forEach(x=>x.userData.elbow.rotation.x=-.25);};
+  c.body.rotation.x=0;c.body.rotation.z=0;c.body.position.y=0;
+  if(kind==='jump'||partner&&kind==='spike'){
+    const hop=live?Math.abs(Math.sin(t*5.2+(partner?.7:0))):.6;
+    c.body.position.y=.9*hop;up(2.45+.25*hop);c.legs.forEach(l=>{l.rotation.x=-.3*hop;l.userData.knee.rotation.x=.8*hop;});
+  }else if(kind==='dance'){
+    const beat=live?Math.sin(t*7):.7; // both sway the same way, so they never bump heads
+    c.body.rotation.z=.22*beat;c.body.position.y=.14*Math.abs(beat);
+    c.arms[0].rotation.set(-.3,0,-1.7-beat*.85);c.arms[1].rotation.set(-.3,0,1.7-beat*.85);c.arms.forEach(x=>x.userData.elbow.rotation.x=-1.1);
+    c.legs[beat>0?0:1].rotation.x=-.35*Math.abs(beat);
+  }else{
+    // Spike: wind up overhead, slam the ball down, then pump the other fist.
+    const wind=smooth(t/.45),slam=smooth((t-.5)/.16),pump=smooth((t-.85)/.3),settle=1-smooth((t-.9)/.45);
+    c.arms[1].rotation.set(lerp(-.2,-1.35,slam),0,lerp(2.9*wind,.25,slam));c.arms[1].userData.elbow.rotation.x=-.2;
+    c.arms[0].rotation.set(-.2,0,-2.5*pump);c.arms[0].userData.elbow.rotation.x=-.9*pump;
+    c.body.rotation.x=.32*slam*settle;c.body.position.y=live*.18*pump*Math.abs(Math.sin(t*6));
+  }
+}
+function poseBuddy(o,phase,t,dt){
+  const b=o.buddy,K=KICKOFF,c=o.kick.clock,speed=Math.hypot(b.vx,b.vz),bori=teammate;
+  bori.root.position.set(b.x,.25,b.z);bori.face=b.facing;
+  animateCharacter(bori,dt,speed);
+  bori.football.visible=false;
+  if(['greeting','move'].includes(phase)){
+    if(c===null){bori.arms[0].rotation.z=-2.2+(reduced?0:Math.sin(absolute*5)*.15);bori.arms[0].userData.elbow.rotation.x=-.7;} // waving from the kick spot: ready when you are
+    else if(c<K.windup+.4){
+      // The kicking leg swings back, then through the ball.
+      const back=smooth(c/K.windup),through=smooth((c-K.windup)/.14),down=smooth((c-K.windup-.14)/.26);
+      const leg=bori.legs[1];leg.rotation.x=c<K.windup?.75*back:lerp(lerp(.75,-1.3,through),0,down);leg.userData.knee.rotation.x=c<K.windup?.9*back:0;
+      bori.arms[0].rotation.z=-1.1;bori.arms[1].rotation.z=1.1;bori.body.rotation.x=c<K.windup?.1:-.12*(1-down);
+    }else{bori.arms[0].rotation.set(-.2,0,-2.4);bori.arms[1].rotation.set(-.2,0,2.4);} // arms up while the ball is in the air
+    if(c!==null&&c>=K.windup&&!kickSounded){kickSounded=true;sound.play('snap',{point:b});}
+    if(c!==null&&c>=K.windup+K.flight&&!dropSounded){dropSounded=true;if(!o.hasBall&&Math.hypot(o.hero.x-PRACTICE_BALL.x,o.hero.z-PRACTICE_BALL.z)>K.reach)sound.play('pass_drop',{point:PRACTICE_BALL});}
+  }else if(phase==='ready'){
+    // Cheering on the run: arms pump overhead.
+    const pump=reduced?0:Math.sin(absolute*9)*.3;bori.arms[0].rotation.set(-.2,0,-2.3-pump);bori.arms[1].rotation.set(-.2,0,2.3-pump);bori.arms.forEach(a=>a.userData.elbow.rotation.x=-.5);
+  }else if(speed<.1){
+    if(o.celebration&&phase!=='memory')celebrationPose(bori,o.celebration,phase==='celebrate'?t:absolute,true);
+    else if(phase==='memory'){bori.face=Math.atan2(o.hero.x-b.x,(o.celebrationZ??o.hero.z)-b.z)*.6;}
+    else{bori.arms[0].rotation.set(-.2,0,-2.5);bori.arms[1].rotation.set(-.2,0,2.5);bori.body.position.y=reduced?0:.25*Math.abs(Math.sin(absolute*6));}
+  }
+}
+// The keepsake is a real photo of the celebration, cropped around Hodu and Bori.
+function takeKeepsake(){
+  keepsakeShot=2;let photo=null;
+  try{
+    const source=renderer.domElement,shot=document.createElement('canvas'),ctx=shot.getContext?.('2d');
+    if(ctx&&source?.width&&shot.toDataURL){
+      const mid=hodu.root.position.clone().lerp(teammate.root.position,.5);mid.y=2.25;mid.project(camera);
+      // About five field units square: both friends, head to toe, with room to jump.
+      const side=Math.min(source.width,source.height,5.2/viewSize*source.height),cx=(mid.x+1)/2*source.width,cy=(1-mid.y)/2*source.height;
+      const x=clamp(cx-side/2,0,source.width-side),y=clamp(cy-side/2,0,source.height-side);
+      shot.width=shot.height=420;ctx.drawImage(source,x,y,side,side,0,0,420,420);
+      photo=shot.toDataURL('image/jpeg',.86);
+    }
+  }catch{photo=null;}
+  const now=new Date();
+  keepsake={kind:onboarding.celebration,photo,date:`${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}`};
+  try{sessionStorage.setItem(KEEPSAKE_KEY,JSON.stringify(keepsake));}catch{}
+}
+function updateKeepsakeUI(o,v){
+  show('#celebration-pick',!!v.choices);show('#keepsake',!!v.keepsake);
+  if(!v.keepsake)return;
+  const photo=$('#keepsake-photo'),has=!!keepsake?.photo;
+  if(has&&photo.src!==keepsake.photo)photo.src=keepsake.photo;
+  photo.hidden=!has;$('#keepsake-blank').hidden=has;
+  $('#keepsake-note').textContent=`${ko('cele_'+o.celebration)} · ${ko('keep_with')}${keepsake?.date?' · '+keepsake.date:''}`;
+}
+// The same card hangs in the locker room when Hodu picks a jersey: pinned to
+// the divider beside Hodu's locker, so it follows the scene at any screen shape.
+const KEEPSAKE_PIN=new THREE.Vector3(LOCKER.x+2.1,5.3,LOCKER.z-2.6);
+function updateLockerKeepsake(v){
+  const on=v.scene==='locker'&&!!keepsake?.photo,el=$('#tr-keepsake');
+  el.hidden=!on;if(!on)return;
+  if($('#tr-keepsake-photo').src!==keepsake.photo)$('#tr-keepsake-photo').src=keepsake.photo;
+  camera.updateMatrixWorld();const at=KEEPSAKE_PIN.clone().project(camera);
+  el.style.left=`${(at.x+1)/2*innerWidth}px`;el.style.top=`${(1-at.y)/2*innerHeight}px`;
+}
+function pickCelebration(kind){
+  if(state!=='onboarding'||paused||!chooseCelebration(onboarding,kind))return;
+  foundation.tracker.track('first_celebration',{kind});
+  sound.play('home_cheer');
+  updateOnboarding(0);
 }
 function updateLessonUI(o,v){
   const phase=o.phase,t=o.time,hasSpot=o.playStartZ!==null,defense=o.defenseLesson;
@@ -783,7 +893,9 @@ function updateFieldLabels(){
 }
 function onboardingCamera(dt,snap=false){
   const o=onboarding,p=hodu.root.position,mobile=innerWidth<580;
-  const scored=['touchdown','memory','complete'].includes(o.phase);
+  const scored=['touchdown','celebrate','keepsake','memory','complete'].includes(o.phase);
+  // Hodu and Bori share the close-up after the first touchdown.
+  const pair=o.connected&&o.round===0&&o.buddy&&['celebrate','keepsake','memory'].includes(o.phase)?clamp((o.buddy.x-o.hero.x)/2,-1.05,1.05):0;
   const firstCrossing=o.connected&&o.round===0&&o.phase==='touchdown';
   const close=['tying','waiting'].includes(o.phase)||scored&&!firstCrossing;
   if(o.phase==='team_join'){camTarget.set(1.7,1,o.hero.z+.8);camPos.copy(camTarget).add(new THREE.Vector3(0,10,14));}
@@ -793,7 +905,7 @@ function onboardingCamera(dt,snap=false){
     const sweep=reduced?.5:smooth(o.time/2.4);
     camTarget.set(0,.7,lerp(-7,6,sweep));camPos.copy(camTarget).add(new THREE.Vector3(0,20,22));
   }
-  else if(close){camTarget.set(scored?p.x:0,1.65,scored?p.z:11.2);camPos.copy(camTarget).add(new THREE.Vector3(2.0,2.0,8));}
+  else if(close){camTarget.set(scored?p.x+pair:0,1.65,scored?p.z:11.2);camPos.copy(camTarget).add(new THREE.Vector3(2.0,2.0,8));}
   else if(o.defenseLesson){
     const sweep=o.phase==='defense_pan'&&!reduced?Math.sin(Math.min(1,o.time/2.3)*Math.PI):0;
     const look=(o.hero.z+o.defender.z)/2+1;
@@ -811,7 +923,9 @@ function onboardingCamera(dt,snap=false){
     const lesson=o.round>=2&&!scored;
     const stopped=['caught','drive_caught','earned','exhausted'].includes(o.phase);
     const mapping=['earned','measure'].includes(o.phase);
-    const lookZ=mapping?(o.seriesCameraZ??p.z-2.6):stopped?(o.playStartZ+o.spotZ)/2+2:lesson?Math.min(p.z-2.6,(p.z+(o.targetZ??p.z))/2):p.z-2.6;
+    // Before the catch the first run frames Hodu, the ring and Bori's kick together.
+    const awaitingKick=o.connected&&o.round===0&&!!o.buddy&&!o.hasBall&&['greeting','move'].includes(o.phase);
+    const lookZ=mapping?(o.seriesCameraZ??p.z-2.6):stopped?(o.playStartZ+o.spotZ)/2+2:lesson?Math.min(p.z-2.6,(p.z+(o.targetZ??p.z))/2):awaitingKick?Math.min(p.z-2.6,(p.z+PRACTICE_BALL.z)/2-1):p.z-2.6;
     camTarget.set(mobile?p.x*.4:0,.6,lerp(lookZ,-9.3,reveal));camPos.copy(camTarget).add(new THREE.Vector3(0,17,19));
   }
   // Orthographic framing stays identical when pulled back along the viewing axis.
@@ -842,13 +956,13 @@ function frame(now){
     return;
   }
   const tv=state==='training'?trainingView(training):null;
-  if(chapterCard&&!paused&&absolute-chapterCard.at>2.4)hideChapterCard();
+  if(chapterCard&&!paused&&absolute-chapterCard.at>(chapterCard.n===1&&state==='onboarding'?1.2:2.4))hideChapterCard();
   if(tv)sound.setScene({playing:true,paused,activity:tv.live?.started?1:0,progress:tv.controllable&&tv.live?.kind!=='control'?(8-hodu.root.position.z)/20:0,speed:tv.controllable?Math.hypot(training.live?.hero?.vx??0,training.live?.hero?.vz??0):0,time:absolute,point:hodu.root.position,theme:tv.scene==='locker'?'menu':null,musicLevel:tv.musicLow?.45:1});
   else sound.setScene({playing:state==='running'||state==='onboarding'&&onboardingView(onboarding).controllable,paused,activity:state==='running'||state==='onboarding'&&onboarding.hasBall?1:0,progress:state==='onboarding'?(8-onboarding.hero.z)/20:0,speed:state==='onboarding'?Math.hypot(onboarding.hero.vx,onboarding.hero.vz):0,time:absolute,point:state==='onboarding'?onboarding.hero:match.hero});if(!paused){absolute+=dt;if(state==='onboarding'){updateOnboarding(dt,elapsed);}else if(state==='training'){updateTraining(dt);}else if(state==='running'){time+=dt;runStep(dt);$('#timer').textContent=Math.max(0,15-time).toFixed(1);$('#progress-bar').style.width=`${clamp((8-hodu.root.position.z)/18.3,0,1)*100}%`;}else if(state==='tackled'){tackleStep(dt);}else if(state==='celebrating'){time+=dt;hodu.face=0;animateCharacter(hodu,dt,0,true);if(time>2.4)finish(true);}else if(state==='intro'||won){animateCharacter(hodu,dt,0,state==='result'&&won);}for(const p of particles)if(p.o.visible){p.v.y-=dt*2;p.o.position.addScaledVector(p.v,dt);p.o.rotation.x+=dt*p.spin;p.o.rotation.z+=dt*2;if(p.o.position.y<.25)p.o.visible=false;}if(state!=='training'){const carrier=state==='onboarding'&&onboarding.defenseLesson?defenders[0].root:hodu.root;ring.position.set(hodu.root.position.x,.28,hodu.root.position.z);carrierDiamond.visible=state==='onboarding'?(onboarding.hasBall||onboarding.defenseLesson||practiceBall.visible):state==='running';if(state==='onboarding'&&!onboarding.hasBall&&!onboarding.defenseLesson&&practiceBall.visible)carrierDiamond.position.copy(practiceBall.position).add(new THREE.Vector3(0,.8,0));else carrierDiamond.position.set(carrier.position.x,4.6,carrier.position.z);updateCamera(dt);updateFieldLabels();}ring.scale.setScalar(1+Math.sin(absolute*2)*.025);}if(contactDebug){
  // [I3-A6] Connected onboarding uses sweepHit(...,1.5), unlike legacy physics actors.
  const actors=state==='onboarding'?[{...onboarding.hero,id:'hodu',radius:.75},...(defenders[0].root.visible?[{...onboarding.defender,id:'54',radius:.75}]:[])]:[match.hero,match.blocker,...match.defenders];
  contactDebug.update(actors);
- }renderer.render(scene,camera);recordIntro();if(!ready){ready=true;$('#loading').classList.add('hidden');}}
+ }renderer.render(scene,camera);if(keepsakeShot===1&&state==='onboarding')takeKeepsake();recordIntro();if(!ready){ready=true;$('#loading').classList.add('hidden');}}
 intro();resize();requestAnimationFrame(frame);
 window.addEventListener('error',()=>{if(!ready){$('#loading').classList.add('hidden');$('#error').classList.remove('hidden');}});
 

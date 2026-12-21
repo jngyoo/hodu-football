@@ -261,3 +261,27 @@ body .onboarding #touchdown-banner.team-score{
   [data-story="connected"] .scored:has(#touchdown-banner.team-score) #experience[data-state="review"],
   [data-story="connected"] #app:has(#opponent-label:not(.hidden)) #experience[data-state="review"]{top:98px}
 }
+/* MI01 first run: celebration choice and the first-touchdown keepsake. */
+#celebration-pick{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;display:flex;gap:10px;width:min(92vw,470px)}
+#celebration-pick button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px 10px;border:2px solid #f0c98a;border-radius:18px;background:#fffaf0f5;color:#5a3d2b;font:800 14px Outfit,'Apple SD Gothic Neo',sans-serif;cursor:pointer;box-shadow:0 5px 0 #e6b877,0 10px 22px #7a4a2026;transition:transform .12s}
+#celebration-pick button span{font-size:26px;line-height:1}
+#celebration-pick button kbd{font:700 10px Outfit,sans-serif;color:#a98a6c;border:1px solid #e3cfae;border-radius:5px;padding:0 5px}
+#celebration-pick button:hover,#celebration-pick button:focus-visible{transform:translateY(-3px);outline:none;border-color:#e8894f}
+#celebration-pick button:active{transform:translateY(3px);box-shadow:0 2px 0 #e6b877}
+#keepsake{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding-bottom:150px;background:radial-gradient(circle at 50% 42%,#fff6dcd9,#fff6dc66 55%,#0000 80%);pointer-events:none}
+.keepsake-card{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(64vw,250px);padding:12px 12px 14px;background:#fffdf7;border-radius:10px;box-shadow:0 14px 36px #5a3d2b47,0 0 0 1px #ecd9b8;transform:rotate(-3deg);animation:keepsake-in .5s cubic-bezier(.2,1.3,.4,1) both}
+.keepsake-card img,.keepsake-card #keepsake-blank{width:100%;aspect-ratio:1;border-radius:5px;background:#bfe3c5;object-fit:cover}
+.keepsake-card #keepsake-blank{display:flex;align-items:center;justify-content:center;font-size:64px}
+.keepsake-card [hidden]{display:none !important}
+.keepsake-card b{margin-top:4px;color:#b84f36;font:800 18px Outfit,'Apple SD Gothic Neo',sans-serif;letter-spacing:-.4px}
+.keepsake-card small{color:#8a6f58;font-size:11.5px;font-weight:700;text-align:center}
+@keyframes keepsake-in{from{opacity:0;transform:translateY(40px) rotate(6deg) scale(.8)}to{opacity:1;transform:rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){.keepsake-card{animation:none}#celebration-pick button{transition:none}}
+@media(max-width:580px){#celebration-pick{bottom:calc(128px + env(safe-area-inset-bottom));gap:7px}#celebration-pick button{font-size:12.5px;padding:10px 4px 8px}#celebration-pick button kbd{display:none}#keepsake{padding-bottom:170px}}
+@media(max-height:560px){#keepsake{padding-bottom:96px}.keepsake-card{width:min(34vh,200px)}#celebration-pick{bottom:104px}}
+.training-active #celebration-pick,.training-active #keepsake{display:none !important}
+/* First-run lines use the opening's name chips: Hodu coral, Bori green. */
+#onboard-dialogue[data-who]{text-align:left}
+#onboard-dialogue[data-who]:not(.action-only) .speaker{display:inline-block;min-width:3.6em;margin-bottom:5px;padding:1px 9px;border-radius:999px;font:800 12px 'DM Sans',Arial,'Apple SD Gothic Neo',sans-serif;letter-spacing:0;color:#fffaf1;background:#a84335;text-align:center}
+#onboard-dialogue[data-who="bori"]:not(.action-only) .speaker{background:#284b43}
+#onboard-dialogue[data-who] #onboard-line{margin:0}

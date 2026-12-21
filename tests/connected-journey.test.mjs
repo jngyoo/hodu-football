@@ -12,7 +12,7 @@ const transfer=data=>{const url=S.handoffURL(data);return S.loadHandoff(()=>{thr
 for(const fps of [15,60])for(const jukeOutcome of ['tackle','finish'])test(`complete opening → Rookie Training → evasion (${jukeOutcome}) → team → growth → receiving at ${fps} FPS`,()=>{
  const o=O.createOnboarding({connected:true});
  for(let i=0;i<fps*100&&o.phase!=='training';i++){
-  const v=O.onboardingView(o);if(v.button||v.canAdvance)O.advanceOnboarding(o);
+  const v=O.onboardingView(o);if(v.choices)O.chooseCelebration(o,v.choices[i%3]);if(v.button||v.canAdvance)O.advanceOnboarding(o);
   const input=!o.needsRelease&&v.controllable?['greeting','move'].includes(o.phase)?toward(o.hero,O.PRACTICE_BALL):{x:0,z:-1}:idle;
   O.stepOnboarding(o,input,1/fps);
  }

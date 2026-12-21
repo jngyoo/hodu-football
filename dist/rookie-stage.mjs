@@ -9,7 +9,7 @@ export const COLORS = Object.freeze({hodu: '#73ded0', ball: '#ffcf68', start: '#
 const BUTTONS = {watch: 'btn_watch', replay: 'btn_replay', continue: 'btn_continue', retry: 'btn_try_again', retry_series: 'retry_series',
   slow: 'slow_defenders', replay_live: 'btn_watch_replay', dodge: 'btn_dodge', save_exit: 'btn_save_exit'};
 const ORDINAL = ['', '1st', '2nd', '3rd', '4th'];
-const LOCKER = {x: 40, z: 0};
+export const LOCKER = {x: 40, z: 0};
 const FIELD_HALF = 6.6;
 
 // "3rd & 3" style down and distance, the same in every language.

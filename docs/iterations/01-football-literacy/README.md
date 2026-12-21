@@ -31,7 +31,7 @@ The [reference build](https://github.com/jngyoo/hodu-football/tree/4036c04d09ff8
 | Part | What the player sees and does |
 | --- | --- |
 | L0 · Opening | Two parts hosted by Hodu and Bori: Hodu asks what a newcomer would ask and Bori answers. **Part 1** opens the game with a title card and six scenes on what the game is: the field, how you win, the coin toss and kickoff, the return, a touchdown, Hodu's turn. **Part 2** plays after Hodu's first touchdown, right before Rookie Training, with four scenes on how an offense moves: 10 yards in four tries, the snap, the end of a play, and making it or missing. Each scene holds until the player presses Next, taps or uses a key; Back replays the one before. Most scenes offer one optional extra question. Skip is always visible and lands in the same playable state. No quiz. |
-| L1-1 · First touchdown | Hodu can move during the greeting. “Pick up the ball”, then “Run into the end zone · Touchdown +6”. The run crosses the same gold 10-yard boxes the opening counted (“+10 yards”, “+20 yards”, “25 yards run”). Hodu gets a pointer back after running the wrong way. A sideline demo then shows a tackle ending one down. |
+| L1-1 · First touchdown | A small kickoff the player catches. Bori kicks on the player's first move; reaching the glowing ring catches the ball, and a ball nobody catches waits on the grass. “Catch Bori’s kick”, then “Run into the end zone · Touchdown +6”, with no defender and no yard counting. Bori runs alongside and points the way back after a wrong turn. The player picks one of three celebrations, Bori joins in, and a photo of it becomes the “Hodu’s first touchdown” card. Two lines (“That was easier than I thought!” / “Because nobody was in your way!”) lead into Part 2. |
 | L1-2 · Sideline series | A 3-on-3 series with Start (solid blue) and First down (dashed yellow) lines. The HUD freezes before each prediction and only updates after the answer. Replays never use a down or log a second first answer. |
 | L1-3 · Defense | Same stop seen from the other side, then a 4th & 2 turnover on downs and a “Take control” 4th & 3 drill. |
 | L1-4 · Missions | Mission 1 (1st & 10, live) and Mission 2 (4th & 1). After two failures Hodu can choose slower defenders. “Judge from the sideline” in the pause card replaces both runs with watch-and-call scenes. |
@@ -55,6 +55,18 @@ The third version was one conversation of eleven pages. The owner's playthrough 
 - **A term is named after it is seen.** “Snap” and “tackle” appear as a word on the action, after the motion. “2nd & 6” and “quarterback” are left to Rookie Training.
 - **Follow-up questions are optional.** One button per scene lets Hodu ask one more thing, such as what happens if the kick isn't caught. `overview_more` records which ones are opened.
 - **Charm carries the length.** Hodu and Bori stand beside the dialogue and react to the action, the crowd bobs and jumps, and tackled players see stars.
+
+### The first run is the opening's kickoff, played
+
+The first run used to count 10-yard boxes before Part 2 had explained them. It now repeats only what Part 1 showed: a kick, a catch, a run to the far end zone and six points.
+
+- **Same two voices.** Every line is Hodu or Bori, with the opening's name chips. Hodu admits to shaking hands; Bori answers that theirs shook too. Moving ends the line, so the first move is as early as before (0.7 s).
+- **The kick meets the runner.** Bori kicks on the first move (0.4 s wind-up, 1.25 s in the air), about the time Hodu needs to reach the ring. Hodu takes a ball that is nearly down, so running through the ring still catches it.
+- **No way to fail.** A dropped kick stays in the ring and Bori says “No problem. Pick it up and run!”. There is no defender and no quiz.
+- **A keepsake.** The celebration is the player's choice (`first_celebration` records it). The card is a real photo of that moment, kept in session storage and pinned beside Hodu's locker when the jersey is picked. It is gone when the tab closes.
+- **Not here:** 10 yards, four tries and the snap. Those belong to Part 2.
+
+Hodu's running speed and controls are unchanged.
 
 Rookie Training still opens with its own tackle demonstration, which now repeats part of Part 2. That overlap is the next thing to revise.
 
