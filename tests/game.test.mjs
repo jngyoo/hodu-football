@@ -164,7 +164,7 @@ test('part 2 follows one series: the goal first, then one play uses one try, the
  assert.deepEqual([used(),text('#overview-tries'),text('#overview-pop')],['oooo',ko('l0_renewed'),'기회 네 번 새로!'],'crossing the line refills the four tries');
  assert.equal(text('#overview-next-label'),'훈련 시작');
  g.click('#overview-next');
- assert.deepEqual([g.read('state'),g.read('training.beat'),el('#game-overview').hidden],['training','demo',true]);
+ assert.deepEqual([g.read('state'),g.read('training.beat'),el('#game-overview').hidden],['training','offense',true]);
  const done=g.read("foundationLog.filter(e=>e.name==='overview_done').at(-1)");
  assert.deepEqual([done.part,done.how,done.index],[2,'watched',4]);
 });
@@ -195,8 +195,7 @@ function playTraining(g,{exit='dodge',limit=12000}={}){
  const seen=new Set();
  for(let i=0;i<limit&&!g.navigation.length;i++){
    const v=g.read('trainingView(training)');seen.add(v.beat);
-   if(v.question)g.run(`trainingAction({type:'choose',value:${JSON.stringify({still:'our',togo:'3',next:'new',who:'our'}[v.question.id])}})`);
-   else if(v.judge){const [team,reason]=JUDGED[v.judge.mission][g.read('training.judgeIndex')];g.run(`trainingAction({type:'judge',part:'team',value:'${team}'});trainingAction({type:'judge',part:'reason',value:'${reason}'});trainingAction({type:'judge',part:'check'});trainingAction({type:'judge',part:'next'})`);}
+   if(v.judge){const [team,reason]=JUDGED[v.judge.mission][g.read('training.judgeIndex')];g.run(`trainingAction({type:'judge',part:'team',value:'${team}'});trainingAction({type:'judge',part:'reason',value:'${reason}'});trainingAction({type:'judge',part:'check'});trainingAction({type:'judge',part:'next'})`);}
    else if(v.jerseyOpen)g.run("trainingAction({type:'jersey',value:'23'});trainingAction({type:'keep'})");
    else if(v.buttons.includes('dodge'))g.run(`trainingAction({type:'press',value:'${exit==='dodge'?'dodge':'save_exit'}'})`);
    else if(v.canAdvance)press(g,'Enter');
@@ -248,15 +247,19 @@ test('connected first run awards once, then Rookie Training hands off with the c
  assert.deepEqual([g.read('state'),g.read('overview.part'),g.read('overview.id')],['overview',2,'aim'],'part 2 of the opening plays before training');
  g.click('#overview-skip');
  assert.equal(g.read('state'),'training');
- assert.equal(g.read('training.beat'),'demo');
+ assert.equal(g.read('training.beat'),'offense');
  assert.equal(g.read('yardMarks.visible'),false);
  g.advance(.05);assert.equal(g.elements.get('#tr-keepsake').hidden,true,'the keepsake waits for the locker room');
  g.run("keepsake={kind:'dance',photo:'data:image/jpeg;base64,AA',date:''}");
+ assert.equal(g.elements.get('#tr-match').hidden,true,'the practice game photo waits for the locker room too');
+ g.run("matchPhoto={photo:'data:image/jpeg;base64,BB',score:6}");
  assert.equal(g.read('onboarding.scoreCount'),1);
  assert.equal(g.read("foundationLog.filter(e=>e.milestone==='first_touchdown').length"),1);
  const beats=playTraining(g);
- for(const beat of ['demo','series','defend','control','judge1','judge2','locker','invite'])assert.ok(beats.has(beat),beat);
+ for(const beat of ['offense','judge1','defense','judge2','level','locker','invite'])assert.ok(beats.has(beat),beat);
  assert.equal(g.elements.get('#tr-keepsake-photo').src,'data:image/jpeg;base64,AA','the first-touchdown card hangs in the locker room');
+ assert.equal(g.elements.get('#tr-match-photo').src,'data:image/jpeg;base64,BB','the practice game photo hangs beside it');
+ assert.equal(g.elements.get('#tr-match-cap').textContent,'첫 연습 경기 6 : 0');
  assert.equal(g.navigation.length,1);
  assert.match(g.navigation[0],/juke\.html#story=/);
  const handoff=JSON.parse(decodeURIComponent(g.navigation[0].split('#story=')[1]));
@@ -264,9 +267,8 @@ test('connected first run awards once, then Rookie Training hands off with the c
  assert.deepEqual(handoff.learning.seen,{stopped_play:true,first_down:true,turnover_on_downs:true});
  assert.equal(g.read("foundationLog.filter(e=>e.milestone==='level_earned').length"),1);
  assert.equal(g.read("foundationLog.filter(e=>e.milestone==='jersey_confirmed').length"),1);
- assert.equal(g.read("foundationLog.filter(e=>e.name==='prediction'&&e.first).length"),4);
- assert.equal(g.read("foundationLog.find(e=>e.name==='prediction').question"),'still','the first watched play ends in a question');
- assert.equal(g.read("foundationLog.filter(e=>e.name==='first_control').length"),1);
+ assert.equal(g.read("foundationLog.filter(e=>e.name==='prediction').length"),0,'training asks nothing: the player plays or judges');
+ assert.equal(g.read("foundationLog.filter(e=>e.name==='judge_answer'&&e.first).length"),4);
  assert.equal(g.read('hodu.helmet.visible'),false,'Hodu keeps his hair whatever the number');
 });
 test('a kick nobody catches never blocks the first run, and Bori points the way back',()=>{

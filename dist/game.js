@@ -260,14 +260,14 @@ function finishOverview(how='skipped'){
   keys.clear();releaseDirections();
   $('#app').classList.remove('overview-active');
   if(skippedWithFocus)$('#world').focus({preventScroll:true});
-  if(part===2){startTraining('demo');return;}
+  if(part===2){startTraining('offense');return;}
   startOnboarding();
   onboardingCamera(0,true);
   showChapterCard(1);
 }
 if(overview){$('#overview-skip').onclick=()=>finishOverview();$('#overview-next').onclick=overviewNext;$('#overview-field').onclick=overviewNext;$('#overview-back').onclick=overviewBack;$('#overview-more').onclick=()=>{if(state==='overview'&&!paused&&overview.ask())foundation.tracker.track('overview_more',{scene:overview.id,part:overview.part});};}
 // ---------- Rookie Training (Major Iteration 01) ----------
-// L1-1's tackle demo through the jersey choice. Rules and flow live in
+// The first practice game through the jersey choice. Rules and flow live in
 // rookie-training.mjs; the stage draws it with this page's field and actors.
 let training=null,stage=null,trainingIntro=0,chapterCard=null;
 const judgeSetting={get on(){try{return localStorage.getItem('hodu-judge')==='1';}catch{return false;}},set on(v){try{v?localStorage.setItem('hodu-judge','1'):localStorage.removeItem('hodu-judge');}catch{}}};
@@ -286,18 +286,18 @@ function setTrainingView(pos,target,size,snap,dt){
 }
 function trainingStage(){
   stage??=createStage({doc:document,THREE,scene,setView:setTrainingView,chars:{hodu,bori:teammate,mond:blocker,r54:defenders[0],r21:defenders[1],r91:lineman},
-    animate:animateCharacter,ring,diamond:carrierDiamond,practiceBall,labelTexture,setNumber,project:projectPoint,reduced,onAction:trainingAction});
+    animate:animateCharacter,ring,diamond:carrierDiamond,practiceBall,labelTexture,setNumber,project:projectPoint,reduced,onAction:trainingAction,celebrate:celebrationPose,celebration:()=>keepsake?.kind??'jump'});
   return stage;
 }
-// A short chapter card ("Rookie Training · 1 of 4") over the field.
+// A short chapter card over the field.
 function showChapterCard(n){
   chapterCard={n,at:absolute};
   const root=$('#training');root.hidden=false;root.classList.add('card-only');
-  $('#tr-transition').hidden=false;$('#tr-count').textContent=copyFill('chapter_count',{n});
+  $('#tr-transition').hidden=false;$('#tr-count').textContent=ko('chapter_'+n+'_kicker');
   $('#tr-title').textContent=ko('chapter_'+n);$('#tr-sub').textContent=ko('chapter_'+n+'_sub');$('#tr-hook').textContent=ko('hook_empty');
 }
 function hideChapterCard(){if(!chapterCard)return;chapterCard=null;$('#training').classList.remove('card-only');$('#tr-transition').hidden=true;if(state!=='training')$('#training').hidden=true;}
-function startTraining(start='demo'){
+function startTraining(start='offense'){
   hideChapterCard();
   const saved=foundation.progress.load().training;
   yardMarks.visible=false;
@@ -328,6 +328,7 @@ function handleTrainingEvents(){
     else if(e.type==='track')foundation.tracker.track(e.name,Object.fromEntries(Object.entries(e).filter(([k])=>!['type','name'].includes(k))));
     else if(e.type==='beat')foundation.tracker.phase?.(e.name);
     else if(e.type==='checkpoint')saveTraining({checkpoint:e.name});
+    else if(e.type==='photo'&&e.name==='match')matchShotAt=absolute+1.7; // once the team has run in and the celebration is in full swing
     else if(e.type==='save'&&e.name==='level'){if(saveTraining({checkpoint:'jersey',level:1,paths:training.paths}))foundation.milestone('level_earned',{paths:training.paths});else foundation.tracker.milestone('level_earned',{paths:training.paths,saved:false});}
     else if(e.type==='save'&&e.name==='jersey'){trainingStage().wear(training.jersey);if(saveTraining({checkpoint:'jersey',level:1,jersey:training.jersey,jerseyConfirmed:true}))foundation.milestone('jersey_confirmed',{number:training.jersey});else foundation.tracker.milestone('jersey_confirmed',{number:training.jersey,saved:false});}
   }
@@ -365,7 +366,7 @@ function updateTraining(dt){
   stepTraining(training,playerInput(),dt);
   handleTrainingEvents();
   const v=trainingView(training);
-  trainingStage().update(v,dt);updateLockerKeepsake(v);
+  trainingStage().update(v,dt);updateLockerKeepsake(v);updateLockerMatch(v);
   if(v.exit)exitTraining(v.exit);
 }
 function trainingEnter(){
@@ -546,7 +547,7 @@ addEventListener('pageshow',event=>{if(event.persisted&&onboarding.phase==='team
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
 function updateOnboarding(dt,elapsed=dt){
   const o=onboarding;stepOnboarding(o,playerInput(),dt,elapsed);
-  if(o.phase==='training'){if(overview)openOverview(2);else startTraining('demo');return;}
+  if(o.phase==='training'){if(overview)openOverview(2);else startTraining('offense');return;}
   if(o.phase==='team_departure'){if(!storyNavigating){storyNavigating=true;const handoff=storyHandoff(o);try{sessionStorage.setItem(STORY_KEY,JSON.stringify(handoff));}catch{}foundation.progress.saveChapter(handoff);foundation.milestone('opening_done',{seconds:Math.round(o.metrics?.totalSeconds??0)});location.assign(handoffURL(handoff,location.search));}return;}
   const v=onboardingView(o),phase=o.phase,t=o.time;renderExperience(document,openingExperience(o,v));
   $('#app').classList.toggle('stopped-review',v.stopped||v.defenseStopped); // [A3]
@@ -757,8 +758,7 @@ function poseBuddy(o,phase,t,dt){
   }
 }
 // The keepsake is a real photo of the celebration, cropped around Hodu and Bori.
-function takeKeepsake(){
-  keepsakeShot=2;let photo=null;
+function snapshotPair(){
   try{
     const source=renderer.domElement,shot=document.createElement('canvas'),ctx=shot.getContext?.('2d');
     if(ctx&&source?.width&&shot.toDataURL){
@@ -767,12 +767,24 @@ function takeKeepsake(){
       const side=Math.min(source.width,source.height,5.2/viewSize*source.height),cx=(mid.x+1)/2*source.width,cy=(1-mid.y)/2*source.height;
       const x=clamp(cx-side/2,0,source.width-side),y=clamp(cy-side/2,0,source.height-side);
       shot.width=shot.height=420;ctx.drawImage(source,x,y,side,side,0,0,420,420);
-      photo=shot.toDataURL('image/jpeg',.86);
+      return shot.toDataURL('image/jpeg',.86);
     }
-  }catch{photo=null;}
+  }catch{}
+  return null;
+}
+function takeKeepsake(){
+  keepsakeShot=2;const photo=snapshotPair();
   const now=new Date();
   keepsake={kind:onboarding.celebration,photo,date:`${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}`};
   try{sessionStorage.setItem(KEEPSAKE_KEY,JSON.stringify(keepsake));}catch{}
+}
+// A second photo: the touchdown celebration of the first practice game.
+const MATCH_KEY='hodu-first-match-v1';
+let matchShotAt=0,matchPhoto=(()=>{try{return JSON.parse(sessionStorage.getItem(MATCH_KEY))??null;}catch{return null;}})();
+function takeMatchPhoto(){
+  matchShotAt=0;const photo=snapshotPair();if(!photo)return;
+  matchPhoto={photo,score:training?.score??6};
+  try{sessionStorage.setItem(MATCH_KEY,JSON.stringify(matchPhoto));}catch{}
 }
 function updateKeepsakeUI(o,v){
   show('#celebration-pick',!!v.choices);show('#keepsake',!!v.keepsake);
@@ -790,6 +802,15 @@ function updateLockerKeepsake(v){
   el.hidden=!on;if(!on)return;
   if($('#tr-keepsake-photo').src!==keepsake.photo)$('#tr-keepsake-photo').src=keepsake.photo;
   camera.updateMatrixWorld();const at=KEEPSAKE_PIN.clone().project(camera);
+  el.style.left=`${(at.x+1)/2*innerWidth}px`;el.style.top=`${(1-at.y)/2*innerHeight}px`;
+}
+const MATCH_PIN=new THREE.Vector3(LOCKER.x-2.1,5.3,LOCKER.z-2.6);
+function updateLockerMatch(v){
+  const on=v.scene==='locker'&&!!matchPhoto?.photo,el=$('#tr-match');
+  el.hidden=!on;if(!on)return;
+  if($('#tr-match-photo').src!==matchPhoto.photo)$('#tr-match-photo').src=matchPhoto.photo;
+  $('#tr-match-cap').textContent=copyFill('match_title',{a:matchPhoto.score,b:0});
+  camera.updateMatrixWorld();const at=MATCH_PIN.clone().project(camera);
   el.style.left=`${(at.x+1)/2*innerWidth}px`;el.style.top=`${(1-at.y)/2*innerHeight}px`;
 }
 function pickCelebration(kind){
@@ -968,7 +989,7 @@ function frame(now){
  // [I3-A6] Connected onboarding uses sweepHit(...,1.5), unlike legacy physics actors.
  const actors=state==='onboarding'?[{...onboarding.hero,id:'hodu',radius:.75},...(defenders[0].root.visible?[{...onboarding.defender,id:'54',radius:.75}]:[])]:[match.hero,match.blocker,...match.defenders];
  contactDebug.update(actors);
- }renderer.render(scene,camera);if(keepsakeShot===1&&state==='onboarding')takeKeepsake();recordIntro();if(!ready){ready=true;$('#loading').classList.add('hidden');}}
+ }renderer.render(scene,camera);if(keepsakeShot===1&&state==='onboarding')takeKeepsake();if(matchShotAt&&state==='training'&&absolute>=matchShotAt)takeMatchPhoto();recordIntro();if(!ready){ready=true;$('#loading').classList.add('hidden');}}
 intro();resize();requestAnimationFrame(frame);
 window.addEventListener('error',()=>{if(!ready){$('#loading').classList.add('hidden');$('#error').classList.remove('hidden');}});
 

@@ -26,19 +26,21 @@ The [reference build](https://github.com/jngyoo/hodu-football/tree/4036c04d09ff8
 | Bring sideline practice into the main path. Show “1st & 10” beside the ball and target line from the first snap. | Let players watch the starting spot move while the target stays put. Ask for a prediction before showing the result. |
 | Show the same stop from both teams' perspectives. Then let the player defend and run a separate fourth-and-one challenge. | A defender can make a tackle and still concede a first down. A separate challenge lets every player experience the stakes without forcing three failed attempts. |
 
+**Revised after the owner's playthroughs.** The watch-and-predict chapters did not work for the owner: “still complicated, hectic, hard to learn from, and I can't tell what it is for”, and of the prediction questions, “what am I even guessing?”. Rookie Training is now one short practice game that the player plays from start to finish, with no questions. The hypothesis above is therefore not what this build tests; see [Training is one practice game](#training-is-one-practice-game).
+
 ## What the first build contains
 
 | Part | What the player sees and does |
 | --- | --- |
 | L0 · Opening | Two parts hosted by Hodu and Bori: Hodu asks what a newcomer would ask and Bori answers. **Part 1** opens the game with a title card and six scenes on what the game is: the field, how you win, the coin toss and kickoff, the return, a touchdown, Hodu's turn. **Part 2** plays after Hodu's first touchdown, right before Rookie Training, with four scenes on how an offense moves: 10 yards in four tries, the snap, the end of a play, and making it or missing. Each scene holds until the player presses Next, taps or uses a key; Back replays the one before. Most scenes offer one optional extra question. Skip is always visible and lands in the same playable state. No quiz. |
 | L1-1 · First touchdown | A small kickoff the player catches. Bori kicks once Hodu is on the way to the glowing ring; the ball comes down to Hodu's raised hands there, and a ball nobody catches waits on the grass. “Catch Bori’s kick”, then “Run into the end zone · Touchdown +6”, with no defender and no yard counting. Bori runs alongside and points the way back after a wrong turn. The player picks one of three celebrations, Bori joins in, and a photo of it becomes the “Hodu’s first touchdown” card. Two lines (“That was easier than I thought!” / “Because nobody was in your way!”) lead into Part 2. |
-| L1-2 · Sideline series | Opens with why we watch, then a tackle and the question “Whose ball is it now?”. Then a 3-on-3 series with Start (solid blue) and First down (dashed yellow) lines. The HUD freezes before each prediction and only updates after the answer. Replays never use a down or log a second first answer. Ends with what the player can now read. |
-| L1-3 · Defense | Opens with why we switch sides. Same stop seen from the other side, then a 4th & 2 turnover on downs, a one-line summary and a “Take control” 4th & 3 drill. |
-| L1-4 · Missions | Opens with “Time to use what you've seen” and the reward. Mission 1 (1st & 10, live) and Mission 2 (4th & 1). After two failures Hodu can choose slower defenders. “Judge from the sideline” in the pause card replaces both runs with watch-and-call scenes. |
-| Level 1 · Locker | Level 1 is saved before the locker. Hodu picks #13, #23 or #28 next to Bori #7 and Mond #72, previews front and back, keeps the number, then high-fives and poses for a team photo. “Practice dodging” or “Save & exit”. |
+| L1-2 · Practice game, offense | “Score a touchdown · Four tries to reach yellow.” The player runs every play from 20 yards out: 1st & 10, then goal to go. A tackle short of yellow spends one try and the next play starts where Hodu fell. A tackle past yellow refills all four. The end zone scores 6 and the team runs to Hodu. Four tries without yellow hands the ball over for two seconds, then the same series replays; after two failures Hodu can choose slower defenders. |
+| L1-3 · Practice game, defense | “Stop them · Stop them before yellow and the ball is ours.” The visitors have two tries left (3rd & 5). The player tackles the runner before yellow twice; the ball changes hands and the game is won 6 : 0. A runner who gets past yellow replays the stand; after two failures Hodu can choose a slower runner. “Judge from the sideline” in the pause card replaces both halves with watch-and-call scenes. |
+| Level 1 · Card | “First practice game won 6 : 0 · Level 1 · Rookie” with the three things the player now knows: four tries to reach yellow; reach it and you get four new tries; miss it and the ball changes hands. |
+| Level 1 · Locker | Level 1 is saved before the locker. The practice game photo hangs beside the first-touchdown card. Hodu picks #13, #23 or #28 next to Bori #7 and Mond #72, previews front and back, keeps the number, then high-fives and poses for a team photo. “Practice dodging” or “Save & exit”. |
 | Carry-over | The chosen number appears in dodging, team practice, receiving, replays and labels. A saved player resumes at an unclaimed jersey or the next unfinished practice. |
 
-Visual language: teal ring `#73ded0` marks Hodu, a gold diamond `#ffcf68` marks the ball. Line styles and text labels keep them distinct without color or sound. With `?events=1` the funnel adds first control, first prediction, Level 1 and jersey confirmed.
+Visual language: teal ring `#73ded0` marks Hodu, a gold diamond `#ffcf68` marks the ball. Line styles and text labels keep them distinct without color or sound. With `?events=1` the funnel adds first control, Level 1 and jersey confirmed; each live play records `drill_start` and `drill_result` with `drill: "drive"` or `"stand"`.
 
 ### Why the opening is a paced conversation
 
@@ -68,23 +70,28 @@ The first run used to count 10-yard boxes before Part 2 had explained them. It n
 
 Hodu's running speed and controls are unchanged.
 
-### Every training chapter says why it is there
+### Training is one practice game
 
-The owner's playthrough: “I don't understand why we do L1-2, L1-3 and L1-4, or what they are meant to teach.” The chapters taught the right things but never said so, and the first ones repeated the opening's Part 2. The opening now tells; training applies.
+Adding a purpose line to each chapter made training longer without making it clearer. The owner asked for a redesign and chose: no quizzes, the broadcast notation as a small aside, and Part 2 of the opening kept as it is. The end goal the owner set for the whole game is “follow a TV game on my own”.
 
-| Chapter | Opens with | The player does | Closes with |
-| --- | --- | --- | --- |
-| 1 of 4 · Score a Touchdown | Bori's kick | Catch, run, celebrate | The keepsake, then Part 2 |
-| 2 of 4 · How Football Works | Hodu: “I want to run! Why are we watching first?” Bori: “You run smarter once you can read the game.” | Calls four plays, starting with “Tackled! Whose ball is it now?” | “Now you can read it: which try, and how far to go.” |
-| 3 of 4 · Stop Them | Hodu: “Why are we on defense now?” Bori: “Because the ball changes hands! Same rule, seen from the other side.” | Sees a tackle that still gives up a first down, calls a fourth-down stop, then makes one | “Stop them short on the fourth try and the ball is ours. Now you make the stop!” |
-| 4 of 4 · Rookie Challenge | Hodu: “Now I get to run, right?” Bori: “Time to use what you've seen.” | Earns a first down, then one yard on the last try | Level 1 and the jersey |
+| | Before | Now |
+| --- | --- | --- |
+| Shape | Four chapters: watch, answer four questions, a drill, two missions | One game: our drive, then one defensive stand |
+| Goal on screen | Changed every scene | “Score a touchdown”, then “Stop them” |
+| Learning the down | Read “1st & 10”, answer “how many to go?” | Four ball icons empty one by one; “6 yards to yellow” counts down while running |
+| Broadcast notation | The main HUD text | One small line: “On TV: 2nd & 6” |
+| First down | Explained, then asked | Felt: tackled past yellow, the four icons refill and the crowd cheers |
+| Turnover on downs | Watched from the sideline | Earned: the player makes the stop and the ball arrow flips |
+| Failure | A fail card | Two seconds of “their ball”, then an easier replay |
+| Reward | Jersey | Scoreboard 6 : 0, the team runs to Hodu, a photo for the locker, the Level 1 card, then the jersey |
 
-- **One card per chapter.** The first touchdown is chapter 1. The tackle that used to be watched under “Watch the play” is now the first question of chapter 2, so the card no longer says “1 of 4” after Part 2.
-- **No repeated rule.** “We have four tries to gain ten yards” and “Reach yellow and we get four new tries” are gone from chapter 2; Part 2 already says both. The one new thing is the notation: “On screen, ‘1st & 10’ means first try, 10 yards to go.” This departs from the brief's quoted lines.
-- **One Korean word.** Training said “시도” where the opening says “기회”. Training now says “기회” too. Older pages (team practice, the standalone practice page) still say “시도”.
-- **Said once.** The purpose lines don't repeat on a retry, and a player who resumes mid-training still gets the chapter card. The sideline-judging route has its own line for chapter 4.
+- **The first play is defended tightly once** so that a first-time player is usually tackled after three or four yards and sees a try spent. The defense then leaves one side open and switches sides each play.
+- **One held line.** Bori's line stays on screen until the player starts the play, so nothing has to be read against a timer.
+- **The 3rd & 3 moment from the brief** (“tackled after a four-yard gain… spot the ball beyond yellow and anticipate the cheer”) is no longer a fixed scene. It happens on whichever play carries Hodu past yellow, and the defensive stand gives the same tackle from the other side.
+- **Departures from the brief.** No watch-then-predict step and no `prediction` events on the played route; the brief's quoted dialogue is replaced; “1st & 10” is small. The sideline-judging route is unchanged and still records `judge_answer`.
+- **Resume.** Saves made at the old chapters resume at the nearest half: `L1-2` at the drive, `L1-3` and `L1-4` at the stand.
 
-Training now has four predictions; `prediction` events carry `question: "still"` for the first.
+The later route (dodging, team introduction, 3v3, upgrade, receiving) is untouched. Proposed next steps toward the owner's goal, not built: a fourth-down choice (go, punt, field goal), passes that go wrong, a short full game with a clock, and reading a broadcast-style screen.
 
 Pacing, order and tone are a design judgment that beginners other than the owner haven't tested. With `?events=1`, `overview_scene`, `overview_more` and `overview_done` record, per part, which scenes were seen, how often Back was used, where Skip was pressed and the time taken.
 

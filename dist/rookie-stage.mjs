@@ -7,7 +7,7 @@ import {YARD} from './rules.mjs';
 
 export const COLORS = Object.freeze({hodu: '#73ded0', ball: '#ffcf68', start: '#3b7fd9', firstDown: '#f2c230', gain: '#73ded0', missing: '#ef946c', last: '#8ed46f'});
 const BUTTONS = {watch: 'btn_watch', replay: 'btn_replay', continue: 'btn_continue', retry: 'btn_try_again', retry_series: 'retry_series',
-  slow: 'slow_defenders', replay_live: 'btn_watch_replay', dodge: 'btn_dodge', save_exit: 'btn_save_exit'};
+  slow: 'slow_defenders', slower: 'slow_runner', replay_live: 'btn_watch_replay', dodge: 'btn_dodge', save_exit: 'btn_save_exit'};
 const ORDINAL = ['', '1st', '2nd', '3rd', '4th'];
 export const LOCKER = {x: 40, z: 0};
 const FIELD_HALF = 6.6;
@@ -27,12 +27,13 @@ export function possessionArrow(dir, mode) {
   return dir < 0 ? '↑' : '↓';
 }
 
-export function createStage({doc, THREE, scene, setView, chars, animate, ring, diamond, practiceBall, labelTexture, setNumber, project, reduced, onAction}) {
+export function createStage({doc, THREE, scene, setView, chars, animate, ring, diamond, practiceBall, labelTexture, setNumber, project, reduced, onAction, celebrate = null, celebration = () => 'jump'}) {
   const $ = s => doc.querySelector(s);
   const root = $('#training');
   const el = {
-    hud: $('#tr-hud'), poss: $('#tr-poss'), arrow: $('#tr-arrow'), downs: $('#tr-downs'), pips: [1, 2, 3, 4].map(i => $('#tr-pip-' + i)), spot: $('#tr-spot'),
-    chapter: $('#tr-chapter'), goal: $('#tr-goal'), status: $('#tr-status'), caption: $('#tr-caption'), bracket: $('#tr-bracket'),
+    hud: $('#tr-hud'), poss: $('#tr-poss'), arrow: $('#tr-arrow'), downs: $('#tr-downs'), pips: [1, 2, 3, 4].map(i => $('#tr-pip-' + i)), togo: $('#tr-togo'), tries: $('#tr-tries-label'), score: $('#tr-score'),
+    level: $('#tr-level'), levelWon: $('#tr-level-won'), levelTitle: $('#tr-level-title'), knowTitle: $('#tr-know-title'), know: [1, 2, 3].map(i => $('#tr-know-' + i)),
+    chapter: $('#tr-chapter'), goal: $('#tr-goal'), status: $('#tr-status'),
     line: $('#tr-line'), speaker: $('#tr-speaker'), text: $('#tr-text'), next: $('#tr-next'),
     question: $('#tr-question'), prompt: $('#tr-prompt'), choices: [1, 2, 3].map(i => $('#tr-choice-' + i)),
     judge: $('#tr-judge'), teams: {our: $('#tr-team-our'), their: $('#tr-team-their')},
@@ -163,38 +164,48 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
 
   function drawHud(v) {
     const hud = v.hud, field = v.scene === 'field';
-    show(el.hud, field && !!hud);
+    show(el.hud, field && !!hud && !v.transition);
     if (hud) {
       const changed = !!hud.changed;
       const side = hud.side;
       setText(el.poss, ko(side === 'us' ? 'poss_us' : 'poss_them'));
       setText(el.arrow, possessionArrow(hud.dir, v.camera?.mode));
       el.poss.setAttribute('data-side', side); el.arrow?.setAttribute('data-side', side);
-      setText(el.downs, downLabel(hud));
+      // Plain words first; the broadcast notation rides along in small type.
+      const n = v.toGoLive ?? hud.toGo, to = hud.goalToGo ? 'togo_goal' : 'togo_yellow';
+      setText(el.togo, changed ? '' : n <= 0 ? ko('togo_past') : n === 1 ? ko(to + '_one') : fill(to, {n}));
+      setText(el.tries, ko('tries_label'));
+      setText(el.downs, changed ? '' : fill('tv_label', {s: downLabel(hud)}));
       el.hud.setAttribute('aria-label', downAria(hud));
       const spent = Math.max(0, hud.down - 1) + (hud.spent ? 1 : 0);
       el.pips.forEach((p, i) => { p.classList.toggle('spent', i < spent); p.classList.toggle('now', i === spent && !changed); });
-      setText(el.spot, hud.spotYard <= 50 ? fill('ball_on', {n: hud.spotYard}) : '');
       el.hud.classList.toggle('renewed', !!v.renewed);
-      el.hud.classList.toggle('link-down', v.link === 'down');
-      el.hud.classList.toggle('link-distance', v.link === 'distance');
+      el.hud.classList.toggle('last', !changed && spent === 3);
       el.hud.classList.toggle('changed', changed);
     }
-    const chapter = v.chapter <= 4 ? fill('chapter_count', {n: v.chapter}) : ko('level_one');
-    setText(el.chapter, chapter);
-    setText(el.goal, v.goal ? ko(v.goal) : '');
-    setText(el.status, v.status ? fill(v.status, v.statusVars ?? {}) : '');
-    el.status.setAttribute('data-key', v.status || '');
-    show(el.status, !!v.status);
-    setText(el.caption, v.caption ? ko(v.caption) : ''); show(el.caption, !!v.caption);
-    show(el.bracket, !!v.marks?.bracket);
+    show(el.score, !!v.scoreboard && !v.transition);
+    if (v.scoreboard) setText(el.score, fill('score_line', {a: v.score ?? 0, b: 0}));
+    setText(el.chapter, v.chapter <= 3 ? ko('chapter_' + v.chapter + '_kicker') : ko('level_one'));
+    const goal = v.goal === 'goal_drive' && hud?.goalToGo ? 'goal_endzone' : v.goal;
+    setText(el.goal, goal ? ko(goal) : '');
+    const status = v.levelCard ? '' : v.status;
+    setText(el.status, status ? fill(status, v.statusVars ?? {}) : '');
+    el.status.setAttribute('data-key', status || '');
+    show(el.status, !!status);
+    // Level 1: what the player can now say about a drive.
+    show(el.level, !!v.levelCard);
+    if (v.levelCard) {
+      setText(el.levelTitle, ko('level_one')); setText(el.knowTitle, ko('know_title'));
+      el.know.forEach((li, i) => setText(li, ko('know_' + (i + 1))));
+      setText(el.levelWon, v.won ? fill('level_won', {a: v.score ?? 0, b: 0}) : ''); show(el.levelWon, !!v.won);
+    }
   }
   function drawDialog(v) {
     show(el.line, !!v.line);
     if (v.line) {
       setText(el.speaker, v.line.who === 'hodu' ? fill('speaker_hodu', {n: v.jersey}) : ko('speaker_bori'));
       el.line.setAttribute('data-who', v.line.who);
-      setText(el.text, ko(v.line.key));
+      setText(el.text, fill(v.line.key, v.line.vars ?? {}));
       show(el.next, v.canAdvance);
     }
     const q = v.question;
@@ -229,7 +240,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     setText(el.hint, hint ? ko(hint) : ''); show(el.hint, !!hint);
     show(el.transition, !!v.transition);
     if (v.transition) {
-      setText(el.count, fill('chapter_count', {n: v.transition}));
+      setText(el.count, ko('chapter_' + v.transition + '_kicker'));
       setText(el.title, ko('chapter_' + v.transition));
       setText(el.sub, ko('chapter_' + v.transition + '_sub'));
       setText(el.hook, ko('hook_empty'));
@@ -261,6 +272,8 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       c.face = c.root.rotation.y = a.facing ?? 0;
       const celebrating = v.celebrate && ((v.celebrate.side === 'us') === (['hodu', 'bori', 'mond'].includes(id))) && !a.fall && speed < .3;
       animate(c, dt, reduced ? Math.min(speed, 2) : speed, !!celebrating);
+      // A touchdown in the practice game gets the celebration the player picked on the first run.
+      if (celebrating && v.celebrate.touchdown && celebrate && (id === 'hodu' || id === 'bori')) celebrate(c, celebration(), v.celebrate.time ?? 0, id === 'bori');
       const pose = a.pose;
       const fall = a.fall ?? 0;
       if (pose === 'tackled' || pose === 'tackling') { c.body.rotation.x = -1.15 * fall; c.body.position.y = -.55 * fall; }
@@ -272,6 +285,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     if (field) {
       const ball = v.ball ?? {};
       for (const id of ACTORS) if (chars[id]) chars[id].football.visible = !ball.hidden && ball.holder === id && !v.actors?.[id]?.hidden;
+      if (v.celebrate?.touchdown && celebration() === 'spike' && (v.celebrate.time ?? 0) > .62 && chars.hodu) chars.hodu.football.visible = false;
       const loose = !ball.hidden && !ball.holder && ball.x !== undefined;
       practiceBall.visible = loose;
       if (loose) practiceBall.position.set(ball.x, .7, ball.z);

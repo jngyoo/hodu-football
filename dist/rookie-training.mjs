@@ -1,11 +1,10 @@
-// Rookie Training (Major Iteration 01): L1-1 tackle demonstration through the
-// jersey choice. Pure state, no DOM or Three.js, so every route can be tested.
+// Rookie Training (Major Iteration 01): a first practice game, from our drive
+// to a touchdown through one defensive stand and the jersey choice. Pure state, no DOM or Three.js, so every route can be tested.
 // Every scripted or live result goes through rules.mjs exactly once; replays
 // read saved movement and never touch the series.
 import {createPossession, resolvePlay, resumePossession, possessionAfterTurnover, YARD} from './rules.mjs';
 import {moveRunner, sweepHit} from './physics.mjs';
 import {carriedBallZ} from './onboarding.mjs';
-import {EVASION} from './experience.mjs';
 import {COPY} from './rookie-copy.mjs';
 
 export const GOAL = -10.2, HOME_GOAL = 10.8;
@@ -115,24 +114,31 @@ export function scriptFrame(p, time) {
 }
 
 // ---------- Live drills ----------
-// control: Hodu defends their 4th & 3. m1: our series. m2: one 4th & 1 run.
+// control: Hodu tackles their runner. m1: Hodu carries the ball on our drive.
 function defender(id, x, z, extra = {}) { return {id, x, z, vx: 0, vz: 0, facing: 0, phase: 'set', clock: 0, ...extra}; }
-function liveSetup(kind, s, slow) {
-  return {...liveLayout(kind, s, slow), dir: s.direction};
+function liveSetup(kind, s, slow, opts = {}) {
+  return {...liveLayout(kind, s, slow, opts), dir: s.direction};
 }
-function liveLayout(kind, s, slow) {
+function liveLayout(kind, s, slow, {opening = false, lean = 1, flip = false} = {}) {
   const spot = s.spotZ, dir = s.direction, speed = slow ? SLOW : 1;
   if (kind === 'control') {
-    const runner = {x: .4, z: spot - .47 - 2.0, vx: 0, vz: 0, facing: 0};
-    return {kind, speed, hero: {x: -2.6, z: spot + 2.9, vx: 0, vz: 0, facing: Math.PI}, runner, defenders: [],
-      extras: {bori: pose(3.2, spot + 6.8, Math.PI), mond: pose(-1.4, spot + .9, Math.PI, 'block'), r91: pose(-1.4, spot - .15, 0, 'block'), r21: pose(.2, spot - 1.6, 0)}};
+    // lean: which sideline the runner drifts toward, so two plays do not look alike.
+    const runner = {x: .4 * lean, z: spot - .47 - 2.0, vx: 0, vz: 0, facing: 0};
+    return {kind, speed, lean, hero: {x: -2.6 * lean, z: spot + 2.9, vx: 0, vz: 0, facing: Math.PI}, runner, defenders: [],
+      extras: {bori: pose(3.2 * lean, spot + 6.8, Math.PI), mond: pose(-1.4 * lean, spot + .9, Math.PI, 'block'), r91: pose(-1.4 * lean, spot - .15, 0, 'block'), r21: pose(.2 * lean, spot - 1.6, 0)}};
   }
-  const heroBall = spot - dir * (kind === 'm1' ? 1.0 : 1.2), facing = facingFor(dir);
-  const hero = {x: 0, z: heroBall + (kind ? .91 : 0), vx: 0, vz: 0, facing};
-  if (kind === 'm1') return {kind, speed, hero, extras: {bori: pose(.25, spot + .9, facing), mond: pose(0, spot + .45, facing, 'block')},
-    defenders: [defender('r91', .05, spot - .55, {role: 'blocked'}), defender('r54', -1.25, spot - 3.4, {role: 'lb'}), defender('r21', 1.9, spot - 7.0, {role: 'safety'})]};
-  return {kind, speed, hero, extras: {bori: pose(-.2, spot + .9, facing), mond: pose(1.7, spot + .45, facing, 'block')},
-    defenders: [defender('r91', 1.7, spot - .6, {role: 'blocked'}), defender('r54', .3, spot - 1.0, {role: 'inside'}), defender('r21', 3.4, spot - 2.2, {role: 'wide'})]};
+  const facing = facingFor(dir), hero = {x: 0, z: spot - dir * 1.0 + .91, vx: 0, vz: 0, facing};
+  if (kind === 'm1') {
+    // Near the goal line the back two wait inside the end zone, spread wide and
+    // a step slower, so the last few yards are a lane to find, not a wall.
+    // flip mirrors the defense, so the open side changes from play to play.
+    const near = (spot - GOAL) / YARD < 9, back = (z, limit) => Math.max(z, GOAL - limit), sx = flip ? -1 : 1;
+    return {kind, speed, hero, extras: {bori: pose(.25 * sx, spot + .9, facing), mond: pose(0, spot + .45, facing, 'block')},
+      defenders: [defender('r91', .05 * sx, spot - .55, {role: 'blocked'}),
+        defender('r54', (near ? -2.6 : -1.25) * sx, back(spot - 3.4, 1.0), {role: 'lb', pace: opening ? 4.7 : near ? 3.5 : 4.3}),
+        defender('r21', (opening ? .7 : near ? 3.4 : 1.9) * sx, back(spot - (opening ? 5.2 : 7.0), 2.0), {role: 'safety', pace: opening ? 5.3 : near ? 3.2 : 3.9, delay: opening ? 0 : near ? .6 : .35})]};
+  }
+  return null;
 }
 function chase(d, target, speed, dt) {
   const dx = target.x - d.x, dz = target.z - d.z, n = Math.hypot(dx, dz);
@@ -149,25 +155,12 @@ function stepDefender(L, d, dt) {
   const h = L.hero, sp = L.speed, t = L.time;
   d.clock -= dt;
   if (d.role === 'blocked') {
-    if (L.kind === 'm1' && t > 1.4) chase(d, lead(d, h, 2.8 * sp), 2.8 * sp, dt);
-    d.phase = t > 1.4 && L.kind === 'm1' ? 'chase' : 'block';
+    if (t > 1.4) chase(d, lead(d, h, 2.8 * sp), 2.8 * sp, dt);
+    d.phase = t > 1.4 ? 'chase' : 'block';
     return;
   }
-  if (d.role === 'lb') { d.phase = 'chase'; chase(d, lead(d, h, 4.3 * sp), 4.3 * sp, dt); return; }
-  if (d.role === 'safety') { d.phase = 'chase'; if (t > .35) chase(d, lead(d, h, 3.9 * sp), 3.9 * sp, dt); return; }
-  if (d.role === 'wide') { d.phase = 'chase'; if (t > .25) chase(d, lead(d, h, 3.0 * sp), 3.0 * sp, dt); return; }
-  // The inside defender keeps the readable windup and foot plant from evasion.
-  if (d.phase === 'windup') { d.vx = d.vz = 0; if (d.clock <= 0) { d.phase = 'lunge'; d.clock = .42; d.vx = d.aimX * 7.2 * sp; d.vz = d.aimZ * 7.2 * sp; } return; }
-  if (d.phase === 'lunge') { d.x += d.vx * dt; d.z += d.vz * dt; if (d.clock <= 0) { d.phase = 'recover'; d.clock = .85; d.vx = d.vz = 0; } return; }
-  if (d.phase === 'recover') { if (d.clock <= 0) d.phase = 'chase'; return; }
-  const dist = Math.hypot(h.x - d.x, h.z - d.z);
-  if (dist < 2.6 && d.phase !== 'spent') {
-    const target = {x: h.x + h.vx * .12, z: h.z + h.vz * .12}, n = Math.hypot(target.x - d.x, target.z - d.z) || 1;
-    d.phase = 'windup'; d.clock = EVASION.windup / sp; d.aimX = (target.x - d.x) / n; d.aimZ = (target.z - d.z) / n; d.vx = d.vz = 0;
-    d.facing = Math.atan2(d.aimX, d.aimZ);
-    return;
-  }
-  d.phase = 'chase'; chase(d, h, 3.0 * sp, dt);
+  if (d.role === 'lb') { d.phase = 'chase'; chase(d, lead(d, h, d.pace * sp), d.pace * sp, dt); return; }
+  if (d.role === 'safety') { d.phase = 'chase'; if (t > d.delay) chase(d, lead(d, h, d.pace * sp), d.pace * sp, dt); return; }
 }
 const liveFrame = L => ({time: L.time, hero: {...L.hero}, runner: L.runner && {...L.runner}, defenders: L.defenders.map(d => ({...d})), ballHolder: L.ballHolder, contact: L.contactId ?? null});
 function tickLive(L, s, input, dt) {
@@ -177,7 +170,7 @@ function tickLive(L, s, input, dt) {
   if (Math.hypot(L.hero.vx, L.hero.vz) > .1) L.hero.facing = Math.atan2(L.hero.vx, L.hero.vz);
   if (L.kind === 'control') {
     const r = L.runner, v = 3.5 * L.speed, n = Math.hypot(.25, 1);
-    r.vx = .25 / n * v; r.vz = 1 / n * v; r.x = Math.min(5.6, r.x + r.vx * dt); r.z += r.vz * dt; r.facing = 0;
+    r.vx = L.lean * .25 / n * v; r.vz = 1 / n * v; r.x = Math.max(-5.6, Math.min(5.6, r.x + r.vx * dt)); r.z += r.vz * dt; r.facing = 0;
     const hit = sweepHit(old.hero, L.hero, old.runner, r, CONTACT);
     const before = carriedBallZ(old.runner), after = carriedBallZ(r);
     const score = after >= HOME_GOAL ? (before >= HOME_GOAL ? 0 : (HOME_GOAL - before) / (after - before)) : null;
@@ -203,10 +196,6 @@ function tickLive(L, s, input, dt) {
     lerpTo(L.hero, old.hero, first); lerpTo(L.defenders[who], old.defenders[who], first);
     return end(L, s, carriedBallZ(L.hero), L.defenders[who].id);
   }
-  if (L.kind === 'm2') {
-    const beyond = (s.targetZ - carriedBallZ(L.hero)) / YARD, clear = L.defenders.every(d => Math.hypot(d.x - L.hero.x, d.z - L.hero.z) >= 2.8);
-    if (beyond >= 1.5 && clear) { L.breakaway = true; return end(L, s, carriedBallZ(L.hero), null); }
-  }
   return null;
 }
 function lerpTo(a, old, k) { a.x = old.x + (a.x - old.x) * k; a.z = old.z + (a.z - old.z) * k; a.vx = a.vz = 0; }
@@ -228,111 +217,71 @@ const cam = (mode, extra = {}) => ({cam: {mode, ...extra}});
 const fn = f => ({fn: f});
 
 // ---------- The beat scripts ----------
+// Rookie Training is one practice game. The opening tells the rule; here the
+// player uses it: our drive to a touchdown, then one defensive stand.
+export const FIELD_YARDS = (HOME_GOAL - GOAL) / YARD;
+export const DRIVE = Object.freeze({from: 20, toGo: 10});            // our ball, yards from their goal line
+export const STAND = Object.freeze({from: 20, toGo: 5, down: 3});    // their ball, yards from our goal line
+// A line that stays up until the player starts the next play.
+function hold(t, key, vars = null, who = 'bori') { t.line = {key, who, vars, hold: Infinity}; t.holdLine = true; }
+function release(t) { if (t.holdLine) { t.holdLine = false; t.line = null; } }
+const copyOf = v => JSON.parse(JSON.stringify(v));
+function startDrive(t) {
+  // A failed series is replayed from where that series began.
+  t.series = t.seriesStart ? copyOf(t.seriesStart) : stagedPossession({side: 'us', spotYard: FIELD_YARDS - DRIVE.from, toGo: DRIVE.toGo, down: 1}); syncHud(t);
+  t.seriesStart = copyOf(t.series);
+  t.marks = marks({blue: t.series.spotZ, yellow: Math.abs(t.series.targetZ - t.series.goalZ) < 1e-6 ? null : t.series.targetZ, arrow: -1});
+}
+function startStand(t) {
+  t.series = stagedPossession({side: 'them', spotYard: STAND.from, toGo: STAND.toGo, down: STAND.down}); syncHud(t);
+  t.marks = marks({blue: t.series.spotZ, yellow: t.series.targetZ, arrow: 1, path: true});
+}
 const BEATS = {
-  demo: () => [
-    fn(t => { t.chapter = 1; t.series = stagedPossession({side: 'us', spotYard: 30, toGo: 10, down: 1}); place(t, formation(t.series.spotZ, -1, 'us')); t.marks = marks(); t.hud = null; t.ball = {holder: 'mond'}; }),
-    // The first watched play opens chapter 2. Hodu asks why we watch; Bori answers.
-    cam('sideline', {z: yardZ(31), size: 15}), {transition: 2}, fn(t => { t.card = 2; }),
-    goal('goal_listen'), say('why2_q', 'hodu'), say('why2_a'),
-    status('demo_watch'), goal('goal_watch'), {wait: 1},
-    {play: () => scriptedPlay({side: 'us', spot: yardZ(30), stop: yardZ(34)}), demo: true},
-    status(''), say('demo_tackle'), goal('goal_answer'),
-    // The opening's Part 2 said one play uses one try; here the player applies it.
-    {ask: {id: 'still', prompt: 'q_still', options: [{id: 'our', key: 'c_still_our'}, {id: 'their', key: 'c_still_their'}], answer: 'our',
-      feedback: (t, choice) => [say(choice === 'our' ? 'demo_right' : 'demo_wrong')]}},
-    {lineup: {side: 'us', spot: yardZ(34)}, seconds: 1.4},
-    say('demo_answer'),
-    fn(t => { t.learning.stopped_play = true; }),
-    {goto: 'series'},
+  // Our ball, 20 yards out: reach yellow inside four tries, then the end zone.
+  offense: () => [
+    fn(t => { t.chapter = 2; t.scene = 'field'; t.goal = null; t.score = 0; t.seriesStart = null; startDrive(t); place(t, formation(t.series.spotZ, -1, 'us')); t.ball = {holder: 'mond'}; }),
+    cam('follow'), {transition: 2}, fn(t => checkpoint(t, 'L1-2')),
+    {beat: 'drive'},
   ],
-  series: () => [
-    // A player who resumes here has not seen the chapter card yet.
-    {branch: t => t.card === 2 ? [] : [{transition: 2}]}, fn(t => { t.card = 2; checkpoint(t, 'L1-2'); }),
-    fn(t => { t.series = stagedPossession({side: 'us', spotYard: 20, toGo: 10, down: 1}); place(t, formation(t.series.spotZ, -1, 'us')); t.ball = {holder: 'mond'};
-      syncHud(t); t.marks = marks({blue: t.series.spotZ, yellow: t.series.targetZ, arrow: -1}); t.linkAt = t.clock; t.caption = 'caption_first'; }),
-    cam('sideline', {z: GOAL + 2, size: 15}), goal('goal_listen'), {wait: 1.6}, cam('sideline', {z: yardZ(25), size: 13}),
-    say('bori_read'),
-    ...watch('A', yardZ(24)),
-    fn(t => { t.marks.bracket = true; }), say('bori_down'),
-    // Spend one mark, slide blue, show the distance left, then the new down.
-    fn(t => { t.marks.bracket = false; t.hud = {...t.hud, spent: true}; }), {wait: .7},
-    fn(t => { resume(t, false); t.marks.gain = null; }), {wait: .8},
-    fn(t => { t.marks.togo = true; }), {wait: 1.1},
-    fn(t => { syncHud(t); t.caption = null; }), {wait: .9},
-    ...watch('B', yardZ(27)),
-    {ask: {id: 'togo', prompt: 'q_togo', options: [{id: '3', label: '3'}, {id: '6', label: '6'}, {id: '7', label: '7'}], answer: '3',
-      feedback: (t, choice) => choice === '3' ? [say('a_three')]
-        : choice === '6' ? [fn(t => { t.marks.highlight = {from: yardZ(27), to: yardZ(30)}; }), say('a_six')]
-        : [fn(t => { t.marks.gain = {from: yardZ(20), to: yardZ(27), yards: 7}; }), say('a_seven'), fn(t => { t.marks.gain = null; t.marks.highlight = {from: yardZ(27), to: yardZ(30), label: 3}; }), {wait: 1.2}]}},
-    fn(t => { t.marks.highlight = null; resume(t); t.marks.gain = null; }), {wait: .8},
-    ...watch('C', yardZ(31)),
-    {ask: {id: 'next', prompt: 'q_next', options: [{id: 'last', key: 'c_last'}, {id: 'new', key: 'c_new'}], answer: 'new',
-      feedback: (t, choice) => [fn(t => { t.marks.lastYard = {from: yardZ(30), to: yardZ(31)}; }), ...(choice === 'last' ? [say('bori_third')] : [{wait: 1}])]}},
-    fn(t => { t.marks.lastYard = null; t.learning.first_down = true; emit(t, 'sound', 'first_down'); t.celebrate = {side: 'us', at: t.clock}; t.marks.oldYellow = t.marks.yellow; resume(t); t.renewedAt = t.clock; }),
-    status('first_down'), {wait: 1.6}, fn(t => { t.marks.oldYellow = null; }),
-    say('hodu_made', 'hodu'), fn(t => { t.celebrate = null; }), status(''), say('learn2'),
-    {button: ['continue']},
-    {goto: 'defend'},
-  ],
-  defend: () => [
-    {transition: 3}, fn(t => checkpoint(t, 'L1-3')),
-    fn(t => { t.series = stagedPossession({side: 'them', spotYard: 40, toGo: 3, down: 3}); place(t, formation(t.series.spotZ, 1, 'them')); t.ball = {holder: 'r91'}; syncHud(t);
-      t.marks = marks({blue: t.series.spotZ, yellow: t.series.targetZ, arrow: 1}); }),
-    cam('sideline', {z: yardZ(38), size: 13}), goal('goal_listen'), say('why3_q', 'hodu'), say('why3_a'), status('def_now'),
-    ...watch('D', yardZ(36), {tackler: 'hodu', side: 'them'}),
-    fn(t => { emit(t, 'sound', 'away_first_down'); t.celebrate = {side: 'them', at: t.clock}; resume(t); }), status(''),
-    say('bori_def'), fn(t => { t.celebrate = null; }),
-    // A separate example: fourth down, one yard short.
-    fn(t => { t.series = stagedPossession({side: 'them', spotYard: 30, toGo: 2, down: 4}); t.marks = marks({blue: t.series.spotZ, yellow: t.series.targetZ, arrow: 1}); syncHud(t); }),
-    {lineup: {side: 'them', spot: yardZ(30)}, seconds: 1.3}, cam('sideline', {z: yardZ(29), size: 12}), status('new_situation'), say('going_for_it'), status(''),
-    ...watch('E', yardZ(29), {tackler: 'hodu', side: 'them'}),
-    {ask: {id: 'who', prompt: 'q_who', options: [{id: 'our', key: 'c_our'}, {id: 'their', key: 'c_their'}], answer: 'our',
-      feedback: () => [fn(t => { t.marks.missing = {from: yardZ(29), to: yardZ(28), yards: 1}; }), say('short_ours')]}},
-    fn(t => { t.learning.turnover_on_downs = true; t.marks.missing = null; turnover(t); emit(t, 'sound', 'home_cheer'); }), status('turnover_on_downs'), {wait: 2.2}, status(''), say('learn3'),
-    // Take control: their 4th & 3, Hodu makes the stop.
-    {beat: 'control'},
-  ],
-  control: () => [
-    fn(t => { t.series = stagedPossession({side: 'them', spotYard: 15, toGo: 3, down: 4}); syncHud(t); t.marks = marks({blue: t.series.spotZ, yellow: t.series.targetZ, arrow: 1, path: true}); t.live = liveSetup('control', t.series, false); placeLive(t); }),
-    cam('follow'), status('new_drill'), goal('goal_stop'), say('stop_runner'), status(''),
-    {live: 'control'},
-    {branch: t => controlResult(t)},
-  ],
-  challenge: () => [
-    {transition: 4}, fn(t => checkpoint(t, 'L1-4')),
-    {beat: 'm1'},
-  ],
-  m1: () => [
-    fn(t => { t.series = stagedPossession({side: 'us', spotYard: 25, toGo: 10, down: 1}); syncHud(t); t.marks = marks({blue: t.series.spotZ, yellow: t.series.targetZ, arrow: -1}); t.mission = 1; t.missionPlays = 0; }),
-    // Chapter 4's purpose, said once: on the first entry, not on a retry.
-    {branch: t => t.card === 4 ? [] : [fn(t => { t.card = 4; }), goal('goal_listen'), ...(t.settings.judge ? [say('why4_judge')] : [say('why4_q', 'hodu'), say('why4_a')])]},
+  drive: () => [
+    fn(t => { t.mission = 1; t.missionPlays = 0; t.live = null; t.celebrate = null; startDrive(t); }),
     {branch: t => t.settings.judge ? [{beat: 'judge1'}] : [
-      fn(t => { t.live = liveSetup('m1', t.series, t.assist.m1); placeLive(t); }), cam('follow'), status('m1_title'), say('bori_gap'), status(''), {beat: 'm1_play'},
+      // The first play of the first drive is defended tightly, so the player
+      // sees a try spent before yellow fills them back up.
+      fn(t => { t.live = liveSetup('m1', t.series, t.assist.m1, {opening: t.failures.m1 === 0 && !t.learning.first_down}); placeLive(t); }), cam('follow'), goal('goal_drive'),
+      fn(t => hold(t, t.failures.m1 ? 'drive_again' : 'drive_start')),
+      {beat: 'drive_play'},
     ]},
   ],
-  m1_play: () => [
-    fn(t => { if (!t.live) { t.live = liveSetup('m1', t.series, t.assist.m1); placeLive(t); } }),
-    goal('goal_drive'), {live: 'm1'},
-    {branch: t => m1Result(t)},
+  drive_play: () => [
+    fn(t => { if (!t.live) { t.live = liveSetup('m1', t.series, t.assist.m1, {flip: t.missionPlays % 2 === 1}); placeLive(t); } }),
+    {live: 'm1'},
+    {branch: t => driveResult(t)},
   ],
-  m2: () => [
-    fn(t => { t.mission = 2; t.series = stagedPossession({side: 'us', spotYard: 34, toGo: 1, down: 4}); syncHud(t); t.marks = marks({blue: t.series.spotZ, yellow: t.series.targetZ, arrow: -1}); t.live = null; }),
+  // Their ball: two tries left. Stop them before yellow and the ball is ours.
+  defense: () => [
+    fn(t => { t.chapter = 3; t.scene = 'field'; t.goal = null; t.musicLow = false; if (!t.settings.judge) t.score = Math.max(t.score, 6); startStand(t); place(t, formation(t.series.spotZ, 1, 'them')); t.ball = {holder: 'r91'}; }),
+    cam('follow'), {transition: 3}, fn(t => checkpoint(t, 'L1-3')),
+    {beat: 'stand'},
+  ],
+  stand: () => [
+    fn(t => { t.mission = 2; t.standPlays = 0; t.live = null; t.celebrate = null; startStand(t); }),
     {branch: t => t.settings.judge ? [{beat: 'judge2'}] : [
-      fn(t => { t.live = liveSetup('m2', t.series, t.assist.m2); placeLive(t); t.musicLow = true; }),
-      cam('sideline', {z: yardZ(34.5), size: 7}), status('m2_title'), say('m2_bori'), status(''),
-      cam('behind'), {beat: 'm2_play'},
+      fn(t => { t.live = liveSetup('control', t.series, t.assist.m2, {lean: 1}); placeLive(t); }), cam('follow'), goal('goal_stop'),
+      fn(t => hold(t, t.failures.m2 ? 'stand_again' : 'stand_start')),
+      {beat: 'stand_play'},
     ]},
   ],
-  m2_play: () => [
-    fn(t => { if (!t.live) { t.series = stagedPossession({side: 'us', spotYard: 34, toGo: 1, down: 4}); syncHud(t); t.marks = marks({blue: t.series.spotZ, yellow: t.series.targetZ, arrow: -1}); t.live = liveSetup('m2', t.series, t.assist.m2); placeLive(t); } t.musicLow = true; }),
-    cam('behind'), goal('goal_one_yard'), {live: 'm2'},
-    {branch: t => m2Result(t)},
+  stand_play: () => [
+    {live: 'control'},
+    {branch: t => standResult(t)},
   ],
   judge1: () => judgeScenes(1),
   judge2: () => judgeScenes(2),
   level: () => [
-    fn(t => { t.musicLow = false; t.chapter = 5; const already = t.level >= 1; t.level = 1; if (!already) emit(t, 'save', 'level'); t.levelShownAt = t.clock; }),
-    status('level_one'), {wait: 2.2}, status(''),
+    fn(t => { t.musicLow = false; t.chapter = 5; const already = t.level >= 1; t.level = 1; if (!already) emit(t, 'save', 'level'); t.levelShownAt = t.clock;
+      t.hud = null; t.goal = null; t.marks = marks(); t.live = null; t.levelCard = true; emit(t, 'sound', 'result'); }),
+    status('level_one'), {button: ['continue']}, fn(t => { t.levelCard = false; }), status(''),
     {branch: t => t.jerseyConfirmed ? [status('already_rookie'), {wait: 1.8}, status(''), {beat: 'invite'}] : [{beat: 'locker'}]},
   ],
   locker: () => [
@@ -349,67 +298,68 @@ const BEATS = {
     fn(t => { t.exit = t.pressed === 'dodge' ? 'juke' : 'home'; }),
   ],
 };
-// A scripted play that waits for "Watch play", resolves once, and offers a replay.
-function watch(id, stop, {tackler, side = 'us'} = {}) {
-  return [
-    goal('goal_watch'), {button: ['watch']},
-    {play: t => scriptedPlay({side, spot: t.series.spotZ, stop, tackler}), id},
-    goal('goal_result'),
-  ];
-}
-function controlResult(t) {
-  const L = t.live, out = L.outcome;
-  t.drills.control = (t.drills.control ?? 0) + 1;
-  if (out === 'turnover') t.stops = (t.stops ?? 0) + 1;
-  const lines = out === 'turnover' ? [fn(t => { t.marks.missing = {from: L.spot, to: t.series.targetZ, yards: round1(Math.abs(t.series.targetZ - L.spot) / YARD)}; emit(t, 'sound', 'home_cheer'); turnover(t, false); }), status('stopped_short')]
-    : out === 'touchdown' ? [fn(t => { t.celebrate = {side: 'them', at: t.clock}; emit(t, 'sound', 'away_touchdown'); }), status('they_scored')]
-      : [fn(t => { t.celebrate = {side: 'them', at: t.clock}; emit(t, 'sound', 'away_first_down'); }), status('they_reached')];
-  emit(t, 'track', 'drill_result', {drill: 'control', outcome: out, stopped: out === 'turnover', attempt: t.drills.control});
-  return [...lines, {wait: 1.4}, {button: ['replay_live', 'retry', 'continue']},
-    {branch: t => {
-      t.celebrate = null;
-      if (t.pressed === 'retry') { emit(t, 'track', 'retry', {drill: 'control'}); return [status(''), {beat: 'control'}]; }
-      return [status(''), fn(t => { t.live = null; t.marks = marks(); }), {beat: 'challenge'}];
-    }}];
-}
-function m1Result(t) {
+// One play of our drive. Tackled short: a try is spent and we go again from
+// the spot. Past yellow: four new tries. Out of tries: the ball changes hands.
+function driveResult(t) {
   const L = t.live, out = L.outcome;
   t.missionPlays++;
-  emit(t, 'track', 'drill_result', {drill: 'm1', outcome: out, gain: L.gain, assisted: !!t.assist.m1});
-  if (out === 'first_down' || out === 'touchdown') {
-    const td = out === 'touchdown';
-    return [fn(t => { t.marks.gain = {from: L.pre.spotZ, to: L.spot, yards: L.gain}; emit(t, 'sound', td ? 'touchdown' : 'first_down'); if (td) t.score += 6; t.celebrate = {side: 'us', at: t.clock}; if (!td) { resume(t); t.renewedAt = t.clock; } }),
-      status(td ? 'touchdown_six' : 'first_down'), {wait: 2}, fn(t => clearMission(t, 1, td ? 'touchdown' : 'first_down')), status(''),
-      fn(t => { t.celebrate = null; t.live = null; }), status('honor'), {wait: 1.8}, status(''), {beat: 'm2'}];
+  emit(t, 'track', 'drill_result', {drill: 'drive', outcome: out, gain: L.gain, play: t.missionPlays, assisted: !!t.assist.m1});
+  const gained = fn(t => { t.marks.gain = {from: L.pre.spotZ, to: L.spot, yards: L.gain}; });
+  if (out === 'touchdown') {
+    return [gained, fn(t => { t.score += 6; t.marks.yellow = null; emit(t, 'sound', 'touchdown'); emit(t, 'photo', 'match'); t.celebrate = {side: 'us', at: t.clock, runIn: true, touchdown: true}; hold(t, t.missionPlays === 1 ? 'td_one_play' : 'td_line'); t.hud = null; t.goal = null; t.musicLow = false; }),
+      status('touchdown_six'), {gather: true, seconds: .8}, {wait: 2.2}, fn(t => clearMission(t, 1, 'touchdown')), {button: ['continue']},
+      fn(t => { release(t); t.celebrate = null; t.live = null; }), status(''), {beat: 'defense'}];
+  }
+  if (out === 'first_down') {
+    // The moment to design around: tackled, but past yellow.
+    return [gained, fn(t => { emit(t, 'sound', 'first_down'); t.celebrate = {side: 'us', at: t.clock}; t.marks.oldYellow = L.pre.targetZ; resume(t); t.seriesStart = copyOf(t.series); t.renewedAt = t.clock; t.learning.first_down = true;
+      hold(t, L.pre.down === 1 ? 'fd_first_try' : 'fd_line'); }),
+      status('first_down'), {wait: 2.4},
+      fn(t => { t.celebrate = null; t.marks.gain = null; t.marks.oldYellow = null; t.live = liveSetup('m1', t.series, t.assist.m1, {flip: t.missionPlays % 2 === 1}); }), status(''), {lineupLive: true, seconds: 1.1},
+      {beat: 'drive_play'}];
   }
   if (out === 'turnover') {
-    t.failures.m1++;
-    emit(t, 'sound', 'possession_lost');
+    t.failures.m1++; t.learning.turnover_on_downs = true;
     const short = round1(Math.abs(t.series.targetZ - L.spot) / YARD);
-    return [fn(t => { t.marks.gain = {from: L.pre.spotZ, to: L.spot, yards: L.gain}; t.marks.missing = {from: L.spot, to: t.series.targetZ, yards: short}; t.failedShort = short; turnover(t, false); }),
-      {wait: 1.2}, {statusVars: 'm1_failed', n: short},
+    return [gained, fn(t => { emit(t, 'sound', 'possession_lost'); t.marks.missing = {from: L.spot, to: t.series.targetZ, yards: short}; t.failedShort = short; turnover(t, false); hold(t, 'drive_lost'); }),
+      status('drive_failed'), {wait: 1.2},
       {button: t.failures.m1 >= 2 && !t.assist.m1 ? ['retry_series', 'slow'] : ['retry_series']},
-      {branch: t => { if (t.pressed === 'slow') { t.assist.m1 = true; emit(t, 'track', 'hint', {kind: 'slow_defenders', mission: 1, action: 'accepted'}); }
-        emit(t, 'track', 'retry', {drill: 'm1', failures: t.failures.m1}); t.live = null; return [status(''), {beat: 'm1'}]; }}];
+      {branch: t => { release(t); if (t.pressed === 'slow') { t.assist.m1 = true; emit(t, 'track', 'hint', {kind: 'slow_defenders', mission: 1, action: 'accepted'}); }
+        emit(t, 'track', 'retry', {drill: 'drive', failures: t.failures.m1}); return [status(''), {beat: 'drive'}]; }}];
   }
-  // A completed attempt: keep the old spot, draw the actual gain or loss, then the next down.
-  return [fn(t => { t.marks.gain = {from: L.pre.spotZ, to: L.spot, yards: L.gain}; }), goal('goal_result'), {wait: 1.4},
-    fn(t => { resume(t); t.marks.gain = null; t.live = liveSetup('m1', t.series, t.assist.m1); }), {lineupLive: true, seconds: 1.1},
-    {beat: 'm1_play'}];
+  // Stopped short: keep the gain on the field, then line up at the new spot.
+  const left = t.series.chances, first = !t.learning.stopped_play, toGoal = Math.abs(t.series.targetZ - t.series.goalZ) < 1e-6;
+  t.learning.stopped_play = true;
+  const key = left === 1 ? (toGoal ? 'last_try_goal' : 'last_try') : first ? 'tackled_first' : L.gain <= -1 ? 'pushed_back' : 'tries_left';
+  return [gained, fn(t => { resume(t); hold(t, key, {m: left}); t.musicLow = left === 1; }), {wait: 1.5},
+    fn(t => { t.marks.gain = null; t.live = liveSetup('m1', t.series, t.assist.m1, {flip: t.missionPlays % 2 === 1}); }), {lineupLive: true, seconds: 1.1},
+    {beat: 'drive_play'}];
 }
-function m2Result(t) {
-  const L = t.live, out = L.outcome, ok = out === 'first_down' || out === 'touchdown';
-  emit(t, 'track', 'drill_result', {drill: 'm2', outcome: out, gain: L.gain, assisted: !!t.assist.m2});
-  const cut = L.breakaway ? [] : [cam('ballcut', {z: L.spot, size: 6}), {wait: .9}];
-  if (ok) return [...cut, fn(t => { emit(t, 'sound', 'first_down'); resume(t); t.renewedAt = t.clock; t.celebrate = {side: 'us', at: t.clock, runIn: true}; }), cam('sideline', {z: L.spot, size: 11}),
-    status('first_down'), {wait: 2.3}, fn(t => clearMission(t, 2, 'first_down')), status(''), fn(t => { t.live = null; }), {beat: 'level'}];
+// One play of their drive. A stop on third down leaves them one try; a stop
+// on fourth down hands us the ball. Past yellow, they keep it and we go again.
+function standResult(t) {
+  const L = t.live, out = L.outcome;
+  t.standPlays++; t.drills.control = (t.drills.control ?? 0) + 1;
+  emit(t, 'track', 'drill_result', {drill: 'stand', outcome: out, stopped: out === 'turnover' || out === 'continue', play: t.standPlays, assisted: !!t.assist.m2});
+  if (out === 'continue') {
+    return [fn(t => { emit(t, 'sound', 'home_cheer'); t.marks.gain = {from: L.pre.spotZ, to: L.spot, yards: L.gain}; resume(t); hold(t, 'stand_one_more'); t.musicLow = true; }), {wait: 1.5},
+      fn(t => { t.marks.gain = null; t.marks.path = true; t.live = liveSetup('control', t.series, t.assist.m2, {lean: -1}); }), {lineupLive: true, seconds: 1.1},
+      {beat: 'stand_play'}];
+  }
+  if (out === 'turnover') {
+    t.stops = (t.stops ?? 0) + 1; t.learning.turnover_on_downs = true;
+    return [fn(t => { t.musicLow = false; t.marks.missing = {from: L.spot, to: t.series.targetZ, yards: round1(Math.abs(t.series.targetZ - L.spot) / YARD)}; emit(t, 'sound', 'home_cheer'); turnover(t, false); t.goal = null;
+      t.celebrate = {side: 'us', at: t.clock, runIn: true}; hold(t, 'stand_won'); }),
+      status('stopped_short'), {gather: true, seconds: .8}, {wait: 1.8}, fn(t => clearMission(t, 2, 'stop')), {button: ['continue']},
+      fn(t => { release(t); t.celebrate = null; t.live = null; t.marks = marks(); }), status(''), {beat: 'level'}];
+  }
   t.failures.m2++;
-  return [...cut, fn(t => { emit(t, 'sound', 'possession_lost'); t.marks.missing = {from: L.spot, to: t.series.targetZ, yards: round1(Math.abs(t.series.targetZ - L.spot) / YARD)}; turnover(t, false); }),
-    cam('sideline', {z: L.spot, size: 9}), status('m2_short'),
-    {button: t.failures.m2 >= 2 && !t.assist.m2 ? ['replay_live', 'retry', 'slow'] : ['replay_live', 'retry']},
-    {branch: t => { if (t.pressed === 'slow') { t.assist.m2 = true; emit(t, 'track', 'hint', {kind: 'slow_defenders', mission: 2, action: 'accepted'}); }
-      emit(t, 'track', 'retry', {drill: 'm2', failures: t.failures.m2}); t.live = null;
-      return [status(''), ...(t.failures.m2 === 1 ? [say('m2_hint')] : []), {beat: 'm2_play'}]; }}];
+  const scored = out === 'touchdown';
+  return [fn(t => { t.musicLow = false; t.celebrate = {side: 'them', at: t.clock}; emit(t, 'sound', scored ? 'away_touchdown' : 'away_first_down'); hold(t, 'stand_lost'); }),
+    status(scored ? 'they_broke' : 'they_reached'), {wait: 1.4},
+    {button: t.failures.m2 >= 2 && !t.assist.m2 ? ['retry', 'slower'] : ['retry']},
+    {branch: t => { release(t); if (t.pressed === 'slower') { t.assist.m2 = true; emit(t, 'track', 'hint', {kind: 'slow_runner', mission: 2, action: 'accepted'}); }
+      emit(t, 'track', 'retry', {drill: 'stand', failures: t.failures.m2}); return [status(''), {beat: 'stand'}]; }}];
 }
 // Judge from the sideline: two unfamiliar stops, team and reason both right.
 const JUDGE = {
@@ -429,12 +379,14 @@ function judgeScenes(mission) {
     fn(t => { t.series = stagedPossession({side: 'us', spotYard: scene.spotYard, toGo: scene.toGo, down: scene.down}); t.marks.missing = t.marks.gain = null; }),
   ));
   steps.push(fn(t => clearMission(t, mission, 'judge')), status(''),
-    mission === 1 ? {beat: 'm2'} : {beat: 'level'});
+    mission === 1 ? {beat: 'defense'} : {beat: 'level'});
   return steps;
 }
 function clearMission(t, n, how) {
   const path = t.paths[`m${n}`] === 'judge' ? 'judge' : t.assist[`m${n}`] ? 'assisted' : 'play';
   t.paths[`m${n}`] = path; t.cleared[`m${n}`] = true;
+  // What later chapters may assume: a cleared half means its rule was played or judged.
+  Object.assign(t.learning, n === 1 ? {stopped_play: true, first_down: true} : {turnover_on_downs: true});
   emit(t, 'track', 'mission_clear', {mission: n, path, how, failures: t.failures[`m${n}`]});
 }
 
@@ -468,7 +420,7 @@ function checkpoint(t, id) {
 function emit(t, type, name, props = {}) { t.events.push({type, name, ...props}); }
 
 // ---------- Machine ----------
-export function createTraining({start = 'demo', judge = false, level = 0, jerseyConfirmed = false, jersey = '13', checkpoint = null} = {}) {
+export function createTraining({start = 'offense', judge = false, level = 0, jerseyConfirmed = false, jersey = '13', checkpoint = null} = {}) {
   const t = {
     beat: null, queue: [], step: null, time: 0, clock: 0, chapter: 1, scene: 'field', checkpoint,
     series: null, hud: null, marks: marks(), actors: {}, ball: {holder: null}, caption: null, linkAt: null, renewedAt: null,
@@ -476,7 +428,7 @@ export function createTraining({start = 'demo', judge = false, level = 0, jersey
     play: null, replay: null, live: null, question: null, judge: null, pressed: null, buttons: [], transition: null,
     answers: {}, predictions: 0, settings: {judge}, assist: {m1: false, m2: false}, failures: {m1: 0, m2: 0}, paths: {}, cleared: {},
     drills: {}, stops: 0, score: 0, level, jersey, jerseyConfirmed, jerseyView: 'front', exit: null, musicLow: false, mission: 0, missionPlays: 0,
-    learning: {}, events: [],
+    learning: {}, events: [], holdLine: false, levelCard: false, standPlays: 0,
   };
   for (const id of ACTORS) t.actors[id] = {x: 0, z: 0, facing: Math.PI, pose: 'stance', fall: 0, hidden: true};
   enter(t, start);
@@ -500,7 +452,7 @@ function run(t) {
 }
 function begin(t, s) {
   t.step = s; t.time = 0; t.pressed = null;
-  if (s.say) { t.line = {key: s.say, who: s.who, hold: holdFor(s.say)}; }
+  if (s.say) { t.holdLine = false; t.line = {key: s.say, who: s.who, hold: holdFor(s.say)}; }
   if (s.button) t.buttons = typeof s.button === 'function' ? s.button(t) : s.button;
   if (s.transition) { t.transition = s.transition; t.chapter = s.transition; }
   if (s.play) {
@@ -511,18 +463,25 @@ function begin(t, s) {
   if (s.judge) { t.judge = {answerTeam: s.judge.team, answerReason: s.judge.reason, team: null, reason: null, checked: null, tries: 0}; }
   if (s.live) { const L = t.live; L.needsRelease = true; L.started = false; }
   if (s.lineup) { t.lineup = {from: Object.fromEntries(ACTORS.map(id => [id, {...t.actors[id]}])), to: formation(s.lineup.spot, s.lineup.side === 'us' ? -1 : 1, s.lineup.side)}; t.ball = {holder: ROLES[s.lineup.side].C}; }
-  if (s.lineupLive) { t.lineup = {from: Object.fromEntries(ACTORS.map(id => [id, {...t.actors[id]}])), to: liveTargets(t.live)}; t.ball = {holder: 'mond'}; }
+  if (s.lineupLive) { t.lineup = {from: Object.fromEntries(ACTORS.map(id => [id, {...t.actors[id]}])), to: liveTargets(t.live)}; t.ball = {holder: t.live.kind === 'control' ? 'r54' : 'mond'}; }
+  if (s.gather) {
+    // Bori and Mond run to Hodu, and all three turn to the camera.
+    // Near a sideline both stand on the inside, so a narrow screen still shows all three.
+    const h = t.actors.hodu, wide = Math.abs(h.x) > 1.6, side = h.x > 0 ? -1 : 1, near = (dx, dz) => ({x: Math.max(-6, Math.min(6, h.x + dx)), z: h.z + dz, facing: 0, pose: 'stance', fall: 0});
+    t.lineup = {from: Object.fromEntries(ACTORS.map(id => [id, {...t.actors[id]}])), to: wide ? {hodu: near(0, 0), bori: near(side * 1.8, .2), mond: near(side * 3.5, .7)} : {hodu: near(0, 0), bori: near(1.8, .2), mond: near(-1.8, .7)}};
+  }
   if (s.jersey) { t.jerseyOpen = true; }
 }
 function liveTargets(L) {
   const out = {...L.extras, hodu: {...L.hero, pose: 'stance'}};
+  if (L.runner) out.r54 = {...L.runner, pose: 'stance'};
   for (const d of L.defenders) out[d.id] = {...d, pose: 'stance'};
   return out;
 }
 // Lines advance on their own; Enter or a click moves on early.
 export function lineHold(chars) { return Math.max(2.1, Math.min(4.6, 1.2 + chars * .05)); }
 function holdFor(key) { const [en, ko] = COPY[key] ?? ['', '']; return lineHold(Math.max(en.length, ko.length * 1.6)); }
-function finish(t) { const s = t.step; t.step = null; t.line = null; t.buttons = []; t.transition = null; if (s?.lineup || s?.lineupLive) t.lineup = null; run(t); }
+function finish(t) { const s = t.step; t.step = null; if (!t.holdLine) t.line = null; t.buttons = []; t.transition = null; if (s?.lineup || s?.lineupLive || s?.gather) t.lineup = null; run(t); }
 
 // Enter / click on the dialogue. Only lines and chapter cards can be skipped;
 // questions and buttons wait for their own input.
@@ -614,7 +573,7 @@ export function stepTraining(t, input = {x: 0, z: 0}, dt = 0) {
   if (s.say && t.time >= t.line.hold) { finish(t); return; }
   if (s.wait !== undefined && t.time >= s.wait) { finish(t); return; }
   if (s.transition && t.time >= 2.6) { finish(t); return; }
-  if (s.lineup || s.lineupLive) {
+  if (s.lineup || s.lineupLive || s.gather) {
     const k = ease(t.time / s.seconds);
     for (const id of ACTORS) {
       const a = t.lineup.from[id], b = t.lineup.to[id];
@@ -641,7 +600,6 @@ function stepPlay(t, dt) {
   if (f.whistle && !P.resolved) {
     P.resolved = true; P.outcome = resolvePlay(t.series, P.spec.stop); P.gain = round1(t.series.gain);
     t.marks.gain = {from: P.pre.spotZ, to: P.spec.stop, yards: P.gain};
-    if (t.step?.demo) t.marks.gain = null;
   }
   if (f.done) { t.lastPlay = P.spec; t.lastPlayId = P.id; t.play = null; finish(t); }
 }
@@ -655,7 +613,7 @@ function stepLive(t, input, dt) {
   if (L.needsRelease) { if (!moving) L.needsRelease = false; syncLive(t); return; }
   if (!L.started) {
     if (!moving) { syncLive(t); return; }
-    L.started = true; emit(t, 'sound', 'snap'); emit(t, 'track', 'drill_start', {drill: L.kind});
+    L.started = true; release(t); emit(t, 'sound', 'snap'); emit(t, 'track', 'drill_start', {drill: L.kind === 'control' ? 'stand' : 'drive'});
     if (!t.firstControl) { t.firstControl = true; }
   }
   let remaining = dt;
@@ -708,16 +666,24 @@ export function trainingView(t) {
   if ((q || t.judge) && t.lastPlay) buttons.unshift('replay');
   return {
     beat: t.beat, chapter: t.chapter, scene: t.scene, transition: s?.transition ? t.transition : null,
-    line: t.line && {key: t.line.key, who: t.line.who}, canAdvance: !!(s?.say || s?.transition),
+    line: t.line && {key: t.line.key, who: t.line.who, vars: t.line.vars ?? null}, canAdvance: !!(s?.say || s?.transition),
     status: t.status, statusVars: t.statusVars, goal: t.goal, caption: t.caption,
     question: q && {id: q.id, prompt: q.prompt, options: q.options}, judge: t.judge && {team: t.judge.team, reason: t.judge.reason, checked: t.judge.checked, mission: t.mission},
     buttons, controllable, waitingReady: controllable && !L?.started, needsRelease: controllable && L?.needsRelease,
-    hud: t.hud, renewed: t.renewedAt !== null && t.clock - t.renewedAt < 1.6, link: t.linkAt === null ? null : t.clock - t.linkAt < 1.6 ? 'down' : t.clock - t.linkAt < 3.4 ? 'distance' : null,
-    marks: t.marks, camera: t.camera, actors: t.actors, ball: t.ball, celebrate: t.celebrate, pose: t.pose, replaying: !!t.replay,
+    hud: t.hud, toGoLive: liveToGo(t), scoreboard: t.scene === 'field' && !t.settings.judge && (t.chapter === 2 || t.chapter === 3), levelCard: !!t.levelCard, won: !!(t.cleared.m1 && t.cleared.m2) && !t.settings.judge,
+    renewed: t.renewedAt !== null && t.clock - t.renewedAt < 1.6, link: t.linkAt === null ? null : t.clock - t.linkAt < 1.6 ? 'down' : t.clock - t.linkAt < 3.4 ? 'distance' : null,
+    marks: t.marks, camera: t.camera, actors: t.actors, ball: t.ball, celebrate: t.celebrate && {...t.celebrate, time: t.clock - t.celebrate.at}, pose: t.pose, replaying: !!t.replay,
     jerseyOpen: !!t.jerseyOpen, jersey: t.jersey, jerseyView: t.jerseyView, level: t.level, score: t.score,
     musicLow: waitingAnswer || t.musicLow, waitingAnswer, live: L && {kind: L.kind, started: L.started, spot: L.spot, outcome: L.outcome},
     exit: t.exit,
   };
+}
+// Yards still to go while a play is running, so the HUD counts down as Hodu runs.
+function liveToGo(t) {
+  const L = t.live, s = t.series;
+  if (!t.step?.live || !L?.started || L.outcome || !s) return null;
+  const ball = carriedBallZ(L.kind === 'control' ? L.runner : L.hero);
+  return Math.max(0, Math.ceil((s.targetZ - ball) * s.direction / YARD - 1e-6));
 }
 // The jersey number and lessons that travel into later chapters.
 export function trainingResult(t) {
@@ -728,5 +694,5 @@ export function trainingResult(t) {
 export function drainTraining(t) { const out = t.events; t.events = []; return out; }
 // Where a resumed player starts: a stable chapter boundary, never mid-play.
 export function startBeatFor(checkpoint) {
-  return {'L1-2': 'series', 'L1-3': 'defend', 'L1-4': 'challenge', jersey: 'locker'}[checkpoint] ?? 'demo';
+  return {'L1-2': 'offense', 'L1-3': 'defense', 'L1-4': 'defense', jersey: 'locker'}[checkpoint] ?? 'offense';
 }
