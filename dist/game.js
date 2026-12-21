@@ -227,9 +227,11 @@ function show(selector,yes){$(selector).classList.toggle('hidden',!yes);}
 function cue(message){$('#cue').textContent=message;}
 function resetActors(){match=createMatch();impact=0;celebrationTime=0;lastFootstep=0;tackleTime=0;burst=false;touchBoost=false;for(const c of [hodu,blocker,...defenders]){c.body.rotation.set(0,0,0);c.body.position.set(0,0,0);c.phase=0;} hodu.football.visible=true;hodu.football.rotation.z=-.25;hodu.smile.scale.set(1,1,1);hodu.root.position.set(0,.25,8);hodu.root.rotation.set(0,Math.PI,0);hodu.body.rotation.set(0,0,0);hodu.face=Math.PI;hodu.lean=0;blocker.root.position.set(match.blocker.x,.25,match.blocker.z);blocker.face=0;defenders.forEach((d,i)=>d.root.position.set(match.defenders[i].x,.25,match.defenders[i].z));for(const d of defenders){d.velocity.set(0,0);d.stumble=0;d.root.rotation.z=0;}}
 let overviewBacks=0;
+// Hodu and Bori host the opening. They are separate figures from the playable Hodu.
 const overview = onboarding.connected ? createGameOverview({
   doc: document, reduced, labelTexture,
-  onCue: name => name==='stop' ? (sound.stopVoices('sfx'),sound.stopVoices('crowd')) : sound.play(name),
+  hosts: {hodu:character({hodu:true}),bori:character({number:'7',size:.9})},
+  onCue: (name,params) => name==='stop' ? (sound.stopVoices('sfx'),sound.stopVoices('crowd')) : sound.play(name,params),
   onScene: ({scene,index,via}) => {if(via==='back')overviewBacks++;foundation.tracker.track('overview_scene',{scene,index,via});},
 }) : null;
 function intro(){
@@ -828,6 +830,7 @@ function frame(now){
   if(state==='overview'){
     if(!paused)overview.step(ready?Math.min(elapsed,.5):0);
     renderer.render(overview.scene,overview.camera);
+    overview.drawHosts(renderer);
     if(!ready){ready=true;$('#loading').classList.add('hidden');}
     return;
   }

@@ -30,7 +30,7 @@ The [reference build](https://github.com/jngyoo/hodu-football/tree/4036c04d09ff8
 
 | Part | What the player sees and does |
 | --- | --- |
-| L0 · Opening | Eight short scenes with 22 players: the field, 10 yards, two teams, a kickoff, a snap, a tackle, a touchdown, Hodu's turn. Each scene holds until the player presses Next, taps or uses a key; Back replays the one before. Skip is always visible and lands in the same playable state. No quiz. |
+| L0 · Opening | A title card, then ten short scenes with 22 players. Hodu asks what a newcomer would ask and Bori answers: the field, how you win, the kickoff, the return, the snap, the end of a play, four tries for 10 yards, what happens when you make it or miss, a touchdown, Hodu's turn. Each scene holds until the player presses Next, taps or uses a key; Back replays the one before. Skip is always visible and lands in the same playable state. No quiz. |
 | L1-1 · First touchdown | Hodu can move during the greeting. “Pick up the ball”, then “Run into the end zone · Touchdown +6”. The run crosses the same gold 10-yard boxes the opening counted (“+10 yards”, “+20 yards”, “25 yards run”). Hodu gets a pointer back after running the wrong way. A sideline demo then shows a tackle ending one down. |
 | L1-2 · Sideline series | A 3-on-3 series with Start (solid blue) and First down (dashed yellow) lines. The HUD freezes before each prediction and only updates after the answer. Replays never use a down or log a second first answer. |
 | L1-3 · Defense | Same stop seen from the other side, then a 4th & 2 turnover on downs and a “Take control” 4th & 3 drill. |
@@ -40,15 +40,19 @@ The [reference build](https://github.com/jngyoo/hodu-football/tree/4036c04d09ff8
 
 Visual language: teal ring `#73ded0` marks Hodu, a gold diamond `#ffcf68` marks the ball. Line styles and text labels keep them distinct without color or sound. With `?events=1` the funnel adds first control, first prediction, Level 1 and jersey confirmed.
 
-### Why the opening became player-paced
+### Why the opening is a paced conversation
 
 The first version was an 18.6-second film. In the owner's own playthrough the captions changed before they could be read: the touchdown rule stayed up for 1.15 seconds. The interviews point the same way. Beginners had already heard “four tries for ten yards”, but couldn't connect it to the picture ([INT-001](../../research/interviews/INT-001.md), [INT-003](../../research/interviews/INT-003.md)).
 
-- **The player turns the page.** Watching every scene's motion takes 31.5 seconds plus reading time. This replaces the earlier target of about 20 seconds to first control.
-- **Rules appear as pictures first.** Ten yards is a gold box on the field, and the first example run is stopped after four yards. The sideline series still does the teaching.
-- **A kickoff opens the example game** because it is the first thing a viewer sees in a broadcast. Kicking and returning rules wait for the stage where Hodu plays a real game.
+The second version let the player turn eight pages. The owner's playthrough then found that each page stated a fact without answering the question the page before had raised: who kicks the ball to whom, where the offense starts after the catch, why the limit is four tries, and what “2nd & 6” means.
 
-Pacing and order are a design judgment that beginners haven't tested. With `?events=1`, `overview_scene` and `overview_done` record which scenes were seen, how often Back was used, where Skip was pressed and the time taken.
+- **The player turns the page.** Watching every scene's motion takes 44.8 seconds plus reading time. This replaces the earlier target of about 20 seconds to first control.
+- **Each scene answers a question.** Hodu, the newcomer, asks it. Bori answers. The kickoff and the return are separate scenes, so the picture shows who kicks and where the offense starts.
+- **A term is named after it is seen.** “Snap” and “tackle” appear as a word on the action, after the motion. “2nd & 6” and “quarterback” are left to Rookie Training.
+- **The four-try rule comes with its reason.** One scene shows the 10-yard box and four tries. The next shows both outcomes: four new tries, or the other team's ball.
+- **Charm carries the length.** A title card introduces the game. Hodu and Bori stand over the field and react to the action, the crowd bobs and jumps, and tackled players see stars.
+
+Pacing, order and tone are a design judgment that beginners other than the owner haven't tested. With `?events=1`, `overview_scene` and `overview_done` record which scenes were seen, how often Back was used, where Skip was pressed and the time taken.
 
 ## What would count as progress?
 
