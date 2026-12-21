@@ -17,8 +17,8 @@ for(const fps of [15,60])for(const jukeOutcome of ['tackle','finish'])test(`comp
   O.stepOnboarding(o,input,1/fps);
  }
  assert.equal(o.phase,'training');
- const {t,result}=playTraining({fps,judge:jukeOutcome==='tackle',jersey:fps===15?'28':'23'});assert.equal(t.exit,'juke');
- const before=transfer(S.trainingHandoff(result,o.metrics.totalSeconds));assert.equal(before.stage,'juke');assert.equal(before.jersey,result.jersey);
+ const {t,result}=playTraining({fps,judge:jukeOutcome==='tackle',jersey:fps===15?'28':'23',exit:'dodge'});assert.equal(t.exit,'juke');
+ const before=transfer(S.trainingHandoff(result,o.metrics.totalSeconds,'juke'));assert.equal(before.stage,'juke');assert.equal(before.jersey,result.jersey);
  assert.deepEqual(before.learning.seen,{stopped_play:true,first_down:true,turnover_on_downs:true});
  const j=J.createJuke();J.startJuke(j);
  for(let i=0;i<fps*30&&j.phase==='running';i++){

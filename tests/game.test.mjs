@@ -191,16 +191,18 @@ test('overview pause and reduced motion hold each scene still',()=>{
 });
 // Plays Rookie Training from the current state to its exit, answering correctly.
 const JUDGED={1:[['our','downs'],['our','reached']],2:[['their','fourth'],['our','reached']]};
-function playTraining(g,{exit='dodge',limit=12000}={}){
+function playTraining(g,{exit='team',limit=20000}={}){
  const seen=new Set();
  for(let i=0;i<limit&&!g.navigation.length;i++){
    const v=g.read('trainingView(training)');seen.add(v.beat);
    if(v.judge){const [team,reason]=JUDGED[v.judge.mission][g.read('training.judgeIndex')];g.run(`trainingAction({type:'judge',part:'team',value:'${team}'});trainingAction({type:'judge',part:'reason',value:'${reason}'});trainingAction({type:'judge',part:'check'});trainingAction({type:'judge',part:'next'})`);}
    else if(v.jerseyOpen)g.run("trainingAction({type:'jersey',value:'23'});trainingAction({type:'keep'})");
-   else if(v.buttons.includes('dodge'))g.run(`trainingAction({type:'press',value:'${exit==='dodge'?'dodge':'save_exit'}'})`);
+   else if(v.buttons.includes('team'))g.run(`trainingAction({type:'press',value:'${exit==='dodge'?'dodge':exit==='team'?'team':'save_exit'}'})`);
+   else if(v.buttons.includes('fourth'))g.run("trainingAction({type:'press',value:'fourth'})");
+   else if(v.buttons.includes('go'))g.run(`trainingAction({type:'press',value:'${v.buttons.at(-1)}'})`);
    else if(v.canAdvance)press(g,'Enter');
-   else if(v.buttons.some(b=>!b.startsWith('replay')))g.run(`trainingAction({type:'press',value:'${v.buttons.includes('continue')?'continue':v.buttons.find(b=>!b.startsWith('replay'))}'})`);
-   if(v.controllable&&!v.needsRelease)press(g,'ArrowUp');else release(g,'ArrowUp');
+   else if(!v.kick&&v.buttons.some(b=>!b.startsWith('replay')))g.run(`trainingAction({type:'press',value:'${v.buttons.includes('continue')?'continue':v.buttons.find(b=>!b.startsWith('replay'))}'})`);
+   if(v.controllable&&!v.needsRelease&&!v.kick)press(g,'ArrowUp');else release(g,'ArrowUp');
    g.advance(1/60);
  }
  return seen;
@@ -256,14 +258,14 @@ test('connected first run awards once, then Rookie Training hands off with the c
  assert.equal(g.read('onboarding.scoreCount'),1);
  assert.equal(g.read("foundationLog.filter(e=>e.milestone==='first_touchdown').length"),1);
  const beats=playTraining(g);
- for(const beat of ['offense','judge1','defense','judge2','level','locker','invite'])assert.ok(beats.has(beat),beat);
+ for(const beat of ['offense','judge1','defense','judge2','level','locker','invite','fourth','f_scene','f_kick','f_end','f_locker'])assert.ok(beats.has(beat),beat+' in '+[...beats]);
  assert.equal(g.elements.get('#tr-keepsake-photo').src,'data:image/jpeg;base64,AA','the first-touchdown card hangs in the locker room');
  assert.equal(g.elements.get('#tr-match-photo').src,'data:image/jpeg;base64,BB','the practice game photo hangs beside it');
  assert.equal(g.elements.get('#tr-match-cap').textContent,'첫 연습 경기 6 : 0');
  assert.equal(g.navigation.length,1);
- assert.match(g.navigation[0],/juke\.html#story=/);
+ assert.match(g.navigation[0],/team\.html#story=/,'the fourth-try chapter hands off to the team intro');
  const handoff=JSON.parse(decodeURIComponent(g.navigation[0].split('#story=')[1]));
- assert.equal(handoff.jersey,'23');
+ assert.equal(handoff.jersey,'23');assert.equal(handoff.stage,'team');
  assert.deepEqual(handoff.learning.seen,{stopped_play:true,first_down:true,turnover_on_downs:true});
  assert.equal(g.read("foundationLog.filter(e=>e.milestone==='level_earned').length"),1);
  assert.equal(g.read("foundationLog.filter(e=>e.milestone==='jersey_confirmed').length"),1);

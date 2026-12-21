@@ -145,3 +145,25 @@
 #tr-match figcaption{margin-top:4px;color:#284b43;font-size:9px;line-height:1.15;font-weight:800;text-align:center;letter-spacing:-.2px}
 @media (max-width:640px){#tr-score{top:96px;right:8px;padding:6px 10px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){#tr-level,.tr-lab.rush{animation:none}}
+
+/* The fourth-try choice: field position bar, kick timing bar, locker photo */
+#tr-pos{position:absolute;top:166px;left:50%;transform:translateX(-50%);width:min(340px,calc(100% - 24px));display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:6px 10px 14px;border-radius:12px;background:#fffaf1f2;border:1px solid #d7dbca;font-size:11px;font-weight:800;color:#5b6f5f}
+#tr-pos[hidden]{display:none}
+#tr-pos-bar{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,#ffe7de 0 8%,#b9d8a2 8% 92%,#ffe7de 92%);border:1.5px solid #8aa088}
+#tr-pos-yellow{position:absolute;top:-3px;bottom:-3px;width:0;border-left:3px dashed #c99a10}
+#tr-pos-ball{position:absolute;top:50%;width:18px;height:12px;margin:-6px 0 0 -9px;border-radius:50%;background:#a8643c;border:2px solid #7a4a2b;transition:left .5s ease}
+#tr-pos-ball[data-side="them"]{background:#5c8f93;border-color:#264c4e}
+#tr-pos-yl{position:absolute;left:50%;bottom:1px;transform:translateX(-50%);font-size:10px;color:#6c5206}
+#tr-pos-yl:empty{display:none}
+#tr-kick{pointer-events:none;padding:10px 14px 12px;border-radius:16px;background:#fffaf1f7;border:1px solid #d7dbca;text-align:center}
+#tr-kick-label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}
+#tr-kick-bar{position:relative;height:22px;border-radius:11px;background:#e7e2d3;border:2px solid #284b43}
+#tr-kick-zone{position:absolute;top:0;bottom:0;border-radius:9px;background:#6cc27a;opacity:.9}
+#tr-kick-mark{position:absolute;top:-6px;bottom:-6px;width:8px;margin-left:-4px;border-radius:4px;background:#284b43;border:2px solid #fffaf1}
+#tr-fourth{position:absolute;left:50%;top:44%;margin:0;width:clamp(78px,9vw,104px);padding:5px 5px 6px;background:#fffdf7;border-radius:5px;box-shadow:0 6px 16px #284b4340,0 0 0 1px #ecd9b8;transform:translate(-50%,-50%) rotate(3deg);pointer-events:none}
+#tr-fourth[hidden]{display:none}
+#tr-fourth img{display:block;width:100%;aspect-ratio:1;border-radius:3px;object-fit:cover}
+#tr-fourth figcaption{margin-top:4px;color:#284b43;font-size:9px;line-height:1.15;font-weight:800;text-align:center;letter-spacing:-.2px}
+@media(max-width:580px){#tr-pos{top:244px}}
+@media(max-height:480px) and (min-width:581px){#tr-pos{top:150px}}
+@media(prefers-reduced-motion:reduce){#tr-pos-ball{transition:none}}

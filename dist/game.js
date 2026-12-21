@@ -302,7 +302,7 @@ function startTraining(start='offense'){
   const saved=foundation.progress.load().training;
   yardMarks.visible=false;
   state='training';paused=false;keys.clear();releaseDirections();touchBoost=false;
-  training=createTraining({start,judge:judgeSetting.on,level:saved?.level??0,jerseyConfirmed:!!saved?.jerseyConfirmed,jersey:saved?.jersey??'13',checkpoint:saved?.checkpoint??null});
+  training=createTraining({start,judge:judgeSetting.on,reduced,fourth:!!saved?.fourth,level:saved?.level??0,jerseyConfirmed:!!saved?.jerseyConfirmed,jersey:saved?.jersey??'13',checkpoint:saved?.checkpoint??null});
   trainingIntro=onboarding.metrics?.totalSeconds??0;
   $('#app').classList.add('onboarding','training-active');
   for(const id of ['#onboard-dialogue','#begin','#move-hint','#touchdown-banner','#chances-hud','#gain-note','#line-feedback','#start-label','#target-label','#end-label','#measure-label','#lesson-status','#training-transition','#rookie-card','#contribution-note','#field-orientation','#carrier-label','#home-label','#opponent-label','#intro','#nameplate','#hud','#cue','#result','#back'])show(id,false);
@@ -315,7 +315,7 @@ function startTraining(start='offense'){
 }
 function resumeTraining(target){
   if(state==='overview'){overview.close();$('#app').classList.remove('overview-active');}
-  startTraining(startBeatFor(target.checkpoint));
+  {const saved=foundation.progress.load().training;startTraining(startBeatFor(target.checkpoint,{jerseyConfirmed:!!saved?.jerseyConfirmed,fourth:!!saved?.fourth}));}
 }
 function saveTraining(update){
   const {ok}=foundation.progress.saveTraining(update);
@@ -328,7 +328,9 @@ function handleTrainingEvents(){
     else if(e.type==='track')foundation.tracker.track(e.name,Object.fromEntries(Object.entries(e).filter(([k])=>!['type','name'].includes(k))));
     else if(e.type==='beat')foundation.tracker.phase?.(e.name);
     else if(e.type==='checkpoint')saveTraining({checkpoint:e.name});
+    else if(e.type==='photo'&&e.name==='fourth')fourthShotAt=absolute+1.7;
     else if(e.type==='photo'&&e.name==='match')matchShotAt=absolute+1.7; // once the team has run in and the celebration is in full swing
+    else if(e.type==='save'&&e.name==='fourth')saveTraining({fourth:true});
     else if(e.type==='save'&&e.name==='level'){if(saveTraining({checkpoint:'jersey',level:1,paths:training.paths}))foundation.milestone('level_earned',{paths:training.paths});else foundation.tracker.milestone('level_earned',{paths:training.paths,saved:false});}
     else if(e.type==='save'&&e.name==='jersey'){trainingStage().wear(training.jersey);if(saveTraining({checkpoint:'jersey',level:1,jersey:training.jersey,jerseyConfirmed:true}))foundation.milestone('jersey_confirmed',{number:training.jersey});else foundation.tracker.milestone('jersey_confirmed',{number:training.jersey,saved:false});}
   }
@@ -355,18 +357,19 @@ function afterTrainingInput(){
 let trainingLeaving=false;
 function exitTraining(exit){
   if(trainingLeaving)return;trainingLeaving=true;
-  const handoff=trainingHandoff(trainingResult(training),trainingIntro);
+  const result=trainingResult(training),handoff=trainingHandoff(result,trainingIntro,exit==='juke'?'juke':undefined);
   try{sessionStorage.setItem(STORY_KEY,JSON.stringify(handoff));}catch{}
-  foundation.progress.saveChapter(handoff);
+  // Leaving before the fourth-try chapter keeps the training save; a chapter handoff would skip it.
+  if(exit!=='home'||result.fourth)foundation.progress.saveChapter(handoff);
   foundation.milestone('opening_done',{seconds:Math.round(trainingIntro),via:'rookie_training',exit});
-  location.assign(exit==='juke'?handoffURL(handoff,location.search):'./'+(location.search||''));
+  location.assign(exit==='home'?'./'+(location.search||''):handoffURL(handoff,location.search));
 }
 function updateTraining(dt){
   if(chapterCard)hideChapterCard();
   stepTraining(training,playerInput(),dt);
   handleTrainingEvents();
   const v=trainingView(training);
-  trainingStage().update(v,dt);updateLockerKeepsake(v);updateLockerMatch(v);
+  trainingStage().update(v,dt);updateLockerKeepsake(v);updateLockerMatch(v);updateLockerFourth(v);
   if(v.exit)exitTraining(v.exit);
 }
 function trainingEnter(){
@@ -804,6 +807,23 @@ function updateLockerKeepsake(v){
   camera.updateMatrixWorld();const at=KEEPSAKE_PIN.clone().project(camera);
   el.style.left=`${(at.x+1)/2*innerWidth}px`;el.style.top=`${(1-at.y)/2*innerHeight}px`;
 }
+// A third photo: the last play of the fourth-try chapter.
+const FOURTH_KEY='hodu-fourth-try-v1';
+let fourthShotAt=0,fourthPhoto=(()=>{try{return JSON.parse(sessionStorage.getItem(FOURTH_KEY))??null;}catch{return null;}})();
+function takeFourthPhoto(){
+  fourthShotAt=0;const photo=snapshotPair();if(!photo)return;
+  fourthPhoto={photo,a:training?.score??0,b:training?.scoreThem??0};
+  try{sessionStorage.setItem(FOURTH_KEY,JSON.stringify(fourthPhoto));}catch{}
+}
+const FOURTH_PIN=new THREE.Vector3(LOCKER.x-2.1,3.1,LOCKER.z-2.6);
+function updateLockerFourth(v){
+  const on=v.scene==='locker'&&!!fourthPhoto?.photo,el=$('#tr-fourth');
+  el.hidden=!on;if(!on)return;
+  if($('#tr-fourth-photo').src!==fourthPhoto.photo)$('#tr-fourth-photo').src=fourthPhoto.photo;
+  $('#tr-fourth-cap').textContent=copyFill('fourth_photo',{a:fourthPhoto.a,b:fourthPhoto.b});
+  camera.updateMatrixWorld();const at=FOURTH_PIN.clone().project(camera);
+  el.style.left=`${(at.x+1)/2*innerWidth}px`;el.style.top=`${(1-at.y)/2*innerHeight}px`;
+}
 const MATCH_PIN=new THREE.Vector3(LOCKER.x-2.1,5.3,LOCKER.z-2.6);
 function updateLockerMatch(v){
   const on=v.scene==='locker'&&!!matchPhoto?.photo,el=$('#tr-match');
@@ -989,7 +1009,7 @@ function frame(now){
  // [I3-A6] Connected onboarding uses sweepHit(...,1.5), unlike legacy physics actors.
  const actors=state==='onboarding'?[{...onboarding.hero,id:'hodu',radius:.75},...(defenders[0].root.visible?[{...onboarding.defender,id:'54',radius:.75}]:[])]:[match.hero,match.blocker,...match.defenders];
  contactDebug.update(actors);
- }renderer.render(scene,camera);if(keepsakeShot===1&&state==='onboarding')takeKeepsake();if(matchShotAt&&state==='training'&&absolute>=matchShotAt)takeMatchPhoto();recordIntro();if(!ready){ready=true;$('#loading').classList.add('hidden');}}
+ }renderer.render(scene,camera);if(keepsakeShot===1&&state==='onboarding')takeKeepsake();if(matchShotAt&&state==='training'&&absolute>=matchShotAt)takeMatchPhoto();if(fourthShotAt&&state==='training'&&absolute>=fourthShotAt)takeFourthPhoto();recordIntro();if(!ready){ready=true;$('#loading').classList.add('hidden');}}
 intro();resize();requestAnimationFrame(frame);
 window.addEventListener('error',()=>{if(!ready){$('#loading').classList.add('hidden');$('#error').classList.remove('hidden');}});
 

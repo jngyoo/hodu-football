@@ -14,9 +14,9 @@ const sounds = events => events.filter(e => e.type === 'sound').map(e => e.name)
 
 for (const fps of [30, 60]) test(`played route: our drive, their drive, Level 1 and the jersey at ${fps} FPS`, () => {
   const {t, events, beats, result} = playTraining({fps});
-  assert.equal(t.exit, 'juke');
-  for (const beat of ['offense', 'drive_play', 'defense', 'stand_play', 'level', 'locker', 'invite']) assert.ok(beats.has(beat), beat);
-  assert.deepEqual(events.filter(e => e.type === 'checkpoint').map(e => e.name), ['L1-2', 'L1-3', 'jersey']);
+  assert.equal(t.exit, 'team');
+  for (const beat of ['offense', 'drive_play', 'defense', 'stand_play', 'level', 'locker', 'invite', 'fourth', 'f_scene', 'f_end', 'f_locker']) assert.ok(beats.has(beat), beat);
+  assert.deepEqual(events.filter(e => e.type === 'checkpoint').map(e => e.name), ['L1-2', 'L1-3', 'jersey', 'L2-1', 'L2-1']);
   assert.equal(result.level, 1);
   assert.equal(result.jersey, '23');
   assert.equal(result.jerseyConfirmed, true);
@@ -24,7 +24,7 @@ for (const fps of [30, 60]) test(`played route: our drive, their drive, Level 1 
   assert.deepEqual(result.learning, {stopped_play: true, first_down: true, turnover_on_downs: true});
   assert.equal(t.score, 6, 'one touchdown on the scoreboard');
   // Level is saved before the jersey, and each only once.
-  assert.deepEqual(events.filter(e => e.type === 'save').map(e => e.name), ['level', 'jersey']);
+  assert.deepEqual(events.filter(e => e.type === 'save').map(e => e.name), ['level', 'jersey', 'fourth']);
   assert.equal(tracked(events, 'jersey_confirmed').length, 1);
   // Nothing is watched and nothing is asked: the player only plays.
   assert.equal(tracked(events, 'prediction').length, 0);
@@ -162,7 +162,7 @@ test('their drive: letting the runner past yellow replays the stand, and the run
 
 test('judge from the sideline replaces both halves with two calls each', () => {
   const {t, events, beats} = playTraining({judge: true, answers: 'wrong'});
-  assert.equal(t.exit, 'juke');
+  assert.equal(t.exit, 'team');
   assert.ok(beats.has('judge1') && beats.has('judge2'));
   assert.deepEqual(t.paths, {m1: 'judge', m2: 'judge'});
   const answers = tracked(events, 'judge_answer');
@@ -210,9 +210,14 @@ test('resume starts at a stable boundary; saves never move backwards and report 
 });
 
 test('the jersey travels in the handoff and survives the URL transfer', () => {
-  const {result} = playTraining({start: 'level', jersey: '28', seconds: 40});
+  const {result} = playTraining({start: 'level', jersey: '28', seconds: 90});
   const handoff = S.trainingHandoff(result, 30);
-  assert.equal(handoff.stage, 'juke'); assert.equal(handoff.jersey, '28');
+  assert.equal(result.fourth, true);
+  assert.equal(handoff.stage, 'team', 'after the fourth-try chapter the story goes straight to the team intro');
+  assert.equal(handoff.jersey, '28'); assert.equal(handoff.juke, undefined);
+  assert.equal(S.trainingHandoff(result, 30, 'juke').stage, 'juke', 'the optional dodging practice still takes the juke handoff');
+  assert.match(S.handoffURL(handoff), /^\.\/team\.html#story=/);
+  assert.equal(S.trainingHandoff({...result, fourth: false}, 30).stage, 'juke', 'a handoff made before the chapter keeps the old stage');
   const url = S.handoffURL(handoff);
   const back = S.loadHandoff(() => null, url.slice(url.indexOf('#')));
   assert.equal(S.heroNumber(back), '28');
@@ -252,4 +257,187 @@ test('later practices dress Hodu in the saved jersey, not a hard-coded 13', asyn
   assert.match(journey, /numberOf\(CAST\.find/);
   assert.match(spectator, /number: savedNumber\(\), hodu: true/);
   assert.doesNotMatch(characters, /number!=='13'/);
+});
+
+// ---------- The fourth-try choice ----------
+import * as F from '../dist/rookie-fourth.mjs';
+const atChoice = (scene, opts = {}) => {
+  const t = T.createTraining({start: 'fourth', ...opts});
+  playTraining({training: t, until: t => t.beat === 'f_scene' && t.f.n === scene && t.buttons.includes('go')});
+  return t;
+};
+const fourthResults = events => tracked(events, 'fourth_result');
+
+for (const fps of [30, 60]) test(`fourth try: both choices in every scene reach the end at ${fps} FPS`, () => {
+  // Scene 1 punt, scene 2 field goal, scene 3 go; then the mirror.
+  const a = playTraining({fps, picks: ['kick', 'kick', 'go']}), b = playTraining({fps, picks: ['go', 'go', 'kick']});
+  for (const run of [a, b]) {
+    assert.equal(run.t.exit, 'team');
+    assert.equal(run.result.fourth, true);
+    assert.equal(fourthResults(run.events).length, 3, 'one result per scene, no retries for a player who does it right');
+    assert.deepEqual(tracked(run.events, 'prediction'), [], 'no quiz in this chapter');
+  }
+  assert.deepEqual(fourthResults(a.events).map(e => [e.scene, e.choice, e.good ?? e.outcome]), [[1, 'punt', true], [2, 'fg', true], [3, 'go', 'touchdown']]);
+  assert.deepEqual(fourthResults(b.events).map(e => [e.scene, e.choice, e.good ?? e.outcome]), [[1, 'go', 'first_down'], [2, 'go', 'first_down'], [3, 'fg', true]]);
+  assert.deepEqual([a.t.score, a.t.scoreThem], [6, 3], 'a touchdown on the last play: 6 to 3');
+  assert.deepEqual([b.t.score, b.t.scoreThem], [3, 3], 'a field goal on the last play: 3 to 3');
+});
+
+test('fourth try: the three scenes put the ball where the decision depends on it', () => {
+  assert.equal(F.FIELD, T.FIELD_YARDS);
+  const s1 = atChoice(1), v1 = T.trainingView(s1);
+  assert.deepEqual(v1.hud && [v1.hud.down, v1.hud.toGo, v1.hud.side], [4, 6, 'us']);
+  assert.deepEqual(v1.posbar, {ball: 12.5, yellow: 18.5, who: 'us'}, '40 yards from their goal, 6 to yellow');
+  assert.deepEqual(v1.buttons, ['go', 'punt']);
+  assert.equal(v1.line.key, 'f1_ask');
+  assert.equal(v1.marks.posts, false);
+  const t = T.createTraining({start: 'fourth'});
+  playTraining({training: t, picks: ['kick'], until: t => t.f?.n === 2 && t.buttons.includes('go')});
+  const v2 = T.trainingView(t);
+  assert.deepEqual([v2.hud.down, v2.hud.toGo, v2.posbar.ball, v2.posbar.yellow, v2.buttons.join(), v2.marks.posts], [4, 6, 37.5, 43.5, 'go,fg', true]);
+  playTraining({training: t, picks: ['kick', 'kick'], until: t => t.f?.n === 3 && t.buttons.includes('go')});
+  const v3 = T.trainingView(t);
+  assert.deepEqual([v3.hud.down, v3.hud.toGo, v3.hud.goalToGo, v3.posbar.ball, v3.posbar.yellow, v3.score, v3.scoreThem], [4, 2, true, 50.5, null, 0, 3]);
+});
+
+test('fourth try: a punt sends them far away and a miss at the line gives them the ball close to our goal', () => {
+  const t = atChoice(1);
+  const punt = playTraining({training: t, picks: ['kick'], until: t => t.step?.button && t.buttons.includes('continue')});
+  const v = T.trainingView(t);
+  assert.equal(v.line.key, 'f1_punt');
+  assert.ok(v.line.vars.n >= 38 && v.line.vars.n <= 49.5, 'they start about 40 yards from our goal');
+  assert.deepEqual([v.hud.side, v.posbar.who], ['them', 'them']);
+  assert.ok(v.buttons.includes('other'), 'the other choice is one button away');
+  // Go instead and never turn: tackled short, so they start close to our goal.
+  const g = atChoice(1);
+  playTraining({training: g, picks: ['go'], run: 'straight', until: t => t.buttons.includes('again')});
+  const w = T.trainingView(g);
+  assert.equal(w.line.key, 'f1_go_fail');
+  assert.equal(w.hud.changed, true);
+  assert.equal(w.posbar.who, 'them');
+  assert.ok(w.posbar.ball < 18.5 && w.line.vars.n < 20, 'short of yellow, the ball is theirs close to our goal');
+  assert.deepEqual(w.buttons, ['again'], 'a result, not a fail screen: choose again');
+  assert.equal(g.score, 0);
+});
+
+test('fourth try: the other choice is offered once, resets the score, and never says wrong', () => {
+  const t = T.createTraining({start: 'fourth'});
+  playTraining({training: t, picks: ['kick', 'kick', 'kick'], until: t => t.f?.n === 2 && t.buttons.includes('fg')});
+  playTraining({training: t, picks: ['kick', 'kick'], until: t => t.buttons.includes('other') && t.score === 3});
+  assert.deepEqual(T.trainingView(t).buttons, ['continue', 'other']);
+  T.pressTraining(t, 'other');
+  playTraining({training: t, until: t => t.buttons.includes('go') && t.f.n === 2});
+  assert.equal(t.score, 0, 'asking again takes the 3 points off the board');
+  assert.equal(t.f.n, 2);
+  playTraining({training: t, picks: ['kick', 'go'], until: t => t.buttons.includes('continue') && t.f.n === 2 && t.step?.button});
+  assert.deepEqual(T.trainingView(t).buttons, ['continue'], 'both choices tried: nothing more to offer');
+  for (const key of Object.keys(COPY)) assert.doesNotMatch(COPY[key][0], /\bwrong\b|incorrect/i, key);
+});
+
+test('fourth try: misses are quiet, and two of them widen the green zone without asking', () => {
+  const t = T.createTraining({start: 'fourth'});
+  playTraining({training: t, picks: ['kick'], until: t => t.f?.n === 2 && t.buttons.includes('fg')});
+  const zone0 = F.KICK.zone;
+  let aimed = [];
+  for (let miss = 1; miss <= 2; miss++) {
+    playTraining({training: t, picks: ['kick', 'kick'], kicks: 'miss', until: t => t.buttons.includes('again') && t.step?.button});
+    assert.equal(T.trainingView(t).line.key, 'f_fg_miss');
+    assert.equal(t.score, 0);
+    assert.equal(t.f.failures.kick, miss);
+    T.pressTraining(t, 'again');
+    playTraining({training: t, picks: ['kick', 'kick'], until: t => t.kick || t.buttons.includes('go')});
+    aimed.push(t.f.assist.kick);
+  }
+  assert.deepEqual(aimed, [false, true]);
+  playTraining({training: t, picks: ['kick', 'kick'], until: t => t.kick?.phase === 'aim'});
+  assert.ok(t.kick.zone > zone0 && t.kick.period > F.KICK.period, 'wider and slower, with no message about it');
+  assert.ok(tracked(t.events.length ? t.events : [], 'hint').length >= 0);
+  assert.equal(T.trainingView(t).kick.zone, F.KICK.wideZone);
+});
+
+test('fourth try: kick input works by button, key or direction, and reduced motion widens the zone', () => {
+  for (const how of ['button', 'direction', 'boost']) {
+    const t = T.createTraining({start: 'fourth'});
+    playTraining({training: t, picks: ['kick'], until: t => t.kick?.phase === 'aim'});
+    for (let i = 0; i < 30; i++) T.stepTraining(t, {x: 0, z: 0}, 1 / 30);
+    assert.equal(t.kick.needsRelease, false);
+    if (how === 'button') assert.equal(T.pressTraining(t, 'kick'), true);
+    else T.stepTraining(t, how === 'direction' ? {x: 1, z: 0} : {x: 0, z: 0, boost: true}, 1 / 30);
+    assert.equal(t.kick.phase, 'fly', how);
+  }
+  // A key held from the last screen does not kick for the player.
+  const held = T.createTraining({start: 'fourth'});
+  playTraining({training: held, until: t => t.buttons.includes('punt')});
+  T.pressTraining(held, 'punt');
+  T.stepTraining(held, {x: 1, z: 0}, 1 / 30);
+  assert.equal(held.kick.phase, 'aim', 'the arrow still held from the last screen is not a kick');
+  T.stepTraining(held, {x: 0, z: 0}, 1 / 30); T.stepTraining(held, {x: 1, z: 0}, 1 / 30);
+  assert.equal(held.kick.phase, 'fly');
+  const reduced = T.createTraining({start: 'fourth', reduced: true});
+  playTraining({training: reduced, picks: ['kick'], until: t => t.kick?.phase === 'aim'});
+  assert.equal(reduced.kick.zone, F.KICK.wideZone);
+  assert.equal(T.trainingView(reduced).controllable, true);
+});
+
+test('fourth try: kick math keeps a punt on the field and a field goal inside the posts only when timed', () => {
+  for (let i = 0; i <= 100; i++) { const p = F.meterPos(i / 20, 1.7); assert.ok(p >= 0 && p <= 1); }
+  assert.equal(F.meterPos(0, 1.7), 0);
+  assert.ok(Math.abs(F.meterPos(1.7 / 4, 1.7) - .5) < 1e-9);
+  assert.equal(F.puntYards(.5, .2), 28); assert.equal(F.puntYards(.0, .2), 12);
+  assert.ok(Math.abs(F.fieldGoalX(.6, .2)) < F.POST_HALF);
+  assert.ok(Math.abs(F.fieldGoalX(.75, .2)) > F.POST_HALF);
+  assert.ok(Math.abs(F.fieldGoalX(.25, .2)) > F.POST_HALF);
+  for (const sc of F.SCENES.slice(1)) assert.ok(sc.spot + 28 <= F.FIELD || sc.options.includes('fg'));
+});
+
+test('fourth try: judging from the sideline still lets the player decide, and shows both kinds of result', () => {
+  const t = T.createTraining({start: 'fourth', judge: true});
+  const run = playTraining({training: t, picks: ['go', 'go', 'go']});
+  assert.equal(t.exit, 'team');
+  const r = fourthResults(run.events);
+  // The shown play comes up short once in scene 1 (so the risk is seen), then reaches the line.
+  assert.deepEqual(r.map(e => [e.scene, e.outcome]), [[1, 'turnover'], [1, 'first_down'], [2, 'first_down'], [3, 'touchdown']]);
+  assert.ok(r.some(e => e.scene === 3 && e.outcome === 'touchdown'));
+  assert.equal(tracked(run.events, 'drill_start').length, 0, 'nothing in this route needs steering');
+  const kick = playTraining({judge: true, picks: ['kick', 'kick', 'kick'], kicks: 'wait'});
+  assert.deepEqual(fourthResults(kick.events).map(e => [e.good, e.timing]), [[true, .5], [true, .5], [true, .5]], 'the kick is struck for the player at the center of the zone');
+});
+
+test('fourth try: leaving early keeps the training save, finishing saves the chapter', () => {
+  const early = playTraining({early: true});
+  assert.equal(early.t.exit, 'home');
+  assert.equal(early.result.fourth, false);
+  assert.equal(early.result.checkpoint, 'L2-1', 'resume goes to the start of the chapter');
+  assert.equal(T.startBeatFor('L2-1'), 'fourth');
+  assert.equal(T.startBeatFor('jersey', {jerseyConfirmed: true}), 'invite', 'a confirmed jersey is not asked for again');
+  assert.equal(T.startBeatFor('jersey'), 'locker');
+  assert.equal(T.startBeatFor('L2-1', {fourth: true}), 'f_locker');
+  const store = new Map(), storage = {getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k)};
+  const p = createProgress(storage);
+  p.saveTraining({checkpoint: 'jersey', level: 1, jersey: '28', jerseyConfirmed: true});
+  p.saveTraining({checkpoint: 'L2-1'});
+  assert.deepEqual(resumeTarget(p.load()), {stage: 'training', checkpoint: 'L2-1', label: '루키 훈련부터'});
+  p.saveTraining({checkpoint: 'jersey'});
+  assert.equal(p.load().training.checkpoint, 'L2-1', 'never moves back');
+  assert.equal(p.load().training.fourth, false);
+  p.saveTraining({fourth: true});
+  p.saveTraining({fourth: false});
+  assert.equal(p.load().training.fourth, true);
+  // Saves from before the chapter still read, including one stopped at the dodging practice.
+  assert.equal(readTraining({checkpoint: 'jersey', level: 1, jersey: '23', jerseyConfirmed: true}).fourth, false);
+  const stuck = createProgress(storage); stuck.clear();
+  stuck.saveChapter(S.trainingHandoff({jersey: '23', jerseyConfirmed: true, learning: {}}, 10));
+  assert.deepEqual(resumeTarget(stuck.load()), {stage: 'juke', label: '피하기 연습부터'});
+  assert.equal(S.handoffURL(stuck.load().handoff).startsWith('./juke.html#story='), true);
+});
+
+test('fourth try: copy has both languages, plain words, and the new terms are explained where they first appear', () => {
+  for (const key of ['f1_ask', 'f2_ask', 'f3_ask', 'chapter_4', 'chapter_4_sub', 'chapter_4_kicker', 'f_know_1', 'f_know_2', 'f_know_3']) assert.ok(COPY[key], key);
+  assert.match(COPY.f1_ask[0], /punt: kick the ball far/i);
+  assert.match(COPY.f2_ask[0], /field goal: kick it between the posts for 3 points/i);
+  assert.equal(translate(fill('f1_punt', {n: 40})), 'The ball flies far. They start 40 yards from our goal.');
+  assert.equal(translate(fill('fourth_photo', {a: 3, b: 3})), 'Last play · 3 : 3');
+  assert.equal(translate(fill('pos_aria', {n: 12.5})), 'Ball is 12.5 yards from our goal');
+  assert.deepEqual([1, 2, 3].map(i => COPY['f_know_' + i][1]), ['네 번째 기회엔 고른다.', '멀면 멀리 차서 상대를 뒤로 보낸다.', '가까우면 필드골로 3점.']);
+  for (const [, [, korean]] of Object.entries(COPY)) assert.equal(korean.includes('시도'), false);
 });

@@ -13,8 +13,8 @@ export function readHandoff(raw){
  return clean;}catch{return null;}
 }
 // MI01: Rookie Training hands off to the dodging practice with its lessons and jersey.
-export function trainingHandoff(result,introSeconds=0){
- return readHandoff({schemaVersion:STORY_SCHEMA,stage:'juke',learning:{seen:result?.learning??{}},introSeconds,jersey:result?.jerseyConfirmed?result.jersey:undefined});
+export function trainingHandoff(result,introSeconds=0,stage=result?.fourth?'team':'juke'){
+ return readHandoff({schemaVersion:STORY_SCHEMA,stage,learning:{seen:result?.learning??{}},introSeconds,jersey:result?.jerseyConfirmed?result.jersey:undefined});
 }
 // Jersey number for a chapter page: the handoff's choice, or the default 13.
 export const heroNumber=handoff=>readHandoff(handoff)?.jersey??'13';

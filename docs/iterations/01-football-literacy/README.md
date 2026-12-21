@@ -98,6 +98,25 @@ The later route (dodging, team introduction, 3v3, upgrade, receiving) is untouch
 
 Pacing, order and tone are a design judgment that beginners other than the owner haven't tested. With `?events=1`, `overview_scene`, `overview_more` and `overview_done` record, per part, which scenes were seen, how often Back was used, where Skip was pressed and the time taken.
 
+### The fourth-try choice replaces the required dodging practice
+
+The practice game already teaches dodging, so the required dodging page after the locker repeated it. The question a beginner asks right after “miss yellow and the ball changes hands” is different: why does a team kick the ball away on fourth try? The new chapter answers it in 3 to 4 minutes with three scenes. Each has one decision and one short play, and no answer is marked wrong.
+
+| Scene | Situation | Choices | What the player sees |
+| --- | --- | --- | --- |
+| 1 | 4th & 6, 40 yards from their goal | Go for it / Punt | Go: the practice game's dodge play, stopped at yellow. Past it, four new tries; short, the other team starts close to our goal. Punt: a timed kick; the other team starts about 40 yards from our goal. |
+| 2 | 4th & 6, 15 yards from their goal | Go for it / Field goal | A good kick between the posts is +3 on the scoreboard. |
+| 3 | Last play, behind 0 to 3, 2 yards from the end zone | Go for it / Field goal | Field goal: 3 to 3. Touchdown: 6 to 3. |
+
+- **Where the ball is.** A small bar shows the whole field with the ball and the yellow line, because every decision depends on the spot. “On TV: 4th & 6” stays as a small aside.
+- **Kicking.** A marker sweeps a bar and the player stops it in the green. Button, Space, Enter or any arrow works, and a key still held from the last screen does not count. A punt always goes (28 / 20 / 12 yards by timing). A field goal needs the green. After two misses, or with reduced motion, the marker slows and the green widens, without a message.
+- **No fail screen.** A miss or a stop shows one line and “Choose again”. A win offers “Next”, and “Try the other choice” once, so a player can see what the other choice would have done. Asking again takes back the points.
+- **Sideline route.** The pause card's “Judge from the sideline” still works: the player makes every decision, the kick is struck at the center of the green, and the go play is shown (the first one in scene 1 comes up short so the risk is seen, then it reaches yellow).
+- **Reward.** A third photo, the last play with its score, hangs in the locker beside the other two. Level 2 is not awarded: it needs attacking, losing the ball and ending a drive, and this chapter is only the last of these.
+- **Flow.** Locker → “Learn the fourth try” → three scenes → “Now you know” card → locker → “Meet the team” (the team intro, with the chosen number) / “Practice dodging more” (the old page, kept as optional) / “Save & exit”. Leaving before the chapter keeps the training save at `L2-1` and does not write a chapter handoff, so the resume does not skip it. Saves stopped at the dodging practice still resume there.
+
+Changes from the brief: scene 3 is goal to go (yellow is the end zone), because reaching a yellow line one yard away would not win; a field goal is kicked from 7 yards behind the line, about 22 yards in scene 2; the go plays stop at yellow; defenders sit at 5 and 12 yards in scenes 1 and 2 and at 2.5 and 6 yards in scene 3 (the field is 52.5 yards).
+
 ## What would count as progress?
 
 Compare the reference build with the proposed opening using beginners of similar experience and the same time budget. Give both groups unfamiliar sideline plays without Hodu's hints. Include a short gain, a new first down and a failed fourth-down run. Change the attacking team and direction across examples.

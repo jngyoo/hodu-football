@@ -4,10 +4,12 @@
 import {ko, fill} from './rookie-copy.mjs';
 import {ACTORS, JERSEYS, GOAL, HOME_GOAL} from './rookie-training.mjs';
 import {YARD} from './rules.mjs';
+import {barFraction, POST_HALF} from './rookie-fourth.mjs';
 
 export const COLORS = Object.freeze({hodu: '#73ded0', ball: '#ffcf68', start: '#3b7fd9', firstDown: '#f2c230', gain: '#73ded0', missing: '#ef946c', last: '#8ed46f'});
 const BUTTONS = {watch: 'btn_watch', replay: 'btn_replay', continue: 'btn_continue', retry: 'btn_try_again', retry_series: 'retry_series',
-  to_defense: 'to_defense', replay_live: 'btn_watch_replay', dodge: 'btn_dodge', save_exit: 'btn_save_exit'};
+  to_defense: 'to_defense', replay_live: 'btn_watch_replay', dodge: 'btn_f_more_dodge', save_exit: 'btn_save_exit',
+  fourth: 'btn_f_start', go: 'btn_f_go', punt: 'btn_f_punt', fg: 'btn_f_fg', kick: 'btn_f_kick', again: 'btn_f_again', other: 'btn_f_other', team: 'btn_f_team'};
 const ORDINAL = ['', '1st', '2nd', '3rd', '4th'];
 export const LOCKER = {x: 40, z: 0};
 const FIELD_HALF = 6.6;
@@ -42,6 +44,8 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     transition: $('#tr-transition'), count: $('#tr-count'), title: $('#tr-title'), sub: $('#tr-sub'),
     jersey: $('#tr-jersey'), numbers: Object.fromEntries(JERSEYS.map(n => [n, $('#tr-num-' + n)])), turn: $('#tr-turn'), keep: $('#tr-keep'),
     photo: $('#tr-photo'), save: $('#tr-save'),
+    kick: $('#tr-kick'), kickLabel: $('#tr-kick-label'), kickZone: $('#tr-kick-zone'), kickMark: $('#tr-kick-mark'),
+    pos: $('#tr-pos'), posUs: $('#tr-pos-us'), posThem: $('#tr-pos-them'), posYellow: $('#tr-pos-yellow'), posBall: $('#tr-pos-ball'), posYl: $('#tr-pos-yl'),
     labels: Object.fromEntries(['start', 'yellow', 'old', 'gain', 'togo', 'end', 'last', 'missing', 'you', 'highlight', 'rush'].map(k => [k, $('#tr-lab-' + k)])),
   };
   // Wire controls once; each just reports an intent to the game.
@@ -72,6 +76,13 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
   for (let i = 0; i < 12; i++) { const d = new THREE.Mesh(new THREE.CircleGeometry(.09, 10), dotMat); d.rotation.x = -Math.PI / 2; group.add(d); pathDots.push(d); }
   for (const m of [blue, gainBand, missingBand, highlightBand, lastBand, endShade]) m.position.y = .31;
   for (const g of [yellow, oldYellow]) g.position.y = .32;
+
+  // Goal posts for the field goal scenes, at the back of the end zone.
+  const posts = new THREE.Group(); posts.visible = false; group.add(posts);
+  const postMat = basic('#f2c230'), bar = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .14), postMat); m.position.set(x, y, 0); posts.add(m); };
+  bar(POST_HALF * 2 + .14, .14, 0, 1.9); bar(.14, 1.9, 0, .95);
+  for (const s of [-1, 1]) bar(.14, 3.1, s * POST_HALF, 1.9 + 1.55);
+  posts.position.z = GOAL - .9;
 
   // ---------- Locker ----------
   const locker = new THREE.Group(); locker.position.set(LOCKER.x, 0, LOCKER.z); locker.visible = false; scene.add(locker);
@@ -120,6 +131,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     const m = v.marks ?? {}, field = v.scene === 'field';
     group.visible = field;
     if (!field) return;
+    posts.visible = !!m.posts;
     blue.visible = m.blue !== null && m.blue !== undefined; if (blue.visible) blue.position.z = m.blue;
     yellow.visible = m.yellow !== null && m.yellow !== undefined; if (yellow.visible) yellow.position.z = m.yellow;
     oldYellow.visible = m.oldYellow !== null && m.oldYellow !== undefined; if (oldYellow.visible) oldYellow.position.z = m.oldYellow;
@@ -187,8 +199,8 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       el.hud.classList.toggle('changed', changed);
     }
     show(el.score, !!v.scoreboard && !v.transition);
-    if (v.scoreboard) setText(el.score, fill('score_line', {a: v.score ?? 0, b: 0}));
-    setText(el.chapter, v.chapter <= 3 ? ko('chapter_' + v.chapter + '_kicker') : ko('level_one'));
+    if (v.scoreboard) setText(el.score, fill('score_line', {a: v.score ?? 0, b: v.scoreThem ?? 0}));
+    setText(el.chapter, v.chapter <= 4 ? ko('chapter_' + v.chapter + '_kicker') : ko('level_one'));
     const goal = v.goal === 'goal_drive' && hud?.goalToGo ? 'goal_endzone' : v.goal;
     setText(el.goal, goal ? ko(goal) : '');
     const status = v.levelCard ? '' : v.status;
@@ -198,9 +210,10 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     // Level 1: what the player can now say about a drive.
     show(el.level, !!v.levelCard);
     if (v.levelCard) {
-      setText(el.levelTitle, ko('level_one')); setText(el.knowTitle, ko('know_title'));
-      el.know.forEach((li, i) => setText(li, ko('know_' + (i + 1))));
-      setText(el.levelWon, v.won ? fill('level_won', {a: v.score ?? 0, b: 0}) : v.stopped ? ko('level_stopped') : ''); show(el.levelWon, !!v.won || !!v.stopped);
+      const fourth = v.cardKind === 'fourth';
+      setText(el.levelTitle, ko(fourth ? 'fourth_title' : 'level_one')); setText(el.knowTitle, ko('know_title'));
+      el.know.forEach((li, i) => setText(li, ko((fourth ? 'f_know_' : 'know_') + (i + 1))));
+      setText(el.levelWon, fourth ? '' : v.won ? fill('level_won', {a: v.score ?? 0, b: 0}) : v.stopped ? ko('level_stopped') : ''); show(el.levelWon, !fourth && (!!v.won || !!v.stopped));
     }
   }
   function drawDialog(v) {
@@ -239,8 +252,28 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       if (id) { setText(b, ko(BUTTONS[id] ?? id)); b.setAttribute('data-id', id); b.classList.toggle('primary', i === 0); }
       else b.setAttribute('data-id', '');
     });
-    const hint = v.controllable ? (v.needsRelease ? 'release_ready' : v.waitingReady ? 'press_ready' : '') : '';
+    const hint = v.kick?.phase === 'aim' ? 'kick_hint' : v.controllable ? (v.needsRelease ? 'release_ready' : v.waitingReady ? 'press_ready' : '') : '';
     setText(el.hint, hint ? ko(hint) : ''); show(el.hint, !!hint);
+    // The kick timing bar: the marker sweeps, the green zone is where a press is a good kick.
+    const k = v.kick, aiming = !!k && k.phase === 'aim';
+    show(el.kick, aiming);
+    if (aiming) {
+      setText(el.kickLabel, ko('kick_label'));
+      el.kickZone.style.left = (.5 - k.zone) * 100 + '%'; el.kickZone.style.width = k.zone * 200 + '%';
+      el.kickMark.style.left = k.pos * 100 + '%';
+    }
+    // Where the ball is on the whole field, since every choice depends on it.
+    const pb = v.posbar, showPos = !!pb && v.scene === 'field' && !v.levelCard && !v.transition;
+    show(el.pos, showPos);
+    if (showPos) {
+      setText(el.posUs, ko('pos_us')); setText(el.posThem, ko('pos_them'));
+      el.posBall.style.left = barFraction(pb.ball) * 100 + '%'; el.posBall.setAttribute('data-side', pb.who);
+      el.posYellow.hidden = pb.yellow === null || pb.yellow === undefined;
+      if (!el.posYellow.hidden) el.posYellow.style.left = barFraction(pb.yellow) * 100 + '%';
+      el.pos.setAttribute('aria-label', fill('pos_aria', {n: Math.round(pb.ball)}));
+      setText(el.posYl, el.posYellow.hidden ? '' : ko('pos_yellow'));
+      if (!el.posYellow.hidden) el.posYl.style.left = barFraction(pb.yellow) * 100 + '%';
+    }
     show(el.transition, !!v.transition);
     if (v.transition) {
       setText(el.count, ko('chapter_' + v.transition + '_kicker'));
@@ -300,11 +333,11 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       if (v.celebrate?.touchdown && celebration() === 'spike' && (v.celebrate.time ?? 0) > .62 && chars.hodu) chars.hodu.football.visible = false;
       const loose = !ball.hidden && !ball.holder && ball.x !== undefined;
       practiceBall.visible = loose;
-      if (loose) practiceBall.position.set(ball.x, .7, ball.z);
+      if (loose) practiceBall.position.set(ball.x, ball.y ?? .7, ball.z);
       const holder = ball.holder && chars[ball.holder]?.root;
       diamond.visible = !ball.hidden && (!!holder || loose);
       if (holder) diamond.position.set(holder.position.x, 4.6 * holder.scale.y, holder.position.z);
-      else if (loose) diamond.position.set(ball.x, 1.6, ball.z);
+      else if (loose) diamond.position.set(ball.x, (ball.y ?? .7) + .9 + (ball.y ? 1.2 : 0), ball.z);
       const h = v.actors?.hodu;
       ring.visible = !!h && !h.hidden;
       if (ring.visible) ring.position.set(h.x, .28, h.z);
@@ -348,6 +381,8 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       setView([34, 11, z], [0, .9, z], size * 1.35 * fit, snap, dt);
       return;
     }
+    // kick: behind the kicker, looking at the goal posts.
+    if (c.mode === 'kick') { setView([0, 15, h.z + 21], [0, 1.6, c.z - 7], portrait ? 31 : 20, snap, dt); return; }
     if (c.mode === 'behind') { setView([h.x * .3, 11, h.z + 15], [h.x * .3, .8, h.z - 2.8], portrait ? 15 : 12, snap, dt); return; }
     // follow: our attack is up the screen; keep the runner and yellow in view.
     const r = v.actors?.r54, control = v.live?.kind === 'control' && r && !r.hidden;
