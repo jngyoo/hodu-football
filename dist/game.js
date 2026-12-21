@@ -294,7 +294,7 @@ function showChapterCard(n){
   chapterCard={n,at:absolute};
   const root=$('#training');root.hidden=false;root.classList.add('card-only');
   $('#tr-transition').hidden=false;$('#tr-count').textContent=ko('chapter_'+n+'_kicker');
-  $('#tr-title').textContent=ko('chapter_'+n);$('#tr-sub').textContent=ko('chapter_'+n+'_sub');$('#tr-hook').textContent=ko('hook_empty');
+  $('#tr-title').textContent=ko('chapter_'+n);$('#tr-sub').textContent=ko('chapter_'+n+'_sub');
 }
 function hideChapterCard(){if(!chapterCard)return;chapterCard=null;$('#training').classList.remove('card-only');$('#tr-transition').hidden=true;if(state!=='training')$('#training').hidden=true;}
 function startTraining(start='offense'){

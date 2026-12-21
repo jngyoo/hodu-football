@@ -7,7 +7,7 @@ import {YARD} from './rules.mjs';
 
 export const COLORS = Object.freeze({hodu: '#73ded0', ball: '#ffcf68', start: '#3b7fd9', firstDown: '#f2c230', gain: '#73ded0', missing: '#ef946c', last: '#8ed46f'});
 const BUTTONS = {watch: 'btn_watch', replay: 'btn_replay', continue: 'btn_continue', retry: 'btn_try_again', retry_series: 'retry_series',
-  slow: 'slow_defenders', slower: 'slow_runner', replay_live: 'btn_watch_replay', dodge: 'btn_dodge', save_exit: 'btn_save_exit'};
+  to_defense: 'to_defense', replay_live: 'btn_watch_replay', dodge: 'btn_dodge', save_exit: 'btn_save_exit'};
 const ORDINAL = ['', '1st', '2nd', '3rd', '4th'];
 export const LOCKER = {x: 40, z: 0};
 const FIELD_HALF = 6.6;
@@ -39,10 +39,10 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     judge: $('#tr-judge'), teams: {our: $('#tr-team-our'), their: $('#tr-team-their')},
     reasons: {downs: $('#tr-reason-downs'), reached: $('#tr-reason-reached'), fourth: $('#tr-reason-fourth')}, check: $('#tr-check'), judgeNote: $('#tr-judge-note'),
     buttons: [1, 2, 3].map(i => $('#tr-btn-' + i)), hint: $('#tr-hint'),
-    transition: $('#tr-transition'), count: $('#tr-count'), title: $('#tr-title'), sub: $('#tr-sub'), hook: $('#tr-hook'),
+    transition: $('#tr-transition'), count: $('#tr-count'), title: $('#tr-title'), sub: $('#tr-sub'),
     jersey: $('#tr-jersey'), numbers: Object.fromEntries(JERSEYS.map(n => [n, $('#tr-num-' + n)])), turn: $('#tr-turn'), keep: $('#tr-keep'),
     photo: $('#tr-photo'), save: $('#tr-save'),
-    labels: Object.fromEntries(['start', 'yellow', 'old', 'gain', 'togo', 'end', 'last', 'missing', 'you', 'highlight'].map(k => [k, $('#tr-lab-' + k)])),
+    labels: Object.fromEntries(['start', 'yellow', 'old', 'gain', 'togo', 'end', 'last', 'missing', 'you', 'highlight', 'rush'].map(k => [k, $('#tr-lab-' + k)])),
   };
   // Wire controls once; each just reports an intent to the game.
   el.next.onclick = () => onAction({type: 'advance'});
@@ -98,7 +98,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
 
   // ---------- State ----------
   let open = false, noticeAt = -1, last = {}, previewNumber = '13', worn = null, flashAt = -1, clock = 0;
-  const prevPos = {};
+  const prevPos = {}, eased = {};
   const v3 = new THREE.Vector3();
   const show = (node, yes) => { if (node) node.hidden = !yes; };
   const setText = (node, text) => { if (node && node.textContent !== text) node.textContent = text; };
@@ -159,6 +159,9 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     placeLabel(el.labels.missing, m.missing ? fill('to_go_short', {n: m.missing.yards}) : '', -2.5, .4, m.missing ? (m.missing.from + m.missing.to) / 2 : 0, field && m.missing);
     placeLabel(el.labels.highlight, m.highlight?.label ? fill('to_go_short', {n: m.highlight.label}) : '', -2.5, .4, m.highlight ? (m.highlight.from + m.highlight.to) / 2 : 0, field && m.highlight?.label);
     const h = v.actors?.hodu;
+    // The signal to dodge: a mark over the defender who is about to dive.
+    const rush = field && v.controllable ? Object.values(v.actors ?? {}).find(a => a.pose === 'windup' && !a.hidden) : null;
+    placeLabel(el.labels.rush, '!', rush?.x ?? 0, 4.4, rush?.z ?? 0, !!rush);
     placeLabel(el.labels.you, ko('you_label'), h?.x ?? 0, 4.2, h?.z ?? 0, field && v.controllable && !v.live?.started && h && !h.hidden);
   }
 
@@ -197,7 +200,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     if (v.levelCard) {
       setText(el.levelTitle, ko('level_one')); setText(el.knowTitle, ko('know_title'));
       el.know.forEach((li, i) => setText(li, ko('know_' + (i + 1))));
-      setText(el.levelWon, v.won ? fill('level_won', {a: v.score ?? 0, b: 0}) : ''); show(el.levelWon, !!v.won);
+      setText(el.levelWon, v.won ? fill('level_won', {a: v.score ?? 0, b: 0}) : v.stopped ? ko('level_stopped') : ''); show(el.levelWon, !!v.won || !!v.stopped);
     }
   }
   function drawDialog(v) {
@@ -243,7 +246,6 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       setText(el.count, ko('chapter_' + v.transition + '_kicker'));
       setText(el.title, ko('chapter_' + v.transition));
       setText(el.sub, ko('chapter_' + v.transition + '_sub'));
-      setText(el.hook, ko('hook_empty'));
     }
     show(el.jersey, !!v.jerseyOpen);
     if (v.jerseyOpen) {
@@ -264,12 +266,22 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       if (!c) continue;
       if (!field) { c.root.visible = false; continue; }
       c.root.visible = !!a && !a.hidden;
-      if (!c.root.visible) continue;
+      if (!c.root.visible) { delete prevPos[id]; delete eased[id]; continue; }
       const prev = prevPos[id] ?? {x: a.x, z: a.z};
-      const speed = dt > 0 ? Math.min(9, Math.hypot(a.x - prev.x, a.z - prev.z) / dt) : 0;
+      const moved = Math.hypot(a.x - prev.x, a.z - prev.z), raw = dt > 0 ? Math.min(9, moved / dt) : 0;
       prevPos[id] = {x: a.x, z: a.z};
       c.root.position.set(a.x, .25, a.z);
-      c.face = c.root.rotation.y = a.facing ?? 0;
+      // Ease the stride and the turn, so a player who is nudged, stopped or
+      // re-aimed for a frame does not twitch. A jump to a new spot snaps.
+      const e = eased[id] ??= {speed: raw, face: a.facing ?? 0};
+      if (dt <= 0 || moved > 3) { e.speed = raw; e.face = a.facing ?? 0; }
+      else {
+        e.speed += (raw - e.speed) * (1 - Math.exp(-dt * 12));
+        const turn = ((((a.facing ?? 0) - e.face + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+        e.face += turn * (1 - Math.exp(-dt * 18));
+      }
+      const speed = e.speed < .05 ? 0 : e.speed;
+      c.face = c.root.rotation.y = e.face;
       const celebrating = v.celebrate && ((v.celebrate.side === 'us') === (['hodu', 'bori', 'mond'].includes(id))) && !a.fall && speed < .3;
       animate(c, dt, reduced ? Math.min(speed, 2) : speed, !!celebrating);
       // A touchdown in the practice game gets the celebration the player picked on the first run.
@@ -345,7 +357,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
 
   return {
     get open() { return open; },
-    show(v) { open = true; root.hidden = false; last = {}; for (const id of ACTORS) delete prevPos[id]; this.update(v, 0, true); },
+    show(v) { open = true; root.hidden = false; last = {}; for (const id of ACTORS) { delete prevPos[id]; delete eased[id]; } this.update(v, 0, true); },
     hide() {
       open = false; root.hidden = true; group.visible = false; locker.visible = false;
       for (const node of Object.values(el.labels)) if (node) node.hidden = true;

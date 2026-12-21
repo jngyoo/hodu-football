@@ -5,7 +5,7 @@ import {COPY, ko, fill, englishEntries, englishPatterns} from '../dist/rookie-co
 import {downLabel, possessionArrow} from '../dist/rookie-stage.mjs';
 import {createProgress, readTraining, resumeTarget} from '../dist/progress.mjs';
 import * as S from '../dist/story-flow.mjs';
-import {playTraining, openSide} from './helpers/training-driver.mjs';
+import {playTraining} from './helpers/training-driver.mjs';
 
 const tracked = (events, name) => events.filter(e => e.type === 'track' && e.name === name);
 
@@ -33,9 +33,10 @@ for (const fps of [30, 60]) test(`played route: our drive, their drive, Level 1 
 
 test('our drive: a tackle spends a try, yellow refills them, the end zone scores six', () => {
   // Step by step, to read the HUD at each result.
+  // A runner who never changes direction is tackled on every play.
   const u = T.createTraining(), log = [];
   for (let i = 0; i < 60 * 120 && u.beat !== 'defense'; i++) {
-    const {events} = playTraining({training: u, seconds: 1 / 60});
+    const {events} = playTraining({training: u, run: 'straight', seconds: 1 / 60});
     for (const e of events) if (e.type === 'track' && e.name === 'drill_result') log.push({outcome: e.outcome, hud: {...T.trainingView(u).hud}, renewed: T.trainingView(u).renewed, line: u.line?.key});
   }
   assert.equal(log[0].outcome, 'continue', 'the first play is stopped short of yellow');
@@ -47,31 +48,47 @@ test('our drive: a tackle spends a try, yellow refills them, the end zone scores
   assert.ok(['fd_line', 'fd_first_try'].includes(first.line));
   assert.equal(log.at(-1).outcome, 'touchdown');
   assert.equal(u.score, 6);
-  assert.ok(log.length <= 8, `a clean drive is short (${log.length} plays)`);
+  assert.ok(log.length >= 3 && log.length <= 8, `tackled every play, the drive still gets there (${log.length} plays)`);
 });
 
-test('the first play is defended tightly once, and the open side changes from play to play', () => {
+test('the tackle can be dodged: holding course is a tackle, changing direction when a defender crouches is not', () => {
+  const held = playTraining({run: 'straight', until: t => t.missionPlays === 1});
+  assert.deepEqual(results(held.events, 'drive').map(e => [e.outcome, e.dodges]), [['continue', 0]]);
+  const cut = playTraining({run: 'dodge', until: t => t.beat === 'defense'});
+  const plays = results(cut.events, 'drive');
+  assert.deepEqual(plays.map(e => e.outcome), ['touchdown'], 'a player who dodges both dives scores on the first play');
+  assert.ok(plays[0].dodges >= 1);
+  assert.equal(cut.t.line?.key ?? 'td_one_play', 'td_one_play');
+  // The crouch is on screen before the dive, and the dive goes straight.
   const t = T.createTraining();
   playTraining({training: t, until: t => t.step?.live});
-  const safety = t.live.defenders.find(d => d.role === 'safety');
-  assert.equal(safety.pace > 5, true);
-  const sides = [openSide(t.live)];
-  playTraining({training: t, until: t => t.missionPlays === 1 && t.step?.live});
-  sides.push(openSide(t.live));
-  assert.equal(t.live.defenders.find(d => d.role === 'safety').pace < 5, true, 'later plays are defended normally');
-  assert.notEqual(sides[0], sides[1]);
+  T.stepTraining(t, {x: 0, z: -1}, 1 / 60); T.stepTraining(t, {x: 0, z: -1}, 1 / 60);
+  const lb = t.live.defenders.find(d => d.id === 'r54');
+  assert.deepEqual([lb.phase, T.trainingView(t).actors.r54.pose], ['windup', 'windup']);
+  const aim = [lb.aimX, lb.aimZ];
+  for (let i = 0; i < 60 && lb.phase !== 'lunge'; i++) T.stepTraining(t, {x: 1, z: 0}, 1 / 60);
+  assert.deepEqual([lb.aimX, lb.aimZ], aim, 'the aim is fixed when the crouch starts');
+  assert.ok(t.live.time >= T.RUSH.windup - .05, 'the crouch lasts long enough to read');
+  // Hodu builds up speed off the handoff, and the play mirrors from one snap to the next.
+  const u = T.createTraining();
+  playTraining({training: u, until: t => t.step?.live});
+  const side = Math.sign(u.live.defenders.find(d => d.id === 'r54').x), z0 = u.live.hero.z;
+  T.stepTraining(u, {x: 0, z: -1}, .1);
+  assert.ok(z0 - u.live.hero.z < 6.2 * .1 * .6, 'the first steps are slower than full speed');
+  playTraining({training: u, run: 'straight', until: t => t.missionPlays === 1 && t.step?.live});
+  assert.equal(Math.sign(u.live.defenders.find(d => d.id === 'r54').x), -side);
 });
 
 test('Bori says one line after each play and it stays until the player starts the next one', () => {
   const t = T.createTraining();
-  playTraining({training: t, until: t => t.missionPlays === 1 && t.step?.live});
+  playTraining({training: t, run: 'straight', until: t => t.missionPlays === 1 && t.step?.live});
   const v = T.trainingView(t);
   assert.deepEqual([v.line.key, v.line.vars.m, v.canAdvance, v.waitingReady], ['tackled_first', 3, false, true]);
   for (let i = 0; i < 60 * 8; i++) T.stepTraining(t, {x: 0, z: 0}, 1 / 60);
   assert.equal(T.trainingView(t).line.key, 'tackled_first', 'waiting does not take the line away');
   T.stepTraining(t, {x: 1, z: 0}, 1 / 60);
   assert.equal(T.trainingView(t).line, null, 'it leaves when the play starts');
-  assert.equal(translate(fill('tackled_first', {m: 3})), 'Good! We go again from where you fell. 3 tries left.');
+  assert.equal(translate(fill('tackled_first', {m: 3})), 'We go again from where you fell. When a defender crouches, cut to the side!');
 });
 
 test('the HUD counts the yards down while Hodu runs', () => {
@@ -80,29 +97,39 @@ test('the HUD counts the yards down while Hodu runs', () => {
   assert.equal(T.trainingView(t).toGoLive, null, 'before the snap the HUD shows the set distance');
   assert.equal(T.trainingView(t).hud.toGo, 10);
   const seen = [];
-  for (let i = 0; i < 60 * 6 && t.step?.live; i++) { T.stepTraining(t, {x: i < 30 ? openSide(t.live) : 0, z: -1}, 1 / 60); const n = T.trainingView(t).toGoLive; if (n !== null) seen.push(n); }
+  for (let i = 0; i < 60 * 6 && t.step?.live; i++) { T.stepTraining(t, {x: 0, z: -1}, 1 / 60); const n = T.trainingView(t).toGoLive; if (n !== null) seen.push(n); }
   assert.ok(seen.length > 5 && seen.at(-1) < seen[0], `yards to yellow fall during the run (${seen[0]} → ${seen.at(-1)})`);
   assert.ok(seen.every((n, i) => Number.isInteger(n) && n >= 0));
 });
 
-test('four tries without yellow: the ball changes hands, the same series is replayed, slower defenders are offered', () => {
-  const {t, events} = playTraining({run: 'straight', slow: true, seconds: 160, until: t => t.assist.m1 && t.missionPlays >= 1});
+test('four tries without yellow: the ball changes hands; attack again from the same spot, or move on to defense', () => {
+  const failed = T.createTraining();
+  playTraining({training: failed, run: 'back', until: t => t.failures.m1 === 1});
+  for (let i = 0; i < 120; i++) T.stepTraining(failed, {x: 0, z: 0}, 1 / 60);
+  const v = T.trainingView(failed);
+  assert.deepEqual([v.status, v.line.key, v.hud.side, v.hud.changed, v.buttons.join()], ['drive_failed', 'drive_lost', 'them', true, 'retry_series,to_defense']);
+  // Attack again: the defense eases off by itself after two lost series. No button asks.
+  const {t, events} = playTraining({run: 'back', seconds: 200, until: t => t.assist.m1 && t.missionPlays >= 1});
   const drive = results(events, 'drive');
   assert.ok(drive.filter(e => e.outcome === 'turnover').length >= 2);
   assert.ok(sounds(events).includes('possession_lost'));
-  assert.equal(tracked(events, 'hint')[0]?.kind, 'slow_defenders');
-  assert.ok(drive.some(e => e.assisted), 'retries after accepting run with slower defenders');
+  assert.deepEqual([tracked(events, 'hint')[0]?.kind, tracked(events, 'hint')[0]?.action], ['slow_defenders', 'auto']);
+  assert.ok(drive.some(e => e.assisted));
+  assert.equal(t.live.speed < 1, true);
   assert.equal(t.score, 0);
   // A failed series starts again where that series began.
   const u = T.createTraining();
-  playTraining({training: u, until: t => t.learning.first_down && t.step?.live});
+  playTraining({training: u, run: 'straight', until: t => t.learning.first_down && t.step?.live});
   const start = u.series.spotZ;
-  playTraining({training: u, run: 'straight', until: t => t.failures.m1 === 1 && t.step?.live});
-  if (u.failures.m1) assert.equal(u.series.spotZ, start, 'not back at the kickoff spot');
-  const failed = T.createTraining();
-  playTraining({training: failed, run: 'straight', until: t => t.failures.m1 === 1});
-  const v = T.trainingView(failed);
-  assert.deepEqual([v.status, v.line.key, v.hud.side, v.hud.changed], ['drive_failed', 'drive_lost', 'them', true]);
+  playTraining({training: u, run: 'back', until: t => t.failures.m1 === 1 && t.step?.live});
+  assert.equal(u.series.spotZ, start, 'not back at the kickoff spot');
+  // Move on to defense: no touchdown, so the stop wins the ball back but not the game.
+  const skip = playTraining({run: 'back', lost: 'to_defense', until: t => t.beat === 'level'});
+  assert.equal(tracked(skip.events, 'drive_skipped').length, 1);
+  assert.deepEqual([skip.t.score, skip.t.paths.m1, skip.t.cleared.m2], [0, 'skipped', true]);
+  const card = T.trainingView(skip.t);
+  assert.deepEqual([card.levelCard, card.won, card.stopped, card.level], [true, false, true, 1]);
+  assert.equal(skip.events.filter(e => e.type === 'photo' && e.name === 'match').length, 0);
 });
 
 test('their drive: a stop leaves them one try, a second stop hands us the ball', () => {
@@ -120,11 +147,14 @@ test('their drive: a stop leaves them one try, a second stop hands us the ball',
   assert.deepEqual([T.trainingView(u).hud.down, u.live.lean, T.trainingView(u).line.key], [4, -1, 'stand_one_more']);
 });
 
-test('their drive: letting the runner past yellow replays the stand and offers a slower runner', () => {
-  const {t, events} = playTraining({start: 'defense', tackle: 'late', slow: true, seconds: 120, until: t => t.assist.m2 && t.step?.live});
+test('their drive: letting the runner past yellow replays the stand, and the runner slows down by itself after two', () => {
+  const first = playTraining({start: 'defense', tackle: 'late', until: t => t.failures.m2 === 1});
+  for (let i = 0; i < 120; i++) T.stepTraining(first.t, {x: 0, z: 0}, 1 / 60);
+  assert.equal(T.trainingView(first.t).buttons.join(), 'retry', 'one button, no easier-mode question');
+  const {t, events} = playTraining({start: 'defense', tackle: 'late', seconds: 120, until: t => t.assist.m2 && t.step?.live});
   const stand = results(events, 'stand');
   assert.ok(stand.length >= 2 && stand.every(e => !e.stopped));
-  assert.equal(tracked(events, 'hint')[0]?.kind, 'slow_runner');
+  assert.deepEqual([tracked(events, 'hint')[0]?.kind, tracked(events, 'hint')[0]?.action], ['slow_runner', 'auto']);
   assert.deepEqual([T.trainingView(t).hud.down, T.trainingView(t).line.key], [3, 'stand_again']);
   assert.equal(t.live.speed < 1, true);
   assert.equal(t.score, 6, 'practice: their run does not change the score');
@@ -201,6 +231,9 @@ test('copy: English first, Korean through the locale, templates fill both ways',
   assert.equal(translate(fill('tv_label', {s: '2nd & 6'})), 'On TV: 2nd & 6');
   assert.equal(translate(fill('score_line', {a: 6, b: 0})), 'Hodu’s team 6 : 0 Visitors');
   assert.equal(translate(fill('level_won', {a: 6, b: 0})), 'First practice game won 6 : 0');
+  assert.equal(en[ko('to_defense')], 'Move on to defense');
+  assert.equal(translate(fill('dodged_one', {m: 2})), 'Nice dodge! 2 tries left.');
+  for (const gone of ['hook_empty', 'slow_defenders', 'slow_runner']) assert.equal(COPY[gone], undefined, gone);
   assert.equal(translate(fill('gain_yards', {n: 4})), '+4 yards');
   for (const n of [1, 2, 3]) assert.ok(COPY['chapter_' + n] && COPY['chapter_' + n + '_sub'] && COPY['chapter_' + n + '_kicker'], `chapter ${n} card`);
   // The opening says "기회" for a try; training says the same word.

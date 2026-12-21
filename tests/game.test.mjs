@@ -271,6 +271,26 @@ test('connected first run awards once, then Rookie Training hands off with the c
  assert.equal(g.read("foundationLog.filter(e=>e.name==='judge_answer'&&e.first).length"),4);
  assert.equal(g.read('hodu.helmet.visible'),false,'Hodu keeps his hair whatever the number');
 });
+test('practice game on screen: the diving defender is marked, players turn smoothly, the card has no hanger line',()=>{
+ const g=harness({connected:true});
+ g.run("startTraining('offense')");g.advance(.2);
+ assert.equal(g.elements.has('#tr-hook')&&g.elements.get('#tr-hook').textContent!=='',false,'the chapter card no longer mentions an empty hanger');
+ for(let i=0;i<400&&!g.read('trainingView(training).controllable');i++){press(g,'Enter');release(g,'Enter');g.advance(.05);}
+ for(let i=0;i<40&&g.read('trainingView(training).needsRelease');i++)g.advance(.05);
+ const label=g.elements.get('#tr-lab-rush');
+ assert.equal(label.hidden,true,'nothing to dodge before the play starts');
+ press(g,'ArrowUp');g.advance(.05);
+ assert.equal(g.read("trainingView(training).actors.r54.pose"),'windup');
+ assert.deepEqual([label.hidden,label.textContent],[false,'!'],'the crouching defender carries the dodge signal');
+ // A sudden change of direction turns Hodu over several frames, not in one.
+ const before=g.read('hodu.root.rotation.y');
+ release(g,'ArrowUp');press(g,'ArrowRight');g.advance(1/60);
+ const after=g.read('hodu.root.rotation.y'),want=g.read('trainingView(training).actors.hodu.facing');
+ assert.ok(Math.abs(after-before)<.6&&Math.abs(after-before)>0,`one frame turns a little (${(after-before).toFixed(2)})`);
+ g.advance(.4);
+ if(g.read('trainingView(training).controllable'))assert.ok(Math.abs(g.read('hodu.root.rotation.y')-g.read('trainingView(training).actors.hodu.facing'))<.1,'and the turn completes');
+ assert.ok(Math.abs(want)>1,'the wanted facing really did change');
+});
 test('a kick nobody catches never blocks the first run, and Bori points the way back',()=>{
  const g=harness({connected:true}),line=()=>g.elements.get('#onboard-line').textContent;
  g.click('#overview-skip');g.advance(.8);
