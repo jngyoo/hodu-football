@@ -244,7 +244,7 @@ export function onboardingView(o){
   const feedback=resultFeedback(o);
   let line='',button=false,buttonLabel='함께 뛰기';
   if(o.phase==='establish'||o.phase==='greeting')line=o.connected?ko('greet'):'난 호두야! 방향키로 반짝이는 공까지 가서 주워봐.';
-  if(o.phase==='ready'&&o.time<2.5)line=o.connected?ko('goal_run'):'잡았다! 공을 들고 끝 구역까지 달려봐.';
+  if(o.phase==='ready'&&o.time<2.5)line=o.connected?'':'잡았다! 공을 들고 끝 구역까지 달려봐.';
   const pointBack=o.connected&&o.phase==='ready'&&(o.away??0)>.45;
   if(pointBack)line=ko('point_back');
   if(o.phase==='pickup'&&o.hasBall)line='잡았다!';
@@ -266,7 +266,7 @@ export function onboardingView(o){
   if(o.phase==='defense_missed'&&o.time>=1.2){line='앗, 들어갔다… 끝 구역을 지키는 건 쉽지 않네.';button=true;buttonLabel='연습 마치기';}
   if(o.phase==='practice_done'){line=o.defenseResult==='turnover'?'공을 되찾았다! 나도 수비할 수 있네.':'이번엔 놓쳤지만, 어디를 지켜야 하는지 알겠어.';button=true;buttonLabel='공격·수비 다시 연습';}
   if(feedback&&!feedback.first){button=false;line='';}
-  if(o.connected&&o.phase==='memory'&&o.memoryStep)line='방금 한 게 터치다운이야. 우리 팀이 6점을 얻었어!';
+  if(o.connected&&o.phase==='memory'&&o.memoryStep)line=ko('memory_yards');
   if(o.connected&&o.phase==='opponent_arrival')buttonLabel='수비를 피해 득점해 보기';
   if(o.connected&&['complete','exhausted','safety'].includes(o.phase)){line=o.phase==='complete'?'해냈다! 저쪽에서 누가 부르는데?':'혼자서는 쉽지 않네. 저쪽에서 누가 부르는데?';button=o.time>=1.2;buttonLabel='돌아보기';}
   if(o.phase==='team_join'){line='호두! 난 보리야. 우리 팀 쿼터백이야. 진짜 경기에선 상대 수비가 여러 명 달려들어. 피하는 법부터 연습하고, 그다음 우리 팀이랑 같이 뛰자!';button=true;buttonLabel='회피 연습하러 가기';}

@@ -13,18 +13,25 @@
   <main id="app" class="onboarding">
     <div id="world" tabindex="-1" aria-label="호두의 3D 미식축구 경기장"></div>
     <section id="game-overview" aria-label="미식축구에 온 걸 환영해" hidden>
-      <div id="overview-score" aria-label="예시 경기 점수">
-        <small>예시 경기 · 1쿼터</small>
-        <span class="home-score">홈 팀 <b id="overview-home">0</b></span><span class="away-score">원정 팀 <b id="overview-away">0</b></span>
+      <div class="overview-header">
+        <div id="overview-score" aria-label="예시 경기 점수">
+          <small>예시 경기</small>
+          <span class="home-score">홈 팀 <b id="overview-home">0</b></span><span class="away-score">원정 팀 <b id="overview-away">0</b></span>
+        </div>
+        <div id="overview-note" hidden><b id="overview-down"></b><span id="overview-tries"></span></div>
       </div>
       <div id="overview-field" aria-hidden="true">
         <span id="overview-tag-1" class="overview-tag" hidden></span><span id="overview-tag-2" class="overview-tag" hidden></span><span id="overview-tag-3" class="overview-tag" hidden></span>
       </div>
       <div class="overview-footer">
         <span id="overview-speaker" hidden></span><p id="overview-caption" role="status" aria-atomic="true"></p>
+        <div class="overview-nav">
+          <button type="button" id="overview-back"><span aria-hidden="true">◂ </span><span>이전</span></button>
+          <span class="overview-progress"><span id="overview-count"></span><span class="overview-dots" aria-hidden="true"><i id="overview-dot-1"></i><i id="overview-dot-2"></i><i id="overview-dot-3"></i><i id="overview-dot-4"></i><i id="overview-dot-5"></i><i id="overview-dot-6"></i><i id="overview-dot-7"></i><i id="overview-dot-8"></i></span></span>
+          <button type="button" id="overview-next"><span id="overview-next-label">다음</span><span aria-hidden="true"> ▸</span></button>
+        </div>
         <button type="button" id="overview-skip">건너뛰기</button>
       </div>
-      <div id="overview-fade" aria-hidden="true"></div>
     </section>
     <section id="training" aria-label="루키 훈련" hidden>
       <div id="tr-strip"><span id="tr-chapter"></span><strong id="tr-goal"></strong></div>

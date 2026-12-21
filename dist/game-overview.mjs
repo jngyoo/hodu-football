@@ -1,35 +1,31 @@
 import * as THREE from './vendor/three.module.js';
 import {ko} from './rookie-copy.mjs';
 
-// L0 · Welcome to Football. A 22-player scoring play on a regulation field,
-// staged in its own scene so the practice field and its actors stay untouched.
+// L0 · Welcome to Football. Eight short scenes with 22 players on a regulation
+// field, staged in their own scene graph so the practice field stays untouched.
+// The player turns the pages: each scene plays its motion once, then holds until
+// Next. Nothing advances on a timer.
 // One world unit is one yard. Home attacks +x; their goal line is x = 50.
-// It never touches saves or possession state: skipping or finishing both hand
-// over to the same untouched practice.
-export const SNAP = 6;
-export const TOUCHDOWN = SNAP + 3.35;
-export const LENGTH = 18.6;
-export const SHOTS = [
-  {id: 'field', until: 4.5},
-  {id: 'snap', until: 8.2},
-  {id: 'score', until: 13},
-  {id: 'turn', until: LENGTH},
-];
-const CAPTIONS = [
-  [0, 'l0_quarters'], [4.5, 'l0_offense'], [6.4, 'l0_defense'], [8.2, 'l0_goal'],
-  [TOUCHDOWN, 'l0_td'], [13, 'l0_your_turn'], [15.6, 'l0_practice'],
-];
+// The opening never touches saves or possession state: skipping or finishing
+// both hand over to the same untouched practice.
 const HOME = {jersey: '#a84335', helmet: '#d4a65d', pants: '#efe2c6'};
 const AWAY = {jersey: '#537f82', helmet: '#a5beb1', pants: '#e9dfc4'};
 const smooth = (a, b, x) => THREE.MathUtils.smoothstep(x, a, b);
+const mix = (a, b, k) => a + (b - a) * k;
+const STEP = 1 / 30;
 
-// Ball-carrier path, in seconds after the snap.
-const RUN = [[0, 34, -1.4], [.7, 34.6, -.6], [1.4, 37.6, 2.4], [2.1, 41, 6.5], [2.7, 45, 8], [3.35, 50.6, 8.5], [3.9, 53, 8.2], [4.6, 54, 8]];
+// The home drive starts where the kickoff return ends: their own 25.
+const SPOT = -25, GAIN = 4;
+const KICK = {contact: .9, land: 3.2, stop: 6};
+// Plays are authored around the 12-yard line (ball at x = 38) and shifted.
+const RUN = {path: [[0, 34, -1.4], [.7, 34.6, -.6], [1.4, 37, 1], [2.1, 39.8, 2.2], [2.6, 42, 3]], stop: 2.6, tackled: true, shift: SPOT - 38, seconds: 5};
+const SCORE = {path: [[0, 34, -1.4], [.7, 34.6, -.6], [1.4, 37.6, 2.4], [2.1, 41, 6.5], [2.7, 45, 8], [3.35, 50.6, 8.5], [3.9, 53, 8.2], [4.6, 54, 8]], stop: 3.6, cross: 3.35, shift: 0, seconds: 8};
+
 function along(path, p) {
   if (p <= path[0][0]) return {x: path[0][1], z: path[0][2]};
   for (let i = 1; i < path.length; i++) {
     const [t1, x1, z1] = path[i], [t0, x0, z0] = path[i - 1];
-    if (p <= t1) {const k = smooth(0, 1, (p - t0) / (t1 - t0)) * .35 + (p - t0) / (t1 - t0) * .65; return {x: x0 + (x1 - x0) * k, z: z0 + (z1 - z0) * k};}
+    if (p <= t1) {const u = (p - t0) / (t1 - t0), k = smooth(0, 1, u) * .35 + u * .65; return {x: mix(x0, x1, k), z: mix(z0, z1, k)};}
   }
   const last = path[path.length - 1];
   return {x: last[1], z: last[2]};
@@ -57,45 +53,102 @@ function roster() {
   add('away', '27', 'dive', 48.5, 7, {speed: 7.6, delay: .9, dive: 3.15});
   return players;
 }
+// On the four-yard run the middle linebackers meet the runner instead of missing.
+const TACKLERS = {'56': {delay: 1.5, speed: 4.6, dive: 2.35}, '52': {delay: 1.6, speed: 4.6}, '50': {delay: 1.9, speed: 4}, '31': {delay: 1.6, speed: 4}, '27': {role: 'pursue', dive: 0, delay: 1.6, speed: 4}};
 
-// Precompute every path at 30 Hz so watching is deterministic and pausing,
-// replaying or reduced motion all read the same frames.
-function choreograph(players) {
-  const dt = 1 / 30, frames = Math.ceil((LENGTH - SNAP) / dt) + 1;
-  const state = players.map(p => ({x: p.x, z: p.z, fall: 0}));
-  const tracks = players.map(() => []);
+// Precompute every path at 30 Hz so each scene is deterministic: going back,
+// pausing and reduced motion all read the same frames.
+function choreograph(players, play) {
+  const frames = Math.ceil(play.seconds / STEP) + 1;
+  const cast = players.map(p => play.tackled && TACKLERS[p.number] ? {...p, ...TACKLERS[p.number]} : p);
+  const state = cast.map(p => ({x: p.x, z: p.z, fall: 0}));
+  const tracks = cast.map(() => []);
   for (let f = 0; f < frames; f++) {
-    const p = f * dt, rb = along(RUN, p), ahead = along(RUN, p + .45), done = p > 3.6;
-    players.forEach((pl, i) => {
+    const p = f * STEP, rb = along(play.path, p), ahead = along(play.path, p + .45), done = p > play.stop;
+    cast.forEach((pl, i) => {
       const s = state[i];
-      if (pl.role === 'runner') {s.x = rb.x; s.z = rb.z;}
+      if (pl.role === 'runner') {s.x = rb.x; s.z = rb.z; if (play.tackled) s.fall = smooth(play.stop - .05, play.stop + .35, p);}
       else if (pl.role === 'qb') {const k = smooth(0, .4, p); s.x = 34 - .3 * k - .8 * smooth(.7, 1.6, p); s.z = -.9 * smooth(.7, 1.6, p);}
       else if (pl.role === 'line' || pl.role === 'center') s.x = pl.x + .8 * smooth(0, .6, p) + .4 * smooth(.6, 3, p);
       else if (pl.role === 'dline') s.x = pl.x - .3 * smooth(.2, .8, p);
       else if (pl.role === 'end') {s.x = pl.x + 2.5 * smooth(0, 1.2, p); s.z = pl.z + 1.4 * smooth(0, 1.2, p);}
-      else if (pl.role === 'route') {const k = smooth(.1, 2.6, p); s.x = pl.x + (pl.to[0] - pl.x) * k; s.z = pl.z + (pl.to[1] - pl.z) * k;}
-      else if (pl.role === 'cover') {const wr = state[pl.mark]; s.x += (wr.x + 1.2 - s.x) * Math.min(1, dt * 3); s.z += (wr.z - s.z) * Math.min(1, dt * 3);}
-      else if (pl.role === 'shed' || pl.role === 'pursue' || pl.role === 'dive') {
+      else if (pl.role === 'route') {const k = smooth(.1, 2.6, p); s.x = mix(pl.x, pl.to[0], k); s.z = mix(pl.z, pl.to[1], k);}
+      else if (pl.role === 'cover') {const wr = state[pl.mark]; s.x += (wr.x + 1.2 - s.x) * Math.min(1, STEP * 3); s.z += (wr.z - s.z) * Math.min(1, STEP * 3);}
+      else {
         const delay = pl.role === 'shed' ? 1.7 : pl.delay, speed = pl.role === 'shed' ? 5 : pl.speed;
         if (pl.dive && p >= pl.dive) s.fall = Math.min(1, (p - pl.dive) / .35);
         if (p > delay && !done && s.fall < 1) {
           const tx = ahead.x - s.x, tz = ahead.z - s.z, len = Math.hypot(tx, tz) || 1;
-          const v = speed * (s.fall ? 1.6 * (1 - s.fall) : 1) * dt;
-          s.x += tx / len * Math.min(v, len); s.z += tz / len * Math.min(v, len);
+          const v = speed * (s.fall ? 1.6 * (1 - s.fall) : 1) * STEP, gap = play.tackled ? 1.1 : 0;
+          if (len > gap) {s.x += tx / len * Math.min(v, len - gap); s.z += tz / len * Math.min(v, len - gap);}
         }
       }
-      tracks[i].push({x: s.x, z: s.z, fall: s.fall});
+      tracks[i].push({x: s.x + play.shift, z: s.z, fall: s.fall});
     });
   }
-  return {tracks, dt};
+  return tracks;
 }
 
-function sample(track, dt, p) {
-  if (p <= 0) return track[0];
-  const at = p / dt, i = Math.min(track.length - 2, Math.floor(at)), k = Math.min(1, at - i);
-  const a = track[i], b = track[i + 1];
-  return {x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, fall: a.fall + (b.fall - a.fall) * k};
+// Kickoff: away kicks from their 35 and runs downfield; home blocks for #32,
+// who catches near the goal line and is stopped at the home 25.
+function kickoff(players) {
+  const paths = players.map(() => null), falls = players.map(() => null);
+  const lane = k => -22.5 + k * 5;
+  const front = [0, 2, 4, 7, 9], middle = [1, 3, 8];
+  for (let k = 0; k < 10; k++) {
+    const z = lane(k), i = 11 + k, start = [[0, 17, z], [KICK.contact - .3, 17, z], [KICK.contact + .2, 14.5, z]];
+    const f = front.indexOf(k), m = middle.indexOf(k);
+    if (f >= 0) paths[i] = [...start, [3.9, -11, z * .75], [6.4, -14, z * .7]];
+    else if (m >= 0) paths[i] = [...start, [4.6, -18, z * .6], [6.4, -20.5, z * .55]];
+    else {paths[i] = [...start, [4.3, -10, k === 5 ? 1 : 7], [5.5, -22, k === 5 ? 3 : 5.4], [KICK.stop, -24, k === 5 ? 3.2 : 5.2]]; if (k === 5) falls[i] = 5.65;}
+  }
+  paths[21] = [[0, 22, 2.4], [KICK.contact, 15.7, .3], [1.5, 13.5, 0], [6.4, -9, 0]];
+  front.forEach((k, j) => {const z = lane(k); paths[j] = [[0, 3.5, -16 + j * 8], [KICK.contact, 3.5, -16 + j * 8], [3.9, -12.2, z * .75], [6.4, -15.2, z * .7]];});
+  [[5, 1], [8, 3], [10, 8]].forEach(([i, k], j) => {const z = lane(k); paths[i] = [[0, -20, -14 + j * 14], [KICK.contact, -20, -14 + j * 14], [3.2, -27, z * .7], [4.6, -19.2, z * .6], [6.4, -21.7, z * .55]];});
+  paths[6] = [[0, -30, -6], [3.2, -36, -2], [5.2, -23, -3], [6.4, -21, -4]];
+  paths[9] = [[0, -30, 8], [3.2, -36, 8], [5.2, -23, 10], [6.4, -21, 10]];
+  paths[7] = [[0, -45, 0], [KICK.land, -44, 3], [3.9, -40.5, 3.4], [5, -32, 4.5], [KICK.stop, SPOT, 4]];
+  return paths.map((path, i) => {
+    const track = [];
+    for (let p = 0; p <= 7 + STEP; p += STEP) {
+      const at = along(path, p);
+      track.push({...at, fall: i === 7 ? smooth(KICK.stop - .05, KICK.stop + .35, p) : falls[i] ? smooth(falls[i], falls[i] + .35, p) : 0});
+    }
+    return track;
+  });
 }
+
+function sample(track, p) {
+  if (p <= 0) return track[0];
+  const at = p / STEP, i = Math.min(track.length - 2, Math.floor(at)), k = Math.min(1, at - i);
+  const a = track[i], b = track[i + 1];
+  return {x: mix(a.x, b.x, k), z: mix(a.z, b.z, k), fall: mix(a.fall, b.fall, k)};
+}
+
+// ---------- Scenes ----------
+// seconds: length of the motion before the scene holds.
+// clock:   play time (seconds after the play's start) for scene time t.
+// still:   the one frame shown with reduced motion.
+// cues:    [scene time, sound].
+// scale:   enlarges players in the wide shots so they stay readable.
+// cam:     keyframes [time, box to keep in view, view direction]; `tall` replaces
+//          it on portrait screens, where the field runs up the screen.
+const box = (x0, x1, z0, z1, h = 2.5) => [x0, x1].flatMap(x => [z0, z1].flatMap(z => [[x, 0, z], [x, h, z]]));
+const FIELD = box(-60, 60, -27, 31, 0), HIGH = [0, 1, .95], SIDE = [.05, .42, 1], UP = [-.42, 1, 0], BEHIND = [-1, .62, 0];
+const LINEUP = box(SPOT - 7, SPOT + 7, -5, 5, 4), CLOSE = box(SPOT - 6, SPOT + 3, -2.6, 2.6, 4.4), OVER = [-.35, .62, 1], SERIES = box(SPOT - 6, SPOT + 12, -7, 8);
+export const SCENES = [
+  {id: 'field', seconds: 2.6, still: 2.6, cam: [[0, box(-60, 60, -27, 31, 14), [0, .7, 1]], [2.6, FIELD, HIGH]], tall: [[0, FIELD, UP]]},
+  {id: 'ten', seconds: 3.6, still: 3.6, cam: [[0, box(-36, -4, -27, 27, 0), HIGH], [1.3, box(-36, -4, -27, 27, 0), HIGH], [2.7, FIELD, HIGH]], tall: [[0, box(-40, 0, -27, 27, 0), UP], [1.3, box(-40, 0, -27, 27, 0), UP], [2.7, FIELD, UP]]},
+  {id: 'teams', seconds: 1.8, still: 1.8, play: 'kick', scale: 1.8, clock: () => 0, cam: [[0, box(-47, 24, -24, 24), [0, .8, 1]]], tall: [[0, box(-47, 24, -24, 24), UP]]},
+  {id: 'kickoff', seconds: 6.9, still: 4.2, play: 'kick', scale: 1.4, clock: t => t, cues: [[KICK.contact, 'snap'], [KICK.land, 'pass_catch'], [KICK.stop, 'tackle'], [KICK.stop + .25, 'down_end']],
+    cam: [[0, box(-4, 24, -14, 14), SIDE], [KICK.contact, box(-4, 24, -14, 14), SIDE], [1.9, box(-32, 6, -12, 14, 12), SIDE], [2.9, box(-49, -14, -12, 14), SIDE], [4, box(-49, -14, -12, 14), SIDE], [6, box(-36, -12, -9, 11), SIDE]],
+    tall: [[0, box(-2, 24, -14, 14), UP], [KICK.contact, box(-2, 24, -14, 14), UP], [2.6, box(-49, -14, -14, 14), UP], [4, box(-49, -14, -14, 14), UP], [6, box(-36, -10, -11, 13), UP]]},
+  {id: 'snap', seconds: 3.6, still: 2.1, play: 'run', clock: t => Math.max(0, t - 1.5) * .32, cues: [[1.5, 'snap']], cam: [[0, LINEUP, OVER], [1.4, CLOSE, OVER]], tall: [[0, LINEUP, OVER], [1.4, CLOSE, OVER]]},
+  {id: 'tackle', seconds: 5, still: 5, play: 'run', clock: t => Math.max(0, t - .7), cues: [[.7, 'snap'], [.7 + RUN.stop, 'tackle'], [1 + RUN.stop, 'down_end']], cam: [[0, SERIES, [.05, .6, 1]]], tall: [[0, SERIES, [.05, .6, 1]]]},
+  {id: 'score', seconds: 5.6, still: 5.6, play: 'score', clock: t => Math.max(0, t - .7), cues: [[.7, 'snap'], [.7 + SCORE.cross, 'touchdown']],
+    cam: [[0, box(31, 51, -6, 10), SIDE], [1.6, box(31, 51, -4, 12), SIDE], [4.2, box(44, 60, 0, 14), SIDE]], tall: [[0, box(31, 54, -7, 11), BEHIND], [4.2, box(44, 60, 1, 14), BEHIND]]},
+  {id: 'turn', seconds: 2.4, still: 2.4, play: 'score', clock: () => 6, cam: [[0, box(48, 58, 4, 12), SIDE], [2.2, box(26, 62, -16, 20), HIGH]], tall: [[0, box(48, 58, 4, 12), BEHIND], [2.2, box(26, 62, -18, 20), UP]]},
+];
 
 function buildField(scene, labelTexture) {
   const add = (geo, color, pos, opts = {}) => {
@@ -103,7 +156,7 @@ function buildField(scene, labelTexture) {
     m.position.set(...pos); scene.add(m); return m;
   };
   const flat = (w, d, color, x, z, y = 0) => {const m = add(new THREE.PlaneGeometry(w, d), color, [x, y, z]); m.rotation.x = -Math.PI / 2; return m;};
-  flat(150, 80, '#d6d8bb', 0, 0, -.05);
+  flat(460, 320, '#d6d8bb', 0, 0, -.05);
   for (let i = 0; i < 10; i++) flat(10, 53.3, i % 2 ? '#6b9a79' : '#73a481', -45 + i * 10, 0);
   const awayZone = flat(10, 53.3, '#df927e', 55, 0), homeZone = flat(10, 53.3, '#bccd96', -55, 0);
   awayZone.name = 'their-end-zone'; homeZone.name = 'home-end-zone';
@@ -159,13 +212,14 @@ function buildPlayer(scene, team, number, labelTexture) {
   return {root, body, legs, arms, phase: 0};
 }
 
-export function createGameOverview({doc, labelTexture, reduced, onCue = () => {}}) {
+export function createGameOverview({doc, labelTexture, reduced, onCue = () => {}, onScene = () => {}}) {
+  const $ = id => doc.querySelector('#overview-' + id);
   const panel = doc.querySelector('#game-overview');
-  const caption = doc.querySelector('#overview-caption');
-  const speaker = doc.querySelector('#overview-speaker');
-  const homeScore = doc.querySelector('#overview-home');
-  const awayScore = doc.querySelector('#overview-away');
-  const tags = [1, 2, 3].map(i => doc.querySelector('#overview-tag-' + i));
+  const caption = $('caption'), speaker = $('speaker'), homeScore = $('home'), awayScore = $('away');
+  const note = $('note'), down = $('down'), tries = $('tries');
+  const back = $('back'), nextLabel = $('next-label'), count = $('count');
+  const dots = SCENES.map((_, i) => $('dot-' + (i + 1)));
+  const tags = [1, 2, 3].map(i => $('tag-' + i));
   const viewport = doc.documentElement;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#f6f1e7');
@@ -174,156 +228,244 @@ export function createGameOverview({doc, labelTexture, reduced, onCue = () => {}
   const sun = new THREE.DirectionalLight(0xfff3e5, 2.2); sun.position.set(-20, 40, 25); scene.add(sun);
   buildField(scene, labelTexture);
   const players = roster();
-  const {tracks, dt} = choreograph(players);
+  const plays = {kick: kickoff(players), run: choreograph(players, RUN), score: choreograph(players, SCORE)};
   const actors = players.map(p => buildPlayer(scene, p.team, p.number, labelTexture));
   const runnerIndex = players.findIndex(p => p.role === 'runner');
   const centerIndex = players.findIndex(p => p.role === 'center');
   const qbIndex = players.findIndex(p => p.role === 'qb');
-  const football = new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 10), new THREE.MeshStandardMaterial({color: '#8a4f2f', roughness: .7}));
+  const football = new THREE.Mesh(new THREE.SphereGeometry(.24, 16, 10), new THREE.MeshStandardMaterial({color: '#8a4f2f', roughness: .7}));
   football.scale.set(1.5, 1, 1); scene.add(football);
   const diamond = new THREE.Mesh(new THREE.OctahedronGeometry(.42), new THREE.MeshBasicMaterial({color: '#ffcf68', fog: false}));
   scene.add(diamond);
-  const camera = new THREE.PerspectiveCamera(38, 1, .5, 400);
-  const look = new THREE.Vector3(), point = new THREE.Vector3();
-  let elapsed = 0, shot = '', line = '', scored = false, snapped = false, finished = false;
 
-  function aspect() {return Math.max(.3, (viewport.clientWidth || 1) / (viewport.clientHeight || 1));}
-  function layout() {camera.aspect = aspect(); camera.updateProjectionMatrix();}
-  // Portrait screens need the camera further back to keep the whole play in view.
-  const reach = () => Math.max(1, 1.45 / aspect());
-  function placeTag(el, text, x, y, z, kind) {
-    if (!el) return;
-    if (!text) {el.hidden = true; return;}
-    point.set(x, y, z).project(camera);
-    const off = point.z > 1 || Math.abs(point.x) > 1.05 || Math.abs(point.y) > 1.05;
-    el.hidden = off;
-    if (off) return;
-    if (el.textContent !== text) el.textContent = text;
-    el.setAttribute('data-kind', kind);
-    el.style.left = (point.x + 1) * viewport.clientWidth / 2 + 'px';
-    el.style.top = (1 - point.y) * viewport.clientHeight / 2 + 'px';
-  }
-  function frameCamera(t, rb) {
-    const r = reach(), still = reduced;
-    const mix = (a, b, k) => a + (b - a) * k;
-    if (t < 4.5) {
-      const k = still ? .5 : smooth(0, 4.5, t);
-      camera.position.set(mix(10, 24, k), mix(58, 44, k) * r, mix(50, 42, k) * r);
-      look.set(mix(18, 30, k), 0, 0);
-    } else if (t < 8.2) {
-      const k = still ? .5 : smooth(4.5, 8.2, t);
-      camera.position.set(mix(66, 63, k) + 4 * (r - 1), 6.5 + 2 * (r - 1), mix(9, 5, k) * r);
-      look.set(38, 1.2, 0);
-    } else if (t < 13) {
-      const k = still ? 1 : smooth(8.2, 9, t);
-      const fx = Math.min(rb.x, 52.5);
-      camera.position.set(fx - 3, 8 * r, rb.z + 24 * r);
-      look.set(mix(42, fx + 2, k), 1, mix(4, rb.z, k));
-    } else {
-      const k = still ? 1 : smooth(13, 17.4, t);
-      camera.position.set(mix(51, 30, k), mix(8, 46, k) * r, mix(30, 50, k) * r);
-      look.set(mix(54, 45, k), 0, mix(8, 2, k));
+  // Teaching marks lie flat on the grass. Colors and dash styles match the
+  // sideline lesson: solid blue start, dashed yellow target.
+  const mark = (w, d, color, x, z, opacity = 1) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({color, transparent: true, opacity, depthWrite: false, fog: false}));
+    m.rotation.x = -Math.PI / 2; m.position.set(x, .06, z); scene.add(m); return m;
+  };
+  const ruler = mark(100, .9, '#c98a12', 0, 29.4);
+  const boxes = Array.from({length: 10}, (_, i) => mark(9.5, 52.4, i === 2 ? '#ffcf68' : '#fff3c4', -45 + i * 10, 0, i === 2 ? .72 : .4));
+  const startLine = mark(.4, 53.3, '#3b7fd9', SPOT, 0);
+  const nextLine = mark(.4, 53.3, '#3b7fd9', SPOT + GAIN, 0);
+  const gained = mark(GAIN, 53.3, '#73ded0', SPOT + GAIN / 2, 0, .42);
+  const target = new THREE.Group(); scene.add(target);
+  for (let i = 0; i < 14; i++) target.add(mark(.45, 2.3, '#f2c230', SPOT + 10, -24.7 + i * 3.8));
+  const trail = Array.from({length: 22}, () => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(.2, 8, 6), new THREE.MeshBasicMaterial({color: '#ffcf68', transparent: true, opacity: .8, fog: false}));
+    scene.add(m); return m;
+  });
+
+  const camera = new THREE.PerspectiveCamera(38, 1, .5, 700), probe = new THREE.PerspectiveCamera(38, 1, .5, 700);
+  const look = new THREE.Vector3(), point = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3();
+  let index = 0, elapsed = 0, waved = 0, fired = 0, shown = -1, frames = null, total = 0;
+  const now = () => SCENES[index];
+  const time = () => reduced ? now().still : Math.min(elapsed, now().seconds);
+
+  // ---------- Camera ----------
+  function size() {return {w: viewport.clientWidth || 1, h: viewport.clientHeight || 1};}
+  // Solves for the camera that keeps `points` inside the space between the
+  // score and the caption, on any screen shape.
+  function solve(points, direction) {
+    const {w, h} = size(), short = h < 480, narrow = w <= 580;
+    const top = (short ? 100 : narrow ? 180 : 140) / h, bottom = (short ? 78 : narrow ? 200 : 165) / h;
+    const y1 = 1 - 2 * top, y0 = -1 + 2 * bottom, sx = .92, sy = Math.max(.2, (y1 - y0) / 2), cy = (y1 + y0) / 2;
+    const dir = new THREE.Vector3(...direction).normalize(), center = new THREE.Vector3();
+    for (const p of points) center.add(point.set(...p)); center.divideScalar(points.length);
+    probe.aspect = w / h; probe.updateProjectionMatrix();
+    const tan = Math.tan(THREE.MathUtils.degToRad(probe.fov / 2));
+    let d = 60;
+    for (let i = 0; i < 30; i++) {
+      probe.position.copy(center).addScaledVector(dir, d); probe.lookAt(center); probe.updateMatrixWorld();
+      let x0 = Infinity, x1 = -Infinity, v0 = Infinity, v1 = -Infinity, behind = false;
+      for (const p of points) {
+        point.set(...p).applyMatrix4(probe.matrixWorldInverse); if (point.z > -1) behind = true;
+        point.applyMatrix4(probe.projectionMatrix);
+        x0 = Math.min(x0, point.x); x1 = Math.max(x1, point.x); v0 = Math.min(v0, point.y); v1 = Math.max(v1, point.y);
+      }
+      if (behind) {d *= 1.5; continue;}
+      right.setFromMatrixColumn(probe.matrixWorld, 0); up.setFromMatrixColumn(probe.matrixWorld, 1);
+      center.addScaledVector(right, (x0 + x1) / 2 * d * tan * probe.aspect * .8).addScaledVector(up, ((v0 + v1) / 2 - cy) * d * tan * .8);
+      d *= 1 + (Math.max((x1 - x0) / 2 / sx, (v1 - v0) / 2 / sy) - 1) * .8;
     }
-    camera.lookAt(look);
-    camera.updateMatrixWorld();
+    return {position: center.clone().addScaledVector(dir, d), look: center, d};
   }
-  function poseActors(p, seconds) {
+  function solveScene() {
+    const {w, h} = size(), s = now(), keys = w / h < .8 ? s.tall : s.cam;
+    frames = keys.map(([t, points, direction]) => ({t, ...solve(points, direction)}));
+  }
+  function layout() {const {w, h} = size(); camera.aspect = w / h; camera.updateProjectionMatrix(); solveScene(); if (shown >= 0) render(0);}
+  function frameCamera(t) {
+    let i = frames.length - 1;
+    while (i > 0 && frames[i].t > t) i--;
+    const a = frames[i], b = frames[Math.min(frames.length - 1, i + 1)], k = a === b ? 0 : smooth(a.t, b.t, t);
+    camera.position.lerpVectors(a.position, b.position, k);
+    look.lerpVectors(a.look, b.look, k);
+    const d = mix(a.d, b.d, k);
+    diamond.scale.setScalar(THREE.MathUtils.clamp(d / 45, .45, 1.6));
+    scene.fog.near = d * 1.4; scene.fog.far = d * 1.4 + 200;
+    camera.lookAt(look); camera.updateMatrixWorld();
+  }
+
+  // ---------- Players and ball ----------
+  function poseActors(p, t, seconds) {
+    const s = now(), track = plays[s.play];
     for (let i = 0; i < actors.length; i++) {
-      const a = actors[i], pl = players[i], s = sample(tracks[i], dt, p);
-      const prev = sample(tracks[i], dt, Math.max(0, p - .1));
-      const speed = Math.hypot(s.x - prev.x, s.z - prev.z) * 10;
-      a.root.position.set(s.x, 0, s.z);
-      const facing = speed > .4 ? Math.atan2(-(s.z - prev.z), s.x - prev.x) : pl.team === 'home' ? 0 : Math.PI;
-      a.root.rotation.y = facing;
+      const a = actors[i], pl = players[i];
+      a.root.visible = !!track;
+      if (!track) continue;
+      const at = sample(track[i], p), prev = sample(track[i], Math.max(0, p - .1));
+      const speed = Math.hypot(at.x - prev.x, at.z - prev.z) * 10;
+      a.root.position.set(at.x, 0, at.z);
+      const enter = s.id === 'teams' && !reduced ? smooth(0, .35, t - (i % 11) * .06 - (pl.team === 'away' ? .5 : 0)) : 1;
+      a.root.scale.setScalar(Math.max(.001, enter * (s.scale ?? 1)));
+      a.root.rotation.y = speed > .4 ? Math.atan2(-(at.z - prev.z), at.x - prev.x) : pl.team === 'home' ? 0 : Math.PI;
       if (!reduced) a.phase += seconds * Math.min(9, speed) * 1.6;
       const swing = reduced ? 0 : Math.sin(a.phase) * Math.min(.9, speed * .12);
       a.legs[0].rotation.z = swing; a.legs[1].rotation.z = -swing;
       a.arms[0].rotation.z = -swing * .8; a.arms[1].rotation.z = swing * .8;
-      const stance = p <= 0 && pl.role !== 'qb' && pl.role !== 'runner' && pl.team === 'home' ? .35 : 0;
-      a.body.rotation.z = -(s.fall * 1.35 + stance + Math.min(.25, speed * .03));
-      a.body.position.y = -s.fall * .5;
+      const stance = s.play !== 'kick' && p <= 0 && pl.role !== 'qb' && pl.role !== 'runner' && pl.team === 'home' ? .35 : 0;
+      a.body.rotation.z = -(at.fall * 1.35 + stance + Math.min(.25, speed * .03));
+      // A small breath keeps a held scene from looking frozen.
+      const breath = reduced || speed > .4 || at.fall ? 0 : Math.sin(waved * 2.2 + i * 1.7) * .035;
+      a.body.position.y = -at.fall * .5 + breath;
     }
-    if (p > 3.6 && !reduced) {
-      const a = actors[runnerIndex];
-      a.arms[1].rotation.z = Math.PI * .85 * smooth(3.6, 4, p);
-    }
+    if (s.play === 'score' && p > SCORE.stop) actors[runnerIndex].arms[1].rotation.z = Math.PI * .85 * (reduced ? 1 : smooth(3.6, 4, p));
+  }
+  function kickArc(k, out) {
+    const catchAt = sample(plays.kick[runnerIndex], KICK.land);
+    return out.set(mix(15, catchAt.x + .3, k), mix(.3, 1.4, k) + Math.sin(k * Math.PI) * 8, mix(0, catchAt.z, k));
   }
   function placeBall(p) {
-    const center = actors[centerIndex].root.position, qb = actors[qbIndex].root.position, rb = actors[runnerIndex].root.position;
-    if (p <= 0) football.position.set(center.x + .7, .25, center.z);
-    else if (p < .35) {const k = p / .35; football.position.set(center.x + .7 + (qb.x + .4 - center.x - .7) * k, .25 + 1.1 * k + Math.sin(k * Math.PI) * .4, center.z + (qb.z - center.z) * k);}
+    const s = now(), shownBall = !!s.play;
+    football.visible = diamond.visible = shownBall;
+    trail.forEach(m => {m.visible = false;});
+    if (!shownBall) return;
+    const c = actors[centerIndex].root.position, qb = actors[qbIndex].root.position, r = actors[runnerIndex].root.position;
+    if (s.play === 'kick') {
+      if (p < KICK.contact) football.position.set(15, .3, 0);
+      else if (p < KICK.land) kickArc((p - KICK.contact) / (KICK.land - KICK.contact), football.position);
+      else football.position.set(r.x + .2, 1.35 - .9 * smooth(KICK.stop, KICK.stop + .35, p), r.z + .4);
+      const reached = (p - KICK.contact) / (KICK.land - KICK.contact);
+      trail.forEach((m, i) => {const k = (i + .5) / trail.length; m.visible = reached > k && p < KICK.land + 1; if (m.visible) kickArc(k, m.position);});
+    } else if (p <= 0) football.position.set(c.x + .7, .25, c.z);
+    else if (p < .35) {const k = p / .35; football.position.set(mix(c.x + .7, qb.x + .4, k), .25 + 1.1 * k + Math.sin(k * Math.PI) * .4, mix(c.z, qb.z, k));}
     else if (p < .7) football.position.set(qb.x + .4, 1.35, qb.z);
-    else if (p < 3.6) football.position.set(rb.x + .15, 1.35, rb.z + .35);
-    else football.position.set(rb.x, 1.35 + 1.1 * smooth(3.6, 4, p), rb.z - .3);
-    diamond.position.set(football.position.x, football.position.y + 2.2, football.position.z);
-    diamond.rotation.y += .03;
+    else if (s.play === 'run') football.position.set(r.x + .15, 1.35 - .95 * smooth(RUN.stop, RUN.stop + .35, p), r.z + .35);
+    else if (p < SCORE.stop) football.position.set(r.x + .15, 1.35, r.z + .35);
+    else football.position.set(r.x, 1.35 + 1.1 * smooth(3.6, 4, p), r.z - .3);
+    diamond.position.set(football.position.x, football.position.y + (s.id === 'snap' ? 1.1 : 2.2), football.position.z);
+    if (!reduced) diamond.rotation.y = waved * 1.8;
   }
-  function setCaption(t) {
-    let key = CAPTIONS[0][1];
-    for (const [at, k] of CAPTIONS) if (t >= at) key = k;
-    if (key === line) return;
-    line = key;
-    caption.textContent = ko(key);
-    const bori = key === 'l0_your_turn' || key === 'l0_practice';
-    if (speaker) {speaker.hidden = !bori; speaker.textContent = ko('l0_bori');}
+
+  // ---------- Marks, labels and text ----------
+  // Remember the source text: the page translates it in place, so comparing with
+  // textContent would rewrite (and re-measure) every label on every frame.
+  const written = new Map();
+  function write(el, text) {if (el && written.get(el) !== text) {written.set(el, text); el.textContent = text;}}
+  function placeTag(el, text, x, y, z, kind) {
+    if (!el) return;
+    if (!text) {el.hidden = true; return;}
+    point.set(x, y, z).project(camera);
+    const off = point.z > 1 || Math.abs(point.x) > 1.02 || Math.abs(point.y) > 1.02;
+    el.hidden = off;
+    if (off) return;
+    write(el, text);
+    el.setAttribute('data-kind', kind);
+    const {w, h} = size(), half = Math.min(w / 2, (el.offsetWidth || 0) / 2 + 6);
+    el.style.left = Math.min(w - half, Math.max(half, (point.x + 1) * w / 2)) + 'px';
+    el.style.top = (1 - point.y) * h / 2 + 'px';
   }
-  function setShot(id) {
-    if (shot === id) return;
-    shot = panel.dataset.beat = id;
+  function placeMarks(t, p) {
+    const id = now().id, stopped = id === 'tackle' && p > RUN.stop + .5;
+    ruler.visible = id === 'field';
+    if (ruler.visible) {const k = reduced ? 1 : Math.max(.001, smooth(.3, 1.8, t)); ruler.scale.x = k; ruler.position.x = -50 + 50 * k;}
+    boxes.forEach((m, i) => {
+      const order = i < 2 ? i : i - 1;
+      m.visible = id === 'ten' && (i === 2 || reduced || t > 1.7 + order * .18);
+    });
+    startLine.visible = id === 'tackle' && !stopped;
+    nextLine.visible = gained.visible = stopped;
+    target.visible = id === 'tackle';
   }
-  function render(t, seconds) {
-    const p = t - SNAP;
-    if (!snapped && p >= 0) {snapped = true; onCue('snap');}
-    if (!scored && t >= TOUCHDOWN) {scored = true; onCue('touchdown');}
+  function placeLabels(t, p) {
+    const id = now().id, ball = football.position, r = actors[runnerIndex].root.position, qb = actors[qbIndex].root.position;
+    const set = (i, key, x, y, z, kind) => placeTag(tags[i], key && ko(key), x, y, z, kind);
+    let used = 0;
+    const tag = (key, x, y, z, kind) => set(used++, key, x, y, z, kind);
+    if (id === 'field') {tag('l0_tag_100', 0, 0, 29.4, 'ball'); tag('l0_tag_endzone_any', -55, 0, 0, 'field'); tag('l0_tag_endzone_any', 55, 0, 0, 'field');}
+    else if (id === 'ten') tag('l0_tag_10', SPOT, 0, 4, 'ball');
+    else if (id === 'teams') {tag('l0_tag_home11', -20, 6, -14, 'home'); if (t > .5 || reduced) tag('l0_tag_away11', 14, 6, -14, 'away');}
+    else if (id === 'kickoff') {if (p < KICK.land) tag('l0_tag_ball', ball.x, ball.y + 3.2, ball.z, 'ball'); else tag('l0_tag_offense', r.x, 4.8, r.z, 'home');}
+    else if (id === 'snap') {tag('l0_tag_qb', qb.x - .4, 3.1, qb.z, 'home'); if (ball.x - qb.x > 1.6) tag('l0_tag_ball', ball.x, ball.y + 1.6, ball.z, 'ball');}
+    else if (id === 'tackle') {tag('l0_tag_target', SPOT + 10, 0, 4, 'goal'); if (p > RUN.stop + .5) tag('l0_tag_next', SPOT + GAIN, 0, 11, 'start');}
+    else if (id === 'score') {if (p < SCORE.cross) tag('l0_tag_ball', ball.x, ball.y + 3.2, ball.z, 'ball'); tag('l0_tag_endzone', 55, 0, 13, 'away');}
+    for (; used < 3; used++) placeTag(tags[used], '');
+  }
+  function setText() {
+    if (shown === index) return;
+    shown = index;
+    const id = now().id;
+    panel.dataset.beat = id;
+    caption.textContent = ko('l0_c_' + id);
+    if (speaker) {speaker.hidden = id !== 'turn'; speaker.textContent = ko('l0_bori');}
+    if (back) back.disabled = index === 0;
+    if (nextLabel) nextLabel.textContent = ko(index === SCENES.length - 1 ? 'l0_play' : 'l0_next');
+    if (count) count.textContent = `${index + 1} / ${SCENES.length}`;
+    dots.forEach((d, i) => {d?.classList?.toggle?.('on', i === index); d?.classList?.toggle?.('done', i < index);});
+  }
+  function render(seconds) {
+    const t = time(), s = now(), p = s.clock ? s.clock(t) : 0;
+    setText();
+    const cues = s.cues ?? [];
+    if (reduced) {if (!fired && cues.length) onCue(cues.filter(([at]) => at <= t).at(-1)?.[1] ?? cues[0][1]); fired = cues.length;}
+    else while (fired < cues.length && t >= cues[fired][0]) onCue(cues[fired++][1]);
+    const scored = s.id === 'turn' || s.id === 'score' && p >= SCORE.cross;
     if (homeScore) homeScore.textContent = scored ? '6' : '0';
     if (awayScore) awayScore.textContent = '0';
     panel.classList?.toggle?.('scored', scored);
-    poseActors(Math.max(0, p), p > 0 ? seconds : 0);
+    panel.classList?.toggle?.('waiting', reduced || elapsed >= s.seconds);
+    if (note) {
+      const second = p > RUN.stop + .5;
+      note.hidden = s.id !== 'tackle' && s.id !== 'score';
+      write(down, s.id === 'tackle' ? second ? '2nd & 6' : '1st & 10' : '');
+      write(tries, ko(s.id !== 'tackle' ? 'l0_later' : second ? 'l0_try2' : 'l0_try1'));
+    }
+    poseActors(p, t, t < s.seconds ? seconds : 0);
     placeBall(p);
-    const rb = actors[runnerIndex].root.position;
-    frameCamera(t, rb);
-    const id = SHOTS.find(s => t < s.until)?.id ?? 'turn';
-    setShot(id);
-    setCaption(t);
-    panel.setAttribute('data-fade', t > LENGTH - 1 ? 'out' : '');
-    const offense = actors[players.findIndex(p => p.number === '66')].root.position;
-    const defense = actors[players.findIndex(p => p.number === '52')].root.position;
-    if (id === 'field') {
-      placeTag(tags[0], ko('l0_players'), offense.x - 3, 3, offense.z, 'home');
-      placeTag(tags[1], ko('l0_yards'), 0, 0, 27.5, 'field');
-      placeTag(tags[2], ko('l0_endzone10'), 55, 0, 27.5, 'field');
-    } else if (id === 'snap') {
-      placeTag(tags[0], ko('l0_tag_offense'), offense.x - 2, 3.4, offense.z - 4, 'home');
-      placeTag(tags[1], ko('l0_tag_defense'), defense.x, 3.4, defense.z - 5, 'away');
-      placeTag(tags[2], ko('l0_goal_line'), 50, 0, -14, 'field');
-    } else if (id === 'score') {
-      placeTag(tags[0], ko('l0_tag_ball'), football.position.x, football.position.y + 3.3, football.position.z, 'ball');
-      placeTag(tags[1], ko('l0_tag_endzone'), 55, 0, 16, 'away');
-      placeTag(tags[2], '');
-    } else for (const tag of tags) placeTag(tag, '');
+    placeMarks(t, p);
+    frameCamera(t);
+    placeLabels(t, p);
+  }
+  function enter(i, via) {
+    index = i; elapsed = 0; fired = 0;
+    for (const a of actors) a.phase = 0;
+    solveScene();
+    render(0);
+    onScene({scene: now().id, index: i + 1, via});
   }
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(layout).observe(viewport);
   return {
     camera, scene, layout,
+    get index() {return index;},
+    get id() {return now().id;},
+    // Seconds into the current scene, and seconds since the opening began.
     get elapsed() {return elapsed;},
-    // Advances the film; returns true once it has finished.
-    step(seconds) {
-      if (finished) return true;
-      elapsed = Math.min(LENGTH, elapsed + seconds);
-      render(elapsed, seconds);
-      if (elapsed >= LENGTH) finished = true;
-      return finished;
-    },
+    get total() {return total;},
+    get waiting() {return reduced || elapsed >= now().seconds;},
+    // Plays the current scene and holds its last frame. It never turns the page.
+    step(seconds) {elapsed += seconds; waved += seconds; total += seconds; render(seconds);},
+    // Turns the page; returns true when there is nothing left to show.
+    next() {if (index === SCENES.length - 1) return true; onCue('stop'); enter(index + 1, 'next'); return false;},
+    back() {if (index === 0) return; onCue('stop'); enter(index - 1, 'back');},
     open() {
-      elapsed = 0; shot = line = ''; scored = snapped = finished = false;
-      for (const a of actors) a.phase = 0;
+      total = waved = 0; shown = -1;
       panel.hidden = false;
-      layout();
-      render(0, 0);
+      const {w, h} = size(); camera.aspect = w / h; camera.updateProjectionMatrix();
+      enter(0, 'open');
     },
     close() {
       panel.hidden = true;
-      panel.setAttribute('data-fade', '');
       for (const tag of tags) if (tag) tag.hidden = true;
       onCue('stop');
     },

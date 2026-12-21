@@ -73,6 +73,9 @@ const gainArea=box(lessonMarks,gainMat,[0,.275,0],[13.2,.015,1]);gainArea.castSh
 const targetMat=new THREE.MeshBasicMaterial({color:'#f4bd36',transparent:true,opacity:1});
 const targetMark=box(scene,targetMat,[0,.32,0],[13.35,.045,.17]);targetMark.visible=false;targetMark.castShadow=false;
 const distanceGuide=box(scene,new THREE.MeshBasicMaterial({color:'#f4bd36',transparent:true,opacity:1,depthWrite:false}),[-3.7,.35,0],[.1,.025,1]);distanceGuide.visible=false;distanceGuide.castShadow=false;
+// MI01: the first run crosses the same gold 10-yard boxes the opening counted.
+const firstRunBoxes=[0,1].map(i=>{const m=box(scene,new THREE.MeshBasicMaterial({color:'#ffcf68',transparent:true,opacity:.3,depthWrite:false}),[0,.265,PRACTICE_BALL.z-(i*10+5)*YARD],[13.1,.012,9.4*YARD]);m.visible=false;m.castShadow=false;return m;});
+let firstRunTens=0;
 const distanceCaps=[0,1].map(()=>box(scene,'#d59c16',[-3.7,.36,0],[.85,.035,.12]));
 distanceCaps.forEach(c=>c.visible=false);
 const distanceBand=box(scene,new THREE.MeshBasicMaterial({color:'#f4bd36',transparent:true,opacity:.15,depthWrite:false}),[-3.7,.34,0],[.85,.02,1]);distanceBand.visible=false;distanceBand.castShadow=false;
@@ -223,9 +226,11 @@ sound.bind({document,project:point=>new THREE.Vector3(point.x,1,point.z).project
 function show(selector,yes){$(selector).classList.toggle('hidden',!yes);}
 function cue(message){$('#cue').textContent=message;}
 function resetActors(){match=createMatch();impact=0;celebrationTime=0;lastFootstep=0;tackleTime=0;burst=false;touchBoost=false;for(const c of [hodu,blocker,...defenders]){c.body.rotation.set(0,0,0);c.body.position.set(0,0,0);c.phase=0;} hodu.football.visible=true;hodu.football.rotation.z=-.25;hodu.smile.scale.set(1,1,1);hodu.root.position.set(0,.25,8);hodu.root.rotation.set(0,Math.PI,0);hodu.body.rotation.set(0,0,0);hodu.face=Math.PI;hodu.lean=0;blocker.root.position.set(match.blocker.x,.25,match.blocker.z);blocker.face=0;defenders.forEach((d,i)=>d.root.position.set(match.defenders[i].x,.25,match.defenders[i].z));for(const d of defenders){d.velocity.set(0,0);d.stumble=0;d.root.rotation.z=0;}}
+let overviewBacks=0;
 const overview = onboarding.connected ? createGameOverview({
   doc: document, reduced, labelTexture,
   onCue: name => name==='stop' ? (sound.stopVoices('sfx'),sound.stopVoices('crowd')) : sound.play(name),
+  onScene: ({scene,index,via}) => {if(via==='back')overviewBacks++;foundation.tracker.track('overview_scene',{scene,index,via});},
 }) : null;
 function intro(){
   if(!overview){startOnboarding();return;}
@@ -235,17 +240,25 @@ function intro(){
   for(const id of ['#intro','#nameplate','#onboard-dialogue','#result','#controls','#hud','#cue','#back','#pause'])show(id,false);
   overview.open();
 }
-function finishOverview(){
+// The player turns every page: Next, a tap on the field, Enter, Space or an arrow key.
+function overviewNext(){
   if(state!=='overview'||paused)return;
-  const skippedWithFocus=document.activeElement===$('#overview-skip');
+  if(overview.next())finishOverview('watched');
+}
+function overviewBack(){if(state==='overview'&&!paused)overview.back();}
+function finishOverview(how='skipped'){
+  if(state!=='overview'||paused)return;
+  const skippedWithFocus=[$('#overview-skip'),$('#overview-next')].includes(document.activeElement);
+  foundation.tracker.track('overview_done',{how,scene:overview.id,index:overview.index+1,backs:overviewBacks,seconds:Math.round(overview.total*10)/10});
   overview.close();
+  keys.clear();releaseDirections();
   $('#app').classList.remove('overview-active');
   if(skippedWithFocus)$('#world').focus({preventScroll:true});
   startOnboarding();
   onboardingCamera(0,true);
   showChapterCard(1);
 }
-if(overview)$('#overview-skip').onclick=finishOverview;
+if(overview){$('#overview-skip').onclick=()=>finishOverview();$('#overview-next').onclick=overviewNext;$('#overview-field').onclick=overviewNext;$('#overview-back').onclick=overviewBack;}
 // ---------- Rookie Training (Major Iteration 01) ----------
 // L1-1's tackle demo through the jersey choice. Rules and flow live in
 // rookie-training.mjs; the stage draws it with this page's field and actors.
@@ -280,6 +293,7 @@ function hideChapterCard(){if(!chapterCard)return;chapterCard=null;$('#training'
 function startTraining(start='demo'){
   hideChapterCard();
   const saved=foundation.progress.load().training;
+  yardMarks.visible=false;firstRunBoxes.forEach(m=>{m.visible=false;});
   state='training';paused=false;keys.clear();releaseDirections();touchBoost=false;
   training=createTraining({start,judge:judgeSetting.on,level:saved?.level??0,jerseyConfirmed:!!saved?.jerseyConfirmed,jersey:saved?.jersey??'13',checkpoint:saved?.checkpoint??null});
   trainingIntro=onboarding.metrics?.totalSeconds??0;
@@ -371,9 +385,14 @@ function advanceDialogue(){
 addEventListener('keydown',e=>{
   if(paused&&e.code!=='Escape')return;
   if(state==='overview'){
-    if(e.code==='Escape')pauseToggle();
-    // Keep native keyboard activation for Skip, Resume, language and menu buttons.
-    if(e.code==='Enter'&&!e.repeat&&!e.target?.closest?.('button, a, select')){e.preventDefault();finishOverview();}
+    if(e.code==='Escape'){pauseToggle();return;}
+    // Holding a key turns one page, not all of them.
+    if(e.repeat){if(['Enter','Space','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();return;}
+    if(e.target?.closest?.('select'))return;
+    if(e.code==='ArrowRight'){e.preventDefault();overviewNext();}
+    else if(e.code==='ArrowLeft'){e.preventDefault();overviewBack();}
+    // Keep native keyboard activation for Back, Skip, Resume, language and menu buttons.
+    else if((e.code==='Enter'||e.code==='Space')&&!e.target?.closest?.('button, a, select')){e.preventDefault();overviewNext();}
     return;
   }
   if(state==='training'){
@@ -641,6 +660,19 @@ function updateOnboarding(dt,elapsed=dt){
   ring.visible=(v.controllable||o.hasBall||o.defenseLesson)&&!['turnover','return_ball','role_switch','practice_restart','practice_done','tying','establish'].includes(phase);
   ring.material.color.set(SIGNALS.player); // [F3] The controlled Hodu ring keeps one meaning.
 }
+function updateFirstRun(o,phase){
+  const running=o.connected&&o.round===0&&o.hasBall&&['ready','touchdown','memory'].includes(phase);
+  yardMarks.visible=o.connected&&o.round===0&&['greeting','move','ready','touchdown','memory'].includes(phase);
+  firstRunBoxes.forEach(m=>{m.visible=running;});
+  if(!running){firstRunTens=0;return;}
+  // Count from where the ball lay; running back never takes a box away.
+  const tens=Math.min(2,Math.floor((PRACTICE_BALL.z-o.hero.z)/(10*YARD)+1e-6));
+  if(tens>firstRunTens){firstRunTens=tens;if(phase==='ready')sound.play('ui');}
+  firstRunBoxes.forEach((m,i)=>{m.material.opacity=i<firstRunTens?.62:.3;});
+  const scored=phase==='touchdown';
+  show('#gain-note',scored||phase==='ready'&&firstRunTens>0);
+  $('#gain-note').textContent=scored?ko('run_total'):copyFill('gain_yards',{n:firstRunTens*10});
+}
 function updateLessonUI(o,v){
   const phase=o.phase,t=o.time,hasSpot=o.playStartZ!==null,defense=o.defenseLesson;
   const goal=defense?10.8:-10.2,direction=defense?1:-1;
@@ -650,7 +682,8 @@ function updateLessonUI(o,v){
   $('#chapter-label span').textContent=defense?'03 / DEFEND YOUR END ZONE':o.round===2?'02 / FOUR ATTEMPTS':o.round===1?'02 / KEEP YOUR GROUND':'01 / FIRST DAY';
   $('#chapter-label strong').textContent=phase==='team_join'?'동료가 건넨 첫 연습':phase==='opponent_arrival'||phase==='lineup'?'몸풀기 끝 · 상대와 연습':phase==='practice_done'?'공격·수비 연습 완료':defense?'수비 연습':o.round===2?'상대와 공격 연습':o.round===1?'잡혀도, 여기서 다시':'경기 전, 몸풀기';
   const orient=['enter','move','pickup','reveal','ready','lineup','rules_intro','drive','drive_caught','earned','measure','regroup','defense_pan','defense_intro','defend','defense_caught','defense_earned','defense_new_goal'].includes(phase);
-  show('#field-orientation',orient&&phase!=='rules_intro'&&!v.contactFocus&&!v.showChances);
+  // The connected first run states its goal once, in the goal strip.
+  show('#field-orientation',orient&&!(o.connected&&o.round===0)&&phase!=='rules_intro'&&!v.contactFocus&&!v.showChances);
   $('#field-orientation').textContent=defense?'↓ 상대 공격 · 우리 끝 구역을 지켜요':o.round>=2?'↑ 우리 공격 · 끝 구역으로':'↑ 공을 들고 주황색 끝 구역까지';
   show('#chances-hud',v.showChances);
   $('#chance-owner').textContent=defense?'상대 공격':'우리 공격';
@@ -696,6 +729,7 @@ function updateLessonUI(o,v){
   $('#gain-note').textContent=v.feedback?.detail??`${format(Math.abs(o.gain))}야드 ${o.gain<0?'후퇴':'전진'} · ${format(remaining)}야드 남음`;
   // The result status and refilled HUD explain first downs without overlapping banners.
   show('#line-feedback',false);
+  updateFirstRun(o,phase);
   const status=v.feedback?.status??(phase==='lineup'?'같은 필드에서 출발 위치로':phase==='rules_intro'?'':phase==='drive_caught'?(o.learning.seen.stopped_play?`${attempt}번째 시도 끝 · 여기서 이어 달리기`:'방금 달린 게 한 번의 시도야.'):phase==='exhausted'||phase==='turnover'?'시도 끝 → 상대 공격':phase==='defense_exhausted'||phase==='return_ball'?'시도 끝 → 우리 공격':phase==='defense_pan'?'우리 끝 구역 — 여기를 지켜야 해':phase==='defense_intro'||phase==='defend'?'공 든 상대의 앞길을 몸으로 막아봐':phase==='defense_caught'?'상대 공격 계속 · 잡힌 자리에서 다시 시작':phase==='defense_earned'?'상대 목표 달성 · 공격권은 그대로':phase==='defense_missed'?'상대 터치다운 · 6점':phase==='measure'&&!defense?'우리 공격 계속 · 새 출발점에서 다시 4번':phase==='regroup'&&!defense&&o.rules.outcome==='first_down'?'우리 공격 계속 · 준비되면 방향키로 출발':phase==='practice_done'?'연습 완료 · 공격과 수비를 모두 해봤어요':phase==='safety'?'세이프티 · 상대 2점':'');
   $('#lesson-status').textContent=status;show('#lesson-status',!!status&&!v.controllable&&!v.contactFocus);
   const switching=phase==='role_switch'||phase==='practice_restart';
@@ -792,8 +826,8 @@ function frame(now){
   if(spectating)return;
   sound.setFrame(now);
   if(state==='overview'){
-    if(!paused&&overview.step(ready?Math.min(elapsed,.5):0))finishOverview();
-    renderer.render(state==='overview'?overview.scene:scene,state==='overview'?overview.camera:camera);
+    if(!paused)overview.step(ready?Math.min(elapsed,.5):0);
+    renderer.render(overview.scene,overview.camera);
     if(!ready){ready=true;$('#loading').classList.add('hidden');}
     return;
   }

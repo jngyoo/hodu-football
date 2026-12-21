@@ -376,7 +376,6 @@ const text = {
   '공을 든 선수': 'Ball carrier',
   '도입 건너뛰기': 'Skip intro',
   '우리 팀 +6점': 'Our team +6',
-  '방금 한 게 터치다운이야. 우리 팀이 6점을 얻었어!': 'That was a touchdown. We scored six points!',
   '54 · 득점을 막는 수비': '#54 · Defends the end zone',
   '수비를 피해 득점해 보기': 'Get past the defense and score',
 };

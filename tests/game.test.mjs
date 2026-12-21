@@ -41,26 +41,31 @@ function until(g,condition,seconds){
  for(let i=0;i<seconds*60&&!g.read(condition);i++)g.advance(1/60);
  assert.ok(g.read(condition),condition);
 }
-test('watching and skipping at any beat begin the identical unplayed story',()=>{
+const SCENE_IDS=['field','ten','teams','kickoff','snap','tackle','score','turn'];
+const scene=g=>g.elements.get('#game-overview').dataset.beat;
+test('the opening never turns its own page, and leaving at any scene begins the identical unplayed story',()=>{
  let expected;
- for(const skipAt of [0,4,8,11,16,null]){
-   const g=harness({connected:true});
-   const observed=new Set();
-   for(let i=0;i<1300&&g.read("state==='overview'");i++){
-     observed.add(g.elements.get('#game-overview').dataset.beat);
-     press(g,'ArrowUp');
+ for(const skipAt of [0,1,2,3,4,5,6,7,null]){
+   const g=harness({connected:true}),observed=[];
+   for(let i=0;i<SCENE_IDS.length;i++){
+     observed.push(scene(g));
+     press(g,'ArrowUp');g.advance(i===skipAt?.4:9);
+     assert.equal(g.read('state'),'overview');
+     assert.equal(scene(g),SCENE_IDS[i],'nine idle seconds stay on the same scene');
      assert.equal(g.storage.size,0);
-     assert.equal(g.read('foundationLog.length'),0);
-     if(skipAt!==null&&i===skipAt*60){g.click('#overview-skip');break;}
-     g.advance(1/60);
+     if(i===skipAt){g.click('#overview-skip');break;}
+     g.click('#overview-next');
    }
-   if(skipAt===null)assert.deepEqual([...observed],['field','snap','score','turn']);
+   if(skipAt===null)assert.deepEqual(observed,SCENE_IDS);
    assert.equal(g.read('state'),'onboarding');
    assert.equal(g.read('onboarding.phase'),'tying');
    assert.equal(g.read('onboarding.metrics.totalSeconds'),0);
    assert.equal(g.read('keys.size+directionPointers.size'),0);
    assert.equal(g.read('hodu.root.visible&&!teammate.root.visible&&!defenders[0].root.visible'),true);
-   const snapshot=g.read('JSON.stringify([onboarding,foundationLog,camera.position,viewSize])');
+   const events=g.read('foundationLog'),at=events.findIndex(e=>e.name==='overview_done'),done=events[at];
+   assert.ok(events.slice(0,at).every(e=>e.name==='overview_scene'),'the opening reports only its own scenes');
+   assert.deepEqual([done.name,done.how,done.index],['overview_done',skipAt===null?'watched':'skipped',(skipAt??7)+1]);
+   const snapshot=g.read('JSON.stringify([onboarding,camera.position,viewSize])');
    if(expected===undefined)expected=snapshot;
    else assert.equal(snapshot,expected);
    g.advance(1);
@@ -68,18 +73,52 @@ test('watching and skipping at any beat begin the identical unplayed story',()=>
    assert.equal(g.read('onboarding.movedFor'),0);
  }
 });
-test('overview pause, reduced motion and fresh keyboard skip keep the drill available',()=>{
+test('opening pages turn by key, tap and button, both ways, without leaking into play',()=>{
+ const g=harness({connected:true}),key=(code,repeat=false,target)=>g.listeners.get('keydown')({code,repeat,target,preventDefault(){}});
+ key('ArrowRight');assert.equal(scene(g),'ten');
+ for(let i=0;i<20;i++)key('ArrowRight',true);
+ assert.equal(scene(g),'ten','a held key turns one page');
+ key('Enter');assert.equal(scene(g),'teams');
+ key('Space');assert.equal(scene(g),'kickoff');
+ g.click('#overview-field');assert.equal(scene(g),'snap');
+ key('ArrowLeft');assert.equal(scene(g),'kickoff');
+ g.click('#overview-back');assert.equal(scene(g),'teams');
+ // A focused button keeps its own Enter; the page handler must not act twice.
+ key('Enter',false,{closest:q=>q.includes('button')?{}:null});assert.equal(scene(g),'teams');
+ for(let i=0;i<9;i++)g.click('#overview-back');
+ assert.equal(scene(g),'field');
+ for(let i=0;i<7;i++)key('ArrowRight');
+ assert.equal(scene(g),'turn');assert.equal(g.elements.get('#overview-next-label').textContent,'직접 해 보기');
+ key('ArrowRight');assert.equal(g.read('state'),'onboarding');
+ assert.equal(g.read('keys.size'),0);key('ArrowRight',true);assert.equal(g.read('keys.size'),0,'the page-turning key does not start Hodu running');
+ assert.equal(g.read("foundationLog.find(e=>e.name==='overview_done').backs"),4);
+});
+test('the example drive shows a stopped play before the score',()=>{
+ const g=harness({connected:true}),text=id=>g.elements.get(id).textContent;
+ for(let i=0;i<5;i++)g.click('#overview-next');
+ assert.equal(scene(g),'tackle');g.advance(.5);
+ assert.deepEqual([text('#overview-down'),text('#overview-home')],['1st & 10','0']);
+ g.advance(5);assert.deepEqual([text('#overview-down'),text('#overview-home')],['2nd & 6','0']);
+ g.click('#overview-next');g.advance(.5);assert.equal(text('#overview-home'),'0');
+ g.advance(6);assert.equal(text('#overview-home'),'6');
+ g.click('#overview-back');g.advance(.1);assert.equal(text('#overview-home'),'0','going back replays the scene from its start');
+});
+test('every opening scene has a caption in both languages',async()=>{
+ const {COPY}=await import('../dist/rookie-copy.mjs');
+ for(const id of SCENE_IDS){const [en,korean]=COPY['l0_c_'+id];assert.ok(en&&/[가-힣]/.test(korean),id);}
+});
+test('overview pause and reduced motion hold each scene still',()=>{
  const g=harness({connected:true,reduced:true});
- g.advance(4);
+ g.advance(1);
  const camera=g.read('overview.camera.position.toArray().join()');
- g.advance(.4);
- assert.equal(g.read('overview.camera.position.toArray().join()'),camera,'reduced motion holds each shot still');
- g.advance(.6);
+ g.advance(3);
+ assert.equal(g.read('overview.camera.position.toArray().join()'),camera,'reduced motion holds each scene still');
  g.click('#experience-pause');const paused=g.read('overview.elapsed');g.advance(15);
- assert.equal(g.read('overview.elapsed'),paused);g.click('#overview-skip');
- assert.equal(g.elements.get('#game-overview').dataset.beat,'snap');
- assert.equal(g.read('state'),'overview');
- g.click('#experience-resume');press(g,'Enter');
+ assert.equal(g.read('overview.elapsed'),paused);
+ g.click('#overview-next');g.click('#overview-skip');
+ assert.equal(scene(g),'field');assert.equal(g.read('state'),'overview');
+ g.click('#experience-resume');press(g,'Enter');assert.equal(scene(g),'ten');
+ g.click('#overview-skip');
  assert.equal(g.read('onboarding.phase'),'tying');
  assert.equal(g.elements.get('#game-overview').hidden,true);
 });
@@ -106,7 +145,10 @@ test('connected first run awards once, then Rookie Training hands off with the c
  press(g,'ArrowRight');g.advance(.32);release(g,'ArrowRight');
  press(g,'ArrowUp');until(g,"onboarding.phase==='ready'",3);
  assert.equal(g.read('hodu.football.visible'),true);
+ assert.equal(g.read('yardMarks.visible&&firstRunBoxes.every(m=>m.visible)'),true);
+ until(g,"firstRunTens===1",2);assert.equal(g.elements.get('#gain-note').textContent,'+10야드');
  until(g,"onboarding.phase==='touchdown'",3);release(g,'ArrowUp');
+ assert.equal(g.read('firstRunTens'),2);assert.equal(g.elements.get('#gain-note').textContent,'25야드를 달렸어');
  assert.match(g.elements.get('#touchdown-banner').textContent,/우리 팀 \+6점/);
  assert.ok(g.read('endGlow.material.opacity')>0);
  until(g,"onboarding.phase==='memory'",2);
@@ -116,6 +158,7 @@ test('connected first run awards once, then Rookie Training hands off with the c
  press(g,'Enter');g.advance(.1);
  assert.equal(g.read('state'),'training');
  assert.equal(g.read('training.beat'),'demo');
+ assert.equal(g.read('yardMarks.visible||firstRunBoxes.some(m=>m.visible)'),false,'the first-run boxes leave with the run');
  assert.equal(g.read('onboarding.scoreCount'),1);
  assert.equal(g.read("foundationLog.filter(e=>e.milestone==='first_touchdown').length"),1);
  const beats=playTraining(g);
