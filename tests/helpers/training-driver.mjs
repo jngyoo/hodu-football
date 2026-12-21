@@ -5,9 +5,10 @@ const toward = (a, b) => { const x = b.x - a.x, z = b.z - a.z, n = Math.hypot(x,
 const rushing = L => L.defenders.find(d => d.phase === 'windup' || d.phase === 'lunge');
 // run: 'dodge' (changes direction when a defender crouches) | 'straight' (never reacts) | 'back' (loses ground every play).
 // picks: what to choose in each fourth-try scene ('go' or 'kick': a punt in scene 1, a field goal after). kicks: 'good' presses the kick marker in the green, 'miss' at the far edge, 'wait' never presses.
-// exit: the last button ('team' | 'dodge' | 'home'). early: leave at the invitation, before the fourth-try chapter.
+// exit: the last button ('team' | 'home'). early: leave at the invitation, before the fourth-try chapter.
+// failed: after a fourth-try result that did not go well, 'again' (choose again) or 'skip' (move on). standLost: 'retry' | 'skip_stand'.
 // tackle: 'chase' | 'late'. lost: what to press after four tries without yellow. answers apply to the sideline-judging route.
-export function playTraining({fps = 60, judge = false, start = 'offense', answers = 'right', run = 'dodge', tackle = 'chase', lost = 'retry_series', jersey = '23', exit = 'team', picks = ['kick', 'kick', 'go'], kicks = 'good', early = false, seconds = 600, training, until} = {}) {
+export function playTraining({fps = 60, judge = false, start = 'offense', answers = 'right', run = 'dodge', tackle = 'chase', lost = 'retry_series', jersey = '23', exit = 'team', picks = ['kick', 'kick', 'go'], kicks = 'good', early = false, failed = 'again', standLost = 'retry', seconds = 600, training, until} = {}) {
   const t = training ?? T.createTraining({start, judge});
   const events = [], beats = new Set();
   for (let i = 0; i < fps * seconds && !t.exit && !until?.(t); i++) {
@@ -18,10 +19,12 @@ export function playTraining({fps = 60, judge = false, start = 'offense', answer
     else if (v.jerseyOpen) { T.chooseJersey(t, jersey); T.turnJersey(t); T.keepJersey(t); }
     else if (v.buttons.length && !v.controllable) {
       const scene = t.f?.n ?? 1, pick = picks[scene - 1] === 'go' ? 'go' : scene === 1 ? 'punt' : 'fg';
-      const pref = v.buttons.includes('team') ? [{team: 'team', dodge: 'dodge', home: 'save_exit'}[exit]]
+      const pref = v.buttons.includes('team') ? [{team: 'team', home: 'save_exit'}[exit]]
         : v.buttons.includes('fourth') ? [early ? 'save_exit' : 'fourth']
         : v.buttons.includes('go') ? [pick]
-        : ['watch', 'continue', lost, 'retry', 'again'];
+        : v.buttons.includes('again') ? [failed]
+        : v.buttons.includes('skip_stand') ? [standLost]
+        : ['watch', 'continue', lost, 'retry'];
       T.pressTraining(t, pref.find(b => v.buttons.includes(b)) ?? v.buttons.at(-1));
     }
     let input = {x: 0, z: 0};

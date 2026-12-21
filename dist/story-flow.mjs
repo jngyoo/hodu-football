@@ -12,15 +12,16 @@ export function readHandoff(raw){
  if(data.stage==='team'&&['finish','tackle','timeout'].includes(data.juke?.outcome))clean.juke={outcome:data.juke.outcome,jukes:Math.floor(finite(data.juke.jukes,3)),bestCombo:Math.floor(finite(data.juke.bestCombo,3)),attempts:Math.max(1,Math.floor(finite(data.juke.attempts,1000))),seconds:finite(data.juke.seconds,45)};
  return clean;}catch{return null;}
 }
-// MI01: Rookie Training hands off to the dodging practice with its lessons and jersey.
-export function trainingHandoff(result,introSeconds=0,stage=result?.fourth?'team':'juke'){
+// MI01: Rookie Training hands off to the team chapter with its lessons and jersey.
+// The dodging practice left the story; it stays only as a lab at juke.html?lab=1.
+export function trainingHandoff(result,introSeconds=0,stage='team'){
  return readHandoff({schemaVersion:STORY_SCHEMA,stage,learning:{seen:result?.learning??{}},introSeconds,jersey:result?.jerseyConfirmed?result.jersey:undefined});
 }
 // Jersey number for a chapter page: the handoff's choice, or the default 13.
 export const heroNumber=handoff=>readHandoff(handoff)?.jersey??'13';
 export function storyHandoff(o){
  if(!o.connected||o.phase!=='team_departure')return null;
- return readHandoff({schemaVersion:STORY_SCHEMA,stage:'juke',learning:o.learning,introSeconds:o.metrics.totalSeconds});
+ return readHandoff({schemaVersion:STORY_SCHEMA,stage:'team',learning:o.learning,introSeconds:o.metrics.totalSeconds});
 }
 export function jukeHandoff(previous,m,attempts=1){
  if(m.phase!=='result'||!['finish','tackle','timeout'].includes(m.outcome)||m.wall-m.resultAt<.5)return null;
@@ -32,7 +33,7 @@ export function readStory(raw){const learning=createLearning(),data=readHandoff(
 // reaches the server and preserves progress if session storage is blocked.
 export function handoffURL(raw,search=''){
  const data=readHandoff(raw);if(!data)return './';const params=new URLSearchParams(search),query=params.get('record')==='1'?'?record=1':'';
- return `./${data.stage==='juke'?'juke':'team'}.html${query}#story=${encodeURIComponent(JSON.stringify(data))}`;
+ return `./team.html${query}#story=${encodeURIComponent(JSON.stringify(data))}`;
 }
 // Start a new visit to the opening, carrying only display and playtest settings.
 export function storyStartURL(language, search = '', entry = './') {

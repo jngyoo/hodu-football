@@ -52,7 +52,7 @@ test('[LANG] every page hides Korean source on an English first visit, even with
 test('translation keeps whitespace, composes numbers and leaves non-Korean text alone', () => {
   assert.equal(translate('  계속하기 →\n', en), '  Continue →\n');
   assert.equal(translate('HODU', en), 'HODU');
-  assert.equal(translate('우리 공격 계속 · 남은 시도 1번', en), 'Our offense continues · 1 try left');
+  assert.equal(translate('우리 공격 계속 · 남은 기회 1번', en), 'Our offense continues · 1 try left');
   assert.equal(translate('상대 3야드 전진 · 7야드 남음', en), 'Them: 3 yards gained · 7 yards to go');
   assert.equal(translate('팀 연습부터 이어하기 →', en), 'Continue from team practice →');
   assert.equal(translate('원래 소개한 포지션: 러닝백 · RB. 지금은 같은 6명이 공수를 바꾸는 3대3 연습이야.', en),
@@ -130,11 +130,11 @@ test('text generated during a full simulated journey translates completely', () 
 test('page-script text composed with numbers translates (game.js, juke.js, journey.js)', () => {
   // Rendered examples of the template literals in the page scripts, which the model simulation does not produce.
   const samples = [
-    '끝 구역까지 12야드', '2번째 시도 끝 / 최대 4번', '상대 공격 계속, 새로운 시도 4번', '우리 공격, 3번째 시도, 최대 4번', '목표까지 4.5야드', '3.5야드 후퇴 · 7야드 남음',
-    '2번째 시도 끝 · 여기서 이어 달리기', '다음 출발 → 목표\n8야드 ≈ 7.3m\n끝 구역이 10야드보다 가까우면, 이제 목표는 끝 구역!',
+    '엔드존까지 12야드', '2번째 기회 끝 / 최대 4번', '상대 공격 계속, 새로운 기회 4번', '우리 공격, 3번째 기회, 최대 4번', '목표까지 4.5야드', '3.5야드 후퇴 · 7야드 남음',
+    '2번째 기회 끝 · 여기서 이어 달리기', '다음 출발 → 목표\n8야드 ≈ 7.3m\n엔드존이 10야드보다 가까우면, 이제 목표는 엔드존!',
     '호두 러닝백 · RB 보기', '54번(공 든 상대) 라인배커 · LB 보기', '방금 2번 아슬아슬하게 피했네!\n', '지금 주력 10.8야드/초 · 좌우 전환 약 0.2초', '선수 2 / 3',
-    '3대3 연습 · 2/2 수비', '공격권 2/2 · 양 팀 두 차례씩', '끝 구역까지\n38야드', '2번째 시도 · 목표까지 6야드', '남은 기회 1번', '준비 중… 스냅까지 0.3초',
-    '보리와 첫 패스 · 2번째 연습\n보리: “끝 구역 가까이 왔어. 이번엔 패스로 끝내자!”', '3번째 시도 준비 →', '우리 7 : 6 상대 · 양 팀 공격권 두 차례 종료 · 2분 5초',
+    '3대3 연습 · 2/2 수비', '공격권 2/2 · 양 팀 두 차례씩', '엔드존까지\n38야드', '2번째 기회 · 목표까지 6야드', '남은 기회 1번', '준비 중… 스냅까지 0.3초',
+    '보리와 첫 패스 · 2번째 연습\n보리: “엔드존 가까이 왔어. 이번엔 패스로 끝내자!”', '3번째 기회 준비 →', '우리 7 : 6 상대 · 양 팀 공격권 두 차례 종료 · 2분 5초',
     '공격 · 23.4야드 이동. 몬드가 수비를 막아줬어.\n수비 · 팀과 함께 상대의 공격을 막아봤어.\n어떤 강점을 키워 다시 달릴까?',
     '1분 30초의 실제 달리기에서 4번 달려 31야드 전진했어. 1번 공격 기회를 이어갔고. 다음에는 어떤 강점을 키울까?',
     '주력 +20%를 적용한 호두로 뛰었어. 실제 달린 시간 3.1초 → 2.6초. 경로에 따라 달라져.',
@@ -152,7 +152,7 @@ test('saved progress keeps the furthest chapter and validates stored data', () =
   assert.equal(resumeTarget(p.load()), null);
   const juke = {schemaVersion: S.STORY_SCHEMA, stage: 'juke', learning: {seen: {first_down: true}}, introSeconds: 50};
   const team = {...juke, stage: 'team', juke: {outcome: 'finish', jukes: 2, bestCombo: 2, attempts: 1, seconds: 12}};
-  p.saveChapter(juke); assert.equal(resumeTarget(p.load()).stage, 'juke');
+  p.saveChapter(juke); assert.equal(resumeTarget(p.load()).stage, 'team', 'the dodging page left the main path: an old save continues at the team chapter');
   p.saveChapter(team); p.saveChapter(juke);
   assert.equal(p.load().handoff.stage, 'team', 'an earlier chapter never overwrites a later one');
   assert.equal(resumeTarget(p.load()).label, '팀 연습부터');

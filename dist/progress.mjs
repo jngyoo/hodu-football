@@ -71,7 +71,8 @@ export function createProgress(storage = globalThis.localStorage, now = () => Da
 // The resume target for the opening page, or null for a first visit.
 export function resumeTarget(progress) {
   const h = progress?.handoff;
-  if (h) return {stage: h.stage, label: h.stage === 'team' ? '팀 연습부터' : '피하기 연습부터'};
+  // The dodging page left the main path, so a save that stopped there continues at the team chapter.
+  if (h) return {stage: 'team', label: '팀 연습부터'};
   // MI01: resume Rookie Training at an unclaimed jersey or the next unfinished practice.
   const t = progress?.training;
   if (!t) return null;

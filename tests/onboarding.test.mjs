@@ -20,7 +20,7 @@ test('pickup flows into a single touchdown, explains six points, then offers the
  const o=withBall();assert.equal(onboardingView(o).button,false);
  advance(o,2,{x:0,z:-1});assert.equal(o.phase,'touchdown');assert.equal(o.scoreCount,1);
  advance(o,2);assert.equal(o.phase,'memory');assert.match(onboardingView(o).line,/해낸 거야/);
- advance(o,6);assert.equal(o.phase,'memory');advanceOnboarding(o);assert.equal(onboardingView(o).line,"공을 들고 끝 구역에 들어가면 '터치다운'. 6점이래!");advanceOnboarding(o);advance(o,1.5);beginOnboarding(o);advance(o,3.1);
+ advance(o,6);assert.equal(o.phase,'memory');advanceOnboarding(o);assert.equal(onboardingView(o).line,"공을 들고 엔드존에 들어가면 '터치다운'. 6점이래!");advanceOnboarding(o);advance(o,1.5);beginOnboarding(o);advance(o,3.1);
  assert.equal(o.phase,'rules_intro');assert.equal(o.scoreCount,1);assert.equal(attemptNumber(o),1);
  advanceOnboarding(o);advanceOnboarding(o);advanceOnboarding(o);assert.equal(o.phase,'drive');assert.equal(o.hasBall,true);
 });
@@ -332,7 +332,7 @@ test('touchdown does not falsely mark the unexperienced first-down lesson as lea
 test('fourth tackle briefly counts zero remaining chances before explaining turnover',()=>{
  const o=drive();o.learning.seen.stopped_play=true;o.chances=1;catchAt(o,o.hero.z-1);
  o.time=.49;assert.match(onboardingView(o).feedback.status,/이 자리에서 상대 공격/);
- for(const time of [.5,1,1.69]){o.time=time;assert.equal(onboardingView(o).feedback.status,'4번째 시도 끝 · 남은 기회 0번');}
+ for(const time of [.5,1,1.69]){o.time=time;assert.equal(onboardingView(o).feedback.status,'4번째 기회 끝 · 남은 기회 0번');}
  o.time=1.7;assert.match(onboardingView(o).feedback.status,/이 자리에서 상대 공격/);
  o.defenseLesson=true;o.time=1;assert.doesNotMatch(onboardingView(o).feedback.status,/남은 기회 0번/);
 });
@@ -343,13 +343,13 @@ test('[B1] rules introduction needs three deliberate advances',()=>{
  const before=structuredClone(o.rules);
  assert.equal(onboardingView(o).line,'저 노란 선까지 10야드야. 거기까지만 가도 성공이야!');assert.equal(onboardingView(o).showChances,false);
  advanceOnboarding(o);assert.equal(onboardingView(o).line,'기회는 4번. 태클로 멈추면 한 번이 끝나고, 그 자리에서 다시 시작해.');assert.equal(onboardingView(o).showChances,true);
- advanceOnboarding(o);assert.equal(onboardingView(o).buttonLabel,'첫 번째 시도 시작');assert.equal(onboardingView(o).button,true);assert.deepEqual(o.rules,before);
+ advanceOnboarding(o);assert.equal(onboardingView(o).buttonLabel,'첫 번째 기회 시작');assert.equal(onboardingView(o).button,true);assert.deepEqual(o.rules,before);
  advanceOnboarding(o);assert.equal(o.phase,'drive');assert.equal(o.chances,4);
 });
 test('[B4,B5] first tackle defines the term and later tackles show the spent attempt for 1.2 seconds',()=>{
  const o=drive();catchAt(o,o.hero.z);advance(o,.6);
- assert.equal(onboardingView(o).feedback.status,"공 든 선수를 붙잡아 멈추거나 넘어뜨리는 게 '태클'이야. 이번 시도는 끝나도 우리 공격은 계속돼.");
+ assert.equal(onboardingView(o).feedback.status,"공 든 선수를 붙잡아 멈추거나 넘어뜨리는 게 '태클'이야. 이번 기회는 끝나도 우리 공격은 계속돼.");
  beginOnboarding(o);advance(o,1.1);catchAt(o,o.hero.z);advance(o,.51);
- assert.equal(onboardingView(o).feedback.status,'2번째 시도 끝 · 남은 기회 2번');assert.equal(attemptNumber(o),2);
+ assert.equal(onboardingView(o).feedback.status,'2번째 기회 끝 · 남은 기회 2번');assert.equal(attemptNumber(o),2);
  advance(o,1.16);assert.equal(o.phase,'drive_caught');advance(o,.05);assert.equal(o.phase,'regroup');
 });

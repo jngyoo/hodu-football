@@ -35,9 +35,9 @@ The [reference build](https://github.com/jngyoo/hodu-football/tree/4036c04d09ff8
 | L0 · Opening | Two parts hosted by Hodu and Bori: Hodu asks what a newcomer would ask and Bori answers. **Part 1** opens the game with a title card and six scenes on what the game is: the field, how you win, the coin toss and kickoff, the return, a touchdown, Hodu's turn. **Part 2** plays after Hodu's first touchdown, right before Rookie Training, with four scenes on how an offense moves: 10 yards in four tries, the snap, the end of a play, and making it or missing. Each scene holds until the player presses Next, taps or uses a key; Back replays the one before. Most scenes offer one optional extra question. Skip is always visible and lands in the same playable state. No quiz. |
 | L1-1 · First touchdown | A small kickoff the player catches. Bori kicks once Hodu is on the way to the glowing ring; the ball comes down to Hodu's raised hands there, and a ball nobody catches waits on the grass. “Catch Bori’s kick”, then “Run into the end zone · Touchdown +6”, with no defender and no yard counting. Bori runs alongside and points the way back after a wrong turn. The player picks one of three celebrations, Bori joins in, and a photo of it becomes the “Hodu’s first touchdown” card. Two lines (“That was easier than I thought!” / “Because nobody was in your way!”) lead into Part 2. |
 | L1-2 · Practice game, offense | “Score a touchdown · Four tries to reach yellow.” The player runs every play from 20 yards out: 1st & 10, then goal to go. A tackle short of yellow spends one try and the next play starts where Hodu fell. A tackle past yellow refills all four. The end zone scores 6 and the team runs to Hodu. Each defender crouches under a “!” and then dives in a straight line at where Hodu is heading: a change of direction during the crouch makes the dive miss, so a player who dodges both can score on the first play, and one who never turns is tackled every play. Four tries without yellow hands the ball over; the player then attacks again from the same spot or moves on to defense. After two lost series the defenders slow down without asking. |
-| L1-3 · Practice game, defense | “Stop them · Stop them before yellow and the ball is ours.” The visitors have two tries left (3rd & 5). The player tackles the runner before yellow twice; the ball changes hands and the game is won 6 : 0. A runner who gets past yellow replays the stand; after two failures the runner slows down without asking. A player who moved on without a touchdown wins the ball back at 0 : 0 and still earns Level 1. “Judge from the sideline” in the pause card replaces both halves with watch-and-call scenes. |
+| L1-3 · Practice game, defense | “Stop them · Stop them before yellow and the ball is ours.” The visitors have two tries left (3rd & 5). The player tackles the runner before yellow twice; the ball changes hands and the game is won 6 : 0. A runner who gets past yellow offers “Try once more” or “Move on”; after two failures the runner slows down without asking. A player who moved on without a touchdown wins the ball back at 0 : 0 and still earns Level 1. “Judge from the sideline” in the pause card replaces both halves with watch-and-call scenes. |
 | Level 1 · Card | “First practice game won 6 : 0 · Level 1 · Rookie” with the three things the player now knows: four tries to reach yellow; reach it and you get four new tries; miss it and the ball changes hands. |
-| Level 1 · Locker | Level 1 is saved before the locker. The practice game photo hangs beside the first-touchdown card. Hodu picks #13, #23 or #28 next to Bori #7 and Mond #72, previews front and back, keeps the number, then high-fives and poses for a team photo. “Practice dodging” or “Save & exit”. |
+| Level 1 · Locker | Level 1 is saved before the locker. The practice game photo hangs beside the first-touchdown card. Hodu picks #13, #23 or #28 next to Bori #7 and Mond #72, previews front and back, keeps the number, then high-fives and poses for a team photo. Bori then invites Hodu to the fourth-try drill: “Start the next drill” or “Save & exit”. |
 | Carry-over | The chosen number appears in dodging, team practice, receiving, replays and labels. A saved player resumes at an unclaimed jersey or the next unfinished practice. |
 
 Visual language: teal ring `#73ded0` marks Hodu, a gold diamond `#ffcf68` marks the ball. Line styles and text labels keep them distinct without color or sound. With `?events=1` the funnel adds first control, Level 1 and jersey confirmed; each live play records `drill_start` and `drill_result` with `drill: "drive"` or `"stand"`.
@@ -62,7 +62,7 @@ The third version was one conversation of eleven pages. The owner's playthrough 
 
 The first run used to count 10-yard boxes before Part 2 had explained them. It now repeats only what Part 1 showed: a kick, a catch, a run to the far end zone and six points.
 
-- **Same two voices.** Every line is Hodu or Bori, with the opening's name chips. Hodu admits to shaking hands; Bori answers that theirs shook too. Moving ends the line, so the first move is as early as before (0.7 s).
+- **Same two voices.** Every line is Hodu or Bori, with the opening's name chips. Hodu says “OK, I’m ready! What do I do first?” and Bori offers the kick. An earlier version had Hodu kneel to tie a shoe with shaking hands; the owner could not tell why. Moving ends the line, so the first move is as early as before (0.7 s).
 - **The kick meets the runner.** Bori waits until Hodu is within 7 units of the ring, then kicks (0.3 s wind-up, 0.9 s in the air), about the time Hodu needs to get there. Nothing is timed before that, so reading the line first costs nothing. In the ring Hodu raises both arms and the ball bends to them. A runner who arrives up to half a second late still makes the catch. An earlier version kicked on the first move and was too easy to miss.
 - **No way to fail.** A dropped kick stays in the ring and Bori says “No problem. Pick it up and run!”. There is no defender and no quiz.
 - **A keepsake.** The celebration is the player's choice (`first_celebration` records it). The card is a real photo of that moment, kept in session storage and pinned beside Hodu's locker when the jersey is picked. It is gone when the tab closes.
@@ -94,28 +94,60 @@ Adding a purpose line to each chapter made training longer without making it cle
 - **Departures from the brief.** No watch-then-predict step and no `prediction` events on the played route; the brief's quoted dialogue is replaced; “1st & 10” is small. The sideline-judging route is unchanged and still records `judge_answer`.
 - **Resume.** Saves made at the old chapters resume at the nearest half: `L1-2` at the drive, `L1-3` and `L1-4` at the stand.
 
-The later route (dodging, team introduction, 3v3, upgrade, receiving) is untouched. Proposed next steps toward the owner's goal, not built: a fourth-down choice (go, punt, field goal), passes that go wrong, a short full game with a clock, and reading a broadcast-style screen.
+The later route (team introduction, 3v3, upgrade, receiving) is untouched. Proposed next steps toward the owner's goal, not built: passes that go wrong, a short full game with a clock, and reading a broadcast-style screen. The fourth-down choice is built; see below.
 
 Pacing, order and tone are a design judgment that beginners other than the owner haven't tested. With `?events=1`, `overview_scene`, `overview_more` and `overview_done` record, per part, which scenes were seen, how often Back was used, where Skip was pressed and the time taken.
 
-### The fourth-try choice replaces the required dodging practice
+### The fourth-try choice replaces the dodging practice
 
-The practice game already teaches dodging, so the required dodging page after the locker repeated it. The question a beginner asks right after “miss yellow and the ball changes hands” is different: why does a team kick the ball away on fourth try? The new chapter answers it in 3 to 4 minutes with three scenes. Each has one decision and one short play, and no answer is marked wrong.
+The practice game already teaches dodging, so the dodging page after the locker repeated it. The question a beginner asks right after “miss yellow and the ball changes hands” is different: why does a team kick the ball away on fourth try? The chapter answers it in 3 to 4 minutes: a short talk, then three scenes. Each scene has one decision and one short play, and no answer is marked wrong.
 
-| Scene | Situation | Choices | What the player sees |
+**The talk.** Each line is held until the player presses Next, and each new idea comes when it is needed.
+
+1. *Before scene 1.* Bori states the situation (three tries used, 6 yards short). Hodu asks if the ball goes to the other team on a miss. Yes, and they attack from that very spot. So a team may also kick: a punt or a field goal. Hodu asks “What are those?”, Bori explains each in one line with the map, and Hodu concludes that the posts are too far, which leaves going for it or a punt: the two buttons that follow.
+2. *Before scene 2.* The posts are now close. Hodu asks to try the field goal, and only here does Bori say it is worth 3 points, compared with 6 for a touchdown. Hodu asks if it is only for the fourth try; it is not.
+3. *Before scene 3.* Hodu does the arithmetic: 3 to 3, or 6 to 3.
+
+An earlier version listed all three choices and the 3 points up front; the owner found it unnatural and the points out of nowhere. Choosing again skips the talk.
+
+| Scene | Situation (real yard lines) | Choices | What the player sees |
 | --- | --- | --- | --- |
-| 1 | 4th & 6, 40 yards from their goal | Go for it / Punt | Go: the practice game's dodge play, stopped at yellow. Past it, four new tries; short, the other team starts close to our goal. Punt: a timed kick; the other team starts about 40 yards from our goal. |
-| 2 | 4th & 6, 15 yards from their goal | Go for it / Field goal | A good kick between the posts is +3 on the scoreboard. |
-| 3 | Last play, behind 0 to 3, 2 yards from the end zone | Go for it / Field goal | Field goal: 3 to 3. Touchdown: 6 to 3. |
+| 1 | 4th & 6 at our own 30 | Go for it / Punt | Go: the practice game's dodge play, stopped at yellow. Past it, four new tries; short, they start right there, about 30 yards from our end zone. Punt: a timed kick that flies 28 to 45 yards; they start about 75 yards from our end zone. |
+| 2 | 4th & 6, 20 yards from their end zone | Go for it / Field goal | A good kick between the posts is +3. |
+| 3 | Last play, behind 0 to 3, 2 yards from their end zone | Go for it / Field goal | Field goal: 3 to 3. Touchdown: 6 to 3. |
 
-- **Where the ball is.** A small bar shows the whole field with the ball and the yellow line, because every decision depends on the spot. “On TV: 4th & 6” stays as a small aside.
-- **Kicking.** A marker sweeps a bar and the player stops it in the green. Button, Space, Enter or any arrow works, and a key still held from the last screen does not count. A punt always goes (28 / 20 / 12 yards by timing). A field goal needs the green. After two misses, or with reduced motion, the marker slows and the green widens, without a message.
-- **No fail screen.** A miss or a stop shows one line and “Choose again”. A win offers “Next”, and “Try the other choice” once, so a player can see what the other choice would have done. Asking again takes back the points.
+- **Real yards on a whole-field map.** The first version used the 52.5-yard practice field as if it were the whole field, so a failed try left the other team “13 yards from our goal” and a punt “33 yards”. The owner found both confusing and asked for real rules. The practice field is now a 52.5-yard window on a 100-yard field. A map under the HUD shows both end zones, the 10–50–10 yard lines, the ball, the yellow line, a bracket marking the part on screen, and one sentence: “Our ball → 70 yards to their end zone” or “← Their ball · 26 yards to our end zone”. All spoken numbers are real yards.
+- **What the 3D field shows.** In scene 1 the far end of the picture is midfield, so grass covers the painted end zone and the goal line, pylons and goalpost are hidden. A punt leaves the picture and the map follows the ball. The map is hidden while Hodu runs and while a field goal is lined up, so it never covers the play or the posts.
+- **Kicking.** A marker sweeps a bar and the player stops it in the green. Button, Space, Enter or any arrow works, and a key still held from the last screen does not count. A punt always goes (45 / 38 / 28 yards by timing). A field goal needs the green. After two misses, or with reduced motion, the marker slows and the green widens, without a message.
+- **Nobody is stuck.** A miss or a stop shows one line, then “Choose again” or “Move on” (`fourth_skip` records the latter). The defensive stand offers the same pair, and a lost offensive series already offered “Attack again” or “Move on to defense”. A win offers “Next”, and “Try the other choice” once. Asking again takes back the points.
 - **Sideline route.** The pause card's “Judge from the sideline” still works: the player makes every decision, the kick is struck at the center of the green, and the go play is shown (the first one in scene 1 comes up short so the risk is seen, then it reaches yellow).
 - **Reward.** A third photo, the last play with its score, hangs in the locker beside the other two. Level 2 is not awarded: it needs attacking, losing the ball and ending a drive, and this chapter is only the last of these.
-- **Flow.** Locker → “Learn the fourth try” → three scenes → “Now you know” card → locker → “Meet the team” (the team intro, with the chosen number) / “Practice dodging more” (the old page, kept as optional) / “Save & exit”. Leaving before the chapter keeps the training save at `L2-1` and does not write a chapter handoff, so the resume does not skip it. Saves stopped at the dodging practice still resume there.
+- **Flow.** Locker → “Start the next drill” → talk → three scenes → “Now you know” card → locker → “Meet the team” / “Save & exit”. The dodging page left the story: old links and saves go on to the team chapter, and it opens only as a lab at `juke.html?lab=1`. Leaving before the chapter keeps the training save at `L2-1` and does not write a chapter handoff, so the resume does not skip it.
 
-Changes from the brief: scene 3 is goal to go (yellow is the end zone), because reaching a yellow line one yard away would not win; a field goal is kicked from 7 yards behind the line, about 22 yards in scene 2; the go plays stop at yellow; defenders sit at 5 and 12 yards in scenes 1 and 2 and at 2.5 and 6 yards in scene 3 (the field is 52.5 yards).
+Changes from the brief: scene 3 is goal to go (yellow is the end zone), because reaching a yellow line one yard away would not win; a field goal is kicked from 7 yards behind the line; the go plays stop at yellow; defenders sit at 5 and 12 yards in scenes 1 and 2 and at 2.5 and 6 yards in scene 3.
+
+### Previous step
+
+The pause card had “Continue” and “Start over”. It now also has “← Previous step” with the name of the step it returns to: game intro ← first touchdown ← how the offense moves ← practice game offense ← defense ← locker ← the fourth-try talk ← situations 1, 2, 3. The team page's pause card links back to Rookie Training (`?step=training`). `step_back` records each use. Steps inside the team page are not covered yet.
+
+### Fixes from the owner's playthrough (2026-12-21)
+
+- The first run no longer opens with Hodu kneeling and trembling.
+- The touchdown no longer shows half of Hodu's ring: the ring sat below the end zone surface and is hidden once the touchdown is scored.
+- Runners, tacklers and divers lean forward. The stage had the lean sign reversed, so the other team appeared to run lying on their backs.
+- The “You’re already a rookie · {n}” status line is removed.
+- The next play starts where the last one ended, across the field as well as along it. It used to restart in the middle every time, although Bori said “We go again from where you fell”. A ball down outside the painted hash marks comes in to them, as in a real game, and Bori says so the first time.
+- Figures no longer pass through each other. Formations keep at least 1.3 units between bodies, players walk around each other between plays, Hodu slides around teammates and grounded defenders, and a tackled runner falls away from the tackler. A test checks every pair on every frame over eight routes. The team chapter (3v3) uses separate code and was not changed.
+- “Previous step” could be missing locally because `python3 -m http.server` sends no cache headers and a browser kept an old `index.html`. `scripts/serve.py` serves `dist/` with `no-store`.
+
+### Fixes from the second playthrough (2026-12-21)
+
+- **Whole yards.** After a tackle the ball is placed a whole yard from where the play began (`wholeYardSpot` in `rules.mjs`), so the gain and the yards left always add up, in training and in the team chapter. Rounding never changes a first down, a turnover or a score. Between plays the HUD no longer says “Past yellow!”, and a touchdown shows no yardage.
+- **The last play ends the game.** A miss in scene 3 shows “Game over · 0 : 3” instead of handing the ball over.
+- **Nothing covers the play.** The result banner sits above the map, the kick hint moved onto the timing bar, defenders at the goal line stay on the field, and the field fades behind a summary card.
+- **A kick counts the key press itself**, so a tap shorter than one frame works.
+- **One number, one count, one vocabulary.** A saved jersey is worn from the opening on and shown on Hodu's locker. Chapters count to 6, because the dodging page is only a lab. Korean text uses 엔드존, 기회 and 노란 선 everywhere.
+- **Phones.** Korean lines break between words, the chapter label clears the HUD, and the kick hint says to tap the button.
 
 ## What would count as progress?
 

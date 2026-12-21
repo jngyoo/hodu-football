@@ -4,15 +4,16 @@
 import {ko, fill} from './rookie-copy.mjs';
 import {ACTORS, JERSEYS, GOAL, HOME_GOAL} from './rookie-training.mjs';
 import {YARD} from './rules.mjs';
-import {barFraction, POST_HALF} from './rookie-fourth.mjs';
+import {barFraction, POST_HALF, REAL} from './rookie-fourth.mjs';
 
 export const COLORS = Object.freeze({hodu: '#73ded0', ball: '#ffcf68', start: '#3b7fd9', firstDown: '#f2c230', gain: '#73ded0', missing: '#ef946c', last: '#8ed46f'});
 const BUTTONS = {watch: 'btn_watch', replay: 'btn_replay', continue: 'btn_continue', retry: 'btn_try_again', retry_series: 'retry_series',
-  to_defense: 'to_defense', replay_live: 'btn_watch_replay', dodge: 'btn_f_more_dodge', save_exit: 'btn_save_exit',
-  fourth: 'btn_f_start', go: 'btn_f_go', punt: 'btn_f_punt', fg: 'btn_f_fg', kick: 'btn_f_kick', again: 'btn_f_again', other: 'btn_f_other', team: 'btn_f_team'};
+  to_defense: 'to_defense', replay_live: 'btn_watch_replay', save_exit: 'btn_save_exit', skip_stand: 'btn_skip_stand',
+  fourth: 'btn_f_start', go: 'btn_f_go', punt: 'btn_f_punt', fg: 'btn_f_fg', kick: 'btn_f_kick', again: 'btn_f_again', skip: 'btn_f_skip', other: 'btn_f_other', team: 'btn_f_team'};
 const ORDINAL = ['', '1st', '2nd', '3rd', '4th'];
 export const LOCKER = {x: 40, z: 0};
 const FIELD_HALF = 6.6;
+const touch = !!globalThis.matchMedia?.('(pointer: coarse)')?.matches;
 
 // "3rd & 3" style down and distance, the same in every language.
 export function downLabel(hud) {
@@ -46,6 +47,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     photo: $('#tr-photo'), save: $('#tr-save'),
     kick: $('#tr-kick'), kickLabel: $('#tr-kick-label'), kickZone: $('#tr-kick-zone'), kickMark: $('#tr-kick-mark'),
     pos: $('#tr-pos'), posUs: $('#tr-pos-us'), posThem: $('#tr-pos-them'), posYellow: $('#tr-pos-yellow'), posBall: $('#tr-pos-ball'), posYl: $('#tr-pos-yl'),
+    posWindow: $('#tr-pos-window'), posTrail: $('#tr-pos-trail'), posNote: $('#tr-pos-note'),
     labels: Object.fromEntries(['start', 'yellow', 'old', 'gain', 'togo', 'end', 'last', 'missing', 'you', 'highlight', 'rush'].map(k => [k, $('#tr-lab-' + k)])),
   };
   // Wire controls once; each just reports an intent to the game.
@@ -72,6 +74,10 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
   const ticks = []; const tickMat = basic('#fffaf0', .9);
   for (let i = 0; i < 11; i++) { const t = flat(.55, .07, tickMat); t.position.x = FIELD_HALF - .5; ticks.push(t); }
   const endShade = flat(FIELD_HALF * 2, 2.4, basic('#ef9c88', .5));
+  // When the far end of the 3D field is only midfield (fourth-try scene 1), grass covers the painted end zone.
+  const farCover = new THREE.Group(); farCover.visible = false; group.add(farCover);
+  // Lit like the practice turf itself, so the cover reads as more grass, not as a painted block.
+  { const strip = flat(FIELD_HALF * 2 + .5, 3.5, new THREE.MeshStandardMaterial({color: '#b7c78f', roughness: .8}), farCover); strip.receiveShadow = true; strip.position.set(0, .3, GOAL - 1.6); }
   const pathDots = []; const dotMat = basic(COLORS.missing, .8);
   for (let i = 0; i < 12; i++) { const d = new THREE.Mesh(new THREE.CircleGeometry(.09, 10), dotMat); d.rotation.x = -Math.PI / 2; group.add(d); pathDots.push(d); }
   for (const m of [blue, gainBand, missingBand, highlightBand, lastBand, endShade]) m.position.y = .31;
@@ -104,12 +110,14 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
   const boriJersey = jerseyMesh('#a84335', '7'); boriJersey.position.set(-4.2, 4.3, -2.5); boriJersey.rotation.y = Math.PI; locker.add(boriJersey);
   const mondJersey = jerseyMesh('#bc5948', '72'); mondJersey.position.set(4.2, 4.3, -2.5); mondJersey.rotation.y = Math.PI; locker.add(mondJersey);
   const preview = jerseyMesh('#a84335', '13'); preview.position.set(0, 4.3, -2.3); locker.add(preview);
-  const nameTag = (text, x) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .6), new THREE.MeshBasicMaterial({map: labelTexture(text, '#30483e', '#fffaf1', 512, 128, 70)})); m.position.set(x, 6.4, -2.74); locker.add(m); };
-  nameTag('BORI 7', -4.2); nameTag('MOND 72', 4.2); nameTag('HODU', 0);
+  const tagTexture = text => labelTexture(text, '#30483e', '#fffaf1', 512, 128, 70);
+  const nameTag = (text, x) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .6), new THREE.MeshBasicMaterial({map: tagTexture(text)})); m.position.set(x, 6.4, -2.74); locker.add(m); return m; };
+  nameTag('BORI 7', -4.2); nameTag('MOND 72', 4.2);
+  const heroTag = nameTag('HODU', 0); let heroTagText = 'HODU';
 
   // ---------- State ----------
   let open = false, noticeAt = -1, last = {}, previewNumber = '13', worn = null, flashAt = -1, clock = 0;
-  const prevPos = {}, eased = {};
+  const prevPos = {}, eased = {}, drop = {};
   const v3 = new THREE.Vector3();
   const show = (node, yes) => { if (node) node.hidden = !yes; };
   const setText = (node, text) => { if (node && node.textContent !== text) node.textContent = text; };
@@ -147,7 +155,8 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     });
     // The end zone the ball is moving toward.
     const dir = m.arrow ?? v.hud?.dir ?? -1;
-    endShade.visible = true; endShade.position.z = dir < 0 ? GOAL - 1.2 : HOME_GOAL + 1.2;
+    farCover.visible = !!m.far;
+    endShade.visible = !(m.far && dir < 0); endShade.position.z = dir < 0 ? GOAL - 1.2 : HOME_GOAL + 1.2;
     // Control drill: the runner's straight line to yellow.
     const runner = v.actors?.r54;
     pathDots.forEach((d, i) => {
@@ -166,7 +175,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     const togoYards = v.hud && m.blue !== null && m.yellow !== null && m.blue !== undefined && m.yellow !== undefined ? Math.round(Math.abs(m.yellow - m.blue) / YARD) : 0;
     placeLabel(el.labels.togo, togoYards === 1 ? ko('to_go_one') : fill('to_go', {n: togoYards}), -2.5, .4, ((m.blue ?? 0) + (m.yellow ?? 0)) / 2, field && m.togo && togoYards && !m.gain);
     const dir = m.arrow ?? v.hud?.dir ?? -1;
-    placeLabel(el.labels.end, ko('label_end_zone'), 0, .4, dir < 0 ? GOAL - 1 : HOME_GOAL + 1, field && !moving && (v.camera?.mode === 'sideline' || !v.controllable));
+    placeLabel(el.labels.end, ko('label_end_zone'), 0, .4, dir < 0 ? GOAL - 1 : HOME_GOAL + 1, field && !moving && !v.celebrate && !v.levelCard && !(m.far && dir < 0) && (v.camera?.mode === 'sideline' || !v.controllable));
     placeLabel(el.labels.last, ko('label_last_yard'), -2.5, .4, m.lastYard ? (m.lastYard.from + m.lastYard.to) / 2 : 0, field && m.lastYard);
     placeLabel(el.labels.missing, m.missing ? fill('to_go_short', {n: m.missing.yards}) : '', -2.5, .4, m.missing ? (m.missing.from + m.missing.to) / 2 : 0, field && m.missing);
     placeLabel(el.labels.highlight, m.highlight?.label ? fill('to_go_short', {n: m.highlight.label}) : '', -2.5, .4, m.highlight ? (m.highlight.from + m.highlight.to) / 2 : 0, field && m.highlight?.label);
@@ -252,27 +261,38 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       if (id) { setText(b, ko(BUTTONS[id] ?? id)); b.setAttribute('data-id', id); b.classList.toggle('primary', i === 0); }
       else b.setAttribute('data-id', '');
     });
-    const hint = v.kick?.phase === 'aim' ? 'kick_hint' : v.controllable ? (v.needsRelease ? 'release_ready' : v.waitingReady ? 'press_ready' : '') : '';
+    // How to kick is written on the timing bar, so it never covers the kicker.
+    const hint = v.kick?.phase === 'aim' ? '' : v.controllable ? (v.needsRelease ? 'release_ready' : v.waitingReady ? 'press_ready' : '') : '';
     setText(el.hint, hint ? ko(hint) : ''); show(el.hint, !!hint);
     // The kick timing bar: the marker sweeps, the green zone is where a press is a good kick.
     const k = v.kick, aiming = !!k && k.phase === 'aim';
     show(el.kick, aiming);
     if (aiming) {
-      setText(el.kickLabel, ko('kick_label'));
+      setText(el.kickLabel, ko(touch ? 'kick_hint_touch' : 'kick_hint'));
       el.kickZone.style.left = (.5 - k.zone) * 100 + '%'; el.kickZone.style.width = k.zone * 200 + '%';
       el.kickMark.style.left = k.pos * 100 + '%';
     }
     // Where the ball is on the whole field, since every choice depends on it.
-    const pb = v.posbar, showPos = !!pb && v.scene === 'field' && !v.levelCard && !v.transition;
+    // Hidden while Hodu is running or lining up a field goal: the player needs the field and the posts then, not the map.
+    const pb = v.posbar, fgView = v.camera?.mode === 'kick' && pb?.who === 'us';
+    const showPos = !!pb && v.scene === 'field' && !v.levelCard && !v.transition && !(v.controllable && !v.kick) && !fgView;
     show(el.pos, showPos);
     if (showPos) {
+      // The whole real field, goal line to goal line. The 3D field is a window onto part of it.
+      const pct = yard => barFraction(yard) * 100 + '%', them = pb.who === 'them', n = Math.round(pb.ball);
       setText(el.posUs, ko('pos_us')); setText(el.posThem, ko('pos_them'));
-      el.posBall.style.left = barFraction(pb.ball) * 100 + '%'; el.posBall.setAttribute('data-side', pb.who);
+      el.posBall.style.left = pct(pb.ball); el.posBall.setAttribute('data-side', pb.who);
+      el.pos.classList.toggle('flying', !!pb.flying);
       el.posYellow.hidden = pb.yellow === null || pb.yellow === undefined;
-      if (!el.posYellow.hidden) el.posYellow.style.left = barFraction(pb.yellow) * 100 + '%';
-      el.pos.setAttribute('aria-label', fill('pos_aria', {n: Math.round(pb.ball)}));
+      if (!el.posYellow.hidden) el.posYellow.style.left = pct(pb.yellow);
+      el.pos.setAttribute('aria-label', fill('pos_aria', {n}));
       setText(el.posYl, el.posYellow.hidden ? '' : ko('pos_yellow'));
-      if (!el.posYellow.hidden) el.posYl.style.left = barFraction(pb.yellow) * 100 + '%';
+      if (!el.posYellow.hidden) el.posYl.style.left = pct(pb.yellow);
+      if (el.posWindow) { const w = pb.window; el.posWindow.hidden = !w; if (w) { el.posWindow.style.left = pct(w[0]); el.posWindow.style.width = (barFraction(w[1]) - barFraction(w[0])) * 100 + '%'; el.posWindow.setAttribute('data-label', ko('pos_window')); } }
+      if (el.posTrail) { const trail = pb.from !== null && pb.from !== undefined; el.posTrail.hidden = !trail; if (trail) { el.posTrail.style.left = pct(Math.min(pb.from, pb.ball)); el.posTrail.style.width = Math.abs(barFraction(pb.ball) - barFraction(pb.from)) * 100 + '%'; } }
+      // One plain sentence under the map: whose ball, and how far from the end zone that matters.
+      setText(el.posNote, pb.flying ? ko('map_fly') : them ? fill('map_them', {n}) : fill('map_us', {n: Math.round(REAL - pb.ball)}));
+      el.posNote?.setAttribute('data-tone', pb.flying ? '' : pb.tone ?? ''); el.posNote?.setAttribute('data-side', pb.who);
     }
     show(el.transition, !!v.transition);
     if (v.transition) {
@@ -316,15 +336,29 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       const speed = e.speed < .05 ? 0 : e.speed;
       c.face = c.root.rotation.y = e.face;
       const celebrating = v.celebrate && ((v.celebrate.side === 'us') === (['hodu', 'bori', 'mond'].includes(id))) && !a.fall && speed < .3;
+      c.body.rotation.z = 0;
       animate(c, dt, reduced ? Math.min(speed, 2) : speed, !!celebrating);
       // A touchdown in the practice game gets the celebration the player picked on the first run.
       if (celebrating && v.celebrate.touchdown && celebrate && (id === 'hodu' || id === 'bori')) celebrate(c, celebration(), v.celebrate.time ?? 0, id === 'bori');
-      const pose = a.pose;
-      const fall = a.fall ?? 0;
-      if (pose === 'tackled' || pose === 'tackling') { c.body.rotation.x = -1.15 * fall; c.body.position.y = -.55 * fall; }
-      else if (pose === 'windup') { c.body.rotation.x = -.42; c.body.position.y = -.32; }
-      else if (pose === 'lunge') { c.body.rotation.x = -.8; c.body.position.y = -.25; }
-      else if (pose === 'block') { c.body.rotation.x = -.32; c.body.position.y = -.12; }
+      const pose = a.pose, down = pose === 'tackled' || pose === 'tackling';
+      // A live tackle carries no fall amount, so the stage eases one in.
+      drop[id] = down ? Math.min(1, (drop[id] ?? 0) + dt / .35) : 0;
+      const fall = down ? Math.max(a.fall ?? 0, drop[id] * drop[id] * (3 - 2 * drop[id])) : 0;
+      // On this rig a positive body tilt leans forward. These were negative once, and the owner saw
+      // defenders run in lying on their backs.
+      // The carrier goes down away from the tackler: falling toward each other put one body through the other.
+      if (pose === 'tackled') {
+        const by = Object.values(v.actors).find(o => o.pose === 'tackling' && !o.hidden), wx = by ? a.x - by.x : Math.sin(e.face), wz = by ? a.z - by.z : Math.cos(e.face), n = Math.hypot(wx, wz) || 1;
+        const ahead = (wx * Math.sin(e.face) + wz * Math.cos(e.face)) / n, side = (wx * Math.cos(e.face) - wz * Math.sin(e.face)) / n;
+        c.body.rotation.x = .85 * fall * ahead; c.body.rotation.z = -.85 * fall * side; c.body.position.y = -.45 * fall;
+      }
+      else if (pose === 'tackling') {
+        // Drawn half a step back: the reach ends at the carrier's legs, not inside them.
+        c.root.position.x -= Math.sin(e.face) * .6 * fall; c.root.position.z -= Math.cos(e.face) * .6 * fall;
+        c.body.rotation.x = .8 * fall; c.body.position.y = -.35 * fall; c.arms.forEach(arm => { arm.rotation.x = -1.4; }); }
+      else if (pose === 'windup') { c.body.rotation.x = .48; c.body.position.y = -.45; c.legs.forEach(leg => { leg.rotation.x = -.35; leg.userData.knee.rotation.x = .8; }); c.arms.forEach(arm => { arm.rotation.x = -.65; }); }
+      else if (pose === 'lunge') { c.body.rotation.x = 1.05; c.body.position.y = -.2; c.arms.forEach(arm => { arm.rotation.x = -1.7; arm.userData.elbow.rotation.x = 0; }); }
+      else if (pose === 'block') { c.body.rotation.x = .2; c.body.position.y = -.12; c.arms.forEach(arm => { arm.rotation.x = -1.05; arm.userData.elbow.rotation.x = -.15; }); }
       c.root.rotation.z = 0;
     }
     if (field) {
@@ -339,8 +373,9 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       if (holder) diamond.position.set(holder.position.x, 4.6 * holder.scale.y, holder.position.z);
       else if (loose) diamond.position.set(ball.x, (ball.y ?? .7) + .9 + (ball.y ? 1.2 : 0), ball.z);
       const h = v.actors?.hodu;
-      ring.visible = !!h && !h.hidden;
-      if (ring.visible) ring.position.set(h.x, .28, h.z);
+      // No ring while the team celebrates: half of it would hide under the end zone paint.
+      ring.visible = !!h && !h.hidden && !v.celebrate;
+      if (ring.visible) ring.position.set(h.x, .33, h.z);
     }
   }
   // Locker scene: the three teammates in front of their hooks.
@@ -362,6 +397,9 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     ring.visible = false; diamond.visible = false; practiceBall.visible = false;
     if (v.jersey !== previewNumber) { previewNumber = v.jersey; preview.userData.setNumber(previewNumber); }
     preview.visible = !!v.jerseyOpen;
+    // Once the number is kept, Hodu's locker is labelled like the others.
+    const tag = v.jerseyConfirmed ? 'HODU ' + v.jersey : 'HODU';
+    if (tag !== heroTagText) { heroTagText = tag; heroTag.material.map?.dispose?.(); heroTag.material.map = tagTexture(tag); heroTag.material.needsUpdate = true; }
     const targetTurn = v.jerseyView === 'back' ? Math.PI : 0;
     preview.rotation.y += (targetTurn - preview.rotation.y) * (reduced ? 1 : Math.min(1, dt * 8));
     if (v.pose === 'photo' && flashAt < 0) flashAt = clock;

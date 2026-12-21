@@ -11,7 +11,7 @@ const GOAL=-10.2, HOME_GOAL=10.8;
 // of the ring, so there is no hurry before that. From there the ball takes about
 // as long as Hodu does, and it bends to Hodu's hands when Hodu is in the ring.
 // A ball nobody catches stays on the grass to be picked up.
-export const KICKOFF=Object.freeze({spot:{x:2.6,z:-5.2},windup:.3,flight:.9,trigger:7,early:.1,grace:.5,nervous:1.3,reach:1.5,beside:3,together:2.1,sideline:6.2});
+export const KICKOFF=Object.freeze({spot:{x:2.6,z:-5.2},windup:.3,flight:.9,trigger:7,early:.1,grace:.5,hello:1.3,reach:1.5,beside:3,together:2.1,sideline:6.2});
 export const CELEBRATIONS=Object.freeze(['spike','dance','jump']);
 export const CELEBRATION_SECONDS=2.8;
 const actor=(x,z,facing=Math.PI)=>({x,z,vx:0,vz:0,facing});
@@ -314,35 +314,35 @@ export function onboardingView(o){
   const feedback=resultFeedback(o);
   let line='',button=false,buttonLabel='함께 뛰기';
   if(o.phase==='establish'||o.phase==='greeting')line=o.connected?'':'난 호두야! 방향키로 반짝이는 공까지 가서 주워봐.';
-  if(o.phase==='ready'&&o.time<2.5)line=o.connected?'':'잡았다! 공을 들고 끝 구역까지 달려봐.';
+  if(o.phase==='ready'&&o.time<2.5)line=o.connected?'':'잡았다! 공을 들고 엔드존까지 달려봐.';
   const pointBack=o.connected&&o.phase==='ready'&&(o.away??0)>.45;
   if(pointBack)line=ko('point_back');
   if(o.phase==='pickup'&&o.hasBall)line='잡았다!';
   if(o.phase==='reveal')line='이걸 들고 저 끝까지 가면 돼.';
-  if(o.phase==='memory')line=o.memoryStep?"공을 들고 끝 구역에 들어가면 '터치다운'. 6점이래!":'……나 해낸 거야?';
+  if(o.phase==='memory')line=o.memoryStep?"공을 들고 엔드존에 들어가면 '터치다운'. 6점이래!":'……나 해낸 거야?';
   if(o.phase==='opponent_arrival'){line='저 54번은 상대 팀 수비야. 공 든 나를 잡으러 올 거야. 다시 해볼까?';button=o.time>=1.4;buttonLabel='상대와 연습하기';}
   // [B1] One idea per Enter: distance, attempts, then start.
-  if(o.phase==='rules_intro'){line=['저 노란 선까지 10야드야. 거기까지만 가도 성공이야!','기회는 4번. 태클로 멈추면 한 번이 끝나고, 그 자리에서 다시 시작해.',''][o.rulesStep??0];button=(o.rulesStep??0)===2;buttonLabel='첫 번째 시도 시작';}
-  if(o.phase==='drive_caught'&&o.time>=.6){line=o.gain>0?'조금 더 가까워졌어!':o.gain<0?'뒤로 밀렸네. 다시 앞으로!':'이번엔 빈 곳으로 가보자.';button=!o.learning.seen.stopped_play;buttonLabel='다음 시도';}
+  if(o.phase==='rules_intro'){line=['저 노란 선까지 10야드야. 거기까지만 가도 성공이야!','기회는 4번. 태클로 멈추면 한 번이 끝나고, 그 자리에서 다시 시작해.',''][o.rulesStep??0];button=(o.rulesStep??0)===2;buttonLabel='첫 번째 기회 시작';}
+  if(o.phase==='drive_caught'&&o.time>=.6){line=o.gain>0?'조금 더 가까워졌어!':o.gain<0?'뒤로 밀렸네. 다시 앞으로!':'이번엔 빈 곳으로 가보자.';button=!o.learning.seen.stopped_play;buttonLabel='다음 기회';}
   if(o.phase==='earned'&&o.time>=1.2){line='해냈다! 더 갈 수 있겠어.';button=true;buttonLabel='다음 목표 보기';}
   if(o.phase==='exhausted'&&o.time>=1.2){line='아쉽다. 이번엔 내가 막아볼게.';button=true;buttonLabel='공 넘기기';}
-  if(o.phase==='safety'&&o.time>=1.2){line='우리 끝 구역에서 잡히면 상대가 2점을 얻는구나.';button=true;buttonLabel='수비 연습으로';}
+  if(o.phase==='safety'&&o.time>=1.2){line='우리 엔드존에서 잡히면 상대가 2점을 얻는구나.';button=true;buttonLabel='수비 연습으로';}
   if(o.phase==='complete'){line='터치다운! 이제 수비도 연습해보자.';button=o.time>=.7;buttonLabel='수비 연습으로';}
   if(o.phase==='defense_intro')line='이번엔 내가 수비! 상대도 네 번 안에 노란 선까지 가야 해.';
-  if(o.phase==='defense_caught'&&o.time>=.6){line=o.learning.seen.stopped_play?'한 번 더 막자!':'잡았다! 다시 막아볼까?';button=!o.learning.seen.stopped_play;buttonLabel='다음 시도';}
+  if(o.phase==='defense_caught'&&o.time>=.6){line=o.learning.seen.stopped_play?'한 번 더 막자!':'잡았다! 다시 막아볼까?';button=!o.learning.seen.stopped_play;buttonLabel='다음 기회';}
   if(o.phase==='defense_earned'&&o.time>=1.2){line='아쉽지만, 다음엔 더 일찍 막아볼게.';button=true;buttonLabel='상대의 다음 목표 보기';}
-  if(o.phase==='defense_new_goal')line=o.targetZ===HOME_GOAL?'이제 우리 끝 구역을 지켜야 해!':'상대 목표가 앞으로 갔어. 다시 막아보자!';
+  if(o.phase==='defense_new_goal')line=o.targetZ===HOME_GOAL?'이제 우리 엔드존을 지켜야 해!':'상대 목표가 앞으로 갔어. 다시 막아보자!';
   if(o.phase==='defense_exhausted'&&o.time>=1.2){line='막아냈다! 공을 되찾았어.';button=true;buttonLabel='공 돌려받기';}
-  if(o.phase==='defense_missed'&&o.time>=1.2){line='앗, 들어갔다… 끝 구역을 지키는 건 쉽지 않네.';button=true;buttonLabel='연습 마치기';}
+  if(o.phase==='defense_missed'&&o.time>=1.2){line='앗, 들어갔다… 엔드존을 지키는 건 쉽지 않네.';button=true;buttonLabel='연습 마치기';}
   if(o.phase==='practice_done'){line=o.defenseResult==='turnover'?'공을 되찾았다! 나도 수비할 수 있네.':'이번엔 놓쳤지만, 어디를 지켜야 하는지 알겠어.';button=true;buttonLabel='공격·수비 다시 연습';}
   if(feedback&&!feedback.first){button=false;line='';}
   // MI01 first run: Hodu and Bori carry on the opening's conversation.
-  let who=null,choices=null,nervous=false;
+  let who=null,choices=null,hello=false;
   if(firstRun(o)){
     const K=KICKOFF,c=o.kick.clock;
-    // Hodu's nerves never hold the player back: moving ends the line early.
-    nervous=o.phase==='tying'||o.phase==='greeting'&&o.time<K.nervous&&o.movedFor<=0;
-    if(nervous){line=ko('run_nervous');who='hodu';}
+    // Hodu's hello never holds the player back: moving ends the line early.
+    hello=o.phase==='tying'||o.phase==='greeting'&&o.time<K.hello&&o.movedFor<=0;
+    if(hello){line=ko('run_ready');who='hodu';}
     else if(o.phase==='greeting'||o.phase==='move'){line=ko(c!==null&&c>=K.windup+K.flight+.35?'run_missed':c!==null&&c>=K.windup?'run_spot':'run_offer');who='bori';}
     if(o.phase==='ready'){line=pointBack?ko('point_back'):o.time<2.6?ko(o.caught==='caught'?'run_caught':'run_picked'):'';who='bori';}
     if(o.phase==='celebrate'){line=o.celebration?'':ko('cele_pick');who='bori';if(!o.celebration&&o.time>=.4)choices=CELEBRATIONS;}
@@ -351,12 +351,12 @@ export function onboardingView(o){
   }
   if(o.connected&&o.phase==='opponent_arrival')buttonLabel='수비를 피해 득점해 보기';
   if(o.connected&&['complete','exhausted','safety'].includes(o.phase)){line=o.phase==='complete'?'해냈다! 저쪽에서 누가 부르는데?':'혼자서는 쉽지 않네. 저쪽에서 누가 부르는데?';button=o.time>=1.2;buttonLabel='돌아보기';}
-  if(o.phase==='team_join'){line='호두! 난 보리야. 우리 팀 쿼터백이야. 진짜 경기에선 상대 수비가 여러 명 달려들어. 피하는 법부터 연습하고, 그다음 우리 팀이랑 같이 뛰자!';button=true;buttonLabel='회피 연습하러 가기';}
+  if(o.phase==='team_join'){line='호두! 난 보리야. 우리 팀 쿼터백이야. 진짜 경기에선 상대 수비가 여러 명 달려들어. 우리 팀이랑 같이 뛰자!';button=true;buttonLabel='팀 동료 만나러 가기';}
   const controllable=['greeting','move','ready','drive','defend'].includes(o.phase);
   const stopped=['drive_caught','earned','exhausted','safety'].includes(o.phase);
   const defenseStopped=['defense_caught','defense_earned','defense_exhausted'].includes(o.phase);
   const contactFocus=(stopped||defenseStopped)&&o.time<.5;
-  return {feedback,pointBack,line:contactFocus?'':line,controllable,button:contactFocus?false:button,buttonLabel,stopped,defenseStopped,contactFocus,speaker:who?ko('l0_who_'+who):o.phase==='team_join'?'보리 · 우리 팀 쿼터백 #7':'HODU 13',voice:who,choices,nervous,keepsake:o.phase==='keepsake',
+  return {feedback,pointBack,line:contactFocus?'':line,controllable,button:contactFocus?false:button,buttonLabel,stopped,defenseStopped,contactFocus,speaker:who?ko('l0_who_'+who):o.phase==='team_join'?'보리 · 우리 팀 쿼터백 #7':'HODU 13',voice:who,choices,hello,keepsake:o.phase==='keepsake',
     canAdvance:o.phase==='rules_intro'&&(o.rulesStep??0)<2||['reveal','memory','defense_intro','defense_new_goal'].includes(o.phase)||(o.phase==='pickup'&&o.hasBall),
     celebrating:['touchdown','celebrate','keepsake','memory','complete'].includes(o.phase),
     showChances:!contactFocus&&!(o.phase==='rules_intro'&&(o.rulesStep??0)===0)&&o.round>=2&&!['team_join','team_departure','touchdown','complete','lineup','reset','turnover','return_ball','role_switch','practice_restart','practice_done','defense_pan','defense_missed','safety'].includes(o.phase)&&!(o.phase==='regroup'&&o.afterRegroup==='rules_intro'),

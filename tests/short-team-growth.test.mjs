@@ -5,7 +5,7 @@ import {advancePositionIntro} from '../dist/position-intro.mjs';
 const idle={x:0,z:0};
 function start(){const m=createTeamMatch();for(let i=0;i<4;i++)continueTeamMatch(m);while(m.roleIntro)advancePositionIntro(m);return m;}
 function prepare(m){while(m.roleIntro)advancePositionIntro(m);const h=getActor(m,'hodu');h.x=m.ready.x;h.z=m.rules.direction<0?m.ready.z:m.rules.playStartZ+4;for(let i=0;i<180&&m.phase!=='live';i++)stepTeamMatch(m,idle,1/60);assert.equal(m.phase,'live');beginTeamRun(m);}
-for(const [spot,result] of [[-1,'continue'],[-5,'first_down'],[-20,'touchdown'],[20,'safety']])test(`[U8-U9] practice respects ${result} before changing possession`,()=>{
+for(const [spot,result] of [[-1.2,'continue'],[-5.2,'first_down'],[-20,'touchdown'],[20,'safety']])test(`[U8-U9] practice respects ${result} before changing possession`,()=>{
  const m=start();prepare(m);finishTeamPlay(m,spot);assert.equal(m.rules.outcome,result);
  const history=structuredClone(m.rules.history);assert.doesNotMatch(resultCopy(m).detail,/실제 경기라면/);
  for(let i=0;i<300;i++)stepTeamMatch(m,idle,1/60);

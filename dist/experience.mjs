@@ -5,6 +5,9 @@ import {storyStartURL} from './story-flow.mjs';
 // One vocabulary for the full journey. Progress describes experienced chapters,
 // never dialogue pages, local retry counts or software versions.
 export const CHAPTERS=['첫 터치다운','루키 훈련','피하는 순간','동료와 함께','공격과 수비','첫 성장','첫 패스'];
+// The dodging page left the story and is only a lab, so it is not counted.
+const LAB_CHAPTER=2,STORY_CHAPTERS=CHAPTERS.filter((_,i)=>i!==LAB_CHAPTER);
+export const chapterHeading=chapter=>chapter===LAB_CHAPTER?`연습 · ${CHAPTERS[chapter]}`:`${STORY_CHAPTERS.indexOf(CHAPTERS[chapter])+1} / ${STORY_CHAPTERS.length} · ${CHAPTERS[chapter]}`;
 export const SIGNALS=Object.freeze({player:'#73ded0',ball:'#ffcf68',warning:'#ef946c'});
 export const EVASION=Object.freeze({windup:.38,slowDuration:.3,slowScale:.35,nearMargin:.45});
 // [I3-A1] Readiness copy observes held controls; it never supplies movement input.
@@ -57,11 +60,11 @@ export function createContactDebug(THREE,scene,search){
  }};
 }
 export function experienceView(chapter,goal,{ball='공 · 호두',control='호두 · 방향키로 이동',state='play',hidden=false}={}){
- return {chapter,heading:`${chapter+1} / ${CHAPTERS.length} · ${CHAPTERS[chapter]}`,goal,ball,control,state,hidden};
+ return {chapter,heading:chapterHeading(chapter),goal,ball,control,state,hidden};
 }
 export function openingExperience(o,v){
  const chapter=o.round>=1?1:0;
- const goal=o.phase==='opponent_arrival'?'54번을 피해 끝 구역으로':o.phase==='team_join'?'동료와 피하기 연습으로':v.stopped||v.defenseStopped?'잡힌 자리와 다음 공격을 확인해봐':['celebrate','keepsake'].includes(o.phase)?'세리머니를 골라':['touchdown','memory','complete','exhausted','safety'].includes(o.phase)?'이번 플레이의 결과를 확인해봐':o.defenseLesson?'공 든 상대를 막아봐':o.phase==='drive'?`노란 선까지 · 4번 중 ${5-o.chances}번째`:o.connected&&o.round===0?(o.hasBall?'엔드존으로 달려 · 터치다운 +6':'보리가 차 주는 공을 받아'):o.hasBall?'공을 들고 ↑ 끝 구역으로':'필드의 공을 향해 움직여봐';
+ const goal=o.phase==='opponent_arrival'?'54번을 피해 엔드존으로':o.phase==='team_join'?'동료를 만나러 가기':v.stopped||v.defenseStopped?'잡힌 자리와 다음 공격을 확인해봐':['celebrate','keepsake'].includes(o.phase)?'세리머니를 골라':['touchdown','memory','complete','exhausted','safety'].includes(o.phase)?'이번 플레이의 결과를 확인해봐':o.defenseLesson?'공 든 상대를 막아봐':o.phase==='drive'?`노란 선까지 · 4번 중 ${5-o.chances}번째`:o.connected&&o.round===0?(o.hasBall?'엔드존으로 달려 · 터치다운 +6':'보리가 차 주는 공을 받아'):o.hasBall?'공을 들고 ↑ 엔드존으로':'필드의 공을 향해 움직여봐';
  return experienceView(chapter,goal,{ball:o.hasBall?'공 · 호두':o.defenseLesson?'공 · 상대':'공 · 필드',control:v.controllable?'호두 · 방향키로 이동':v.canAdvance||v.button?'Enter · 이야기 계속':'장면을 보고 있어요',state:v.controllable?'play':'review',hidden:o.phase==='rules_intro'||v.stopped||v.defenseStopped||['touchdown','celebrate','keepsake','complete','safety','defense_missed'].includes(o.phase)||o.phase==='memory'&&o.time<1.5}); // [A1-A3]
 }
 export function evasionExperience(m,paused=false){
@@ -71,7 +74,7 @@ export function teamExperience(m){
  const off=m.rules.direction<0,phase=m.phase;
  const chapter=m.receiving?6:m.trial||['training','trained','trial_done'].includes(phase)?5:phase==='story'?3:4;
  const reviewGoal={training:'방금 연습에서 키울 강점을 골라봐',trained:'같은 배치에서 달라진 호두를 확인해봐',trial_done:'처음 달리기와 이번 결과를 비교해봐',result:'방금 플레이의 결과를 확인해봐',receiving_done:'동료와 첫 패스를 돌아봐',summary:'이번 경기를 돌아봐'}[phase];
- const goal=reviewGoal??(m.roleIntro?'선수의 역할과 동작을 함께 봐':phase==='story'?(m.story===3?'상대 팀을 만나봐':'함께 뛸 선수들을 만나봐'):phase==='change'?'공수 교대 · 이번엔 호두가 막을 차례':m.receiving&&!m.receiving.caught?'오른쪽 앞 빈 곳에서 패스를 받아봐':m.receiving?.caught?'공을 받았어 · ↑ 끝 구역까지!':off?(m.mode==='practice'&&!m.trial?'몬드가 연 길로 · 노란 목표선까지':'동료가 연 길로, ↑ 끝 구역까지'):'공 든 상대를 막아봐');
+ const goal=reviewGoal??(m.roleIntro?'선수의 역할과 동작을 함께 봐':phase==='story'?(m.story===3?'상대 팀을 만나봐':'함께 뛸 선수들을 만나봐'):phase==='change'?'공수 교대 · 이번엔 호두가 막을 차례':m.receiving&&!m.receiving.caught?'오른쪽 앞 빈 곳에서 패스를 받아봐':m.receiving?.caught?'공을 받았어 · ↑ 엔드존까지!':off?(m.mode==='practice'&&!m.trial?'몬드가 연 길로 · 노란 선까지':'동료가 연 길로, ↑ 엔드존까지'):'공 든 상대를 막아봐');
  const owner=phase==='change'?'공 · 상대 팀':m.roleIntro?'공 · 동작 시범':phase==='handoff'?(off?'공 · 쿼터백 → 호두':'공 · 쿼터백 → 54번'):m.receiving?.stage==='flight'?'공 · 날아오는 중':m.ballOwner==='hodu'?'공 · 호두':m.ballOwner==='rival'?'공 · 54번':m.ballOwner==='qb'||m.ballOwner==='edge'?'공 · 쿼터백':['formation','snap'].includes(phase)||m.ballOwner==='line'?'공 · 센터':'공 · 전달 준비';
  const control=phase==='story'&&m.story===3?'Enter · 공격 준비':m.roleIntro?'Enter · 다음 선수':phase==='formation'?'방향키 · 준비 원으로':m.awaitingRun?'연습 잠깐 멈춤 · 방향키로 이어서':phase==='live'?'호두 · 방향키로 이동':['snap','handoff'].includes(phase)?'공 전달 중 · 잠시 기다려봐':['training'].includes(phase)?'키울 능력을 골라봐':'결과를 보고 계속';
  return experienceView(chapter,goal,{ball:owner,control,state:phase==='live'&&!m.awaitingRun?'play':'review',hidden:!!m.roleIntro||!!m.selected||['result','change','snap','handoff','summary','training','trained','trial_done','receiving_done'].includes(phase)}); // [A1,A5]

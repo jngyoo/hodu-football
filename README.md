@@ -12,6 +12,7 @@ The connected development build is promoted to the existing production URL at th
 
 The opening is a conversation in two parts: Hodu asks what a newcomer would ask and Bori answers. Part 1 says what the game is, from the coin toss and kickoff to a touchdown. Part 2 follows Hodu's first touchdown and shows how an offense moves: four tries for ten yards. Turn the pages at your own pace or skip to meet Hodu, move during the greeting and pick up the ball. Hodu’s first run into the end zone shows the team’s six points before a defender joins the same field. The team sequence is **solo opening → 1:1 possession → evasion → meet teammates → one offensive and one defensive 3:3 possession → growth choice → same-formation retry and comparison → first automatic pass → reception and run → teammate feedback**.
 
+- **MI01 branches (not on `main` yet).** After the first touchdown the path is Rookie Training (practice game → Level 1 → jersey → the fourth-try choice) → meet the team. The evasion chapter below is no longer in that path, and the pause card adds “Previous step”. See [Major Iteration 1](docs/iterations/01-football-literacy/README.md).
 - The evasion chapter offers both “meet the team” and replay after a finish, tackle or timeout. Winning is not required to continue. Only experienced rule lessons and a small evasion recap transfer; no score or upgrade is invented. The old isolated experiment remains at `/juke.html?lab=1`.
 - Arrival combines each greeting with its full position card and demonstration: center/OL → QB → Hodu/RB, then the rival. Defensive cards remain before the defensive play. Select players in formation to review their roles. The center snaps and blocks, the QB hands off and clears the runner's path, and defenders actively pursue.
 - Use arrows/WASD or the on-screen directional pad. [U9] Each side keeps the ball across attempts: four chances to reach the target, a fresh set after a first down, and rotation after a score or turnover. Each result waits for the player.
@@ -43,7 +44,7 @@ Read [the v18 scope and acceptance plan](docs/product/first-team-match.md). Brow
 ## Run and deploy
 
 ```sh
-python3 -m http.server 8000 --directory dist
+python3 scripts/serve.py 8000
 node --test tests/*.test.mjs
 ```
 
