@@ -12,7 +12,7 @@ export const COLORS = Object.freeze({hodu: '#73ded0', ball: '#ffcf68', start: '#
 const BUTTONS = {watch: 'btn_watch', replay: 'btn_replay', continue: 'btn_continue', retry: 'btn_try_again', retry_series: 'retry_series',
   to_defense: 'to_defense', replay_live: 'btn_watch_replay', save_exit: 'btn_save_exit', skip_stand: 'btn_skip_stand',
   fourth: 'btn_f_start', go: 'btn_f_go', punt: 'btn_f_punt', fg: 'btn_f_fg', kick: 'btn_f_kick', again: 'btn_f_again', skip: 'btn_f_skip', other: 'btn_f_other',
-  l2_start: 'btn_l2_start', l2_again: 'btn_l2_again', l2_run: 'btn_l2_run', l2_pass: 'btn_l2_pass',
+  l2_start: 'btn_l2_start', l2_again: 'btn_l2_again', l2_run: 'btn_l2_run', l2_pass: 'btn_l2_pass', coin_heads: 'btn_coin_heads', coin_tails: 'btn_coin_tails',
   l2_kick_again: 'btn_l2_kick_again', l2_stop_again: 'btn_l2_stop_again'};
 export const LOCKER = {x: 40, z: 0};
 const FIELD_HALF = 6.6;
@@ -35,7 +35,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     hud: $('#tr-hud'), poss: $('#tr-poss'), arrow: $('#tr-arrow'), downs: $('#tr-downs'), pips: [1, 2, 3, 4].map(i => $('#tr-pip-' + i)), togo: $('#tr-togo'), tries: $('#tr-tries-label'), score: $('#tr-score'),
     level: $('#tr-level'), levelWon: $('#tr-level-won'), levelTitle: $('#tr-level-title'), knowTitle: $('#tr-know-title'), know: [1, 2, 3].map(i => $('#tr-know-' + i)),
     chapter: $('#tr-chapter'), goal: $('#tr-goal'), status: $('#tr-status'),
-    line: $('#tr-line'), speaker: $('#tr-speaker'), text: $('#tr-text'), next: $('#tr-next'), prev: $('#tr-prev'), review: $('#tr-review'),
+    line: $('#tr-line'), speaker: $('#tr-speaker'), text: $('#tr-text'), next: $('#tr-next'), prev: $('#tr-prev'), review: $('#tr-review'), coin: $('#tr-coin'),
     question: $('#tr-question'), prompt: $('#tr-prompt'), choices: [1, 2, 3].map(i => $('#tr-choice-' + i)),
     judge: $('#tr-judge'), teams: {our: $('#tr-team-our'), their: $('#tr-team-their')},
     reasons: {downs: $('#tr-reason-downs'), reached: $('#tr-reason-reached'), fourth: $('#tr-reason-fourth')}, check: $('#tr-check'), judgeNote: $('#tr-judge-note'),
@@ -227,7 +227,9 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     }
     show(el.score, !!v.scoreboard && !v.transition);
     if (v.scoreboard) setText(el.score, fill('score_line', {a: v.score ?? 0, b: v.scoreThem ?? 0}));
-    setText(el.chapter, v.chapter <= 4 || v.chapter === 6 ? ko('chapter_' + v.chapter + '_kicker') : ko('level_one'));
+    setText(el.chapter, v.chapter === 6 && v.part ? fill('l2_part_pill', {n: v.part}) : v.chapter <= 4 || v.chapter === 6 ? ko('chapter_' + v.chapter + '_kicker') : ko('level_one'));
+    // The coin toss: it spins, then shows the side that came up.
+    if (el.coin) { show(el.coin, !!v.coin && !v.transition); if (v.coin) { el.coin.setAttribute('data-state', v.coin.state); setText(el.coin, v.coin.state === 'spin' ? '' : ko('coin_' + v.coin.state)); } }
     const goal = v.goal === 'goal_drive' && hud?.goalToGo ? 'goal_endzone' : v.goal;
     setText(el.goal, goal ? ko(goal) : '');
     const status = v.levelCard ? '' : v.status;
@@ -318,9 +320,11 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     }
     show(el.transition, !!v.transition);
     if (v.transition) {
-      setText(el.count, ko(v.transition === 6 ? 'level_2' : 'chapter_' + v.transition + '_kicker'));
-      setText(el.title, ko('chapter_' + v.transition));
-      setText(el.sub, ko('chapter_' + v.transition + '_sub'));
+      // Level 2 comes in five parts: the card says which one, and what is new in it.
+      const part = v.transition === 6 ? v.cardPart : null;
+      setText(el.count, part ? fill('l2_part_count', {n: part}) : ko(v.transition === 6 ? 'level_2' : 'chapter_' + v.transition + '_kicker'));
+      setText(el.title, ko(part ? 'l2_part_' + part : 'chapter_' + v.transition));
+      setText(el.sub, ko(part ? `l2_part_${part}_sub` : 'chapter_' + v.transition + '_sub'));
     }
     show(el.jersey, !!v.jerseyOpen);
     if (v.jerseyOpen) {

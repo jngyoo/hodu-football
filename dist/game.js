@@ -385,7 +385,7 @@ function previousTarget(){
 }
 function backLabel(target){
   if(target.start==='f_scene')return copyFill('back_f_scene',{n:target.scene});
-  return ko({opening:'back_opening',first_run:'back_first_run',part2:'back_part2',offense:'back_offense',defense:'back_defense',locker:'back_locker',invite:'back_locker',f_intro:'back_f_intro',f_locker:'back_locker',l2_intro:'back_l2_intro',l2_offense:'back_l2_offense',l2_xp:'back_l2_xp',l2_kickoff:'back_l2_kickoff',l2_defense:'back_l2_defense'}[target.start]??'back_training');
+  return ko({opening:'back_opening',first_run:'back_first_run',part2:'back_part2',offense:'back_offense',defense:'back_defense',locker:'back_locker',invite:'back_locker',f_intro:'back_f_intro',f_locker:'back_locker',l2_intro:'back_l2_intro',l2_toss:'back_l2_toss',l2_pass:'back_l2_pass',l2_offense:'back_l2_offense',l2_xp:'back_l2_xp',l2_kickoff:'back_l2_kickoff',l2_defense:'back_l2_defense'}[target.start]??'back_training');
 }
 function syncBackStep(){
   if(!backButton)return;

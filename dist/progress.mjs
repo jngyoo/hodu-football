@@ -5,13 +5,17 @@ import {readHandoff} from './story-flow.mjs';
 export const PROGRESS_KEY = 'hodu-progress';
 export const PROGRESS_SCHEMA = 1;
 export const MILESTONES = ['first_touchdown', 'level_earned', 'jersey_confirmed', 'opening_done', 'evasion_done', 'growth_choice', 'first_catch', 'day_recap'];
-// MI01 Rookie Training and Level 2 (L2-2 offense, L2-3 defense): furthest stable checkpoint, Level 1 and the confirmed jersey.
-export const TRAINING_CHECKPOINTS = ['L1-2', 'L1-3', 'L1-4', 'jersey', 'L2-1', 'L2-2', 'L2-3'];
+// MI01 Rookie Training and Level 2 (L2-T coin toss, L2-2 the run, L2-P the pass, L2-K our kickoff, L2-3 defense): furthest stable checkpoint, Level 1 and the confirmed jersey.
+export const TRAINING_CHECKPOINTS = ['L1-2', 'L1-3', 'L1-4', 'jersey', 'L2-1', 'L2-T', 'L2-2', 'L2-P', 'L2-K', 'L2-3'];
+const WITH_GAME = ['L2-P', 'L2-K', 'L2-3'];
 const PATHS = ['play', 'assisted', 'judge'];
-// The team game at L2-3: the score, and the real yard line their drive began on (null when we never kicked off).
+// The team game: the score; at L2-3 the real yard line their drive began on (null when we never kicked off);
+// at L2-P where our drive stands (real yard, down, yards to go: 0 means goal to go).
 function readGame(raw) {
   const points = n => Number.isInteger(n) && n >= 0 && n <= 99, yard = n => Number.isInteger(n) && n > 60 && n < 100;
-  return raw && points(raw.us) && points(raw.them) ? {us: raw.us, them: raw.them, from: yard(raw.from) ? raw.from : null} : null;
+  if (!raw || !points(raw.us) || !points(raw.them)) return null;
+  const drive = Number.isInteger(raw.at) && raw.at >= 48 && raw.at < 100 && [1, 2, 3, 4].includes(raw.down) && Number.isInteger(raw.toGo) && raw.toGo >= 0 && raw.toGo < 100;
+  return {us: raw.us, them: raw.them, from: yard(raw.from) ? raw.from : null, ...(drive && {at: raw.at, down: raw.down, toGo: raw.toGo})};
 }
 export function readTraining(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -20,7 +24,7 @@ export function readTraining(raw) {
   const jerseyConfirmed = level === 1 && raw.jerseyConfirmed === true && ['13', '23', '28'].includes(raw.jersey);
   if (!checkpoint && !level) return null;
   const paths = Object.fromEntries(['m1', 'm2'].filter(k => PATHS.includes(raw.paths?.[k])).map(k => [k, raw.paths[k]]));
-  return {checkpoint: level && !checkpoint ? 'jersey' : checkpoint, level, jersey: jerseyConfirmed ? raw.jersey : '13', jerseyConfirmed, paths, fourth: raw.fourth === true, ...(checkpoint === 'L2-3' && readGame(raw.game) && {game: readGame(raw.game)})};
+  return {checkpoint: level && !checkpoint ? 'jersey' : checkpoint, level, jersey: jerseyConfirmed ? raw.jersey : '13', jerseyConfirmed, paths, fourth: raw.fourth === true, ...(WITH_GAME.includes(checkpoint) && readGame(raw.game) && {game: readGame(raw.game)})};
 }
 
 export function readProgress(raw) {
@@ -81,7 +85,10 @@ export function resumeTarget(progress) {
   if (!t) return progress?.handoff ? {stage: 'training', checkpoint: 'L1-2', label: '루키 훈련부터'} : null;
   if (t.checkpoint === 'L2-3') return {stage: 'training', checkpoint: 'L2-3', label: '첫 팀 경기 수비부터'};
   // Level 2 resumes at its first scene; a finished fourth-try chapter resumes in the locker, one button before it.
-  if (t.checkpoint === 'L2-2') return {stage: 'training', checkpoint: 'L2-2', label: '첫 팀 경기부터'};
+  if (t.checkpoint === 'L2-K') return {stage: 'training', checkpoint: 'L2-K', label: '첫 팀 경기 킥오프부터'};
+  if (t.checkpoint === 'L2-P') return {stage: 'training', checkpoint: 'L2-P', label: '첫 팀 경기 패스 공격부터'};
+  if (t.checkpoint === 'L2-2') return {stage: 'training', checkpoint: 'L2-2', label: '첫 팀 경기 달리기 공격부터'};
+  if (t.checkpoint === 'L2-T') return {stage: 'training', checkpoint: 'L2-T', label: '첫 팀 경기부터'};
   if (t.fourth) return {stage: 'training', checkpoint: 'L2-1', label: '첫 팀 경기부터'};
   // MI01: resume Rookie Training at an unclaimed jersey or the next unfinished practice.
   const jersey = t.checkpoint === 'jersey' && !t.jerseyConfirmed;

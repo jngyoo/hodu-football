@@ -141,18 +141,18 @@ test('every score this far reads right, on the board and in the last line', () =
 
 test('previous step works in every part of scenes 2 and 3, with the score that scene began with', () => {
   const chain = [
-    [{until: t => t.beat === 'l2_xp' && !!t.step?.kick}, {start: 'l2_offense'}],
+    [{until: t => t.beat === 'l2_xp' && !!t.step?.kick}, {start: 'l2_pass'}],
     [{until: t => t.beat === 'l2_kickoff'}, {start: 'l2_xp', game: {us: 6, them: 0}}],
-    [{catching: 'away', fourth: 'kick', until: t => t.beat === 'l2_kickoff'}, {start: 'l2_offense'}],
+    [{catching: 'away', fourth: 'kick', until: t => t.beat === 'l2_kickoff'}, {start: 'l2_pass'}],
     [{until: t => t.beat === 'l2_defense'}, {start: 'l2_kickoff', game: {us: 7, them: 0}}],
     [{tackle: 'late', until: t => t.beat === 'l2_stand'}, {start: 'l2_kickoff', game: {us: 7, them: 0}}],
-    [{catching: 'covered', covered: 'skip', run: 'back', calls: 'run', lost: 'skip', until: t => t.beat === 'l2_defense'}, {start: 'l2_offense'}],
+    [{catching: 'covered', covered: 'skip', run: 'back', calls: 'run', lost: 'skip', until: t => t.beat === 'l2_defense'}, {start: 'l2_pass'}],
     [{until: t => t.beat === 'l2_punt'}, {start: 'l2_defense', us: 7}], [{tackle: 'late', stand: 'skip', until: t => t.beat === 'l2_receive'}, {start: 'l2_defense', us: 7}],
     [{until: t => t.beat === 'l2_break'}, {start: 'l2_defense', us: 7}], [{until: t => breakAway(t) || t.g.done && t.beat === 'l2_xp'}, {start: 'l2_defense', us: 7}],
   ];
   for (const [opts, want] of chain) {
     const {t} = play(opts), to = T.previousStep(t);
-    if (want.us !== undefined) assert.deepEqual([to.start, to.game.us, to.game.them], [want.start, want.us, 0]); else assert.deepEqual(to, want);
+    if (want.us !== undefined) assert.deepEqual([to.start, to.game.us, to.game.them], [want.start, want.us, 0]); else if (want.start === 'l2_pass') assert.deepEqual([to.start, to.game.us, to.game.at >= 50 && to.game.at < 100, [1, 2, 3, 4].includes(to.game.down)], ['l2_pass', 0, true, true], 'back to where part 3 began'); else assert.deepEqual(to, want);
     const on = play({...to}); assert.equal(on.t.exit, 'home', JSON.stringify(to)); assert.equal(on.t.score, 7);
   }
   for (const key of ['back_l2_xp', 'back_l2_kickoff', 'back_l2_defense']) assert.ok(COPY[key], key);
@@ -166,7 +166,8 @@ test('saves: scene 3 comes back with its score and spot, and older or broken sav
   const saved = p.load().training; assert.equal(saved.checkpoint, 'L2-3'); assert.deepEqual(saved.game, mark.game); assert.equal(saved.game.us, 7);
   assert.deepEqual(resumeTarget(p.load()), {stage: 'training', checkpoint: 'L2-3', label: '첫 팀 경기 수비부터'}); assert.equal(ko('resume_team_defense'), '첫 팀 경기 수비부터');
   assert.equal(T.startBeatFor('L2-3', {fourth: true, jerseyConfirmed: true}), 'l2_defense');
-  const t = T.createTraining({start: 'l2_defense', game: saved.game}); assert.equal(T.gameState(t).ball, saved.game.from - 5);
+  const t = T.createTraining({start: 'l2_defense', game: saved.game}); assert.equal(T.trainingView(t).cardPart, 4, 'it comes back with the card of part 4');
+  playTraining({training: t, until: t => T.gameState(t).side === 'them'}); assert.equal(T.gameState(t).ball, saved.game.from - 5);
   for (const game of [undefined, null, {us: 'x', them: 0}, {us: 7, them: -1}, {us: 7, them: 0, from: 12}]) {
     const read = readProgress({schemaVersion: 1, training: {checkpoint: 'L2-3', level: 1, game}}).training;
     assert.equal(read.checkpoint, 'L2-3'); assert.equal(play({start: 'l2_defense', game: read.game}).t.exit, 'home');
@@ -230,7 +231,7 @@ test('the line before can be read again, and the game does not move while it is'
   assert.equal(t.step, step, 'reading back does not move the game');
   T.advanceTraining(t); assert.equal(T.trainingView(t).line.key, 'l2_run_2', 'Next walks forward through what was read');
   T.advanceTraining(t); assert.equal(T.trainingView(t).line.key, 'l2_run_3'); assert.equal(T.trainingView(t).reviewing, false); assert.equal(t.step, step);
-  T.advanceTraining(t); assert.equal(T.trainingView(t).line.key, 'l2_run_4', 'and then the talk goes on');
+  T.advanceTraining(t); assert.equal(T.trainingView(t).line.key, 'l2_run_5', 'and then the talk goes on');
   // Not while a play is running.
   playTraining({training: t, run: 'straight', until: t => !!t.live?.started});
   assert.equal(T.trainingView(t).canBack, false); assert.equal(T.reviewTraining(t, -1), false);

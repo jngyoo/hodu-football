@@ -201,7 +201,25 @@ The owner played scenes 1 to 3 and found them hard to follow. Fixed here:
 - **Fewer players on top of each other.** The follow camera looks from about 60° (was about 42°), and Level 2 figures are drawn at 86%. Facing linemen still hide each other's legs.
 - The extra point now starts with a cut instead of ten players walking the field.
 
-Not done yet (agreed with the owner, next PR): start with a coin toss and the opening kickoff, and split Level 2 into five short parts in game order (toss and kickoff return; run; pass and play call to the score; our kickoff, defense, their punt; last drive), each with one or two new ideas and a save between.
+### Level 2 in five parts, starting with a coin toss (2026-12-22)
+
+The owner found Level 2 too much at once and wanted a small game from the coin toss on. It now runs in game order, with a card ("First Team Game · 2/5"), a save and one or two new ideas per part.
+
+| Part | Beats | New | Save |
+| --- | --- | --- | --- |
+| 1 Coin toss and kickoff | `l2_toss`, `l2_open` | coin toss, kickoff | `L2-T` |
+| 2 The run | `l2_offense`, `l2_play` | handoff and blocking, TV notation | `L2-2` |
+| 3 The pass | `l2_pass`, `l2_play`, `l2_xp` | pass, play call, scoring | `L2-P` |
+| 4 Their turn | `l2_kickoff`, `l2_defense`, `l2_punt` | our kickoff, defense, punt | `L2-K`, `L2-3` |
+| 5 Last drive | not built | | |
+
+- **Coin toss.** Hodu calls heads or tails. A right call: the winner chooses, we attack first. A wrong call: they won and chose to defend first. Both are real rules, and both give us the opening kickoff. The side comes from the clock; tests set it with `createTraining({coin})`.
+- **Part 2 is two runs.** It starts 40 yards out (`OFFENSE.from`, was 25) so the drive has room for part 3. After the second run the same drive goes on in part 3; `L2-P` saves score, spot, down and distance.
+- **Shorter talk.** Run 5 lines to 4, TV notation 4 to 3, pass 5 to 3, incomplete pass 6 to 5, play call 3 to 2. Meaning kept; "three of us" lines now match the five players.
+- **Previous step** goes back one part: part 2 to the toss, part 3 to part 2. "Play again" in the locker starts from the toss.
+- The scripted overthrow may now land beyond the end zone, so it stays out of reach near the goal line.
+
+Not done yet: part 5 (the last drive), the Level 2 card, and a look at the control-time share with the new parts.
 
 ## What would count as progress?
 

@@ -8,8 +8,10 @@ import {FIELD, REAL} from './rookie-fourth.mjs';
 import {receiverRead} from './receiving.mjs';
 
 // ---------- Situation ----------
-// Scene 1: our ball, 25 yards from their end zone, 1st & 10.
-export const OFFENSE = Object.freeze({from: 25, toGo: 10});
+// Part 2: a few plays into our first drive, 40 yards from their end zone, 1st & 10.
+export const OFFENSE = Object.freeze({from: 40, toGo: 10});
+// The coin toss is at midfield, in the part of the field our half shows.
+export const TOSS = Object.freeze({line: 50});
 export const FG_RANGE = 30; // a field goal is offered from here in, a punt from farther out
 export const TOUCHBACK = 80; // a punt into the end zone: they start on their own 20, 80 yards from ours
 // The part of the real field the 3D window shows, named by the real yard at its near edge. Most of the game is
