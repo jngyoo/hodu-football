@@ -15,7 +15,7 @@ const sounds = events => events.filter(e => e.type === 'sound').map(e => e.name)
 
 for (const fps of [30, 60]) test(`played route: our drive, their drive, Level 1 and the jersey at ${fps} FPS`, () => {
   const {t, events, beats, result} = playTraining({fps});
-  assert.equal(t.exit, 'team');
+  assert.equal(t.exit, 'home');
   for (const beat of ['offense', 'drive_play', 'defense', 'stand_play', 'level', 'locker', 'invite', 'fourth', 'f_scene', 'f_end', 'f_locker']) assert.ok(beats.has(beat), beat);
   assert.deepEqual(events.filter(e => e.type === 'checkpoint').map(e => e.name), ['L1-2', 'L1-3', 'jersey', 'L2-1', 'L2-1']);
   assert.equal(result.level, 1);
@@ -163,7 +163,7 @@ test('their drive: letting the runner past yellow replays the stand, and the run
 
 test('judge from the sideline replaces both halves with two calls each', () => {
   const {t, events, beats} = playTraining({judge: true, answers: 'wrong'});
-  assert.equal(t.exit, 'team');
+  assert.equal(t.exit, 'home');
   assert.ok(beats.has('judge1') && beats.has('judge2'));
   assert.deepEqual(t.paths, {m1: 'judge', m2: 'judge'});
   const answers = tracked(events, 'judge_answer');
@@ -214,10 +214,10 @@ test('the jersey travels in the handoff and survives the URL transfer', () => {
   const {result} = playTraining({start: 'level', jersey: '28', seconds: 90});
   const handoff = S.trainingHandoff(result, 30);
   assert.equal(result.fourth, true);
-  assert.equal(handoff.stage, 'team', 'after the fourth-try chapter the story goes straight to the team intro');
+  assert.equal(handoff.stage, 'team', 'the old team page is a lab now, and still gets the lessons and the jersey');
   assert.equal(handoff.jersey, '28'); assert.equal(handoff.juke, undefined);
   assert.equal(S.trainingHandoff(result, 30, 'juke').stage, 'juke', 'the optional dodging practice still takes the juke handoff');
-  assert.match(S.handoffURL(handoff), /^\.\/team\.html#story=/);
+  assert.match(S.handoffURL(handoff), /^\.\/team\.html\?lab=1#story=/);
   assert.equal(S.trainingHandoff({...result, fourth: false}, 30).stage, 'team');
   assert.match(S.handoffURL(S.trainingHandoff(result, 30, 'juke')), /^\.\/team\.html/, 'no link leads to the dodging page, whatever an old save says');
   const url = S.handoffURL(handoff);
@@ -274,7 +274,7 @@ for (const fps of [30, 60]) test(`fourth try: both choices in every scene reach 
   // Scene 1 punt, scene 2 field goal, scene 3 go; then the mirror.
   const a = playTraining({fps, picks: ['kick', 'kick', 'go']}), b = playTraining({fps, picks: ['go', 'go', 'kick']});
   for (const run of [a, b]) {
-    assert.equal(run.t.exit, 'team');
+    assert.equal(run.t.exit, 'home');
     assert.equal(run.result.fourth, true);
     assert.equal(fourthResults(run.events).length, 3, 'one result per scene, no retries for a player who does it right');
     assert.deepEqual(tracked(run.events, 'prediction'), [], 'no quiz in this chapter');
@@ -407,7 +407,7 @@ test('fourth try: kick math keeps a punt on the field and a field goal inside th
 test('fourth try: judging from the sideline still lets the player decide, and shows both kinds of result', () => {
   const t = T.createTraining({start: 'fourth', judge: true});
   const run = playTraining({training: t, picks: ['go', 'go', 'go']});
-  assert.equal(t.exit, 'team');
+  assert.equal(t.exit, 'home');
   const r = fourthResults(run.events);
   // The shown play comes up short once in scene 1 (so the risk is seen), then reaches the line.
   assert.deepEqual(r.map(e => [e.scene, e.outcome]), [[1, 'turnover'], [1, 'first_down'], [2, 'first_down'], [3, 'touchdown']]);
@@ -417,7 +417,7 @@ test('fourth try: judging from the sideline still lets the player decide, and sh
   assert.deepEqual(fourthResults(kick.events).map(e => [e.good, e.timing]), [[true, .5], [true, .5], [true, .5]], 'the kick is struck for the player at the center of the zone');
 });
 
-test('fourth try: leaving early keeps the training save, finishing saves the chapter', () => {
+test('fourth try: leaving early keeps the training save, finishing it resumes at the first team game', () => {
   const early = playTraining({early: true});
   assert.equal(early.t.exit, 'home');
   assert.equal(early.result.fourth, false);
@@ -437,13 +437,13 @@ test('fourth try: leaving early keeps the training save, finishing saves the cha
   p.saveTraining({fourth: true});
   p.saveTraining({fourth: false});
   assert.equal(p.load().training.fourth, true);
+  assert.deepEqual(resumeTarget(p.load()), {stage: 'training', checkpoint: 'L2-1', label: '첫 팀 경기부터'});
   // Saves from before the chapter still read, including one stopped at the dodging practice.
   assert.equal(readTraining({checkpoint: 'jersey', level: 1, jersey: '23', jerseyConfirmed: true}).fourth, false);
   const stuck = createProgress(storage); stuck.clear();
   stuck.saveChapter(S.trainingHandoff({jersey: '23', jerseyConfirmed: true, learning: {}}, 10));
-  // The dodging page left the main path: a save that stopped there continues at the team chapter.
-  assert.deepEqual(resumeTarget(stuck.load()), {stage: 'team', label: '팀 연습부터'});
-  assert.equal(S.handoffURL({...stuck.load().handoff, stage: 'team'}).startsWith('./team.html#story='), true);
+  // The dodging and team pages left the story: a save that only knows them starts the training.
+  assert.deepEqual(resumeTarget(stuck.load()), {stage: 'training', checkpoint: 'L1-2', label: '루키 훈련부터'});
 });
 
 test('fourth try: copy has both languages, plain words, and the new terms are explained where they first appear', () => {
@@ -507,7 +507,7 @@ test('fourth try: the talk before the first choice waits for the player and show
 test('nobody is held at a step: a failed fourth try and a lost stand can both be passed', () => {
   const t = T.createTraining({start: 'fourth'});
   const run = playTraining({training: t, picks: ['go', 'kick', 'kick'], run: 'straight', kicks: 'miss', failed: 'skip'});
-  assert.equal(t.exit, 'team');
+  assert.equal(t.exit, 'home');
   assert.equal(run.result.fourth, true, 'the chapter still counts as done');
   assert.deepEqual(tracked(run.events, 'fourth_skip').map(e => [e.scene, e.choice]), [[1, 'go'], [2, 'fg'], [3, 'fg']]);
   assert.equal(tracked(run.events, 'fourth_result').length, 3, 'one try per scene, then on');
@@ -556,9 +556,10 @@ test('steps reached by going back look like the same steps reached by playing', 
   assert.deepEqual([fg.status, T.trainingView(fg).posbar], ['fg_good', null]);
 });
 
-test('the locker after the fourth try offers the team and save, with no dodging practice', () => {
+test('the locker after the fourth try offers the first team game and save, with no dodging practice', () => {
   const {t} = playTraining({until: t => t.beat === 'f_locker' && t.buttons.length > 0});
-  assert.deepEqual(T.trainingView(t).buttons, ['team', 'save_exit']);
+  assert.deepEqual(T.trainingView(t).buttons, ['l2_start', 'save_exit']);
+  assert.equal(ko('btn_l2_start'), '첫 팀 경기 시작');
   for (const [key, [en, korean]] of Object.entries(COPY)) if (key.startsWith('btn_')) { assert.doesNotMatch(korean, /피하기/, key); assert.doesNotMatch(en, /dodg/i, key); }
 });
 

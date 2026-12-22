@@ -38,7 +38,8 @@ The [reference build](https://github.com/jngyoo/hodu-football/tree/4036c04d09ff8
 | L1-3 · Practice game, defense | “Stop them · Stop them before yellow and the ball is ours.” The visitors have two tries left (3rd & 5). The player tackles the runner before yellow twice; the ball changes hands and the game is won 6 : 0. A runner who gets past yellow offers “Try once more” or “Move on”; after two failures the runner slows down without asking. A player who moved on without a touchdown wins the ball back at 0 : 0 and still earns Level 1. “Judge from the sideline” in the pause card replaces both halves with watch-and-call scenes. |
 | Level 1 · Card | “First practice game won 6 : 0 · Level 1 · Rookie” with the three things the player now knows: four tries to reach yellow; reach it and you get four new tries; miss it and the ball changes hands. |
 | Level 1 · Locker | Level 1 is saved before the locker. The practice game photo hangs beside the first-touchdown card. Hodu picks #13, #23 or #28 next to Bori #7 and Mond #72, previews front and back, keeps the number, then high-fives and poses for a team photo. Bori then invites Hodu to the fourth-try drill: “Start the next drill” or “Save & exit”. |
-| Carry-over | The chosen number appears in dodging, team practice, receiving, replays and labels. A saved player resumes at an unclaimed jersey or the next unfinished practice. |
+| Level 2 · First team game | In progress: our offense is built, the rest of the game is not. See [Level 2 is one team game](#level-2-is-one-team-game). |
+| Carry-over | The chosen number appears in the team game, the practice labs, replays and labels. A saved player resumes at an unclaimed jersey or the next unfinished chapter. |
 
 Visual language: teal ring `#73ded0` marks Hodu, a gold diamond `#ffcf68` marks the ball. Line styles and text labels keep them distinct without color or sound. With `?events=1` the funnel adds first control, Level 1 and jersey confirmed; each live play records `drill_start` and `drill_result` with `drill: "drive"` or `"stand"`.
 
@@ -94,7 +95,7 @@ Adding a purpose line to each chapter made training longer without making it cle
 - **Departures from the brief.** No watch-then-predict step and no `prediction` events on the played route; the brief's quoted dialogue is replaced; “1st & 10” is small. The sideline-judging route is unchanged and still records `judge_answer`.
 - **Resume.** Saves made at the old chapters resume at the nearest half: `L1-2` at the drive, `L1-3` and `L1-4` at the stand.
 
-The later route (team introduction, 3v3, upgrade, receiving) is untouched. Proposed next steps toward the owner's goal, not built: passes that go wrong, a short full game with a clock, and reading a broadcast-style screen. The fourth-down choice is built; see below.
+The later route (team introduction, 3v3, upgrade, receiving) has since left the story; Level 2 replaces it. See [Level 2 is one team game](#level-2-is-one-team-game).
 
 Pacing, order and tone are a design judgment that beginners other than the owner haven't tested. With `?events=1`, `overview_scene`, `overview_more` and `overview_done` record, per part, which scenes were seen, how often Back was used, where Skip was pressed and the time taken.
 
@@ -122,13 +123,38 @@ An earlier version listed all three choices and the 3 points up front; the owner
 - **Nobody is stuck.** A miss or a stop shows one line, then “Choose again” or “Move on” (`fourth_skip` records the latter). The defensive stand offers the same pair, and a lost offensive series already offered “Attack again” or “Move on to defense”. A win offers “Next”, and “Try the other choice” once. Asking again takes back the points.
 - **Sideline route.** The pause card's “Judge from the sideline” still works: the player makes every decision, the kick is struck at the center of the green, and the go play is shown (the first one in scene 1 comes up short so the risk is seen, then it reaches yellow).
 - **Reward.** A third photo, the last play with its score, hangs in the locker beside the other two. Level 2 is not awarded: it needs attacking, losing the ball and ending a drive, and this chapter is only the last of these.
-- **Flow.** Locker → “Start the next drill” → talk → three scenes → “Now you know” card → locker → “Meet the team” / “Save & exit”. The dodging page left the story: old links and saves go on to the team chapter, and it opens only as a lab at `juke.html?lab=1`. Leaving before the chapter keeps the training save at `L2-1` and does not write a chapter handoff, so the resume does not skip it.
+- **Flow.** Locker → “Start the next drill” → talk → three scenes → “Now you know” card → locker → “Start the first team game” / “Save & exit”. The dodging page left the story: old links and saves go on to the team chapter, and it opens only as a lab at `juke.html?lab=1`. Leaving before the chapter keeps the training save at `L2-1` and does not write a chapter handoff, so the resume does not skip it.
 
 Changes from the brief: scene 3 is goal to go (yellow is the end zone), because reaching a yellow line one yard away would not win; a field goal is kicked from 7 yards behind the line; the go plays stop at yellow; defenders sit at 5 and 12 yards in scenes 1 and 2 and at 2.5 and 6 yards in scene 3.
 
+### Level 2 is one team game
+
+The team page taught downs and tackles again, let a player score by holding ↑, and never used the punt or field goal the player had just learned. Level 2 replaces it with one game on the Rookie Training engine: use what you know, and learn one new thing per scene. It comes in three pull requests.
+
+| Scene | New idea | State |
+| --- | --- | --- |
+| 0 · Locker | Three each instead of eleven, same rules | Built |
+| 1 · Our offense, 25 yards out | Handoff and blocking, TV notation and “down”, pass and incomplete pass, calling the play | Built |
+| 2 · Extra point and kickoff | 1 point more; the team that scored kicks off | Next |
+| 3 · Their offense | They punt on fourth down too; return the punt | Next |
+| 4 · Last drive | Read the score and decide | Later |
+
+- **TV notation is now the main text.** “2nd & 4” is large, “second try · 4 yards” is small under it. Hodu asks what it means before the second play. “& Goal” is explained the first time it shows.
+- **Handoff.** Mond holds #91 for three seconds and the lane beside the block glows. The first run is set up to end short of yellow, so there is a second down to ask about.
+- **Pass.** Hodu runs first and Bori throws when Hodu is open. A yellow ring marks the landing spot; being near it is a catch. Bori's first throw always sails out of reach, so an incomplete pass is explained when the player did nothing wrong.
+- **Three ways a pass fails.** Too far from the ring is an incomplete pass and uses a try. Never open, or still beside the line, means Bori keeps the ball; that uses no try. After two failures the reading and the catch get easier without a message.
+- **Calling plays.** After the first catch the player picks run or pass before every snap (keys 1–3 work). Fourth down adds a field goal from 30 yards or closer, a punt from farther out.
+- **Nobody is stuck.** Losing the ball offers “Attack again” or “Move on”. A covered pass offers “Try once more” or “Move on”.
+- **Midfield is not an end zone.** The near edge of the picture is midfield. Running backward is a loss of yards, never a safety, and the ball is not placed deeper than about 3.6 field units from that edge.
+- **Labs.** `team.html`, like `juke.html`, opens only with `?lab=1`. Old links and saves go to the home page's training route. Level 2 saves as `L2-2` and resumes at the start of our offense.
+
+**Measured on 2026-12-22** with a scripted player at a normal reading speed: scene 1 took 123 seconds, 88 of them reading and 14 with a goal on screen (11%; the target for the whole of Level 2 is 40%). Scene 1 carries most of the new words. Scenes 2–4 need more play per line to reach the target.
+
+Until scene 2 exists, scene 1 ends in the locker with “We'll play the rest of the game next time.” If the first pass is a touchdown, the play-calling talk is not shown; scene 4 should pick it up.
+
 ### Previous step
 
-The pause card had “Continue” and “Start over”. It now also has “← Previous step” with the name of the step it returns to: game intro ← first touchdown ← how the offense moves ← practice game offense ← defense ← locker ← the fourth-try talk ← situations 1, 2, 3. The team page's pause card links back to Rookie Training (`?step=training`). `step_back` records each use. Steps inside the team page are not covered yet.
+The pause card had “Continue” and “Start over”. It now also has “← Previous step” with the name of the step it returns to: game intro ← first touchdown ← how the offense moves ← practice game offense ← defense ← locker ← the fourth-try talk ← situations 1, 2, 3 ← Level 2 locker talk ← first team game, offense. `step_back` records each use.
 
 ### Fixes from the owner's playthrough (2026-12-21)
 

@@ -254,7 +254,6 @@ export const COPY = Object.freeze({
   btn_f_again: ['Choose again', '다시 골라 보기'],
   btn_f_skip: ['Move on', '다음으로 넘어가기'],
   btn_f_other: ['Try the other choice too', '다른 선택도 해 보기'],
-  btn_f_team: ['Meet the team', '팀 소개 보러 가기'],
   btn_skip_stand: ['Move on', '다음으로 넘어가기'],
   f_intro_1: ['We used three tries and still need 6 yards to reach yellow. This is our fourth and last try!', '세 번 공격했는데 노란 선까지 아직 6야드가 남았어. 이제 마지막 네 번째 기회야!'],
   f_intro_2: ['If we miss this time, the ball goes to them, right?', '이번에도 못 가면 공이 상대한테 넘어가는 거지?'],
@@ -306,6 +305,77 @@ export const COPY = Object.freeze({
   map_us: ['Our ball → {n} yards to their end zone', '우리 공격 → 상대 엔드존까지 {n}야드'],
   map_them: ['← Their ball · {n} yards to our end zone', '← 상대 공격 · 우리 엔드존까지 {n}야드'],
   map_fly: ['Punt in the air…', '펀트한 공이 날아가는 중…'],
+  // Level 2 · First team game. The same rules as Rookie Training, now with teammates.
+  chapter_6: ['First Team Game', '첫 팀 경기'],
+  chapter_6_sub: ['One whole game, with your teammates', '동료와 함께, 한 경기를 끝까지'],
+  chapter_6_kicker: ['Level 2 · First Team Game', '레벨 2 · 첫 팀 경기'],
+  level_2: ['Level 2', '레벨 2'],
+  btn_l2_start: ['Start the first team game', '첫 팀 경기 시작'],
+  btn_l2_again: ['Play the first team game again', '첫 팀 경기 다시 하기'],
+  btn_l2_run: ['Run · take the handoff', '달리기 · 건네받아 달린다'],
+  btn_l2_pass: ['Pass · catch it in open space', '패스 · 빈 곳에서 받는다'],
+  l2_intro_1: ['Hodu, today we play it like a real game. The three of us against three of them!', '호두, 오늘은 진짜 경기처럼 해 볼 거야. 우리 셋 대 상대 셋!'],
+  l2_intro_2: ['Three? I thought a team had 11 players.', '셋? 경기는 11명이 한다며?'],
+  l2_intro_3: ['It does. Today is practice, so it’s three each, but the rules are the same!', '맞아, 진짜는 11명이야. 오늘은 연습이라 셋이서 하지만 규칙은 똑같아!'],
+  l2_intro_4: ['Hodu, today I’ll clear the way for you!', '호두, 오늘은 내가 네 앞길을 맡을게!'],
+  goal_l2_run: ['Run beside Mond’s block', '몬드가 막아 준 쪽으로 달려'],
+  goal_l2_pass: ['Run to open space, away from defenders', '수비가 없는 빈 곳으로 달려'],
+  label_block: ['Blocking', '블로킹'],
+  label_lane: ['Open lane', '빈 길'],
+  label_catch: ['Catch it here', '여기서 받아'],
+  // The handoff and the block
+  l2_run_1: ['We caught their kick and got this far. Their end zone is 25 yards away!', '상대가 찬 공을 받아서 여기까지 왔어. 상대 엔드존까지 25야드야!'],
+  l2_run_2: ['Great! But who gives me the ball?', '좋아! 그런데 공은 누가 나한테 줘?'],
+  l2_run_3: ['Mond snaps it to me, and I hand it to you. Giving the ball from hand to hand is called a handoff.', '몬드가 스냅으로 나한테 넘기고, 내가 너한테 건네줄게. 손에서 손으로 건네는 걸 핸드오프라고 해.'],
+  l2_run_4: ['What about the defense? All three will come at me.', '수비는? 셋이 다 나한테 올 텐데.'],
+  l2_run_5: ['I’ll hold one of them back with my body. That’s blocking. The open lane is right beside me!', '한 명은 내가 몸으로 막을게, 이게 블로킹이야. 내가 막는 쪽이 빈 길이야!'],
+  // "2nd & 4", the way TV writes it
+  ord_1: ['first', '첫 번째'],
+  ord_2: ['second', '두 번째'],
+  ord_3: ['third', '세 번째'],
+  ord_4: ['fourth', '네 번째'],
+  tv_down: ['{d} try · {n} yards', '{d} 기회 · {n}야드'],
+  tv_down_goal: ['{d} try · {n} yards to the end zone', '{d} 기회 · 엔드존까지 {n}야드'],
+  l2_down_1: ['Up there it says “{s}”. What’s that?', '저 위에 ‘{s}’, 저건 뭐야?'],
+  l2_down_2: ['That’s how TV shows it. It means the {d} try, with {n} yards to go to the yellow line.', 'TV 중계에 나오는 표시야. {d} 기회, 노란 선까지 {n}야드 남았다는 뜻이야.'],
+  l2_down_2_goal: ['That’s how TV shows it. It means the {d} try, and this time we go for the end zone, not a yellow line.', 'TV 중계에 나오는 표시야. {d} 기회, 이번엔 노란 선 대신 엔드존까지 가야 한다는 뜻이야.'],
+  l2_down_3: ['So the very first one was “1st & 10”!', '그럼 맨 처음은 ‘1st & 10’이었겠네!'],
+  l2_down_4: ['Exactly! On TV a try is called a “down”.', '바로 그거야! TV에서는 기회를 ‘다운’이라고 불러.'],
+  l2_down_4_first: ['And on TV a try is called a “down”.', '그리고 TV에서는 기회를 ‘다운’이라고 불러.'],
+  l2_goal: ['“& Goal” means there’s no yellow line this time: we have to reach the end zone.', '‘& Goal’은 노란 선 대신 엔드존까지 가야 한다는 뜻이야.'],
+  // The pass, and a pass nobody catches
+  l2_pass_1: ['Let’s try something else. This time I’ll throw you the ball!', '이번엔 다르게 가 보자. 내가 공을 던질게!'],
+  l2_pass_2: ['Throw it? Not hand it over?', '던져? 건네주는 게 아니고?'],
+  l2_pass_3: ['Right, throwing to a teammate farther away is a pass. You can keep running after the catch, so one play goes a long way.', '응, 떨어져 있는 동료에게 던지는 게 패스야. 잡은 자리부터 더 달릴 수 있어서 한 번에 멀리 가.'],
+  l2_pass_4: ['So what do I do?', '그럼 난 뭘 하면 돼?'],
+  l2_pass_5: ['Run ahead without the ball, to open space away from the defense. I’ll throw it there!', '공 없이 먼저 달려서 수비가 없는 빈 곳으로 가. 내가 거기로 던질게!'],
+  l2_pass_again: ['Another pass. Find the open space!', '이번에도 패스야. 빈 곳을 찾아가!'],
+  l2_inc_1: ['Oh no, sorry! I threw it too hard.', '앗, 미안! 내가 너무 세게 던졌어.'],
+  l2_inc_2: ['The ball hit the ground. What happens now?', '공이 땅에 떨어졌어. 이러면 어떻게 돼?'],
+  l2_inc_3: ['That’s an incomplete pass. When it hits the ground the play is over, and the ball goes back to where we started.', '이게 패스 실패야. 공이 땅에 떨어지면 플레이는 끝나고, 공은 아까 그 자리로 돌아와.'],
+  l2_inc_4: ['So we just do it again?', '그럼 그냥 다시 하면 되는 거야?'],
+  l2_inc_5: ['We go again, but it did use up a try. Look up there, now it says “{s}”!', '다시 하는데, 기회는 한 번 쓴 거야. 위를 봐, 이제 ‘{s}’!'],
+  l2_pass_retry: ['I’ll throw it right this time. To the open space!', '이번엔 제대로 던질게. 빈 곳으로!'],
+  l2_catch: ['Got it! Keep running!', '잡았다! 계속 달려!'],
+  l2_pass_ok: ['Pass complete! {n} yards in one play.', '패스 성공! 한 번에 {n}야드나 갔어.'],
+  l2_pass_short: ['Pass complete! We moved {n} yards.', '패스 성공! {n}야드 나아갔어.'],
+  l2_inc_again: ['Incomplete, and that used a try. Get closer to the yellow ring next time!', '패스 실패, 기회를 한 번 썼어. 다음엔 노란 표시 가까이 가 봐!'],
+  l2_pass_covered: ['They were too close, so I kept the ball. That didn’t use a try, so cut toward the middle and get away from them!', '수비가 붙어서 못 던졌어. 기회는 안 썼으니까, 가운데로 꺾어서 수비랑 멀어져 봐!'],
+  l2_pass_behind: ['You were still near the line, so I kept the ball. That didn’t use a try, so run forward first, then cut!', '아직 출발선 근처라 못 던졌어. 기회는 안 썼으니까, 앞으로 달리다가 꺾어 봐!'],
+  // Calling the plays
+  l2_call_1: ['You’ve tried both now, right? From here on, you call the plays!', '이제 둘 다 해 봤지? 지금부터는 네가 작전을 골라!'],
+  l2_call_2: ['Me? How do I choose?', '내가? 뭘 보고 골라?'],
+  l2_call_3: ['A run is short but safe. A pass goes far, but if it fails we gain nothing. Look at how far we have to go!', '달리기는 조금씩 안전하게, 패스는 멀리 가지만 실패하면 제자리야. 남은 거리를 보고 골라 봐!'],
+  l2_call_ask: ['{s}. What’s it going to be?', '{s}. 이번엔 뭘로 갈까?'],
+  l2_fourth: ['Fourth try, so use what you learned! Go for it once more, or kick?', '네 번째 기회야, 배운 대로 골라 봐! 한 번 더 공격할래, 찰래?'],
+  l2_td: ['Touchdown, 6 points! The three of us made that!', '터치다운, 6점! 셋이 같이 만든 거야!'],
+  l2_td_mond: ['Clearing the way was worth it!', '길 열어 준 보람이 있네!'],
+  l2_lost: ['Four tries and no yellow, so the ball goes to them. Attack again, or move on?', '네 번 안에 못 가서 공이 상대에게 넘어갔어. 다시 공격할래, 다음으로 넘어갈래?'],
+  l2_punt_out: ['Boom, all the way into their end zone! Then they start 20 yards in front of it.', '뻥, 상대 엔드존까지 날아갔어! 이러면 상대는 자기 엔드존 앞 20야드에서 시작해.'],
+  l2_break: ['That’s our first drive! We’ll play the rest of the game next time.', '우리 첫 공격은 여기까지야! 남은 경기는 다음에 이어서 하자.'],
+  resume_team: ['First Team Game', '첫 팀 경기부터'],
+  back_l2_intro: ['Level 2 · Locker room', '레벨 2 · 라커룸'],
+  back_l2_offense: ['First team game · Offense', '첫 팀 경기 · 공격'],
   // Pause card: back one step
   back_step: ['← Previous step', '← 이전 단계로'],
   back_opening: ['Game intro', '경기 소개'],
@@ -319,12 +389,14 @@ export const COPY = Object.freeze({
   back_training: ['Rookie Training', '루키 훈련'],
   speaker_hodu: ['HODU {n}', '호두 {n}'],
   speaker_bori: ['BORI · QB 7', '보리 · 쿼터백 7'],
+  speaker_mond: ['MOND 72', '몬드 72'],
 });
 
 // Korean source text for a key (what game code puts on screen).
 export const ko = key => COPY[key]?.[1] ?? key;
 // Korean source with {name} slots filled.
-export const fill = (key, vars = {}) => ko(key).replace(/\{(\w+)\}/g, (m, k) => String(vars[k] ?? m));
+// `ord_2` and the like are copy keys: a slot may be filled with a word from this table.
+export const fill = (key, vars = {}) => ko(key).replace(/\{(\w+)\}/g, (m, k) => { const v = vars?.[k] ?? m; return String(typeof v === 'string' && v.startsWith('ord_') ? ko(v) : v); });
 const SLOT = /\{(\w+)\}/g;
 const escape = t => t.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
 // Korean → English entries for the English locale (fixed lines).
@@ -333,5 +405,6 @@ export const englishEntries = () => Object.fromEntries(Object.values(COPY).map((
 export const englishPatterns = () => Object.values(COPY).filter(([, k]) => /\{\w+\}/.test(k)).map(([en, k]) => {
   const names = [...k.matchAll(SLOT)].map(m => m[1]);
   const re = new RegExp('^' + escape(k).replace(SLOT, (x, name) => name === 'n' ? '([\\d.]+)' : '(.+?)') + '$');
-  return [re, m => en.replace(SLOT, (x, name) => m[names.indexOf(name) + 1] ?? x)];
+  // A slot may hold a Korean word ("두 번째"), which is translated on its own.
+  return [re, (m, sub = x => x) => en.replace(SLOT, (x, name) => { const v = m[names.indexOf(name) + 1]; return v === undefined ? x : sub(v); }).replace(/\b1 yards\b/g, '1 yard')];
 });

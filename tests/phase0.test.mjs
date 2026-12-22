@@ -54,7 +54,7 @@ test('translation keeps whitespace, composes numbers and leaves non-Korean text 
   assert.equal(translate('HODU', en), 'HODU');
   assert.equal(translate('우리 공격 계속 · 남은 기회 1번', en), 'Our offense continues · 1 try left');
   assert.equal(translate('상대 3야드 전진 · 7야드 남음', en), 'Them: 3 yards gained · 7 yards to go');
-  assert.equal(translate('팀 연습부터 이어하기 →', en), 'Continue from team practice →');
+  assert.equal(translate('첫 팀 경기부터 이어하기 →', en), 'Continue First Team Game →');
   assert.equal(translate('원래 소개한 포지션: 러닝백 · RB. 지금은 같은 6명이 공수를 바꾸는 3대3 연습이야.', en),
     'Position introduced earlier: Running back · RB. Right now it’s 3-on-3 practice where the same six players switch sides.');
   assert.equal(translate('미번역 문장', null), '미번역 문장');
@@ -152,10 +152,10 @@ test('saved progress keeps the furthest chapter and validates stored data', () =
   assert.equal(resumeTarget(p.load()), null);
   const juke = {schemaVersion: S.STORY_SCHEMA, stage: 'juke', learning: {seen: {first_down: true}}, introSeconds: 50};
   const team = {...juke, stage: 'team', juke: {outcome: 'finish', jukes: 2, bestCombo: 2, attempts: 1, seconds: 12}};
-  p.saveChapter(juke); assert.equal(resumeTarget(p.load()).stage, 'team', 'the dodging page left the main path: an old save continues at the team chapter');
+  p.saveChapter(juke); assert.deepEqual(resumeTarget(p.load()), {stage: 'training', checkpoint: 'L1-2', label: '루키 훈련부터'}, 'the dodging and team pages left the story: a save that only knows them starts the training');
   p.saveChapter(team); p.saveChapter(juke);
   assert.equal(p.load().handoff.stage, 'team', 'an earlier chapter never overwrites a later one');
-  assert.equal(resumeTarget(p.load()).label, '팀 연습부터');
+  assert.equal(resumeTarget(p.load()).stage, 'training');
   p.mark('first_touchdown'); const first = p.load().milestones.first_touchdown; p.mark('first_touchdown');
   assert.equal(p.load().milestones.first_touchdown, first, 'milestones keep the first time');
   p.mark('not_a_milestone'); assert.deepEqual(Object.keys(p.load().milestones), ['first_touchdown']);

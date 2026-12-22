@@ -27,7 +27,7 @@ export function moveRunner(h,input,dt){
  const x=input.x||0,z=input.z||0,n=Math.max(1,Math.hypot(x,z)),speed=input.boost?8.8:(input.speed??6.2);
  h.vx=x/n*speed;h.vz=z/n*speed;
  const step=Math.min(Math.max(dt,0),.1);
- h.x=clamp(h.x+h.vx*step,FIELD.left,FIELD.right);h.z=clamp(h.z+h.vz*step,FIELD.goal,FIELD.back);
+ h.x=clamp(h.x+h.vx*step,FIELD.left,FIELD.right);h.z=clamp(h.z+h.vz*step,input.back??FIELD.goal,FIELD.back); // back: a receiver may run deeper, into the end zone
 }
 export function demoInput(m){const h=m.hero,target=h.z>3.4?{x:2.5,z:2.8}:h.z>-.2?{x:-2.8,z:-1.2}:h.z>-6?{x:-3.8,z:-6.8}:{x:-2.2,z:-12},x=target.x-h.x,z=target.z-h.z,n=Math.hypot(x,z)||1;return {x:x/n,z:z/n,boost:h.z< -5.5};}
 export function stepMatch(m,input,dt){if(m.outcome)return;let remaining=Math.min(dt,.1);while(remaining>1e-9&&!m.outcome){const step=Math.min(remaining,1/120);tick(m,input,step);remaining-=step;}}

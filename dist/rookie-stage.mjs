@@ -5,24 +5,21 @@ import {ko, fill} from './rookie-copy.mjs';
 import {ACTORS, JERSEYS, GOAL, HOME_GOAL} from './rookie-training.mjs';
 import {YARD} from './rules.mjs';
 import {barFraction, POST_HALF, REAL} from './rookie-fourth.mjs';
+import {downLabel, ordinal} from './rookie-team.mjs';
+export {downLabel};
 
 export const COLORS = Object.freeze({hodu: '#73ded0', ball: '#ffcf68', start: '#3b7fd9', firstDown: '#f2c230', gain: '#73ded0', missing: '#ef946c', last: '#8ed46f'});
 const BUTTONS = {watch: 'btn_watch', replay: 'btn_replay', continue: 'btn_continue', retry: 'btn_try_again', retry_series: 'retry_series',
   to_defense: 'to_defense', replay_live: 'btn_watch_replay', save_exit: 'btn_save_exit', skip_stand: 'btn_skip_stand',
-  fourth: 'btn_f_start', go: 'btn_f_go', punt: 'btn_f_punt', fg: 'btn_f_fg', kick: 'btn_f_kick', again: 'btn_f_again', skip: 'btn_f_skip', other: 'btn_f_other', team: 'btn_f_team'};
-const ORDINAL = ['', '1st', '2nd', '3rd', '4th'];
+  fourth: 'btn_f_start', go: 'btn_f_go', punt: 'btn_f_punt', fg: 'btn_f_fg', kick: 'btn_f_kick', again: 'btn_f_again', skip: 'btn_f_skip', other: 'btn_f_other',
+  l2_start: 'btn_l2_start', l2_again: 'btn_l2_again', l2_run: 'btn_l2_run', l2_pass: 'btn_l2_pass'};
 export const LOCKER = {x: 40, z: 0};
 const FIELD_HALF = 6.6;
 const touch = !!globalThis.matchMedia?.('(pointer: coarse)')?.matches;
 
-// "3rd & 3" style down and distance, the same in every language.
-export function downLabel(hud) {
-  if (!hud) return '';
-  return `${ORDINAL[hud.down] ?? hud.down} & ${hud.goalToGo ? 'Goal' : hud.toGo}`;
-}
 export function downAria(hud) {
   if (!hud) return '';
-  return hud.goalToGo ? fill('down_aria_goal', {down: ORDINAL[hud.down]}) : fill('down_aria', {down: ORDINAL[hud.down], n: hud.toGo});
+  return hud.goalToGo ? fill('down_aria_goal', {down: ordinal(hud.down)}) : fill('down_aria', {down: ordinal(hud.down), n: hud.toGo});
 }
 // Arrow from the camera's point of view: sideline shows attack left→right for us.
 export function possessionArrow(dir, mode) {
@@ -48,7 +45,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     kick: $('#tr-kick'), kickLabel: $('#tr-kick-label'), kickZone: $('#tr-kick-zone'), kickMark: $('#tr-kick-mark'),
     pos: $('#tr-pos'), posUs: $('#tr-pos-us'), posThem: $('#tr-pos-them'), posYellow: $('#tr-pos-yellow'), posBall: $('#tr-pos-ball'), posYl: $('#tr-pos-yl'),
     posWindow: $('#tr-pos-window'), posTrail: $('#tr-pos-trail'), posNote: $('#tr-pos-note'),
-    labels: Object.fromEntries(['start', 'yellow', 'old', 'gain', 'togo', 'end', 'last', 'missing', 'you', 'highlight', 'rush'].map(k => [k, $('#tr-lab-' + k)])),
+    labels: Object.fromEntries(['start', 'yellow', 'old', 'gain', 'togo', 'end', 'last', 'missing', 'you', 'highlight', 'rush', 'block', 'lane', 'catch'].map(k => [k, $('#tr-lab-' + k)])),
   };
   // Wire controls once; each just reports an intent to the game.
   el.next.onclick = () => onAction({type: 'advance'});
@@ -82,6 +79,12 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
   for (let i = 0; i < 12; i++) { const d = new THREE.Mesh(new THREE.CircleGeometry(.09, 10), dotMat); d.rotation.x = -Math.PI / 2; group.add(d); pathDots.push(d); }
   for (const m of [blue, gainBand, missingBand, highlightBand, lastBand, endShade]) m.position.y = .31;
   for (const g of [yellow, oldYellow]) g.position.y = .32;
+
+  // Level 2: the open lane beside Mond's block glows softly, and a yellow ring shows where a pass comes down.
+  const lane = flat(1, 1, basic('#8ed46f', .34)); lane.visible = false; lane.position.y = .315;
+  const spotMat = basic(COLORS.firstDown, .95), spotFill = basic(COLORS.firstDown, .3);
+  const landing = new THREE.Group(); landing.visible = false; landing.position.y = .34; group.add(landing);
+  { const edge = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 40), spotMat), fillIn = new THREE.Mesh(new THREE.CircleGeometry(.86, 40), spotFill); for (const m of [edge, fillIn]) { m.rotation.x = -Math.PI / 2; m.renderOrder = 3; landing.add(m); } }
 
   // Goal posts for the field goal scenes, at the back of the end zone.
   const posts = new THREE.Group(); posts.visible = false; group.add(posts);
@@ -153,10 +156,13 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       t.visible = ticking && i <= Math.round(Math.abs(m.yellow - m.blue) / YARD);
       if (t.visible) t.position.z = m.blue + Math.sign(m.yellow - m.blue) * i * YARD;
     });
+    const cue = v.cues, open = cue?.lane, spot = cue?.target;
+    lane.visible = !!open; if (open) { lane.position.x = open.x; lane.position.z = (open.from + open.to) / 2; lane.scale.set(open.width, Math.max(.01, Math.abs(open.from - open.to)), 1); lane.material.opacity = reduced ? .34 : .3 + .1 * Math.sin(clock * 4); }
+    landing.visible = !!spot; if (spot) { landing.position.x = spot.x; landing.position.z = spot.z; landing.scale.setScalar(spot.radius * (reduced ? 1 : 1 + .05 * Math.sin(clock * 9))); }
     // The end zone the ball is moving toward.
     const dir = m.arrow ?? v.hud?.dir ?? -1;
     farCover.visible = !!m.far;
-    endShade.visible = !(m.far && dir < 0); endShade.position.z = dir < 0 ? GOAL - 1.2 : HOME_GOAL + 1.2;
+    endShade.visible = !(m.far && dir < 0) && !(m.mid && dir > 0); endShade.position.z = dir < 0 ? GOAL - 1.2 : HOME_GOAL + 1.2;
     // Control drill: the runner's straight line to yellow.
     const runner = v.actors?.r54;
     pathDots.forEach((d, i) => {
@@ -175,14 +181,21 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     const togoYards = v.hud && m.blue !== null && m.yellow !== null && m.blue !== undefined && m.yellow !== undefined ? Math.round(Math.abs(m.yellow - m.blue) / YARD) : 0;
     placeLabel(el.labels.togo, togoYards === 1 ? ko('to_go_one') : fill('to_go', {n: togoYards}), -2.5, .4, ((m.blue ?? 0) + (m.yellow ?? 0)) / 2, field && m.togo && togoYards && !m.gain);
     const dir = m.arrow ?? v.hud?.dir ?? -1;
-    placeLabel(el.labels.end, ko('label_end_zone'), 0, .4, dir < 0 ? GOAL - 1 : HOME_GOAL + 1, field && !moving && !v.celebrate && !v.levelCard && !(m.far && dir < 0) && (v.camera?.mode === 'sideline' || !v.controllable));
+    placeLabel(el.labels.end, ko('label_end_zone'), 0, .4, dir < 0 ? GOAL - 1 : HOME_GOAL + 1, field && !moving && !v.celebrate && !v.levelCard && !(m.far && dir < 0) && !(m.mid && dir > 0) && (v.camera?.mode === 'sideline' || !v.controllable) && !(v.tv && v.posbar)); // the map names the end zone itself
     placeLabel(el.labels.last, ko('label_last_yard'), -2.5, .4, m.lastYard ? (m.lastYard.from + m.lastYard.to) / 2 : 0, field && m.lastYard);
     placeLabel(el.labels.missing, m.missing ? fill('to_go_short', {n: m.missing.yards}) : '', -2.5, .4, m.missing ? (m.missing.from + m.missing.to) / 2 : 0, field && m.missing);
     placeLabel(el.labels.highlight, m.highlight?.label ? fill('to_go_short', {n: m.highlight.label}) : '', -2.5, .4, m.highlight ? (m.highlight.from + m.highlight.to) / 2 : 0, field && m.highlight?.label);
     const h = v.actors?.hodu;
     // The signal to dodge: a mark over the defender who is about to dive.
     const rush = field && v.controllable ? Object.values(v.actors ?? {}).find(a => a.pose === 'windup' && !a.hidden) : null;
-    placeLabel(el.labels.rush, '!', rush?.x ?? 0, 4.4, rush?.z ?? 0, !!rush);
+    // A crouch tips the head forward, so the signal sits over the head and not over the feet.
+    const tip = rush ? {x: Math.sin(rush.facing ?? 0) * 1.25, z: Math.cos(rush.facing ?? 0) * 1.25} : null;
+    placeLabel(el.labels.rush, '!', rush ? rush.x + tip.x : 0, 3.9, rush ? rush.z + tip.z : 0, !!rush);
+    // Level 2 names what is happening right where it happens.
+    const cue = v.cues, mond = v.actors?.mond;
+    placeLabel(el.labels.block, ko('label_block'), mond?.x ?? 0, 4.2, mond?.z ?? 0, field && !!cue?.block && !!mond && !mond.hidden);
+    placeLabel(el.labels.lane, ko('label_lane'), cue?.lane?.x ?? 0, .4, cue?.lane ? (cue.lane.from + cue.lane.to * 2) / 3 : 0, field && !!cue?.lane && !v.live?.started);
+    placeLabel(el.labels.catch, ko('label_catch'), cue?.target?.x ?? 0, .4, (cue?.target?.z ?? 0) - (cue?.target?.radius ?? 0), field && !!cue?.target);
     placeLabel(el.labels.you, ko('you_label'), h?.x ?? 0, 4.2, h?.z ?? 0, field && v.controllable && !v.live?.started && h && !h.hidden);
   }
 
@@ -197,9 +210,12 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       el.poss.setAttribute('data-side', side); el.arrow?.setAttribute('data-side', side);
       // Plain words first; the broadcast notation rides along in small type.
       const n = v.toGoLive ?? hud.toGo, to = hud.goalToGo ? 'togo_goal' : 'togo_yellow';
-      setText(el.togo, changed ? '' : n <= 0 ? ko('togo_past') : n === 1 ? ko(to + '_one') : fill(to, {n}));
+      const plain = n <= 0 ? ko('togo_past') : n === 1 ? ko(to + '_one') : fill(to, {n});
+      // From Level 2 on the TV notation leads, with the plain words small underneath.
+      setText(el.togo, changed ? '' : v.tv ? downLabel(hud) : plain);
       setText(el.tries, ko('tries_label'));
-      setText(el.downs, changed ? '' : fill('tv_label', {s: downLabel(hud)}));
+      setText(el.downs, changed ? '' : !v.tv ? fill('tv_label', {s: downLabel(hud)}) : v.toGoLive !== null && v.toGoLive !== undefined ? plain : fill(hud.goalToGo ? 'tv_down_goal' : 'tv_down', {d: 'ord_' + hud.down, n: hud.toGo}));
+      el.hud.classList.toggle('tv', !!v.tv);
       el.hud.setAttribute('aria-label', downAria(hud));
       const spent = Math.max(0, hud.down - 1) + (hud.spent ? 1 : 0);
       el.pips.forEach((p, i) => { p.classList.toggle('spent', i < spent); p.classList.toggle('now', i === spent && !changed); });
@@ -209,7 +225,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     }
     show(el.score, !!v.scoreboard && !v.transition);
     if (v.scoreboard) setText(el.score, fill('score_line', {a: v.score ?? 0, b: v.scoreThem ?? 0}));
-    setText(el.chapter, v.chapter <= 4 ? ko('chapter_' + v.chapter + '_kicker') : ko('level_one'));
+    setText(el.chapter, v.chapter <= 4 || v.chapter === 6 ? ko('chapter_' + v.chapter + '_kicker') : ko('level_one'));
     const goal = v.goal === 'goal_drive' && hud?.goalToGo ? 'goal_endzone' : v.goal;
     setText(el.goal, goal ? ko(goal) : '');
     const status = v.levelCard ? '' : v.status;
@@ -228,7 +244,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
   function drawDialog(v) {
     show(el.line, !!v.line);
     if (v.line) {
-      setText(el.speaker, v.line.who === 'hodu' ? fill('speaker_hodu', {n: v.jersey}) : ko('speaker_bori'));
+      setText(el.speaker, v.line.who === 'hodu' ? fill('speaker_hodu', {n: v.jersey}) : ko(v.line.who === 'mond' ? 'speaker_mond' : 'speaker_bori'));
       el.line.setAttribute('data-who', v.line.who);
       setText(el.text, fill(v.line.key, v.line.vars ?? {}));
       show(el.next, v.canAdvance);
@@ -260,6 +276,8 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       show(b, !!id);
       if (id) { setText(b, ko(BUTTONS[id] ?? id)); b.setAttribute('data-id', id); b.classList.toggle('primary', i === 0); }
       else b.setAttribute('data-id', '');
+      // A play call can also be made with the number keys.
+      if (id && !touch && v.buttons.includes('l2_run')) b.setAttribute('data-key', String(i + 1)); else b.removeAttribute?.('data-key');
     });
     // How to kick is written on the timing bar, so it never covers the kicker.
     const hint = v.kick?.phase === 'aim' ? '' : v.controllable ? (v.needsRelease ? 'release_ready' : v.waitingReady ? 'press_ready' : '') : '';
@@ -296,7 +314,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     }
     show(el.transition, !!v.transition);
     if (v.transition) {
-      setText(el.count, ko('chapter_' + v.transition + '_kicker'));
+      setText(el.count, ko(v.transition === 6 ? 'level_2' : 'chapter_' + v.transition + '_kicker'));
       setText(el.title, ko('chapter_' + v.transition));
       setText(el.sub, ko('chapter_' + v.transition + '_sub'));
     }
@@ -359,6 +377,9 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       else if (pose === 'windup') { c.body.rotation.x = .48; c.body.position.y = -.45; c.legs.forEach(leg => { leg.rotation.x = -.35; leg.userData.knee.rotation.x = .8; }); c.arms.forEach(arm => { arm.rotation.x = -.65; }); }
       else if (pose === 'lunge') { c.body.rotation.x = 1.05; c.body.position.y = -.2; c.arms.forEach(arm => { arm.rotation.x = -1.7; arm.userData.elbow.rotation.x = 0; }); }
       else if (pose === 'block') { c.body.rotation.x = .2; c.body.position.y = -.12; c.arms.forEach(arm => { arm.rotation.x = -1.05; arm.userData.elbow.rotation.x = -.15; }); }
+      // Bori's throwing arm comes over the top; Hodu reaches up with both hands.
+      else if (pose === 'throw') { c.body.rotation.x = .16; c.arms[1].rotation.x = -2.5; c.arms[1].userData.elbow.rotation.x = -.2; c.arms[0].rotation.x = -.9; }
+      else if (pose === 'reach') c.arms.forEach(arm => { arm.rotation.x = -2.55; arm.userData.elbow.rotation.x = -.1; });
       c.root.rotation.z = 0;
     }
     if (field) {
