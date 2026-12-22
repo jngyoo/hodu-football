@@ -16,13 +16,14 @@ import * as Training from '../dist/rookie-training.mjs';
 import {createStage,LOCKER} from '../dist/rookie-stage.mjs';
 import {ko,fill} from '../dist/rookie-copy.mjs';
 import {createOnboarding,beginOnboarding,advanceOnboarding,stepOnboarding,onboardingView,attemptNumber,canSkipResult,PRACTICE_BALL,YARD,KICKOFF,kickoffBall,chooseCelebration} from '../dist/onboarding.mjs';
-function harness({blockedStorage=false,connected=false,reduced=false,judge=false}={}){
+function harness({blockedStorage=false,connected=false,reduced=false,judge=false,saved=null}={}){
  const elements=new Map(),listeners=new Map();let callback,now=0;
  const ctx={fillRect(){},fillText(){},createRadialGradient(){return {addColorStop(){}};}};
  const element=key=>{if(!elements.has(key)){const set=new Set(),events=new Map();elements.set(key,{events,style:{},textContent:'',classList:{add:x=>set.add(x),remove:x=>set.delete(x),toggle(x,force){if(force===undefined? !set.has(x):force)set.add(x);else set.delete(x);},contains:x=>set.has(x)},appendChild(){},attrs:{},setAttribute(k,v){this.attrs[k]=v;},removeAttribute(k){delete this.attrs[k];},setPointerCapture(){},addEventListener(name,fn){events.set(name,fn);},getContext:()=>ctx});}return elements.get(key);};
  class Renderer{constructor(){this.shadowMap={};this.domElement={};}setPixelRatio(){}setSize(){}render(){} }
  const navigation=[],storage=new Map();
  const sandbox={...foundationStub(),sound,...Experience,releaseLabel,...S,...Training,createStage,LOCKER,ko,copyFill:fill,localStorage:{getItem:key=>key==='hodu-judge'&&judge?'1':null,setItem(){},removeItem(){}},location:{search:'',assign:url=>navigation.push(url)},sessionStorage:{getItem:key=>storage.get(key)??null,setItem(key,value){if(blockedStorage)throw Error('storage blocked');storage.set(key,value);}},THREE:{...Three,WebGLRenderer:Renderer},createMatch,stepMatch,demoInput,createOnboarding,beginOnboarding,advanceOnboarding,stepOnboarding,onboardingView,attemptNumber,canSkipResult,PRACTICE_BALL,YARD,KICKOFF,kickoffBall,chooseCelebration,document:{querySelector:element,createElement:()=>({getContext:()=>ctx})},matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:1360,innerHeight:900,performance:{now:()=>now},requestAnimationFrame:fn=>callback=fn,addEventListener:(name,fn)=>listeners.set(name,fn),window:{addEventListener(){}},setTimeout:()=>{},console};
+ if(saved){const start=sandbox.startFoundation;sandbox.startFoundation=()=>{const f=start();f.progress.load=()=>({handoff:null,training:saved,milestones:{},updatedAt:1});return f;};sandbox.resumeButton=()=>element('#resume-story');element('#resume-story').hidden=false;}
  if(connected){
    sandbox.document.body={dataset:{story:'connected'}};
    sandbox.document.documentElement={clientWidth:1360,clientHeight:900};
@@ -191,16 +192,18 @@ test('overview pause and reduced motion hold each scene still',()=>{
 });
 // Plays Rookie Training from the current state to its exit, answering correctly.
 const JUDGED={1:[['our','downs'],['our','reached']],2:[['their','fourth'],['our','reached']]};
-function playTraining(g,{exit='dodge',limit=12000}={}){
+function playTraining(g,{exit='team',limit=20000}={}){
  const seen=new Set();
  for(let i=0;i<limit&&!g.navigation.length;i++){
    const v=g.read('trainingView(training)');seen.add(v.beat);
    if(v.judge){const [team,reason]=JUDGED[v.judge.mission][g.read('training.judgeIndex')];g.run(`trainingAction({type:'judge',part:'team',value:'${team}'});trainingAction({type:'judge',part:'reason',value:'${reason}'});trainingAction({type:'judge',part:'check'});trainingAction({type:'judge',part:'next'})`);}
    else if(v.jerseyOpen)g.run("trainingAction({type:'jersey',value:'23'});trainingAction({type:'keep'})");
-   else if(v.buttons.includes('dodge'))g.run(`trainingAction({type:'press',value:'${exit==='dodge'?'dodge':'save_exit'}'})`);
+   else if(v.buttons.includes('team'))g.run(`trainingAction({type:'press',value:'${exit==='team'?'team':'save_exit'}'})`);
+   else if(v.buttons.includes('fourth'))g.run("trainingAction({type:'press',value:'fourth'})");
+   else if(v.buttons.includes('go'))g.run(`trainingAction({type:'press',value:'${v.buttons.at(-1)}'})`);
    else if(v.canAdvance)press(g,'Enter');
-   else if(v.buttons.some(b=>!b.startsWith('replay')))g.run(`trainingAction({type:'press',value:'${v.buttons.includes('continue')?'continue':v.buttons.find(b=>!b.startsWith('replay'))}'})`);
-   if(v.controllable&&!v.needsRelease)press(g,'ArrowUp');else release(g,'ArrowUp');
+   else if(!v.kick&&v.buttons.some(b=>!b.startsWith('replay')))g.run(`trainingAction({type:'press',value:'${v.buttons.includes('continue')?'continue':v.buttons.find(b=>!b.startsWith('replay'))}'})`);
+   if(v.controllable&&!v.needsRelease&&!v.kick)press(g,'ArrowUp');else release(g,'ArrowUp');
    g.advance(1/60);
  }
  return seen;
@@ -210,9 +213,10 @@ test('connected first run awards once, then Rookie Training hands off with the c
  g.click('#overview-skip');
  assert.equal(g.read('teammate.root.visible&&practiceBall.visible'),true,'Bori waits at the kick spot with the ball');
  assert.deepEqual(JSON.parse(g.read('JSON.stringify([teammate.root.position.x,teammate.root.position.z])')),[KICKOFF.spot.x,KICKOFF.spot.z],'the figure stands where the rules place Bori');
- assert.deepEqual([line(),who()],['후… 손이 떨려.','hodu']);
- g.advance(.8);assert.equal(g.read('onboarding.phase'),'greeting','the nervous beat does not delay the first move');
- g.advance(1.4);assert.deepEqual([line(),who()],['나도 첫날엔 그랬어! 내가 공을 차 줄게. 빛나는 원으로 와!','bori']);
+ assert.deepEqual([line(),who()],['좋아, 준비됐어! 뭐부터 하면 돼?','hodu']);
+ assert.ok(g.read('hodu.body.position.y')>-.2&&Math.abs(g.read('hodu.body.rotation.x'))<.2,'Hodu starts standing, not kneeling');
+ g.advance(.8);assert.equal(g.read('onboarding.phase'),'greeting','the hello does not delay the first move');
+ g.advance(1.4);assert.deepEqual([line(),who()],['내가 공을 차 줄게. 빛나는 원으로 와서 받아!','bori']);
  g.advance(1.2);assert.equal(g.read('kickoffBall(onboarding).state'),'tee','the kick waits for the player');
  press(g,'ArrowRight');g.advance(.32);release(g,'ArrowRight');
  press(g,'ArrowUp');until(g,"kickoffBall(onboarding)?.state==='air'",2);
@@ -256,14 +260,14 @@ test('connected first run awards once, then Rookie Training hands off with the c
  assert.equal(g.read('onboarding.scoreCount'),1);
  assert.equal(g.read("foundationLog.filter(e=>e.milestone==='first_touchdown').length"),1);
  const beats=playTraining(g);
- for(const beat of ['offense','judge1','defense','judge2','level','locker','invite'])assert.ok(beats.has(beat),beat);
+ for(const beat of ['offense','judge1','defense','judge2','level','locker','invite','fourth','f_scene','f_kick','f_end','f_locker'])assert.ok(beats.has(beat),beat+' in '+[...beats]);
  assert.equal(g.elements.get('#tr-keepsake-photo').src,'data:image/jpeg;base64,AA','the first-touchdown card hangs in the locker room');
  assert.equal(g.elements.get('#tr-match-photo').src,'data:image/jpeg;base64,BB','the practice game photo hangs beside it');
  assert.equal(g.elements.get('#tr-match-cap').textContent,'첫 연습 경기 6 : 0');
  assert.equal(g.navigation.length,1);
- assert.match(g.navigation[0],/juke\.html#story=/);
+ assert.match(g.navigation[0],/team\.html#story=/,'the fourth-try chapter hands off to the team intro');
  const handoff=JSON.parse(decodeURIComponent(g.navigation[0].split('#story=')[1]));
- assert.equal(handoff.jersey,'23');
+ assert.equal(handoff.jersey,'23');assert.equal(handoff.stage,'team');
  assert.deepEqual(handoff.learning.seen,{stopped_play:true,first_down:true,turnover_on_downs:true});
  assert.equal(g.read("foundationLog.filter(e=>e.milestone==='level_earned').length"),1);
  assert.equal(g.read("foundationLog.filter(e=>e.milestone==='jersey_confirmed').length"),1);
@@ -385,8 +389,8 @@ test('arrow keys drive the same motion and release without scrolling',()=>{
 test('first touchdown shows one label, recall dialogue and a working next challenge',()=>{
  const g=harness();g.run("onboarding.phase='ready';onboarding.hasBall=true;onboarding.hero.z=-9;onboarding.hero.facing=Math.PI");g.advance(.05);g.run("keys.add('ArrowUp')");g.advance(.3);
  assert.equal(g.read('onboarding.phase'),'touchdown');assert.equal(g.elements.get('#touchdown-banner').classList.contains('hidden'),false);assert.equal(g.elements.get('#controls').classList.contains('hidden'),true);
- g.advance(2);assert.match(g.elements.get('#touchdown-banner').textContent,/6점/);assert.match(g.elements.get('#onboard-line').textContent,/해낸 거야/);g.advance(6);assert.equal(g.read('onboarding.phase'),'memory');g.click('#dialogue-next');g.advance(.1);assert.equal(g.elements.get('#onboard-line').textContent,"공을 들고 끝 구역에 들어가면 '터치다운'. 6점이래!");g.click('#dialogue-next');g.advance(1.5);assert.equal(g.read('onboarding.phase'),'opponent_arrival');g.click('#begin');g.advance(3.1);g.click('#dialogue-next');g.click('#dialogue-next');
- assert.equal(g.elements.get('#begin').textContent,'첫 번째 시도 시작');assert.equal(g.read('defenders[0].root.visible'),true);assert.equal(g.read('defenders[1].root.visible'),false);
+ g.advance(2);assert.match(g.elements.get('#touchdown-banner').textContent,/6점/);assert.match(g.elements.get('#onboard-line').textContent,/해낸 거야/);g.advance(6);assert.equal(g.read('onboarding.phase'),'memory');g.click('#dialogue-next');g.advance(.1);assert.equal(g.elements.get('#onboard-line').textContent,"공을 들고 엔드존에 들어가면 '터치다운'. 6점이래!");g.click('#dialogue-next');g.advance(1.5);assert.equal(g.read('onboarding.phase'),'opponent_arrival');g.click('#begin');g.advance(3.1);g.click('#dialogue-next');g.click('#dialogue-next');
+ assert.equal(g.elements.get('#begin').textContent,'첫 번째 기회 시작');assert.equal(g.read('defenders[0].root.visible'),true);assert.equal(g.read('defenders[1].root.visible'),false);
  g.click('#begin');g.advance(1.3);assert.equal(g.read('onboarding.phase'),'drive');assert.equal(g.elements.get('#controls').classList.contains('hidden'),false);
 });
 
@@ -416,11 +420,11 @@ test('first tackle keeps its start and target visible; one button resumes at the
  g.run("keys.add('ArrowUp')");g.advance(1);assert.equal(g.read('onboarding.phase'),'drive_caught');
  const spot=g.read('onboarding.spotZ');g.advance(10);
  assert.equal(g.read('gainArea.visible'),true);assert.equal(g.read('startMark.position.z'),start);
- assert.equal(g.read('targetMark.position.z'),target);assert.match(g.elements.get('#chance-count').textContent,/1번째 시도 끝/);
+ assert.equal(g.read('targetMark.position.z'),target);assert.match(g.elements.get('#chance-count').textContent,/1번째 기회 끝/);
  assert.match(g.elements.get('#gain-note').textContent,/야드 전진 · .*야드 남음/);
  g.click('#begin');g.advance(1.1);assert.equal(g.read('onboarding.phase'),'drive');
  assert.equal(g.read('onboarding.spotZ'),spot);assert.equal(g.read('startMark.position.z'),spot);
- assert.match(g.elements.get('#chance-count').textContent,/2번째 시도/);
+ assert.match(g.elements.get('#chance-count').textContent,/2번째 기회/);
  assert.equal(g.elements.get('#controls').classList.contains('hidden'),false);
  assert.equal(g.read('gainArea.visible'),false);
 });
@@ -428,7 +432,7 @@ test('attempt UI counts completed attempts and shows an explicit exhausted state
  const g=harness();startDrive(g);
  for(let i=0;i<4;i++){
   forceShortStop(g);g.advance(.7);
-  assert.match(g.elements.get('#chance-count').textContent,new RegExp(`${i+1}번째 시도 끝`));
+  assert.match(g.elements.get('#chance-count').textContent,new RegExp(`${i+1}번째 기회 끝`));
   for(let j=0;j<4;j++)assert.equal(g.elements.get('#chance-'+j).classList.contains('used'),j<=i);
   if(i<3){if(i===0)g.click('#begin');g.advance(3);}
  }
@@ -465,7 +469,7 @@ test('[L1] a first down at the target cannot leave yellow and blue lines on the 
 });
 test('near the end zone the new objective is coral, without an extra yellow line',()=>{
  const g=harness();g.run("onboarding.round=2;onboarding.rules.direction=-1;onboarding.rules.goalZ=-10.2;onboarding.rules.outcome='first_down';onboarding.rules.playEnded=true;onboarding.phase='earned';onboarding.time=2;onboarding.firstDowns=2;onboarding.playStartZ=-3;onboarding.spotZ=-8;onboarding.targetZ=-7;onboarding.hero.z=-7.09;onboarding.seriesCameraZ=-4;updateOnboarding(0)");
- g.click('#begin');g.advance(3.6);assert.equal(g.read('onboarding.phase'),'drive');assert.equal(g.read('targetMark.visible'),false);assert.match(g.elements.get('#distance-label').textContent,/끝 구역/);
+ g.click('#begin');g.advance(3.6);assert.equal(g.read('onboarding.phase'),'drive');assert.equal(g.read('targetMark.visible'),false);assert.match(g.elements.get('#distance-label').textContent,/엔드존/);
 });
 
 
@@ -477,12 +481,12 @@ test('turnover transfers the ball at the same spot and shows opponent chances',(
  }
  assert.equal(g.read('onboarding.phase'),'exhausted');const spot=g.read('onboarding.spotZ');
  g.click('#begin');g.advance(.5);assert.equal(g.read('practiceBall.visible'),true);assert.equal(g.read('hodu.football.visible'),false);
- assert.match(g.elements.get('#lesson-status').textContent,/시도 끝 → 상대 공격/);
+ assert.match(g.elements.get('#lesson-status').textContent,/기회 끝 → 상대 공격/);
  assert.equal(g.elements.get('#training-transition').classList.contains('hidden'),true);
  g.advance(3);assert.equal(g.read('onboarding.phase'),'defense_intro');assert.equal(g.read('onboarding.defenseStart'),spot);
  assert.equal(g.read('defenders[0].football.visible'),true);assert.equal(g.read('targetMark.visible'),true);assert.equal(g.read('lessonMarks.visible'),true);
  assert.equal(g.elements.get('#chance-owner').textContent,'상대 공격');assert.equal(g.elements.get('#target-label').textContent,'상대 공격 유지');
- assert.equal(g.read('homeZone.visible'),true);assert.equal(g.elements.get('#end-label').textContent,'우리 끝 구역 · 상대 득점');
+ assert.equal(g.read('homeZone.visible'),true);assert.equal(g.elements.get('#end-label').textContent,'우리 엔드존 · 상대 득점');
  g.click('#dialogue-next');g.run("keys.add('ArrowUp')");g.advance(.8);
  assert.equal(g.read('onboarding.phase'),'defense_caught');assert.match(g.elements.get('#lesson-status').textContent,/상대 공격 계속/);
  assert.equal(g.read('hodu.football.visible'),false);assert.equal(g.read('defenders[0].football.visible'),true);
@@ -536,8 +540,8 @@ test('the invitation has QB 7 as the speaker and a visible waving teammate',()=>
 });
 test('the first short result explicitly defines one attempt',()=>{
  const g=harness();startDrive(g);forceShortStop(g);g.advance(1);
- assert.match(g.elements.get('#lesson-status').textContent,/붙잡아 멈추거나 넘어뜨리는.*이번 시도는 끝나도 우리 공격은 계속/);
- assert.match(g.elements.get('#chance-count').textContent,/1번째 시도 끝/);
+ assert.match(g.elements.get('#lesson-status').textContent,/붙잡아 멈추거나 넘어뜨리는.*이번 기회는 끝나도 우리 공격은 계속/);
+ assert.match(g.elements.get('#chance-count').textContent,/1번째 기회 끝/);
 });
 
 test('Hodu marker stays on Hodu and a separate diamond follows opponent possession',()=>{
@@ -555,15 +559,15 @@ test('first-down explanation uses one status surface without a duplicate banner'
  const g=harness();startDrive(g);
  g.run("onboarding.hero.z=onboarding.targetZ+.8;onboarding.defender.x=onboarding.hero.x;onboarding.defender.z=onboarding.hero.z-1.5");g.advance(2);
  assert.equal(g.read('onboarding.phase'),'earned');
- assert.match(g.elements.get('#lesson-status').textContent,/시도 다시 4번.*우리 공격/);
+ assert.match(g.elements.get('#lesson-status').textContent,/기회 다시 4번.*우리 공격/);
  assert.equal(g.elements.get('#line-feedback').classList.contains('hidden'),true);
  assert.equal(g.elements.get('#contribution-note').classList.contains('hidden'),true);
  assert.equal(g.elements.get('#begin').classList.contains('hidden'),false);
 });
-for(const blockedStorage of [false,true])test(`opening enters the juke chapter with progress, storage blocked=${blockedStorage}`,()=>{
+for(const blockedStorage of [false,true])test(`opening enters the team chapter with progress, storage blocked=${blockedStorage}`,()=>{
  const g=harness({blockedStorage});g.run("onboarding.connected=true;onboarding.phase='team_join';onboarding.learning.seen={stopped_play:true};onboarding.metrics.totalSeconds=25;");g.click('#begin');g.advance(.1);
- assert.equal(g.navigation.length,1);assert.match(g.navigation[0],/^\.\/juke\.html#story=/);
- const hash=g.navigation[0].slice(g.navigation[0].indexOf('#')),data=S.loadHandoff(()=>null,hash);assert.equal(data.stage,'juke');assert.equal(data.learning.seen.stopped_play,true);
+ assert.equal(g.navigation.length,1);assert.match(g.navigation[0],/^\.\/team\.html#story=/);
+ const hash=g.navigation[0].slice(g.navigation[0].indexOf('#')),data=S.loadHandoff(()=>null,hash);assert.equal(data.stage,'team');assert.equal(data.learning.seen.stopped_play,true);
  g.listeners.get('pageshow')({persisted:true});assert.equal(g.read('onboarding.phase'),'team_join');g.click('#begin');g.advance(.05);assert.equal(g.navigation.length,2);
 });
 
@@ -583,9 +587,9 @@ test('before pickup the player ring identifies Hodu and the diamond identifies t
 // [E1,E2] Identify returning players without replacing their models or poses.
 test('[E1,E2] first defender label and the teammate facing the camera',()=>{
  const g=harness();g.run("onboarding.phase='opponent_arrival';onboarding.hasBall=true;onboarding.time=2");g.advance(.1);
- assert.equal(g.elements.get('#opponent-label').textContent,'54 · 상대 수비');assert.equal(g.elements.get('#experience-goal').textContent,'54번을 피해 끝 구역으로');assert.equal(g.elements.get('#onboard-line').textContent,'저 54번은 상대 팀 수비야. 공 든 나를 잡으러 올 거야. 다시 해볼까?');
+ assert.equal(g.elements.get('#opponent-label').textContent,'54 · 상대 수비');assert.equal(g.elements.get('#experience-goal').textContent,'54번을 피해 엔드존으로');assert.equal(g.elements.get('#onboard-line').textContent,'저 54번은 상대 팀 수비야. 공 든 나를 잡으러 올 거야. 다시 해볼까?');
  g.run("onboarding.phase='team_join';onboarding.time=2");g.advance(2);assert.equal(g.elements.get('#onboard-dialogue .speaker').textContent,'보리 · 우리 팀 쿼터백 #7');
- assert.equal(g.elements.get('#onboard-line').textContent,'호두! 난 보리야. 우리 팀 쿼터백이야. 진짜 경기에선 상대 수비가 여러 명 달려들어. 피하는 법부터 연습하고, 그다음 우리 팀이랑 같이 뛰자!');
+ assert.equal(g.elements.get('#onboard-line').textContent,'호두! 난 보리야. 우리 팀 쿼터백이야. 진짜 경기에선 상대 수비가 여러 명 달려들어. 우리 팀이랑 같이 뛰자!');
  assert.ok(Math.abs(g.read('teammate.face-Math.atan2(camera.position.x-teammate.root.position.x,camera.position.z-teammate.root.position.z)'))<.02);
 });
 
@@ -594,5 +598,23 @@ test('[F1,F3,B6] greeting, controlled-player color and a short end-zone target',
  const g=harness();g.advance(1);assert.equal(g.elements.get('#onboard-line').textContent,'난 호두야! 방향키로 반짝이는 공까지 가서 주워봐.');
  startDrive(g);assert.equal(g.read('ring.material.color.getHexString()'),'73ded0');
  g.run("onboarding.phase='measure';onboarding.time=1;onboarding.spotZ=-8;onboarding.targetZ=-9;onboarding.nextTargetZ=-10.2");g.advance(.1);
- assert.match(g.elements.get('#measure-label').textContent,/끝 구역이 10야드보다 가까우면, 이제 목표는 끝 구역!/);
+ assert.match(g.elements.get('#measure-label').textContent,/엔드존이 10야드보다 가까우면, 이제 목표는 엔드존!/);
+});
+
+test('a returning player wears the saved number from the opening on, and the offer to resume leaves when play starts',()=>{
+ const g=harness({connected:true,saved:{checkpoint:'L2-1',level:1,jersey:'28',jerseyConfirmed:true}}),resume=g.elements.get('#resume-story');
+ assert.equal(g.read('heroNumber'),'28');assert.equal(resume.hidden,false);
+ g.click('#overview-skip');until(g,'onboardingView(onboarding).controllable',8);g.advance(.1);
+ assert.equal(resume.hidden,true);
+ assert.equal(harness({connected:true}).read('heroNumber'),'13');
+});
+test('a kick counts the key press itself, even one released before the next frame',()=>{
+ for(const code of ['Space','ArrowUp','KeyA']){
+  const g=harness({connected:true});g.click('#overview-skip');g.run("startTraining('f_scene',{scene:2});training.f.told[2]=true");
+  for(let i=0;i<1200&&!g.read("trainingView(training).buttons.includes('fg')");i++){if(g.read('trainingView(training).canAdvance'))press(g,'Enter');g.advance(1/60);}
+  g.run("trainingAction({type:'press',value:'fg'})");until(g,"training.kick?.phase==='aim'",5);g.advance(.2);
+  g.listeners.get('keydown')({code,repeat:true,preventDefault(){}});g.advance(1/60);assert.equal(g.read('training.kick.phase'),'aim','a held key does not kick');
+  press(g,code);release(g,code);
+  assert.equal(g.read('training.kick.phase'),'fly',code);
+ }
 });

@@ -71,7 +71,7 @@ test('information menu pauses and restores the prior pause state without resumin
  doc.querySelector('#experience-info').onclick();assert.equal(paused,true);assert.equal(doc.querySelector('#experience-details').hidden,false);
  doc.querySelector('#experience-close').onclick();assert.equal(paused,false);
  paused=true;doc.querySelector('#experience-info').onclick();doc.querySelector('#experience-close').onclick();assert.equal(paused,true);
- renderExperience(doc,evasionExperience(J.createJuke()));assert.match(doc.querySelector('#experience-stage').textContent,/3 \/ 7/);
+ renderExperience(doc,evasionExperience(J.createJuke()));assert.match(doc.querySelector('#experience-stage').textContent,/^연습 · 피하는 순간$/);
 });
 
 test('restart always opens the story introduction and drops chapter and lab settings', () => {

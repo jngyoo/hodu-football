@@ -6,7 +6,7 @@ export const PROGRESS_KEY = 'hodu-progress';
 export const PROGRESS_SCHEMA = 1;
 export const MILESTONES = ['first_touchdown', 'level_earned', 'jersey_confirmed', 'opening_done', 'evasion_done', 'growth_choice', 'first_catch', 'day_recap'];
 // MI01 Rookie Training: furthest stable checkpoint, Level 1 and the confirmed jersey.
-export const TRAINING_CHECKPOINTS = ['L1-2', 'L1-3', 'L1-4', 'jersey'];
+export const TRAINING_CHECKPOINTS = ['L1-2', 'L1-3', 'L1-4', 'jersey', 'L2-1'];
 const PATHS = ['play', 'assisted', 'judge'];
 export function readTraining(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -15,7 +15,7 @@ export function readTraining(raw) {
   const jerseyConfirmed = level === 1 && raw.jerseyConfirmed === true && ['13', '23', '28'].includes(raw.jersey);
   if (!checkpoint && !level) return null;
   const paths = Object.fromEntries(['m1', 'm2'].filter(k => PATHS.includes(raw.paths?.[k])).map(k => [k, raw.paths[k]]));
-  return {checkpoint: level && !checkpoint ? 'jersey' : checkpoint, level, jersey: jerseyConfirmed ? raw.jersey : '13', jerseyConfirmed, paths};
+  return {checkpoint: level && !checkpoint ? 'jersey' : checkpoint, level, jersey: jerseyConfirmed ? raw.jersey : '13', jerseyConfirmed, paths, fourth: raw.fourth === true};
 }
 
 export function readProgress(raw) {
@@ -45,7 +45,7 @@ export function createProgress(storage = globalThis.localStorage, now = () => Da
     // Merge training progress; never move back a checkpoint, level or confirmed jersey.
     // Returns whether the browser actually stored it, so the game never claims a save it lost.
     saveTraining(update) {
-      const data = load(), prev = data.training ?? {checkpoint: null, level: 0, jersey: '13', jerseyConfirmed: false, paths: {}};
+      const data = load(), prev = data.training ?? {checkpoint: null, level: 0, jersey: '13', jerseyConfirmed: false, paths: {}, fourth: false};
       const rank = id => TRAINING_CHECKPOINTS.indexOf(id);
       const next = readTraining({
         checkpoint: rank(update.checkpoint) > rank(prev.checkpoint) ? update.checkpoint : prev.checkpoint,
@@ -53,6 +53,7 @@ export function createProgress(storage = globalThis.localStorage, now = () => Da
         jerseyConfirmed: prev.jerseyConfirmed || update.jerseyConfirmed === true,
         jersey: prev.jerseyConfirmed ? prev.jersey : update.jersey ?? prev.jersey,
         paths: {...prev.paths, ...update.paths},
+        fourth: prev.fourth || update.fourth === true,
       });
       if (!next) return {ok: false, data};
       data.training = next; data.updatedAt = now();
@@ -70,10 +71,11 @@ export function createProgress(storage = globalThis.localStorage, now = () => Da
 // The resume target for the opening page, or null for a first visit.
 export function resumeTarget(progress) {
   const h = progress?.handoff;
-  if (h) return {stage: h.stage, label: h.stage === 'team' ? '팀 연습부터' : '피하기 연습부터'};
+  // The dodging page left the main path, so a save that stopped there continues at the team chapter.
+  if (h) return {stage: 'team', label: '팀 연습부터'};
   // MI01: resume Rookie Training at an unclaimed jersey or the next unfinished practice.
   const t = progress?.training;
   if (!t) return null;
   const jersey = t.checkpoint === 'jersey' && !t.jerseyConfirmed;
-  return {stage: 'training', checkpoint: t.jerseyConfirmed ? 'jersey' : t.checkpoint, label: jersey ? '등번호 고르기부터' : '루키 훈련부터'};
+  return {stage: 'training', checkpoint: t.checkpoint === 'L2-1' ? 'L2-1' : t.jerseyConfirmed ? 'jersey' : t.checkpoint, label: jersey ? '등번호 고르기부터' : '루키 훈련부터'};
 }

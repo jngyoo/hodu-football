@@ -32,7 +32,7 @@ export function resumeButton(foundation, doc = document, {onTraining} = {}) {
   button.onclick = () => {
     foundation.tracker.track('resume', {stage: target.stage});
     if (target.stage === 'training') { onTraining?.(target); button.hidden = true; return; }
-    location.assign(handoffURL(foundation.progress.load().handoff, location.search));
+    location.assign(handoffURL({...foundation.progress.load().handoff, stage: 'team'}, location.search));
   };
   doc.querySelector('#app')?.appendChild(button) ?? doc.body.appendChild(button);
   return button;
