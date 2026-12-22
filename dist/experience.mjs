@@ -6,7 +6,7 @@ import {storyStartURL} from './story-flow.mjs';
 // never dialogue pages, local retry counts or software versions.
 export const CHAPTERS=['첫 터치다운','루키 훈련','피하는 순간','동료와 함께','공격과 수비','첫 성장','첫 패스'];
 // The dodging page and the old team page (2 and up) left the story and are only labs, so they are not counted.
-const STORY_CHAPTERS=['첫 터치다운','루키 훈련','첫 팀 경기'];
+const STORY_CHAPTERS=['첫 터치다운','루키 훈련','첫 팀 경기','열한 명'];
 export const chapterHeading=chapter=>chapter>=2?`연습 · ${CHAPTERS[chapter]}`:`${STORY_CHAPTERS.indexOf(CHAPTERS[chapter])+1} / ${STORY_CHAPTERS.length} · ${CHAPTERS[chapter]}`;
 export const SIGNALS=Object.freeze({player:'#73ded0',ball:'#ffcf68',warning:'#ef946c'});
 export const EVASION=Object.freeze({windup:.38,slowDuration:.3,slowScale:.35,nearMargin:.45});

@@ -487,7 +487,9 @@ export function createGameOverview({doc, labelTexture, reduced, hosts = null, on
   const look = new THREE.Vector3(), point = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), ballFrom = new THREE.Vector3();
   let index = 0, elapsed = 0, waved = 0, fired = 0, popped = 0, reacted = 0, said = 0, popAt = null, shown = -1, frames = null, total = 0;
   let list = PART1, part = 1, extra = false, saidFrom = 0;
-  const now = () => list[index];
+  // Level 3 borrows the stadium for the TV in the locker room: one run, with no lesson drawn over it.
+  let onAir = null;
+  const now = () => onAir ?? list[index];
   const time = () => reduced ? now().still : Math.min(elapsed, now().seconds);
 
   // ---------- Camera ----------
@@ -822,7 +824,19 @@ export function createGameOverview({doc, labelTexture, reduced, hosts = null, on
     onScene({scene: now().id, index: i + 1, via, part});
   }
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(layout).observe(viewport);
+  const tv = {camera: new THREE.PerspectiveCamera(30, 16 / 9, .5, 700), target: null, scene: {id: 'tv', seconds: 99, stage: t => hold('run', t), crouch: t => t <= 0}};
   return {
+    // Draws one moment of the TV play into a texture. The ball gets no marker: nobody in the locker can find it.
+    televise(renderer, p, seconds) {
+      tv.target ??= new THREE.WebGLRenderTarget(960, 540, {type: THREE.HalfFloatType, samples: 4});
+      const page = part; onAir = tv.scene; part = 0;
+      waved += seconds; poseActors(p, seconds); placeBall(p); placeMarks(p); diamond.visible = false; crowd.update(reduced ? 0 : seconds, .3);
+      onAir = null; part = page;
+      const x = SPOT + 1 + Math.min(5, p * 1.6);
+      tv.camera.position.set(x, 13, 40); tv.camera.lookAt(x, 0, 0); scene.fog.near = 90; scene.fog.far = 260;
+      const before = renderer.getRenderTarget(); renderer.setRenderTarget(tv.target); renderer.render(scene, tv.camera); renderer.setRenderTarget(before);
+      return tv.target.texture;
+    },
     camera, scene, layout, fans: crowd.seats,
     get index() {return index;},
     get id() {return now().id;},

@@ -142,6 +142,8 @@ export function autoRun(L) {
     const dx = p.target.x - h.x, dz = p.target.z - h.z, n = Math.hypot(dx, dz);
     return n > .25 ? {x: dx / n, z: dz / n} : {x: 0, z: 0};
   }
+  // Inside a full formation the way through is the open lane itself.
+  if (L.laneEnd !== undefined && h.z > L.laneEnd) return go({x: RUN.lane.x * L.sx, z: h.z - 1.2});
   // Straight ahead; a quarter second after a crouch, sidestep for half a second.
   const d = L.defenders.find(a => a.phase === 'windup' || a.phase === 'lunge'), cuts = L.cuts ??= {};
   if (d && !cuts[d.id]) cuts[d.id] = {at: L.time + .25, side: Math.abs(h.x) > 3 ? -Math.sign(h.x) : d.aimX > 0 ? -1 : 1};

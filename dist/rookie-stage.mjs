@@ -2,7 +2,8 @@
 // characters and camera, and owns the training HUD. All rules live in
 // rookie-training.mjs; this module only reads its view.
 import {ko, fill} from './rookie-copy.mjs';
-import {ACTORS, LINEMEN, JERSEYS, GOAL, HOME_GOAL} from './rookie-training.mjs';
+import {ACTORS, LINEMEN, JERSEYS, GOAL, HOME_GOAL, TEAM} from './rookie-training.mjs';
+import {SLOTS, GROUPS, CARDS, ELEVEN, diagram, tvClock, lookAround} from './rookie-eleven.mjs';
 import {YARD} from './rules.mjs';
 import {barFraction, POST_HALF, REAL} from './rookie-fourth.mjs';
 import {downLabel, ordinal} from './rookie-team.mjs';
@@ -13,7 +14,9 @@ const BUTTONS = {watch: 'btn_watch', replay: 'btn_replay', continue: 'btn_contin
   to_defense: 'to_defense', replay_live: 'btn_watch_replay', save_exit: 'btn_save_exit', skip_stand: 'btn_skip_stand',
   fourth: 'btn_f_start', go: 'btn_f_go', punt: 'btn_f_punt', fg: 'btn_f_fg', kick: 'btn_f_kick', again: 'btn_f_again', skip: 'btn_f_skip', other: 'btn_f_other',
   l2_start: 'btn_l2_start', l2_again: 'btn_l2_again', l2_run: 'btn_l2_run', l2_pass: 'btn_l2_pass', coin_heads: 'btn_coin_heads', coin_tails: 'btn_coin_tails', l2_last_again: 'btn_l2_last_again', l2_to_locker: 'btn_l2_to_locker',
-  l2_kick_again: 'btn_l2_kick_again', l2_stop_again: 'btn_l2_stop_again'};
+  l2_kick_again: 'btn_l2_kick_again', l2_stop_again: 'btn_l2_stop_again',
+  l3_start: 'btn_l3_start', l3_again: 'btn_l3_again', l3_retry: 'btn_l3_retry', l3_skip: 'btn_f_skip', tv_skip: 'btn_tv_skip', card_next: 'btn_card_next', card_flip: 'btn_card_flip'};
+const CARD_ROWS = ['where', 'job', 'ball', 'tv', 'skill'];
 export const LOCKER = {x: 40, z: 0};
 const FIELD_HALF = 6.6;
 const touch = !!globalThis.matchMedia?.('(pointer: coarse)')?.matches;
@@ -28,7 +31,7 @@ export function possessionArrow(dir, mode) {
   return dir < 0 ? '↑' : '↓';
 }
 
-export function createStage({doc, THREE, scene, setView, chars, animate, ring, diamond, practiceBall, labelTexture, setNumber, project, reduced, onAction, celebrate = null, celebration = () => 'jump'}) {
+export function createStage({doc, THREE, scene, setView, chars, animate, ring, diamond, practiceBall, labelTexture, setNumber, project, reduced, onAction, celebrate = null, celebration = () => 'jump', portrait = () => null, television = () => null}) {
   const $ = s => doc.querySelector(s);
   const root = $('#training');
   const el = {
@@ -46,8 +49,16 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     kick: $('#tr-kick'), kickLabel: $('#tr-kick-label'), kickZone: $('#tr-kick-zone'), kickMark: $('#tr-kick-mark'),
     pos: $('#tr-pos'), posUs: $('#tr-pos-us'), posThem: $('#tr-pos-them'), posYellow: $('#tr-pos-yellow'), posBall: $('#tr-pos-ball'), posYl: $('#tr-pos-yl'),
     posWindow: $('#tr-pos-window'), posTrail: $('#tr-pos-trail'), posNote: $('#tr-pos-note'),
-    labels: Object.fromEntries(['start', 'yellow', 'old', 'gain', 'togo', 'end', 'last', 'missing', 'you', 'highlight', 'rush', 'block', 'lane', 'catch'].map(k => [k, $('#tr-lab-' + k)])),
+    labels: Object.fromEntries(['start', 'yellow', 'old', 'gain', 'togo', 'end', 'last', 'missing', 'you', 'highlight', 'rush', 'block', 'lane', 'catch', 'now', 'open'].map(k => [k, $('#tr-lab-' + k)])),
+    team: $('#tr-team'), teamTitle: $('#tr-team-title'), teamFront: $('#tr-team-front'), teamFace: $('#tr-team-face'),
+    seats: Object.fromEntries(SLOTS.map(s => [s.slot, $('#tr-seat-' + s.slot)])), chips: Object.fromEntries(GROUPS.map(g => [g, $('#tr-chip-' + g)])),
+    card: $('#tr-card'), cardBody: $('#tr-card-body'), cardGot: $('#tr-card-got'), cardFront: $('#tr-card-front'), cardBack: $('#tr-card-back'), cardPhoto: $('#tr-card-photo'), cardNumber: $('#tr-card-number'), cardGold: $('#tr-card-gold'),
+    cardName: $('#tr-card-name'), cardPlace: $('#tr-card-place'), cardHint: $('#tr-card-hint'), cardTitle: $('#tr-card-title'), cardNote: $('#tr-card-note'),
+    cardRows: Object.fromEntries([...CARD_ROWS, 'sign', 'best'].map(k => [k, [$(`#tr-card-${k}-t`), $('#tr-card-' + k)]])),
+    pocket: $('#tr-pocket'), pocketLabel: $('#tr-pocket-label'), pocketFill: $('#tr-pocket-fill'),
   };
+  // The whole card turns over, not only its button.
+  if (el.cardBody) el.cardBody.onclick = () => onAction({type: 'press', value: 'card_flip'});
   // Wire controls once; each just reports an intent to the game.
   el.next.onclick = () => onAction({type: 'advance'});
   if (el.prev) { el.prev.onclick = () => onAction({type: 'review', value: -1}); el.prev.setAttribute?.('aria-label', ko('line_prev')); }
@@ -88,6 +99,9 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
   const landing = new THREE.Group(); landing.visible = false; landing.position.y = .34; group.add(landing);
   { const edge = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 40), spotMat), fillIn = new THREE.Mesh(new THREE.CircleGeometry(.86, 40), spotFill); for (const m of [edge, fillIn]) { m.rotation.x = -Math.PI / 2; m.renderOrder = 3; landing.add(m); } }
 
+  // Level 3: a white ring under the teammate nobody covers. The word "open" floats over the same player.
+  const openRing = new THREE.Mesh(new THREE.RingGeometry(1, 1.24, 40), basic('#ffffff', .98)); openRing.rotation.x = -Math.PI / 2; openRing.position.y = .36; openRing.renderOrder = 4; openRing.visible = false; group.add(openRing);
+
   // Goal posts for the field goal scenes, at the back of the end zone.
   const posts = new THREE.Group(); posts.visible = false; group.add(posts);
   const postMat = basic('#f2c230'), bar = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .14), postMat); m.position.set(x, y, 0); posts.add(m); };
@@ -119,6 +133,11 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
   const nameTag = (text, x) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .6), new THREE.MeshBasicMaterial({map: tagTexture(text)})); m.position.set(x, 6.4, -2.74); locker.add(m); return m; };
   nameTag('BORI 7', -4.2); nameTag('MOND 72', 4.2);
   const heroTag = nameTag('HODU', 0); let heroTagText = 'HODU';
+
+  // Level 3 starts in front of a TV: the opening's own stadium, drawn onto a screen on the wall.
+  const tvSet = new THREE.Group(); tvSet.position.set(0, 5.72, -2.2); tvSet.visible = false; locker.add(tvSet);
+  box(5.3, 3.1, .25, '#2c3532', 0, 0, 0, tvSet);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(4.96, 2.79), new THREE.MeshBasicMaterial({color: '#73a481'})); screen.position.z = .14; tvSet.add(screen);
 
   // ---------- State ----------
   let open = false, noticeAt = -1, last = {}, previewNumber = '13', worn = null, flashAt = -1, clock = 0;
@@ -161,6 +180,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     const cue = v.cues, open = cue?.lane, spot = cue?.target;
     lane.visible = !!open; if (open) { lane.position.x = open.x; lane.position.z = (open.from + open.to) / 2; lane.scale.set(open.width, Math.max(.01, Math.abs(open.from - open.to)), 1); lane.material.opacity = reduced ? .34 : .3 + .1 * Math.sin(clock * 4); }
     landing.visible = !!spot; if (spot) { landing.position.x = spot.x; landing.position.z = spot.z; landing.scale.setScalar(spot.radius * (reduced ? 1 : 1 + .05 * Math.sin(clock * 9))); }
+    const free = v.actors?.[cue?.open]; openRing.visible = !!free; if (free) { openRing.position.x = free.x; openRing.position.z = free.z; openRing.scale.setScalar(reduced ? 1 : 1 + .06 * Math.sin(clock * 9)); }
     // The end zone the ball is moving toward.
     const dir = m.arrow ?? v.hud?.dir ?? -1;
     farCover.visible = !!m.far;
@@ -198,7 +218,10 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     placeLabel(el.labels.block, ko('label_block'), mond?.x ?? 0, 4.2, mond?.z ?? 0, field && !!cue?.block && !!mond && !mond.hidden);
     placeLabel(el.labels.lane, ko('label_lane'), cue?.lane?.x ?? 0, .4, cue?.lane ? (cue.lane.from + cue.lane.to * 2) / 3 : 0, field && !!cue?.lane && !v.live?.started);
     placeLabel(el.labels.catch, ko(cue?.target?.loose ? 'label_pick' : 'label_catch'), cue?.target?.x ?? 0, .4, (cue?.target?.z ?? 0) - (cue?.target?.radius ?? 0), field && !!cue?.target);
-    placeLabel(el.labels.you, ko('you_label'), h?.x ?? 0, 4.2, h?.z ?? 0, field && v.controllable && !v.live?.started && h && !h.hidden);
+    const near = v.actors?.[cue?.now], free = v.actors?.[cue?.open];
+    placeLabel(el.labels.now, ko('label_l3_now'), near?.x ?? 0, 3.7, near?.z ?? 0, field && !!near);
+    placeLabel(el.labels.open, ko('label_l3_open'), free?.x ?? 0, 3.5, free?.z ?? 0, field && !!free);
+    placeLabel(el.labels.you, ko('you_label'), h?.x ?? 0, v.eleven ? 3.7 : 4.2, h?.z ?? 0, field && v.controllable && !v.live?.started && h && !h.hidden);
   }
 
   function drawHud(v) {
@@ -227,7 +250,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     }
     show(el.score, !!v.scoreboard && !v.transition);
     if (v.scoreboard) setText(el.score, fill('score_line', {a: v.score ?? 0, b: v.scoreThem ?? 0}));
-    setText(el.chapter, v.chapter === 6 && v.part ? fill('l2_part_pill', {n: v.part}) : v.chapter <= 4 || v.chapter === 6 ? ko('chapter_' + v.chapter + '_kicker') : ko(v.level >= 2 && v.photo === 'team' ? 'level_two' : 'level_one'));
+    setText(el.chapter, v.chapter === 7 ? ko('l3_pill_' + (v.l3part ?? 0)) : v.chapter === 6 && v.part ? fill('l2_part_pill', {n: v.part}) : v.chapter <= 4 || v.chapter === 6 ? ko('chapter_' + v.chapter + '_kicker') : ko(v.level >= 2 && v.photo === 'team' ? 'level_two' : 'level_one'));
     // The coin toss: it spins, then shows the side that came up.
     if (el.coin) { show(el.coin, !!v.coin && !v.transition); if (v.coin) { el.coin.setAttribute('data-state', v.coin.state); setText(el.coin, v.coin.state === 'spin' ? '' : ko('coin_' + v.coin.state)); } }
     const goal = v.goal === 'goal_drive' && hud?.goalToGo ? 'goal_endzone' : v.goal;
@@ -249,7 +272,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
   function drawDialog(v) {
     show(el.line, !!v.line);
     if (v.line) {
-      setText(el.speaker, v.line.who === 'hodu' ? fill('speaker_hodu', {n: v.jersey}) : ko(v.line.who === 'mond' ? 'speaker_mond' : 'speaker_bori'));
+      setText(el.speaker, v.line.who === 'hodu' ? fill('speaker_hodu', {n: v.jersey}) : ko(v.line.who === 'mond' ? 'speaker_mond' : v.plainBori ? 'speaker_bori_plain' : 'speaker_bori'));
       el.line.setAttribute('data-who', v.line.who);
       setText(el.text, fill(v.line.key, v.line.vars ?? {}));
       show(el.next, v.canAdvance);
@@ -281,7 +304,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     el.buttons.forEach((b, i) => {
       const id = v.buttons[i];
       show(b, !!id);
-      if (id) { setText(b, ko(BUTTONS[id] ?? id)); b.setAttribute('data-id', id); b.classList.toggle('primary', i === 0); }
+      if (id) { setText(b, ko(BUTTONS[id] ?? id)); b.setAttribute('data-id', id); b.classList.toggle('primary', i === 0 && id !== 'tv_skip'); }
       else b.setAttribute('data-id', '');
       // A play call can also be made with the number keys.
       if (id && !touch && v.buttons.includes('l2_run')) b.setAttribute('data-key', String(i + 1)); else b.removeAttribute?.('data-key');
@@ -338,6 +361,54 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     if (photo) setText(el.photo, v.photo === 'team' ? fill('team_photo_two', {a: v.score ?? 0, b: v.scoreThem ?? 0}) : fill('team_photo', {n: v.jersey}));
   }
 
+  // ---------- Level 3 overlays ----------
+  // The team diagram: large while a place is being named, small in the corner until the snap, gone during play.
+  let faceOf = '';
+  function drawTeam(v) {
+    const T = v.team, on = !!T && v.scene === 'field' && !v.transition;
+    show(el.team, on); if (!on || !el.team) return;
+    el.team.setAttribute('data-mode', T.mode);
+    setText(el.teamTitle, ko('team_title')); setText(el.teamFront, ko('team_front'));
+    const spots = diagram(T.lineup), of = g => spots.filter(s => s.group === g), mean = (list, k) => list.reduce((n, s) => n + s[k], 0) / list.length;
+    for (const s of spots) {
+      const seat = el.seats[s.slot]; if (!seat) continue;
+      seat.style.left = s.left + '%'; seat.style.top = s.top + '%';
+      seat.classList.toggle('lit', T.lit.includes(s.group)); seat.classList.toggle('focus', T.focus === s.group);
+    }
+    for (const g of GROUPS) {
+      const chip = el.chips[g], list = of(g); if (!chip) continue;
+      show(chip, T.lit.includes(g) || T.focus === g); setText(chip, ko('chip_' + g)); chip.classList.toggle('focus', T.focus === g);
+      const at = g === 'wr' ? of('wr').find(s => s.slot === 'wr') : null; // four places on both sides: the name sits by the widest one
+      chip.style.left = Math.min(88, at ? at.left - 3 : mean(list, 'left')) + '%'; const low = (at ?? list[0]).top;
+      // A name goes on top when its seat is low, and when the other back stands right next to it.
+      const above = low > 72 || g === 'qb' && T.lineup === 'run' && (T.lit.includes('rb') || T.focus === 'rb');
+      chip.style.top = (g === 'ol' ? mean(list, 'top') - 17 : above ? low - (T.mode === 'small' ? 34 : 21) : low + (T.mode === 'small' ? 13 : 9)) + '%';
+    }
+    // Hodu's own face stands in the place Hodu plays.
+    const mine = spots.find(s => s.slot === T.face), photo = mine ? portrait('hodu', v.jersey) : null;
+    show(el.teamFace, !!mine && !!photo);
+    if (mine && photo && el.teamFace) { if (faceOf !== photo) { faceOf = photo; el.teamFace.src = photo; } el.teamFace.style.left = mine.left + '%'; el.teamFace.style.top = mine.top + '%'; }
+    const names = T.lit.map(g => ko('chip_' + g)).join(', ');
+    el.team.setAttribute('aria-label', names && mine ? fill('team_aria', {s: names, p: ko('chip_' + mine.group)}) : ko('team_aria_none'));
+  }
+  let photoOf = '';
+  function drawCard(v) {
+    const c = v.card; show(el.card, !!c); if (!c || !el.card) return;
+    const info = CARDS[c.id], number = info.number ?? v.jersey, side = c.flipped ? 'back' : 'front';
+    el.card.setAttribute('data-side', side); show(el.cardFront, !c.flipped); show(el.cardBack, c.flipped);
+    setText(el.cardGot, ko('card_got')); setText(el.cardNumber, number); setText(el.cardName, ko(info.name)); setText(el.cardPlace, ko('chip_' + info.group)); setText(el.cardHint, ko('card_flip_hint'));
+    show(el.cardGold, !!c.gold); setText(el.cardGold, '★ ' + ko('card_gold'));
+    const photo = portrait(info.who, number) ?? ''; if (photo && photoOf !== photo) { photoOf = photo; el.cardPhoto.src = photo; }
+    setText(el.cardTitle, ko('chip_' + info.group)); setText(el.cardNote, ko('card_note'));
+    const row = (k, value) => { const [name, text] = el.cardRows[k]; setText(name, ko('card_' + k)); setText(text, value); };
+    for (const k of CARD_ROWS) row(k, ko(`card_${c.id}_${k}`));
+    row('sign', info.tv); row('best', c.best === null || c.best === undefined ? ko('card_best_none') : fill(info.best, {n: c.best}));
+  }
+  function drawPocket(v) {
+    const left = v.cues?.pocket, on = left !== null && left !== undefined; show(el.pocket, on); if (!on || !el.pocket) return;
+    setText(el.pocketLabel, ko('label_l3_pocket')); el.pocketFill.style.width = left * 100 + '%'; el.pocket.classList.toggle('low', left < .35);
+  }
+
   // ---------- Actors ----------
   const TEAM_SCALE = .86;
   function drawActors(v, dt) {
@@ -353,7 +424,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       prevPos[id] = {x: a.x, z: a.z};
       c.root.position.set(a.x, .25, a.z);
       // Ten players share the field in Level 2, so each is drawn a little smaller and fewer stand in front of each other.
-      c.size ??= c.root.scale.x; c.root.scale.setScalar(c.size * (v.chapter === 6 ? TEAM_SCALE : 1));
+      c.size ??= c.root.scale.x; c.root.scale.setScalar(c.size * (v.eleven ? ELEVEN.scale : v.chapter === 6 ? TEAM_SCALE : 1));
       // Ease the stride and the turn, so a player who is nudged, stopped or
       // re-aimed for a frame does not twitch. A jump to a new spot snaps.
       const e = eased[id] ??= {speed: raw, face: a.facing ?? 0};
@@ -365,7 +436,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       }
       const speed = e.speed < .05 ? 0 : e.speed;
       c.face = c.root.rotation.y = e.face;
-      const celebrating = v.celebrate && ((v.celebrate.side === 'us') === (['hodu', 'bori', 'mond', 'g64', 'g66'].includes(id))) && !a.fall && speed < .3;
+      const celebrating = v.celebrate && ((v.celebrate.side === 'us') === (TEAM[id] === 'us')) && !a.fall && speed < .3;
       c.body.rotation.z = 0;
       animate(c, dt, reduced ? Math.min(speed, 2) : speed, !!celebrating);
       // A touchdown in the practice game gets the celebration the player picked on the first run.
@@ -420,16 +491,21 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
   function drawLocker(v, dt) {
     locker.visible = v.scene === 'locker';
     if (!locker.visible) return;
-    const spots = {bori: [-4.2, 1.9], hodu: [0, 2.6], mond: [4.2, 1.9]};
+    // Around the TV, and all through Level 3, the three stand closer together, so a phone shows who is talking.
+    const watching = v.tvTime !== null && v.tvTime !== undefined, spots = watching || v.chapter === 7 ? {bori: [-2.2, 1.4], hodu: [0, 2.6], mond: [2.2, 1.4]} : {bori: [-4.2, 1.9], hodu: [0, 2.6], mond: [4.2, 1.9]};
+    tvSet.visible = watching;
+    if (watching) { const picture = television(tvClock(v.tvTime, reduced), dt); if (picture && screen.material.map !== picture) { screen.material.map = picture; screen.material.color.set('#ffffff'); screen.material.needsUpdate = true; } }
     for (const id of ACTORS) {
       const c = chars[id]; if (!c) continue;
       const s = spots[id];
       c.root.visible = !!s;
       if (!s) continue;
-      c.root.position.set(LOCKER.x + s[0], .25, LOCKER.z + s[1]);
+      c.root.position.set(LOCKER.x + s[0], .25, LOCKER.z + s[1]); if (c.size) c.root.scale.setScalar(c.size);
       c.face = c.root.rotation.y = 0;
       c.football.visible = false;
+      c.body.rotation.z = 0; drop[id] = 0; // a tackle just before this scene must not leave anyone leaning
       animate(c, dt, 0, v.pose === 'photo' || v.pose === 'highfive');
+      if (c.head) c.head.rotation.y = watching && id === 'hodu' ? lookAround(v.tvTime, reduced) : 0;
       if (v.pose === 'highfive' && id !== 'mond') { c.arms[id === 'hodu' ? 0 : 1].rotation.x = -2.7; }
     }
     ring.visible = false; diamond.visible = false; practiceBall.visible = false;
@@ -450,6 +526,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     const c = v.camera ?? {mode: 'sideline', z: 0, size: 14}, h = v.actors?.hodu ?? {x: 0, z: 0};
     const portrait = (globalThis.innerWidth ?? 1360) < (globalThis.innerHeight ?? 900);
     const aspect = (globalThis.innerWidth ?? 1360) / (globalThis.innerHeight ?? 900);
+    if (v.scene === 'locker' && v.tvTime !== null && v.tvTime !== undefined) { setView([LOCKER.x, 5.25, LOCKER.z + 30], [LOCKER.x, 4.25, LOCKER.z], portrait ? 13.2 : 8.7, snap, dt); return; }
     if (v.scene === 'locker') { setView([LOCKER.x, 4.2, LOCKER.z + 30], [LOCKER.x, 3.2, LOCKER.z], portrait ? 15 : 9.5, snap, dt); return; }
     if (c.mode === 'sideline' || c.mode === 'ballcut') {
       const z = c.z ?? 0, size = c.mode === 'ballcut' ? 5 : (c.size ?? 14);
@@ -469,6 +546,12 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     // apart, not on top of each other. On a tall screen the picture looks a little farther ahead: the top of it
     // is under the scoreboard and the field map.
     const ahead = portrait ? 2.6 : .8;
+    // Eleven a side: the whole width before the snap and for a throw, closer once Hodu runs.
+    if (v.eleven) {
+      const still = ['l3_give', 'l3_throw'].includes(v.live?.kind), wide = still || !v.live?.started, x = wide ? 0 : h.x * .3;
+      if (still) z = v.live.spotZ - (v.live.kind === 'l3_throw' ? .8 : .2);
+      setView([x, 23.6, z - ahead + 13.4], [x, .6, z - ahead], portrait ? (wide ? 30 : 23) : wide ? 16.5 : 15.5, snap, dt); return;
+    }
     setView([h.x * .3, 23.6, z - ahead + 13.4], [h.x * .3, .6, z - ahead], portrait ? 21 : 15.5, snap, dt);
   }
 
@@ -477,7 +560,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     show(v) { open = true; root.hidden = false; last = {}; for (const id of ACTORS) { delete prevPos[id]; delete eased[id]; } this.update(v, 0, true); },
     hide() {
       open = false; root.hidden = true; group.visible = false; locker.visible = false;
-      for (const id of ACTORS) { const c = chars[id]; if (c?.size) c.root.scale.setScalar(c.size); if (c && LINEMEN.includes(id)) c.root.visible = false; }
+      for (const id of ACTORS) { const c = chars[id]; if (c?.size) c.root.scale.setScalar(c.size); if (c?.head?.rotation) c.head.rotation.y = 0; if (c && LINEMEN.includes(id)) c.root.visible = false; }
       for (const node of Object.values(el.labels)) if (node) node.hidden = true;
     },
     wear,
@@ -490,12 +573,15 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       if (v.pose !== 'photo') flashAt = -1;
       root.setAttribute('data-scene', v.scene);
       root.setAttribute('data-beat', v.beat ?? '');
+      if (v.eleven) root.setAttribute('data-eleven', ''); else root.removeAttribute?.('data-eleven');
+      if (v.tvTime !== null && v.tvTime !== undefined) root.setAttribute('data-tv', ''); else root.removeAttribute?.('data-tv');
       drawActors(v, dt);
       drawLocker(v, dt);
       drawMarks(v);
       frameCamera(v, dt, snap);
       drawHud(v);
       drawDialog(v);
+      drawTeam(v); drawCard(v); drawPocket(v);
       drawLabels(v);
       last = v;
     },

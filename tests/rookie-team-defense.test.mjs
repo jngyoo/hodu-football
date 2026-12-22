@@ -1,6 +1,7 @@
 // Level 2 · First team game, scenes 2 and 3: the extra point, the kickoff, their ball, their punt and the return.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {EXTRAS} from '../dist/rookie-eleven.mjs';
 import * as T from '../dist/rookie-training.mjs';
 import * as G from '../dist/rookie-team.mjs';
 import * as F from '../dist/rookie-fourth.mjs';
@@ -254,7 +255,7 @@ test('on defense the yards on the scoreboard never read more than the down and d
 
 test('Level 2 is five against five: a line of three a side, Bori behind Mond, Hodu beside Bori', () => {
   const t = T.createTraining({start: 'l2_offense'}), a = t.actors, spot = t.series.spotZ;
-  assert.deepEqual(T.ACTORS.filter(id => !a[id].hidden).sort(), [...T.ACTORS].sort(), 'all ten are on the field');
+  assert.deepEqual(T.ACTORS.filter(id => !a[id].hidden).sort(), T.ACTORS.filter(id => !EXTRAS.includes(id)).sort(), 'all ten are on the field');
   assert.deepEqual([a.g64.x, a.mond.x, a.g66.x].map(x => +(x - a.mond.x).toFixed(2)), [-G.LINE.split, 0, G.LINE.split]); assert.ok(a.g64.z === a.mond.z && a.g66.z === a.mond.z, 'our line stands in a row');
   assert.deepEqual([a.r93.x, a.r91.x, a.r97.x].map(x => +(x - a.r91.x).toFixed(2)), [-G.LINE.split, 0, G.LINE.split]); assert.ok(a.r93.z === a.r91.z && a.r97.z === a.r91.z);
   assert.ok(a.mond.z > spot && a.r91.z < spot, 'the two lines face each other across the ball');

@@ -207,3 +207,71 @@
 @media(max-width:580px){#tr-pos{top:252px;padding:8px 8px 6px;gap:4px 5px}#tr-pos .end{font-size:10px;padding:3px 5px}#tr-pos-note{font-size:12px}}
 @media(max-height:480px) and (min-width:581px){#tr-pos{top:132px;left:180px;transform:none;width:min(480px,calc(100% - 192px))}}
 @media(prefers-reduced-motion:reduce){#tr-pos-ball,#tr-pos.flying #tr-pos-ball{transition:none}}
+
+/* Level 3 · Eleven on offense: the team diagram, the position card, the time to throw */
+.tr-lab.open{background:#fff;border:2.5px solid #284b43;color:#284b43;font-size:15px}
+.tr-lab.now{background:#ffcf68;border:2px solid #6c5206;color:#3d2f04;font-size:16px;padding:4px 10px}
+#tr-team{position:absolute;padding:10px 12px 12px;border-radius:18px;background:#fffaf1f7;border:1px solid #d7dbca;box-shadow:0 10px 30px #284b4326;text-align:center}
+#tr-team[data-mode="big"]{left:50%;top:46%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 24px))}
+#tr-team[data-mode="small"]{top:58px;right:12px;width:150px;padding:6px 8px 8px;border-radius:14px}
+#tr-team-title{display:block;font-size:14px;font-weight:800;margin-bottom:6px}
+#tr-team[data-mode="small"] #tr-team-title{font-size:11px;margin-bottom:3px}
+#tr-team-field{position:relative;aspect-ratio:2.3;border-radius:12px;background:#73a481;overflow:hidden}
+#tr-team-field::before{content:"";position:absolute;left:0;right:0;top:4px;border-top:3px solid #3b7fd9}
+#tr-team-front{position:absolute;left:18%;top:9px;transform:translateX(-50%);font-size:11px;font-weight:700;color:#fffaf1;white-space:nowrap}
+#tr-team[data-mode="small"] #tr-team-front{display:none}
+.tr-seat{position:absolute;width:6.2%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fffaf155;border:2px dashed #fffaf1aa}
+.tr-seat.lit{background:#fffaf1;border:2px solid #284b43}
+.tr-seat[data-group="ol"].lit{border-radius:4px}
+.tr-seat.focus{background:#ffcf68;box-shadow:0 0 0 4px #ffcf6866}
+#tr-team[data-mode="small"] .tr-seat{border-width:1px;width:7.5%}
+#tr-team-face{position:absolute;width:13.5%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;object-fit:cover;object-position:50% 20%;background:#f6f1e7;border:3px solid #73ded0;box-shadow:0 0 0 2px #284b43}
+#tr-team[data-mode="small"] #tr-team-face{width:17%;border-width:2px;box-shadow:0 0 0 1px #284b43}
+.tr-chip{position:absolute;transform:translate(-50%,0);padding:2px 9px;border-radius:999px;background:#284b43;color:#fffaf1;font-size:13px;font-weight:800;white-space:nowrap}
+.tr-chip.focus{background:#ffcf68;color:#3d2f04}
+#tr-team[data-mode="small"] .tr-chip{font-size:9px;padding:1px 5px}
+#tr-team[data-mode="small"] .tr-chip:not(.focus){display:none}
+/* Behind a card the field steps back, and the scoreboard waits. */
+#training:has(#tr-card:not([hidden]))::before{content:"";position:absolute;inset:0;background:#f6f1e7eb}
+#training:has(#tr-card:not([hidden])) :is(#tr-hud,#tr-strip,#tr-labels),#training:has(#tr-team[data-mode="big"]:not([hidden])) #tr-labels{display:none}
+#tr-card{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(84vw,300px);text-align:center;pointer-events:auto}
+#tr-card-got{margin:0 0 8px;font-size:17px;font-weight:800;color:#b84f36}
+#tr-card-body{height:404px;border-radius:20px;border:3px solid #284b43;background:#fffaf1;box-shadow:0 14px 40px #284b4333;overflow:hidden;cursor:pointer;animation:tr-card .3s ease-out}
+#tr-card[data-side="back"] #tr-card-body{animation-name:tr-card-back}
+@keyframes tr-card{from{transform:scaleX(.05)}to{transform:scaleX(1)}}
+@keyframes tr-card-back{from{transform:scaleX(.05)}to{transform:scaleX(1)}}
+#tr-card-front{position:relative;height:100%;display:flex;flex-direction:column;align-items:center}
+#tr-card-front[hidden],#tr-card-back[hidden]{display:none}
+#tr-card-photo{width:100%;height:286px;object-fit:cover;background:linear-gradient(#cfe3da,#73a481)}
+#tr-card-number{position:absolute;left:12px;top:10px;font:900 30px/1 Outfit,Arial,sans-serif;color:#fffaf1;background:#a84335;border-radius:10px;padding:5px 10px}
+#tr-card-gold{position:absolute;right:10px;top:10px;font-size:12px;font-weight:800;color:#3d2f04;background:#ffcf68;border:2px solid #b88a1a;border-radius:999px;padding:4px 10px;transform:rotate(6deg)}
+#tr-card-name{margin-top:9px;font-size:20px;line-height:1.1}
+#tr-card-place{margin-top:4px;font-size:26px;line-height:1.1;color:#a84335}
+#tr-card-hint{margin-top:6px;font-size:12px;color:#5b6f5f}
+#tr-card-back{height:100%;padding:14px 16px;text-align:left;display:flex;flex-direction:column;box-sizing:border-box}
+#tr-card-title{font-size:21px;color:#a84335;margin-bottom:8px}
+#tr-card-back dl{margin:0;display:grid;grid-template-columns:84px 1fr;gap:11px 8px;font-size:14.5px;line-height:1.35;word-break:keep-all}
+#tr-card-back dt{font-weight:800;color:#5b6f5f;font-size:12px;padding-top:1px}
+#tr-card-back dd{margin:0;font-weight:700}
+#tr-card-note{margin-top:auto;font-size:11.5px;color:#5b6f5f}
+#tr-pocket{padding:8px 14px 10px;border-radius:16px;background:#fffaf1f7;border:1px solid #d7dbca;text-align:center;width:min(320px,100%);align-self:center;box-sizing:border-box}
+#tr-pocket-label{display:block;font-size:13px;font-weight:800;margin-bottom:5px}
+#tr-pocket-bar{height:16px;border-radius:8px;background:#e7e2d3;border:2px solid #284b43;overflow:hidden}
+#tr-pocket-fill{display:block;height:100%;width:100%;background:#73ded0}
+#tr-pocket.low #tr-pocket-fill{background:#ef946c}
+#training[data-tv] :is(#tr-keepsake,#tr-match,#tr-fourth){display:none !important}
+@media(max-width:580px){#tr-team[data-mode="small"]{top:96px;right:8px;width:128px}.tr-chip{font-size:11px;padding:2px 7px}#tr-card{top:41%}}
+@media(max-height:480px) and (min-width:581px){#tr-team[data-mode="big"]{left:12px;top:56px;transform:none;width:min(300px,38%)}#tr-card{left:27%;top:50%;transform:translate(-50%,-50%) scale(.72)}}
+@media(max-height:700px) and (max-width:580px){#tr-card{transform:translate(-50%,-50%) scale(.84)}}
+@media(prefers-reduced-motion:reduce){#tr-card-body,#tr-card[data-side="back"] #tr-card-body{animation:none}}
+/* Training has its own goal line, so the pad comes without the keyboard help. The pad keeps the lower left; what is read during play sits beside it. */
+.training-active #controls .keyboard{display:none}
+@media(max-width:580px),(pointer:coarse){
+  .training-active #controls{z-index:8;bottom:calc(24px + env(safe-area-inset-bottom))}
+  .training-active:has(#controls:not(.hidden)) #tr-panel{left:170px;right:12px;width:auto;max-width:480px;transform:none;bottom:calc(24px + env(safe-area-inset-bottom))}
+  .training-active:has(#controls:not(.hidden)) :is(#tr-line,#tr-line:has(#tr-prev:not([hidden]))){padding:10px 12px}
+  .training-active:has(#controls:not(.hidden)) #tr-text{font-size:15px}
+  .training-active:has(#controls:not(.hidden)) #tr-line:has(#tr-prev:not([hidden])) #tr-text{margin-top:22px}
+  .training-active:has(#controls:not(.hidden)) #training #tr-prev{top:5px;right:5px;bottom:auto}
+}
+@media(max-width:580px){#training[data-eleven] .tr-lab.yellow{transform:translate(-100%,-120%) translateX(-4px)}}
