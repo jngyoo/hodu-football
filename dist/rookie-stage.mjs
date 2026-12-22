@@ -12,7 +12,8 @@ export const COLORS = Object.freeze({hodu: '#73ded0', ball: '#ffcf68', start: '#
 const BUTTONS = {watch: 'btn_watch', replay: 'btn_replay', continue: 'btn_continue', retry: 'btn_try_again', retry_series: 'retry_series',
   to_defense: 'to_defense', replay_live: 'btn_watch_replay', save_exit: 'btn_save_exit', skip_stand: 'btn_skip_stand',
   fourth: 'btn_f_start', go: 'btn_f_go', punt: 'btn_f_punt', fg: 'btn_f_fg', kick: 'btn_f_kick', again: 'btn_f_again', skip: 'btn_f_skip', other: 'btn_f_other',
-  l2_start: 'btn_l2_start', l2_again: 'btn_l2_again', l2_run: 'btn_l2_run', l2_pass: 'btn_l2_pass'};
+  l2_start: 'btn_l2_start', l2_again: 'btn_l2_again', l2_run: 'btn_l2_run', l2_pass: 'btn_l2_pass',
+  l2_kick_again: 'btn_l2_kick_again', l2_stop_again: 'btn_l2_stop_again'};
 export const LOCKER = {x: 40, z: 0};
 const FIELD_HALF = 6.6;
 const touch = !!globalThis.matchMedia?.('(pointer: coarse)')?.matches;
@@ -195,7 +196,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     const cue = v.cues, mond = v.actors?.mond;
     placeLabel(el.labels.block, ko('label_block'), mond?.x ?? 0, 4.2, mond?.z ?? 0, field && !!cue?.block && !!mond && !mond.hidden);
     placeLabel(el.labels.lane, ko('label_lane'), cue?.lane?.x ?? 0, .4, cue?.lane ? (cue.lane.from + cue.lane.to * 2) / 3 : 0, field && !!cue?.lane && !v.live?.started);
-    placeLabel(el.labels.catch, ko('label_catch'), cue?.target?.x ?? 0, .4, (cue?.target?.z ?? 0) - (cue?.target?.radius ?? 0), field && !!cue?.target);
+    placeLabel(el.labels.catch, ko(cue?.target?.loose ? 'label_pick' : 'label_catch'), cue?.target?.x ?? 0, .4, (cue?.target?.z ?? 0) - (cue?.target?.radius ?? 0), field && !!cue?.target);
     placeLabel(el.labels.you, ko('you_label'), h?.x ?? 0, 4.2, h?.z ?? 0, field && v.controllable && !v.live?.started && h && !h.hidden);
   }
 
@@ -306,10 +307,10 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       el.pos.setAttribute('aria-label', fill('pos_aria', {n}));
       setText(el.posYl, el.posYellow.hidden ? '' : ko('pos_yellow'));
       if (!el.posYellow.hidden) el.posYl.style.left = pct(pb.yellow);
-      if (el.posWindow) { const w = pb.window; el.posWindow.hidden = !w; if (w) { el.posWindow.style.left = pct(w[0]); el.posWindow.style.width = (barFraction(w[1]) - barFraction(w[0])) * 100 + '%'; el.posWindow.setAttribute('data-label', ko('pos_window')); } }
+      if (el.posWindow) { const w = pb.window; el.posWindow.hidden = !w; if (w) { el.posWindow.style.left = pct(w[0]); el.posWindow.style.width = (barFraction(w[1]) - barFraction(w[0])) * 100 + '%'; if (!el.posWindow.getAttribute?.('data-label')) el.posWindow.setAttribute('data-label', ko('pos_window')); } }
       if (el.posTrail) { const trail = pb.from !== null && pb.from !== undefined; el.posTrail.hidden = !trail; if (trail) { el.posTrail.style.left = pct(Math.min(pb.from, pb.ball)); el.posTrail.style.width = Math.abs(barFraction(pb.ball) - barFraction(pb.from)) * 100 + '%'; } }
       // One plain sentence under the map: whose ball, and how far from the end zone that matters.
-      setText(el.posNote, pb.flying ? ko('map_fly') : them ? fill('map_them', {n}) : fill('map_us', {n: Math.round(REAL - pb.ball)}));
+      setText(el.posNote, pb.note ? ko(pb.note) : pb.flying ? ko('map_fly') : them ? fill('map_them', {n}) : fill('map_us', {n: Math.round(REAL - pb.ball)}));
       el.posNote?.setAttribute('data-tone', pb.flying ? '' : pb.tone ?? ''); el.posNote?.setAttribute('data-side', pb.who);
     }
     show(el.transition, !!v.transition);
@@ -379,6 +380,11 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       else if (pose === 'block') { c.body.rotation.x = .2; c.body.position.y = -.12; c.arms.forEach(arm => { arm.rotation.x = -1.05; arm.userData.elbow.rotation.x = -.15; }); }
       // Bori's throwing arm comes over the top; Hodu reaches up with both hands.
       else if (pose === 'throw') { c.body.rotation.x = .16; c.arms[1].rotation.x = -2.5; c.arms[1].userData.elbow.rotation.x = -.2; c.arms[0].rotation.x = -.9; }
+      // A kick: the leg swings back, then through the ball, then down.
+      else if (pose === 'kick') {
+        const s = a.swing ?? 0, back = Math.min(1, s), through = Math.max(0, Math.min(1, (s - 1) * 2.5)), down = Math.max(0, Math.min(1, (s - 1.5) * 1.6)), leg = c.legs[1];
+        leg.rotation.x = s < 1 ? .75 * back : (.75 - 2.05 * through) * (1 - down); leg.userData.knee.rotation.x = s < 1 ? .9 * back : 0; c.body.rotation.x = s < 1 ? .1 : -.12 * (1 - down);
+      }
       else if (pose === 'reach') c.arms.forEach(arm => { arm.rotation.x = -2.55; arm.userData.elbow.rotation.x = -.1; });
       c.root.rotation.z = 0;
     }
@@ -444,8 +450,10 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     if (c.mode === 'kick') { setView([0, 15, h.z + 21], [0, 1.6, c.z - 7], portrait ? 31 : 20, snap, dt); return; }
     if (c.mode === 'behind') { setView([h.x * .3, 11, h.z + 15], [h.x * .3, .8, h.z - 2.8], portrait ? 15 : 12, snap, dt); return; }
     // follow: our attack is up the screen; keep the runner and yellow in view.
-    const r = v.actors?.r54, control = v.live?.kind === 'control' && r && !r.hidden;
-    const z = control ? (h.z + r.z) / 2 + 1 : Math.min(h.z - 2.2, ((v.marks?.yellow ?? h.z) + h.z) / 2 + 1);
+    const r = v.actors?.r54, control = ['control', 'l2_cover'].includes(v.live?.kind) && r && !r.hidden;
+    let z = control ? (h.z + r.z) / 2 + 1 : Math.min(h.z - 2.2, ((v.marks?.yellow ?? h.z) + h.z) / 2 + 1);
+    // A kick nobody has yet: when Hodu runs the wrong way, the place it comes down stays in the picture.
+    const kick = v.live?.kick; if (kick !== undefined && kick !== null) z = Math.max(z, Math.min(kick - 4.7, h.z + 7));
     setView([h.x * .3, 17, z + 19], [h.x * .3, .6, z], portrait ? 22 : 16, snap, dt);
   }
 
@@ -460,6 +468,8 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     update(v, dt, snap = false) {
       if (!open) return;
       clock += dt;
+      // The picture jumped to another part of the real field: nobody slides there.
+      if (last.cuts !== undefined && v.cuts !== last.cuts) { snap = true; for (const id of ACTORS) { delete prevPos[id]; delete eased[id]; } }
       if (noticeAt >= 0 && clock - noticeAt > 3.5 && el.save) { el.save.hidden = true; noticeAt = -1; }
       if (v.pose !== 'photo') flashAt = -1;
       root.setAttribute('data-scene', v.scene);
