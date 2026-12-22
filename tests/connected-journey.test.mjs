@@ -17,8 +17,8 @@ for(const fps of [15,60])for(const route of ['judge','play'])test(`complete open
   O.stepOnboarding(o,input,1/fps);
  }
  assert.equal(o.phase,'training');
- // The dodging page is no longer part of the path: Rookie Training hands off straight to the team chapter.
- const {t,result}=playTraining({fps,judge:route==='judge',jersey:fps===15?'28':'23'});assert.equal(t.exit,'team');
+ // The team page is a lab now. Rookie Training still leaves it the lessons and the jersey.
+ const {t,result}=playTraining({fps,judge:route==='judge',jersey:fps===15?'28':'23'});assert.equal(t.exit,'home');
  const after=transfer(S.trainingHandoff(result,o.metrics.totalSeconds));assert.equal(after.stage,'team');assert.equal(after.jersey,result.jersey);assert.equal(after.juke,undefined);
  assert.deepEqual(after.learning.seen,{stopped_play:true,first_down:true,turnover_on_downs:true});
  const m=T.createTeamMatch({learning:S.readStory(after)});for(let i=0;i<4;i++)T.continueTeamMatch(m);
@@ -38,7 +38,7 @@ test('transfer validates stage, limits metadata and favors the current URL over 
  assert.equal(S.handoffURL({stage:'https://example.com'}),'./');assert.equal(S.readHandoff('bad'),null);
  const current={version:18,stage:'team',introSeconds:-1,learning:{seen:{stopped_play:true,unknown:true}},juke:{outcome:'tackle',jukes:99,bestCombo:99,attempts:2,seconds:11}};
  const data=transfer(current);assert.deepEqual(data.learning.seen,{stopped_play:true});assert.equal(data.juke.jukes,3);assert.equal(data.introSeconds,0);
- assert.deepEqual(S.loadHandoff(()=>JSON.stringify({...current,learning:{seen:{first_down:true}}}),S.handoffURL(current).split('.html')[1]).learning.seen,{stopped_play:true});
+ assert.deepEqual(S.loadHandoff(()=>JSON.stringify({...current,learning:{seen:{first_down:true}}}),S.handoffURL(current).slice(S.handoffURL(current).indexOf('#'))).learning.seen,{stopped_play:true});
  assert.equal(S.loadHandoff(()=>null,'#story=%E0%A4%A'),null);
 });
 

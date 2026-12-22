@@ -192,13 +192,13 @@ test('overview pause and reduced motion hold each scene still',()=>{
 });
 // Plays Rookie Training from the current state to its exit, answering correctly.
 const JUDGED={1:[['our','downs'],['our','reached']],2:[['their','fourth'],['our','reached']]};
-function playTraining(g,{exit='team',limit=20000}={}){
+function playTraining(g,{exit='home',limit=20000}={}){
  const seen=new Set();
  for(let i=0;i<limit&&!g.navigation.length;i++){
    const v=g.read('trainingView(training)');seen.add(v.beat);
    if(v.judge){const [team,reason]=JUDGED[v.judge.mission][g.read('training.judgeIndex')];g.run(`trainingAction({type:'judge',part:'team',value:'${team}'});trainingAction({type:'judge',part:'reason',value:'${reason}'});trainingAction({type:'judge',part:'check'});trainingAction({type:'judge',part:'next'})`);}
    else if(v.jerseyOpen)g.run("trainingAction({type:'jersey',value:'23'});trainingAction({type:'keep'})");
-   else if(v.buttons.includes('team'))g.run(`trainingAction({type:'press',value:'${exit==='team'?'team':'save_exit'}'})`);
+   else if(v.buttons.includes('l2_start'))g.run(`trainingAction({type:'press',value:'${exit==='l2'?'l2_start':'save_exit'}'})`);
    else if(v.buttons.includes('fourth'))g.run("trainingAction({type:'press',value:'fourth'})");
    else if(v.buttons.includes('go'))g.run(`trainingAction({type:'press',value:'${v.buttons.at(-1)}'})`);
    else if(v.canAdvance)press(g,'Enter');
@@ -265,10 +265,8 @@ test('connected first run awards once, then Rookie Training hands off with the c
  assert.equal(g.elements.get('#tr-match-photo').src,'data:image/jpeg;base64,BB','the practice game photo hangs beside it');
  assert.equal(g.elements.get('#tr-match-cap').textContent,'첫 연습 경기 6 : 0');
  assert.equal(g.navigation.length,1);
- assert.match(g.navigation[0],/team\.html#story=/,'the fourth-try chapter hands off to the team intro');
- const handoff=JSON.parse(decodeURIComponent(g.navigation[0].split('#story=')[1]));
- assert.equal(handoff.jersey,'23');assert.equal(handoff.stage,'team');
- assert.deepEqual(handoff.learning.seen,{stopped_play:true,first_down:true,turnover_on_downs:true});
+ assert.match(g.navigation[0],/^\.\/(\?|$)/,'saving and leaving goes home: the story stays on this page');
+ assert.equal(g.read("foundationLog.filter(e=>e.milestone==='opening_done').length"),1);
  assert.equal(g.read("foundationLog.filter(e=>e.milestone==='level_earned').length"),1);
  assert.equal(g.read("foundationLog.filter(e=>e.milestone==='jersey_confirmed').length"),1);
  assert.equal(g.read("foundationLog.filter(e=>e.name==='prediction').length"),0,'training asks nothing: the player plays or judges');
@@ -566,7 +564,7 @@ test('first-down explanation uses one status surface without a duplicate banner'
 });
 for(const blockedStorage of [false,true])test(`opening enters the team chapter with progress, storage blocked=${blockedStorage}`,()=>{
  const g=harness({blockedStorage});g.run("onboarding.connected=true;onboarding.phase='team_join';onboarding.learning.seen={stopped_play:true};onboarding.metrics.totalSeconds=25;");g.click('#begin');g.advance(.1);
- assert.equal(g.navigation.length,1);assert.match(g.navigation[0],/^\.\/team\.html#story=/);
+ assert.equal(g.navigation.length,1);assert.match(g.navigation[0],/^\.\/team\.html\?lab=1#story=/);
  const hash=g.navigation[0].slice(g.navigation[0].indexOf('#')),data=S.loadHandoff(()=>null,hash);assert.equal(data.stage,'team');assert.equal(data.learning.seen.stopped_play,true);
  g.listeners.get('pageshow')({persisted:true});assert.equal(g.read('onboarding.phase'),'team_join');g.click('#begin');g.advance(.05);assert.equal(g.navigation.length,2);
 });

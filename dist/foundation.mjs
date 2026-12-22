@@ -4,7 +4,6 @@ import {lang} from './i18n.mjs';
 import {BUILD} from './build-info.mjs';
 import {createTracker, eventsPanel} from './analytics.mjs';
 import {createProgress, resumeTarget} from './progress.mjs';
-import {handoffURL} from './story-flow.mjs';
 
 export function startFoundation(page) {
   const progress = createProgress();
@@ -30,9 +29,8 @@ export function resumeButton(foundation, doc = document, {onTraining} = {}) {
   button.id = 'resume-story'; button.type = 'button'; button.className = 'resume-story';
   button.textContent = `${target.label} 이어하기 →`;
   button.onclick = () => {
-    foundation.tracker.track('resume', {stage: target.stage});
-    if (target.stage === 'training') { onTraining?.(target); button.hidden = true; return; }
-    location.assign(handoffURL({...foundation.progress.load().handoff, stage: 'team'}, location.search));
+    foundation.tracker.track('resume', {stage: target.stage, checkpoint: target.checkpoint});
+    onTraining?.(target); button.hidden = true;
   };
   doc.querySelector('#app')?.appendChild(button) ?? doc.body.appendChild(button);
   return button;

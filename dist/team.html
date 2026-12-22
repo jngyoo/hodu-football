@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* [P0,LANG] Default to English. Hide Korean source text until the chosen locale is applied (fails open after 2.5s). */try{var q=new URLSearchParams(location.search).get("lang"),s=null;try{s=localStorage.getItem("hodu-lang")}catch(e){}var l=q==="ko"||q==="en"?q:s==="ko"||s==="en"?s:"en";if(l!=="ko"){document.documentElement.classList.add("i18n-pending");setTimeout(function(){document.documentElement.classList.remove("i18n-pending")},2500)}}catch(e){}</script>
+<script>/* [MI01] The old team chapter is no longer part of the story: old links go on with the training on the opening page. */if(!/[?&]lab=1(&|$)/.test(location.search))location.replace('./'+(location.search?location.search+'&':'?')+'step=training');</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f0e5"><title>Hodu · 우리 팀의 첫 경기</title>
 <meta name="description" content="동료에게 공을 받고, 첫 경기를 뛰고, 호두를 키워 다시 도전하세요.">
@@ -61,6 +62,6 @@
 <section id="experience" aria-label="현재 목표"><span id="experience-stage"></span><strong id="experience-goal"></strong><div class="experience-meta"><span id="experience-ball"></span><span id="experience-control"></span></div></section>
 <nav id="experience-actions" aria-label="게임 메뉴"><button id="experience-pause" aria-label="일시정지">Ⅱ</button><button id="experience-info" aria-label="게임 정보">?</button></nav>
 <section id="experience-paused" hidden aria-label="일시정지"><h2>잠깐, 숨 고르기.</h2><p>같은 장면에서 이어서 할 수 있어.</p><button id="experience-resume">계속하기 →</button><a class="step-back" href="./?step=training"><b>← 이전 단계로</b><small>루키 훈련</small></a><a class="story-home-link" href="./" data-story-home>게임 처음으로</a></section>
-<section id="experience-details" hidden role="dialog" aria-modal="true" aria-label="게임 정보"><h2>호두와 첫 팀 경기</h2><p><span class="legend-player">○ 청록색 원 · 내가 움직이는 호두</span><br><span class="legend-ball">◆ 금색 표시 · 공이 있는 곳</span></p><p>방향키 / 화면 버튼 · 이동<br>Enter · 화면에 표시된 다음 행동<br>Ⅱ · 잠시 멈춤</p><p>첫 터치다운부터 연습 경기, 동료, 공격·수비,<br>성장과 첫 패스까지 이어지는 이야기야.</p><small id="experience-build"></small><a class="story-home-link" href="./" data-story-home>게임 처음으로</a><button id="experience-close" class="primary">닫고 돌아가기 →</button></section>
+<section id="experience-details" hidden role="dialog" aria-modal="true" aria-label="게임 정보"><h2>호두와 첫 팀 경기</h2><p><span class="legend-player">○ 청록색 원 · 내가 움직이는 호두</span><br><span class="legend-ball">◆ 금색 표시 · 공이 있는 곳</span></p><p>방향키 / 화면 버튼 · 이동<br>Enter · 화면에 표시된 다음 행동<br>Ⅱ · 잠시 멈춤</p><p>첫 터치다운부터 연습 경기, 네 번째 기회,<br>첫 팀 경기까지 이어지는 이야기야.</p><small id="experience-build"></small><a class="story-home-link" href="./" data-story-home>게임 처음으로</a><button id="experience-close" class="primary">닫고 돌아가기 →</button></section>
 </main><script type="module" src="./journey.js"></script>
 </body></html>

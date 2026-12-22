@@ -1,14 +1,17 @@
 // Plays Rookie Training (the first practice game) through the pure module with a chosen policy.
 import * as T from '../../dist/rookie-training.mjs';
+import {autoRun} from '../../dist/rookie-team.mjs';
 const toward = (a, b) => { const x = b.x - a.x, z = b.z - a.z, n = Math.hypot(x, z); return n > .1 ? {x: x / n, z: z / n} : {x: 0, z: 0}; };
 // A defender who is crouching or diving right now.
 const rushing = L => L.defenders.find(d => d.phase === 'windup' || d.phase === 'lunge');
 // run: 'dodge' (changes direction when a defender crouches) | 'straight' (never reacts) | 'back' (loses ground every play).
 // picks: what to choose in each fourth-try scene ('go' or 'kick': a punt in scene 1, a field goal after). kicks: 'good' presses the kick marker in the green, 'miss' at the far edge, 'wait' never presses.
-// exit: the last button ('team' | 'home'). early: leave at the invitation, before the fourth-try chapter.
+// exit: what to press in the locker after the fourth-try chapter ('home' saves and leaves, 'l2' starts Level 2). early: leave at the invitation, before the fourth-try chapter.
+// Level 2: calls: what to call each play ('run' | 'pass' | 'mix'), fourth: on fourth down ('go' | 'kick').
+// catching: 'route' (gets open and runs to the ring) | 'covered' (stands still, never open) | 'away' (gets open, then runs from the ring).
 // failed: after a fourth-try result that did not go well, 'again' (choose again) or 'skip' (move on). standLost: 'retry' | 'skip_stand'.
 // tackle: 'chase' | 'late'. lost: what to press after four tries without yellow. answers apply to the sideline-judging route.
-export function playTraining({fps = 60, judge = false, start = 'offense', answers = 'right', run = 'dodge', tackle = 'chase', lost = 'retry_series', jersey = '23', exit = 'team', picks = ['kick', 'kick', 'go'], kicks = 'good', early = false, failed = 'again', standLost = 'retry', seconds = 600, training, until} = {}) {
+export function playTraining({fps = 60, judge = false, start = 'offense', answers = 'right', run = 'dodge', tackle = 'chase', lost = 'retry_series', jersey = '23', exit = 'home', picks = ['kick', 'kick', 'go'], kicks = 'good', early = false, failed = 'again', standLost = 'retry', calls = 'mix', fourth = 'go', catching = 'route', covered = 'retry', seconds = 600, training, until} = {}) {
   const t = training ?? T.createTraining({start, judge});
   const events = [], beats = new Set();
   for (let i = 0; i < fps * seconds && !t.exit && !until?.(t); i++) {
@@ -19,7 +22,11 @@ export function playTraining({fps = 60, judge = false, start = 'offense', answer
     else if (v.jerseyOpen) { T.chooseJersey(t, jersey); T.turnJersey(t); T.keepJersey(t); }
     else if (v.buttons.length && !v.controllable) {
       const scene = t.f?.n ?? 1, pick = picks[scene - 1] === 'go' ? 'go' : scene === 1 ? 'punt' : 'fg';
-      const pref = v.buttons.includes('team') ? [{team: 'team', home: 'save_exit'}[exit]]
+      const call = calls === 'mix' ? (t.hud?.toGo > 5 ? 'l2_pass' : 'l2_run') : `l2_${calls}`;
+      const pref = v.buttons.includes('l2_start') ? [exit === 'l2' ? 'l2_start' : 'save_exit']
+        : v.buttons.includes('l2_again') ? ['save_exit']
+        : v.buttons.includes('l2_run') ? [v.buttons.length > 2 && fourth === 'kick' ? v.buttons[2] : call]
+        : t.live?.outcome === 'covered' ? [covered]
         : v.buttons.includes('fourth') ? [early ? 'save_exit' : 'fourth']
         : v.buttons.includes('go') ? [pick]
         : v.buttons.includes('again') ? [failed]
@@ -33,6 +40,7 @@ export function playTraining({fps = 60, judge = false, start = 'offense', answer
       if (v.kick) { const K = t.kick; input = kicks !== 'wait' && !K.needsRelease && (kicks === 'miss' ? K.pos < .04 + .001 && K.time > .05 : Math.abs(K.pos - .5) < K.zone * .6) ? {x: 1, z: 0} : {x: 0, z: 0}; }
       else if (L.needsRelease) input = {x: 0, z: 0};
       else if (L.kind === 'control') input = tackle === 'late' ? (L.started ? {x: 0, z: 0} : {x: 1, z: 0}) : toward(h, {x: L.runner.x + .3 * L.lean, z: L.runner.z + 1.2});
+      else if (L.pass && L.pass.stage !== 'caught') input = !L.started ? {x: 0, z: -1} : catching === 'covered' ? {x: 0, z: 1} : catching === 'away' && L.pass.stage === 'flight' ? {x: h.x > 0 ? -1 : 1, z: .6} : autoRun(L);
       else if (run === 'back') input = {x: 0, z: 1};
       else if (run === 'straight') input = {x: 0, z: -1};
       else {

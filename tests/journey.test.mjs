@@ -51,7 +51,7 @@ test('each arrival card connects greeting, position and demo without a second ca
  for(const [number,actor] of [['72','block'],['7','qb'],['13','hodu']]){
   assert.equal(g.hidden('#position-intro'),false);assert.equal(g.hidden('#story'),true);
   assert.equal(g.read('currentPositionIntro(m).actor'),actor);assert.match(g.elements.get('#intro-greeting').textContent,new RegExp(actor==='hodu'?'호두':actor==='block'?'몬드':'보리'));
-  assert.match(g.elements.get('#experience-stage').textContent,/3 \/ 6/);g.click('#intro-next');g.frame();
+  assert.match(g.elements.get('#experience-stage').textContent,/연습 · 동료와 함께/);g.click('#intro-next');g.frame();
  }
  assert.equal(g.hidden('#story'),false);assert.match(g.elements.get('#story-copy').textContent,/54번/);
  g.click('#story-next');g.frame();assert.equal(g.read('m.phase'),'formation');assert.equal(g.hidden('#position-intro'),true);

@@ -7,6 +7,7 @@ import {moveRunner, sweepHit} from './physics.mjs';
 import {carriedBallZ} from './onboarding.mjs';
 import {COPY} from './rookie-copy.mjs';
 import * as F from './rookie-fourth.mjs';
+import * as G from './rookie-team.mjs';
 
 export const GOAL = -10.2, HOME_GOAL = 10.8;
 // "Our N" counts yards from our own goal line; we attack toward GOAL (-z).
@@ -14,7 +15,8 @@ export const yardZ = yards => HOME_GOAL - yards * YARD;
 export const zYard = z => (HOME_GOAL - z) / YARD;
 export const ACTORS = ['hodu', 'bori', 'mond', 'r54', 'r91', 'r21'];
 export const JERSEYS = ['13', '23', '28'];
-export const CHECKPOINTS = ['L1-2', 'L1-3', 'L1-4', 'jersey', 'L2-1'];
+// L2-1 is the fourth-try drill (its name is older than Level 2). L2-2 is Level 2, scene 1.
+export const CHECKPOINTS = ['L1-2', 'L1-3', 'L1-4', 'jersey', 'L2-1', 'L2-2'];
 export const CONTACT = 1.5; // same swept contact radius as the opening drills
 export const SNAP = .6;
 export const BODY = 1.3; // two figures closer than this are drawn through each other
@@ -143,7 +145,7 @@ function defender(id, x, z, extra = {}) { return {id, x, z, vx: 0, vz: 0, facing
 function liveSetup(kind, s, slow, opts = {}) {
   return {...liveLayout(kind, s, slow, opts), dir: s.direction, cap: !!opts.cap};
 }
-function liveLayout(kind, s, slow, {lean = 1, flip = false, depths = null, x = 0} = {}) {
+function liveLayout(kind, s, slow, {lean = 1, flip = false, depths = null, x = 0, first = false, wide = false, scripted = false} = {}) {
   const spot = s.spotZ, dir = s.direction, speed = slow ? SLOW : 1;
   if (kind === 'control') {
     // lean: which sideline the runner drifts toward, so two plays do not look alike.
@@ -164,6 +166,33 @@ function liveLayout(kind, s, slow, {lean = 1, flip = false, depths = null, x = 0
         defender('r54', x + .9 * sx, back(spot - (depths?.lb ?? RUSH.lb.depth), 1.2), {role: 'rush', ...RUSH.lb}),
         defender('r21', x - 1.5 * sx, back(spot - (depths?.safety ?? RUSH.safety.depth), 2.4), {role: 'rush', ...RUSH.safety})]};
   }
+  return teamLayout(kind, s, speed, {x, flip, first, wide, scripted});
+}
+// Level 2 plays. run: Bori hands the ball over and Mond's block opens the lane beside it.
+// pass: Hodu starts wide without the ball, and Bori throws once Hodu is open.
+// Level 2 plays on a 52.5-yard window of the real field. Its near edge is midfield, not Hodu's end zone, so a
+// play that loses ground is spotted no deeper than this: there is always room to line up, and never a safety.
+const DEEPEST = HOME_GOAL - 3.6;
+const END_ROOM = 1.8; // how far into the end zone a receiver may run, in field units
+function teamLayout(kind, s, speed, {x, flip, first, wide, scripted}) {
+  const spot = s.spotZ, facing = Math.PI, sx = flip ? -1 : 1, side = v => Math.max(-5.3, Math.min(5.3, v)), back = (z, limit) => Math.max(z, GOAL - limit);
+  if (kind === 'l2_run') {
+    const R = G.RUN;
+    return {kind, speed, sx, retreat: Math.min(R.retreat, HOME_GOAL - .4 - spot), hero: {x, z: spot + R.back + .91, vx: 0, vz: 0, facing},
+      extras: {bori: pose(x + 1.3 * sx, spot + 2, facing), mond: pose(x - 1.7 * sx, spot + .7, facing, 'block')},
+      defenders: [defender('r91', x - 2.4 * sx, spot - .55, {role: 'blocked', hold: R.hold}),
+        defender('r54', side(x + R.lb.wide * sx), back(spot - R.lb.depth, 1.2), {role: 'rush', ...R.lb}),
+        defender('r21', x - R.safety.wide * sx, back(spot - (first ? R.safety.firstDepth : R.safety.depth), 2.4), {role: 'contain'})]};
+  }
+  if (kind === 'l2_pass') {
+    const P = G.PASS, hx = side(x + P.split * sx);
+    return {kind, speed, sx, retreat: 1.6, hero: {x: hx, z: spot + .9, vx: 0, vz: 0, facing},
+      pass: {stage: 'route', side: sx, openFor: 0, time: 0, over: !!scripted, first, ...G.passEase(wide)},
+      extras: {bori: pose(x, spot + 1.95, facing), mond: pose(x, spot + .6, facing, 'block')},
+      defenders: [defender('r91', x - .1 * sx, spot - .75, {role: 'blocked', hold: 9}),
+        defender('r54', side(hx - .6 * sx), back(spot - P.man.depth, 1.6), {role: 'man', trail: []}),
+        defender('r21', x + .5 * sx, back(spot - P.deep.depth, 1.9), {role: 'deep'})]};
+  }
   return null;
 }
 function chase(d, target, speed, dt) {
@@ -181,12 +210,19 @@ const burst = time => Math.min(1, RUSH.start + (1 - RUSH.start) * time / RUSH.ra
 // How far Hodu runs in the next `ahead` seconds without changing course.
 function runAhead(time, ahead) { let run = 0; for (let k = 0; k < ahead; k += .02) run += HERO_SPEED * burst(time + k) * Math.min(.02, ahead - k); return run; }
 function stepDefender(L, d, dt) {
-  const h = L.hero, sp = L.speed, t = L.time;
+  const h = L.hero, sp = L.speed, t = L.time - (L.from ?? 0);
   d.clock -= dt;
   if (d.role === 'blocked') {
     // The lineman only breaks free late, to hurry a runner who waits behind the line.
-    if (t > 2.6) chase(d, lead(d, h, 2.6 * sp), 2.6 * sp, dt);
-    d.phase = t > 2.6 ? 'chase' : 'block';
+    const free = L.time > (d.hold ?? 2.6);
+    if (free) chase(d, lead(d, h, 2.6 * sp), 2.6 * sp, dt);
+    d.phase = free ? 'chase' : 'block';
+    return;
+  }
+  if (d.role === 'contain') {
+    // The last defender keeps between Hodu and the end zone and closes in when Hodu is near.
+    const C = G.RUN.contain, near = Math.hypot(h.x - d.x, h.z - d.z) < C.near, pace = (near ? C.close : C.pace) * sp;
+    d.phase = 'chase'; chase(d, near ? lead(d, h, pace) : {x: h.x, z: Math.max(GOAL - 2.4, Math.min(d.z, h.z - C.cushion))}, pace, dt);
     return;
   }
   if (d.phase === 'windup') { d.vx = d.vz = 0; if (d.clock <= 0) { d.phase = 'lunge'; d.clock = d.reach; d.vx = d.aimX * RUSH.lungeSpeed * sp; d.vz = d.aimZ * RUSH.lungeSpeed * sp; } return; }
@@ -197,7 +233,7 @@ function stepDefender(L, d, dt) {
   const busy = L.defenders.some(o => o !== d && o.phase === 'windup');
   if (!d.spent && !busy && dist < d.trigger) {
     // Aim at where Hodu will be if Hodu keeps going: holding course is a tackle.
-    const w = RUSH.windup / sp, v = RUSH.lungeSpeed * sp;
+    const w = (d.windup ?? RUSH.windup) / sp, v = RUSH.lungeSpeed * sp;
     let reach = 0, px = h.x, pz = h.z;
     const hv = Math.hypot(h.vx, h.vz), ux = hv > .1 ? h.vx / hv : 0, uz = hv > .1 ? h.vz / hv : 0;
     for (; reach <= RUSH.lungeMax; reach += .02) { const run = runAhead(t, w + reach); px = h.x + ux * run; pz = h.z + uz * run; if (Math.hypot(px - d.x, pz - d.z) <= v * reach) break; }
@@ -215,7 +251,7 @@ function tickLive(L, s, input, dt) {
   const old = {hero: {...L.hero}, runner: L.runner && {...L.runner}, defenders: L.defenders.map(d => ({...d}))};
   L.time += dt;
   // Taking the handoff, Hodu builds up to full speed: time to read the first crouch.
-  moveRunner(L.hero, {x: input.x || 0, z: input.z || 0, speed: HERO_SPEED * (L.kind === 'm1' ? burst(L.time) : 1)}, dt);
+  moveRunner(L.hero, {x: input.x || 0, z: input.z || 0, speed: HERO_SPEED * (L.kind === 'control' ? 1 : burst(L.time - (L.from ?? 0))), back: L.pass ? GOAL - END_ROOM : undefined}, dt);
   if (Math.hypot(L.hero.vx, L.hero.vz) > .1) L.hero.facing = Math.atan2(L.hero.vx, L.hero.vz);
   if (L.kind === 'control') {
     const r = L.runner, v = 3.5 * L.speed, n = Math.hypot(.25, 1);
@@ -232,12 +268,16 @@ function tickLive(L, s, input, dt) {
   }
   if (L.time > .35) L.ballHolder = 'hodu';
   // Hodu cannot retreat far behind the line: there is nothing to learn back there.
-  L.hero.z = L.dir < 0 ? Math.min(L.hero.z, s.spotZ + RUSH.retreat) : Math.max(L.hero.z, s.spotZ - RUSH.retreat);
+  L.hero.z = L.dir < 0 ? Math.min(L.hero.z, s.spotZ + (L.retreat ?? RUSH.retreat)) : Math.max(L.hero.z, s.spotZ - RUSH.retreat);
+  if (L.pass && L.pass.stage !== 'caught') return stepPass(L, s, dt);
+  if (L.kind === 'l2_run') L.ball = handoffBall(L);
   for (const d of L.defenders) stepDefender(L, d, dt);
   // Nobody runs through anybody. Teammates and an engaged lineman hold their ground, a dive keeps its line,
   // and Hodu slides around whoever cannot make the tackle: the block, and a defender still on the grass.
   const engaged = d => d.role === 'blocked' && d.phase === 'block', extras = Object.values(L.extras);
   separate([...L.defenders, ...extras], {pin: a => extras.includes(a) || engaged(a) || a.phase === 'lunge' || a.phase === 'windup' || a.phase === 'recover', turn: .35});
+  // Behind the line in Level 2, a dive that meets Bori or Mond is stopped by them.
+  if (L.kind !== 'm1') separate([...L.defenders.filter(d => !engaged(d)), ...extras], {pin: a => extras.includes(a)});
   separate([L.hero, ...extras, ...L.defenders.filter(d => engaged(d) || d.phase === 'recover')], {pin: a => a !== L.hero});
   for (const d of L.defenders) stepNote(L, d);
   let first = null, who = null;
@@ -254,10 +294,60 @@ function tickLive(L, s, input, dt) {
   }
   return null;
 }
+// The snap to Bori, then the handoff, both drawn: the ball never jumps from one player to the next.
+function handoffBall(L) {
+  const R = G.RUN, {bori, mond} = L.extras, h = L.hero, t = L.time, fly = (a, b, k) => ({holder: null, x: mix(a.x, b.x, k), z: mix(a.z, b.z, k), y: 1.5});
+  return t < R.snap ? fly(mond, bori, t / R.snap) : t < R.give ? {holder: 'bori'} : t < R.handoff ? fly(bori, h, (t - R.give) / (R.handoff - R.give)) : {holder: 'hodu'};
+}
+// A pass play until the ball is caught. Nobody tackles a player without the ball, so here the
+// defenders only cover. After the catch the play goes on like a run.
+function stepPass(L, s, dt) {
+  const p = L.pass, h = L.hero, sp = L.speed, P = G.PASS, {bori, mond} = L.extras, t = L.time;
+  const man = L.defenders.find(d => d.role === 'man'), deep = L.defenders.find(d => d.role === 'deep'), line = L.defenders.find(d => d.role === 'blocked');
+  const dropped = s.spotZ + 1.95 + P.drop * ease(t / .8);
+  bori.pose = Math.abs(dropped - bori.z) > .002 ? 'run' : 'stance'; bori.z = dropped; bori.facing = Math.atan2(h.x - bori.x, h.z - bori.z);
+  line.phase = 'block';
+  // #54 follows where Hodu was a moment ago, so a sharp change of direction opens a gap. #21 stays deep.
+  man.trail.push({t, x: h.x, z: h.z}); while (man.trail.length > 1 && man.trail[1].t <= t - P.man.lag) man.trail.shift();
+  const flying = p.stage === 'flight' && !p.over, seen = man.trail[0];
+  chase(man, flying ? p.target : {x: seen.x, z: seen.z - .5}, P.man.pace * sp * (flying ? P.air : 1), dt); man.phase = 'chase';
+  chase(deep, flying ? {x: p.target.x, z: p.target.z - P.deep.cushion} : {x: mix(bori.x, h.x, P.deep.shade), z: Math.max(GOAL - END_ROOM, Math.min(deep.z, h.z - P.deep.stay))}, P.deep.pace * sp, dt); deep.phase = 'chase';
+  const others = [bori, mond, line];
+  separate([man, deep, ...others], {pin: a => others.includes(a), turn: .35});
+  separate([h, man, deep, ...others], {pin: a => others.includes(a), rounds: 2});
+  if (p.stage === 'route') {
+    L.ball = t < P.snap ? {holder: null, x: mix(mond.x, bori.x, t / P.snap), z: mix(mond.z, bori.z, t / P.snap), y: 1.4} : {holder: 'bori'};
+    L.ballHolder = 'bori';
+    const read = G.readOpen(bori, h, [man, deep], s.spotZ, p.gap);
+    p.openFor = read.open && t > P.early ? p.openFor + dt : 0; p.reason = read.open ? null : read.reason;
+    if (p.openFor >= P.settle) {
+      p.stage = 'flight'; p.time = 0; p.thrownAt = t; p.from = {x: bori.x, z: bori.z};
+      p.target = p.over ? G.overthrowSpot(bori, h, {side: 6.4, back: GOAL - 3}) : G.landingSpot(h, {side: 5.4, back: p.first && h.z > GOAL + P.short ? GOAL + P.short : GOAL - END_ROOM + .1});
+    } else if (t >= P.patience) { L.outcome = 'covered'; L.gain = 0; L.spot = s.spotZ; stopAll(L); }
+    return L.outcome ?? null;
+  }
+  p.time += dt; L.ballHolder = null; L.ball = G.flightBall(p, h);
+  if (p.time < (p.over ? P.overFlight : P.flight)) return null;
+  if (!p.over && G.catches(h, p.target, p.radius)) {
+    p.stage = 'caught'; p.caughtAt = t; p.catchZ = h.z; L.ball = {holder: 'hodu'}; L.ballHolder = 'hodu'; L.retreat = 99;
+    // Hodu turns upfield with the ball and has to build up speed again.
+    L.from = t - .05; L.dodges = 0;
+    Object.assign(man, {role: 'rush', ...P.after.man}); Object.assign(deep, {role: p.first ? 'contain' : 'rush', ...P.after.deep}); line.hold = 0;
+    h.facing = Math.PI;
+    if (carriedBallZ(h) <= GOAL) return end(L, s, GOAL, null);
+    return null;
+  }
+  // Nobody has it: the ball is dead, the next play starts from the same line, and one try is gone.
+  p.stage = 'dropped'; L.pre = snapshot(s); L.outcome = resolvePlay(s, s.playStartZ); L.gain = 0; L.spot = s.playStartZ; L.incomplete = true; L.contactId = null;
+  stopAll(L);
+  return L.outcome;
+}
+function stopAll(L) { for (const a of [L.hero, ...L.defenders]) a.vx = a.vz = 0; for (const a of Object.values(L.extras)) if (a.pose === 'run') a.pose = 'stance'; }
 // Remember each dive that missed: the result line praises the dodge.
 function stepNote(L, d) { if (d.phase === 'recover' && !d.noted) { d.noted = true; L.dodges = (L.dodges ?? 0) + 1; } }
 function lerpTo(a, old, k) { a.x = old.x + (a.x - old.x) * k; a.z = old.z + (a.z - old.z) * k; a.vx = a.vz = 0; }
 function end(L, s, spot, contactId) {
+  if (L.pass || L.kind === 'l2_run') spot = Math.min(spot, DEEPEST);
   spot = wholeYardSpot(s, spot);
   L.contactId = contactId; L.spot = spot;
   L.pre = snapshot(s);
@@ -271,7 +361,7 @@ function end(L, s, spot, contactId) {
 // ---------- Copy helpers (keys into rookie-copy.mjs) ----------
 const say = (key, who = 'bori', extra = {}) => ({say: key, who, ...extra});
 // A line that waits for the player to turn it: used where something new is explained.
-const tell = (key, who = 'bori') => say(key, who, {hold: true});
+const tell = (key, who = 'bori', vars = null) => say(key, who, {hold: true, ...(vars && {vars: () => vars})});
 const status = key => ({status: key});
 const goal = key => ({goal: key});
 const cam = (mode, extra = {}) => ({cam: {mode, ...extra}});
@@ -287,9 +377,9 @@ export const STAND = Object.freeze({from: 20, toGo: 5, down: 3});    // their ba
 function hold(t, key, vars = null, who = 'bori') { t.line = {key, who, vars, hold: Infinity}; t.holdLine = true; }
 function release(t) { if (t.holdLine) { t.holdLine = false; t.line = null; } }
 const copyOf = v => JSON.parse(JSON.stringify(v));
-function startDrive(t) {
+function startDrive(t, from = DRIVE) {
   // A failed series is replayed from where that series began.
-  t.series = t.seriesStart ? copyOf(t.seriesStart) : stagedPossession({side: 'us', spotYard: FIELD_YARDS - DRIVE.from, toGo: DRIVE.toGo, down: 1}); syncHud(t);
+  t.series = t.seriesStart ? copyOf(t.seriesStart) : stagedPossession({side: 'us', spotYard: FIELD_YARDS - from.from, toGo: from.toGo, down: 1}); syncHud(t);
   if (!t.seriesStart) t.seriesX = 0;
   t.spotX = t.seriesX; t.seriesStart = copyOf(t.series);
   t.marks = marks({blue: t.series.spotZ, yellow: Math.abs(t.series.targetZ - t.series.goalZ) < 1e-6 ? null : t.series.targetZ, arrow: -1});
@@ -362,6 +452,7 @@ const BEATS = {
     {branch: t => t.pressed === 'fourth' ? [{beat: 'fourth'}] : [fn(t => { t.exit = 'home'; })]},
   ],
   ...fourthBeats(),
+  ...teamBeats(),
 };
 // One play of our drive. Tackled short: a try is spent and we go again from
 // the spot. Past yellow: four new tries. Out of tries: the ball changes hands.
@@ -545,8 +636,8 @@ function fourthBeats() {
       cam('locker'), {wait: 1.1},
       fn(t => { t.pose = 'photo'; emit(t, 'sound', 'result'); }),
       // The dodging page is no longer offered here: the practice game already teaches the dodge.
-      fn(t => hold(t, 'f_done')), {button: ['team', 'save_exit']},
-      fn(t => { t.exit = t.pressed === 'team' ? 'team' : 'home'; }),
+      fn(t => hold(t, 'f_done')), {button: ['l2_start', 'save_exit']},
+      {branch: t => { release(t); return t.pressed === 'l2_start' ? [{beat: 'l2_intro'}] : [fn(t => { t.exit = 'home'; })]; }},
     ],
   };
 }
@@ -615,26 +706,35 @@ function fGoDone(t, out, spot, L) {
 function gameOver(t) { t.hud = null; t.goal = null; t.posbar = null; }
 
 // ---------- Kicking ----------
-function kickSetup(t) {
-  const f = t.f, spot = t.series.spotZ, fg = f.pick === 'fg', ballZ = fg ? spot + F.SNAP_BACK : spot + 2.4;
-  t.live = null; t.goal = 'goal_f_kick'; t.pressed = null;
-  place(t, fg ? {
+// What is being kicked and from where: a scene of the fourth-try drill, or a play of the team game.
+function kickPlan(t) {
+  if (t.chapter === 6) return {type: t.g.call, sc: G.windowScene(yardOf(t.series.spotZ)), slow: t.g.assist.kick};
+  return {type: t.f.pick, sc: F.SCENES[t.f.n], slow: t.f.assist.kick};
+}
+function kickFormation(t) {
+  const spot = t.series.spotZ, fg = kickPlan(t).type === 'fg', ballZ = fg ? spot + F.SNAP_BACK : spot + 2.4;
+  return fg ? {
     mond: pose(0, spot + .2, Math.PI, 'block'), bori: pose(1.2, ballZ, -Math.PI / 2), hodu: pose(-.8, ballZ + 1.7, Math.PI),
     r91: pose(0, spot - 1.2, 0, 'block'), r54: pose(1.5, spot - 1.3, 0, 'block'), r21: pose(-1.5, spot - 1.3, 0, 'block'),
   } : {
     mond: pose(0, spot + .2, Math.PI, 'block'), bori: pose(-1.7, spot + 1.3, Math.PI), hodu: pose(0, ballZ + 1.1, Math.PI),
     r91: pose(0, spot - 1.2, 0, 'block'), r54: pose(-1.5, spot - 2.1, 0), r21: pose(1.6, spot - 1.6, 0),
-  });
+  };
+}
+function kickSetup(t) {
+  const spot = t.series.spotZ, fg = kickPlan(t).type === 'fg', ballZ = fg ? spot + F.SNAP_BACK : spot + 2.4;
+  t.live = null; t.goal = 'goal_f_kick'; t.pressed = null;
+  place(t, kickFormation(t));
   t.ball = {holder: null, x: 0, z: ballZ, y: .3};
   t.camera = {...t.camera, ...(fg ? {mode: 'kick', z: spot} : {mode: 'sideline', z: spot - 4.4, size: 17})};
 }
 function launchKick(t, pos) {
-  const K = t.kick, f = t.f, sc = F.SCENES[f.n], b = t.ball;
+  const K = t.kick, {sc} = kickPlan(t), b = t.ball;
   K.phase = 'fly'; K.fly = 0; K.pressPos = pos; K.good = F.inZone(pos, K.zone); t.buttons = [];
   K.z0 = b.z; K.x0 = b.x; K.hz0 = t.actors.hodu.z;
   if (K.type === 'punt') {
     // A real punt flies farther than the 3D field shows, so the ball leaves the picture and the map follows it.
-    K.yards = F.puntYards(pos, K.zone); K.landYard = Math.min(F.REAL - 5, sc.line + K.yards);
+    K.yards = F.puntYards(pos, K.zone); K.landYard = t.chapter === 6 ? G.puntResult(sc.line, K.yards).land : Math.min(F.REAL - 5, sc.line + K.yards);
     K.zEnd = yardZ(sc.spot + K.yards); K.xEnd = (pos - .5) * 3; K.apex = 5.2;
     t.posbar = fieldMap(sc, {ball: K.landYard, from: sc.line, who: 'us', flying: true});
   } else {
@@ -687,9 +787,207 @@ function kickDone(t) {
     ...(n === 3 ? [status('game_over')] : []), {wait: .8}, ...fAfter(t, false)];
 }
 
+// ---------- Level 2 · First team game ----------
+// Scene 1, our offense. The lessons come one at a time, each right before it is used: the handoff and
+// the block, then TV's "2nd & 4", then the pass, then the play call. `t.series` owns the down, the
+// distance and the spot; `t.g` holds what has been taught, what was called and what went wrong.
+const teamState = () => ({stage: 'run', told: {}, plays: 0, misses: 0, lost: 0, kicks: 0, assist: {run: false, pass: false, kick: false}, over: false, caught: false, call: null});
+const tvNow = t => G.downLabel(situation(t.series));
+const ordKey = down => `ord_${down}`;
+// The whole game in one object, in real yards from our goal line. Scenes 2 to 4 carry it on.
+export function gameState(t) {
+  if (!t.g || !t.series) return null;
+  const s = situation(t.series), line = G.windowScene(yardOf(t.series.spotZ)).line;
+  return {us: t.score, them: t.scoreThem, side: t.hud?.side ?? s.side, down: s.down, toGo: s.toGo, goalToGo: s.goalToGo, ball: Math.round(line)};
+}
+function teamMap(t, p = {}) {
+  const s = situation(t.series), sc = G.windowScene(yardOf(t.series.spotZ));
+  return fieldMap(sc, {ball: sc.line, yellow: s.goalToGo ? null : sc.line + s.toGo, who: 'us', ...p});
+}
+// `mid`: the near edge of this part of the field is midfield, so no end zone is drawn there when the ball turns over.
+function teamDrive(t) { startDrive(t, G.OFFENSE); t.marks.mid = true; t.posbar = teamMap(t); }
+function teamSetup(t, kind) {
+  const g = t.g, x = t.spotX, down = situation(t.series).down, flip = Math.abs(x) > 1 ? x > 0 : kind === 'l2_run' && g.plays % 2 === 1;
+  // Bori's first throw always sails over Hodu's head, so the rule is seen without anybody playing badly.
+  const L = liveSetup(kind, t.series, g.assist.run, {x, flip, first: kind === 'l2_run' ? g.plays === 0 : !g.caught, wide: g.assist.pass, scripted: !g.over && !g.caught && down < 4});
+  if (t.settings.judge) L.auto = true;
+  return L;
+}
+function teamInit(t) {
+  t.chapter = 6; t.scene = 'field'; t.goal = null; t.musicLow = false; t.levelCard = false; t.status = ''; t.f = null; t.kick = null; t.celebrate = null; t.pose = null;
+  t.score = 0; t.scoreThem = 0; t.seriesStart = null; t.g = teamState();
+  teamDrive(t); t.live = teamSetup(t, 'l2_run'); placeLive(t); t.camera = {...t.camera, mode: 'follow'};
+}
+function teamBeats() {
+  return {
+    l2_intro: () => [
+      fn(t => { t.chapter = 5; t.scene = 'locker'; t.pose = 'photo'; t.hud = null; t.goal = null; t.status = ''; t.posbar = null; t.live = null; t.marks = marks(); t.ball = {holder: null, hidden: true}; }), cam('locker'),
+      tell('l2_intro_1'), tell('l2_intro_2', 'hodu'), tell('l2_intro_3'), tell('l2_intro_4', 'mond'),
+      {beat: 'l2_offense'},
+    ],
+    l2_offense: () => [
+      fn(teamInit), {transition: 6}, fn(t => checkpoint(t, 'L2-2')),
+      {beat: 'l2_play'},
+    ],
+    l2_play: t => teamBefore(t),
+    l2_kick: () => [
+      fn(t => { kickSetup(t); t.marks.posts = kickPlan(t).type === 'fg'; }), {kick: true},
+      {branch: t => teamKickDone(t)},
+    ],
+    // The end of what exists today. Scenes 2 to 4 (extra point, their ball, the last drive) replace this stop.
+    l2_break: () => [
+      fn(t => { t.chapter = 5; t.scene = 'locker'; t.marks = marks(); t.hud = null; t.goal = null; t.status = ''; t.posbar = null; t.live = null; t.kick = null; t.celebrate = null; t.musicLow = false;
+        t.ball = {holder: null, hidden: true}; t.pose = 'highfive'; emit(t, 'theme', 'menu'); emit(t, 'sound', 'ui'); }),
+      cam('locker'), {wait: 1.1}, fn(t => { t.pose = 'photo'; }),
+      fn(t => hold(t, 'l2_break')), {button: ['l2_again', 'save_exit']},
+      {branch: t => { release(t); return t.pressed === 'l2_again' ? [{beat: 'l2_offense'}] : [fn(t => { t.exit = 'home'; })]; }},
+    ],
+  };
+}
+// Everything between two snaps: line up at the new spot, say what is new here once, then either
+// name the next play (the lessons) or let the player call it.
+function teamBefore(t) {
+  const g = t.g, now = situation(t.series), fresh = g.stage === 'run', lesson = g.stage === 'pass' && now.down < 4, kind = lesson ? 'l2_pass' : 'l2_run';
+  const talk = []; let cue = null;
+  if (fresh) { talk.push(tell('l2_run_1'), tell('l2_run_2', 'hodu'), tell('l2_run_3'), tell('l2_run_4', 'hodu')); cue = ['l2_run_5', 'mond']; }
+  else if (!g.told.tv) {
+    g.told.tv = true;
+    const s = tvNow(t), first = s === '1st & 10', d = ordKey(now.down);
+    talk.push(tell('l2_down_1', 'hodu', {s}), now.goalToGo ? tell('l2_down_2_goal', 'bori', {d}) : tell('l2_down_2', 'bori', {d, n: now.toGo}));
+    if (now.goalToGo) g.told.goal = true;
+    talk.push(...(first ? [tell('l2_down_4_first')] : [tell('l2_down_3', 'hodu'), tell('l2_down_4')]));
+  }
+  if (!fresh && now.goalToGo && !g.told.goal) { g.told.goal = true; talk.push(tell('l2_goal')); }
+  if (lesson && !g.told.pass) { g.told.pass = true; talk.push(tell('l2_pass_1'), tell('l2_pass_2', 'hodu'), tell('l2_pass_3'), tell('l2_pass_4', 'hodu')); cue = ['l2_pass_5', 'bori']; }
+  if (g.stage === 'call' && !g.told.call) { g.told.call = true; talk.push(tell('l2_call_1'), tell('l2_call_2', 'hodu'), tell('l2_call_3')); }
+  // The result of the last play stays up while they line up. With a talk after it, the player turns that page too.
+  const last = t.holdLine ? t.line : null;
+  if (lesson && !cue && !last) cue = ['l2_pass_again', 'bori'];
+  return [
+    fn(t => { t.celebrate = null; t.marks.gain = null; t.marks.oldYellow = null; t.marks.missing = null; t.goal = null; t.posbar = teamMap(t); t.live = teamSetup(t, kind); if (fresh) placeLive(t); }), cam('follow'), status(''),
+    ...(fresh ? [] : [{lineupLive: true, seconds: .9}]),
+    ...(last && talk.length ? [tell(last.key, last.who, last.vars)] : []), ...talk,
+    {branch: t => fresh || lesson ? teamSnap(t, kind, cue) : teamAsk(t)},
+  ];
+}
+function teamSnap(t, kind, cue = null) {
+  const auto = !!t.live.auto;
+  return [
+    goal(auto ? 'goal_watch' : kind === 'l2_run' ? 'goal_l2_run' : 'goal_l2_pass'),
+    ...(cue ? [fn(t => hold(t, cue[0], null, cue[1]))] : []),
+    ...(auto && t.g.stage !== 'call' ? [{button: ['watch']}] : []),
+    {live: kind}, {branch: t => teamAfter(t)},
+  ];
+}
+// The play call. On fourth down the kick they learned in Rookie Training joins the two plays.
+function teamAsk(t) {
+  const now = situation(t.series), toEndZone = G.yardsToEndZone(yardOf(t.series.spotZ));
+  return [fn(t => hold(t, now.down === 4 ? 'l2_fourth' : 'l2_call_ask', {s: tvNow(t)})), {button: G.callsFor({down: now.down, toEndZone})}, {branch: t => {
+    const call = t.g.call = t.pressed; release(t);
+    emit(t, 'track', 'l2_call', {choice: call, down: now.down, to_go: now.toGo, to_end_zone: toEndZone, judged: !!t.settings.judge});
+    if (call === 'fg' || call === 'punt') return [fn(t => { t.live = null; const spot = t.series.spotZ; t.camera = {...t.camera, ...(call === 'fg' ? {mode: 'kick', z: spot} : {mode: 'sideline', z: spot - 4.4, size: 17})}; }), {lineupTo: kickFormation, seconds: .9}, {beat: 'l2_kick'}];
+    return [...(call === 'l2_pass' ? [fn(t => { t.live = teamSetup(t, 'l2_pass'); }), {lineupLive: true, seconds: .8}] : []), {branch: t => teamSnap(t, call)}];
+  }}];
+}
+function teamAfter(t) {
+  const g = t.g, L = t.live, out = L.outcome, pass = L.kind === 'l2_pass', caught = pass && !L.incomplete && out !== 'covered';
+  emit(t, 'track', 'drill_result', {drill: L.kind, outcome: L.incomplete ? 'incomplete' : out, gain: L.gain, dodges: L.dodges ?? 0, assisted: !!(g.assist.run || pass && g.assist.pass)});
+  t.goal = null;
+  if (out === 'covered') return teamCovered(t);
+  g.plays++;
+  if (g.stage === 'run') g.stage = 'pass';
+  if (L.incomplete && out !== 'turnover') return teamIncomplete(t);
+  if (pass && !caught) teamMiss(t);
+  const firstCatch = caught && !g.caught;
+  if (caught) { g.caught = true; g.misses = 0; g.stage = 'call'; }
+  const gained = fn(t => { t.marks.gain = {from: L.pre.spotZ, to: L.spot, yards: L.gain}; });
+  if (out === 'touchdown') {
+    return [fn(t => { t.score += 6; t.marks.yellow = null; t.hud = null; t.posbar = null; t.musicLow = false; emit(t, 'sound', 'touchdown'); t.celebrate = {side: 'us', at: t.clock, runIn: true, touchdown: true}; hold(t, 'l2_td'); }),
+      status('touchdown_six'), {gather: true, seconds: .8}, {wait: 1.6}, tell('l2_td'), tell('l2_td_mond', 'mond'), {beat: 'l2_break'}];
+  }
+  if (out === 'turnover') {
+    return [...(L.incomplete ? [] : [gained]), fn(t => { emit(t, 'sound', 'possession_lost'); t.marks.missing = {from: L.spot, to: t.series.targetZ, yards: round1(Math.abs(t.series.targetZ - L.spot) / YARD)}; }), ...teamLost(t, 'l2_lost')];
+  }
+  const past = out === 'first_down', yards = Math.round(L.gain);
+  return [gained, fn(t => {
+    const moved = Math.abs(L.hero.x) - HASH > .8 && !t.learning.moved_in;
+    if (past) { emit(t, 'sound', 'first_down'); t.celebrate = {side: 'us', at: t.clock}; t.marks.oldYellow = L.pre.targetZ; }
+    resume(t); t.spotX = spotAcross(L.hero.x); t.posbar = teamMap(t);
+    if (past) { t.seriesX = t.spotX; t.seriesStart = copyOf(t.series); t.renewedAt = t.clock; }
+    t.musicLow = !past && t.series.chances === 1;
+    const m = t.series.chances, usual = past ? (L.pre.down === 1 ? 'fd_first_try' : 'fd_line') : moved ? 'moved_in' : g.plays === 1 && !L.dodges ? 'tackled_first' : L.gain <= -1 ? 'pushed_back' : L.dodges ? 'dodged_one' : 'tries_left';
+    if (usual === 'moved_in') t.learning.moved_in = true;
+    // One line a play. Only the first catch gets two: what a pass did, then what it means for the tries.
+    if (caught && yards > 0) hold(t, yards >= 5 ? 'l2_pass_ok' : 'l2_pass_short', {n: yards}); else hold(t, usual, {m});
+    t.g.after = firstCatch && yards > 0 ? {key: usual, vars: {m}} : null;
+  }), ...(past ? [status('first_down')] : []), {wait: past ? 1.6 : 1.2},
+    {branch: t => { const a = t.g.after, line = t.line; t.g.after = null; return a ? [tell(line.key, line.who, line.vars), fn(t => hold(t, a.key, a.vars))] : []; }},
+    {beat: 'l2_play'}];
+}
+// Two passes that did not work: "open" and the catch get wider, without a word.
+function teamMiss(t) {
+  const g = t.g; g.misses++;
+  if (g.misses >= 2 && !g.assist.pass) { g.assist.pass = true; emit(t, 'track', 'hint', {kind: 'wide_pass', mission: 'team', action: 'auto'}); }
+}
+// Nobody was open, so Bori kept the ball. That is not a play in the rules: no try is spent.
+function teamCovered(t) {
+  teamMiss(t);
+  const L = t.live, behind = L.pass.reason === 'depth' && L.hero.z > t.series.spotZ - 1;
+  return [fn(t => hold(t, behind ? 'l2_pass_behind' : 'l2_pass_covered')), {button: ['retry', 'skip']}, {branch: t => {
+    const g = t.g; release(t);
+    if (t.pressed === 'skip') { if (g.stage === 'pass') { g.stage = 'call'; emit(t, 'track', 'pass_skipped', {misses: g.misses}); } return [{beat: 'l2_play'}]; }
+    return [fn(t => { t.live = teamSetup(t, 'l2_pass'); }), {lineupLive: true, seconds: .9}, {branch: t => teamSnap(t, 'l2_pass')}];
+  }}];
+}
+// The field map waits until they line up again, so it does not cover the ball on the grass.
+function teamIncomplete(t) {
+  const g = t.g;
+  if (!t.live.pass.over) {
+    teamMiss(t);
+    const asks = g.stage === 'call' || situation(t.series).down === 4;
+    return [fn(t => { resume(t); t.posbar = null; t.musicLow = t.series.chances === 1; hold(t, 'l2_inc_again'); }), {wait: asks ? 1.9 : 1}, {beat: 'l2_play'}];
+  }
+  // Bori's overthrow: what an incomplete pass is, asked and answered while the ball lies on the grass.
+  g.over = true;
+  return [fn(t => { t.posbar = null; }), {wait: .7}, tell('l2_inc_1'), tell('l2_inc_2', 'hodu'), tell('l2_inc_3'), tell('l2_inc_4', 'hodu'),
+    fn(t => { resume(t); t.posbar = teamMap(t); t.musicLow = t.series.chances === 1; hold(t, 'l2_inc_5', {s: tvNow(t)}); t.live = teamSetup(t, 'l2_pass'); }), {lineupLive: true, seconds: .9},
+    {branch: t => [tell('l2_inc_5', 'bori', {s: tvNow(t)}), ...teamSnap(t, 'l2_pass', ['l2_pass_retry', 'bori'])]}];
+}
+// The ball is theirs: attack again from where these four tries began, or move on.
+function teamLost(t, key, vars = null, {hud = true} = {}) {
+  return [fn(t => { const g = t.g; g.lost++; t.musicLow = false; t.goal = null; if (hud) { t.posbar = teamMap(t, {yellow: null, who: 'them'}); turnover(t, false); } hold(t, key, vars);
+      if (g.lost >= 2 && !g.assist.run) { g.assist.run = true; emit(t, 'track', 'hint', {kind: 'slow_defenders', mission: 'team', action: 'auto'}); } }),
+    ...(key === 'l2_lost' ? [status('drive_failed')] : []), {wait: 1}, {button: ['retry_series', 'skip']},
+    {branch: t => {
+      const g = t.g; release(t); t.live = null; t.kick = null; t.status = '';
+      if (t.pressed === 'skip') { emit(t, 'track', 'drive_skipped', {failures: g.lost}); return [{beat: 'l2_break'}]; }
+      emit(t, 'track', 'retry', {drill: 'team', failures: g.lost});
+      if (g.stage === 'pass' && g.told.pass) g.stage = 'call'; // both plays were tried: from here the player calls them
+      teamDrive(t); return [{beat: 'l2_play'}];
+    }}];
+}
+function teamKickDone(t) {
+  const g = t.g, K = t.kick;
+  emit(t, 'track', 'l2_kick', {choice: K.type, good: K.good, timing: Math.round(K.pressPos * 100) / 100, assisted: K.slow});
+  if (K.type === 'punt') {
+    const {sc} = kickPlan(t), {start} = G.puntResult(sc.line, K.yards), out = start !== K.landYard;
+    return [fn(t => { emit(t, 'sound', 'home_cheer'); t.hud = {side: 'them', dir: 1, down: 1, toGo: 10, goalToGo: false, chances: 4, changed: true}; t.marks = marks({arrow: 1, mid: true}); t.ball = {holder: null, hidden: true};
+        t.posbar = fieldMap(sc, {ball: start, from: sc.line, who: 'them', tone: 'safe'}); }),
+      ...teamLost(t, out ? 'l2_punt_out' : 'f1_punt', {d: Math.round(K.landYard - sc.line), n: Math.round(start)}, {hud: false})];
+  }
+  if (K.good) {
+    return [fn(t => { t.score += 3; t.hud = null; t.goal = null; t.posbar = null; t.musicLow = false; emit(t, 'sound', 'home_cheer'); t.celebrate = {side: 'us', at: t.clock}; hold(t, 'f2_fg_ok'); }),
+      status('fg_good'), {wait: 1.6}, tell('f2_fg_ok'), {beat: 'l2_break'}];
+  }
+  g.kicks++;
+  if (g.kicks >= 2 && !g.assist.kick) { g.assist.kick = true; emit(t, 'track', 'hint', {kind: 'wide_zone', mission: 'team', action: 'auto'}); }
+  // A missed field goal hands the ball over like a failed fourth try, so the HUD and the map turn over too.
+  return [fn(t => { emit(t, 'sound', 'down_end'); t.series = {...t.series, playEnded: true, outcome: 'turnover'}; }), ...teamLost(t, 'f_fg_miss')];
+}
+
 // ---------- State helpers ----------
 function marks(extra = {}) {
-  return {posts: false, blue: null, yellow: null, oldYellow: null, arrow: null, gain: null, missing: null, highlight: null, lastYard: null, bracket: false, togo: false, path: false, far: false, ...extra};
+  return {posts: false, blue: null, yellow: null, oldYellow: null, arrow: null, gain: null, missing: null, highlight: null, lastYard: null, bracket: false, togo: false, path: false, far: false, mid: false, ...extra};
 }
 function place(t, positions) { for (const id of ACTORS) t.actors[id] = positions[id] ? {...positions[id]} : {...t.actors[id], hidden: true}; }
 function placeLive(t) {
@@ -728,7 +1026,7 @@ export function createTraining({start = 'offense', judge = false, reduced = fals
     answers: {}, predictions: 0, settings: {judge, reduced}, assist: {m1: false, m2: false}, failures: {m1: 0, m2: 0}, paths: {}, cleared: {},
     drills: {}, stops: 0, score: 0, level, jersey, jerseyConfirmed, jerseyView: 'front', exit: null, musicLow: false, mission: 0, missionPlays: 0, spotX: 0, seriesX: 0,
     learning: {}, events: [], holdLine: false, levelCard: false, standPlays: 0, skippedDrive,
-    f: null, kick: null, posbar: null, scoreThem: 0, fourthDone: fourth,
+    f: null, g: null, kick: null, posbar: null, scoreThem: 0, fourthDone: fourth,
   };
   for (const id of ACTORS) t.actors[id] = {x: 0, z: 0, facing: Math.PI, pose: 'stance', fall: 0, hidden: true};
   if (start === 'f_intro' || start === 'f_scene') fInit(t, start === 'f_scene' ? scene : 1);
@@ -753,7 +1051,7 @@ function run(t) {
 }
 function begin(t, s) {
   t.step = s; t.time = 0; t.pressed = null;
-  if (s.say) { t.holdLine = false; t.line = {key: s.say, who: s.who, hold: s.hold ? Infinity : holdFor(s.say)}; }
+  if (s.say) { t.holdLine = false; t.line = {key: s.say, who: s.who, vars: s.vars?.(t) ?? null, hold: s.hold ? Infinity : holdFor(s.say)}; }
   if (s.button) t.buttons = typeof s.button === 'function' ? s.button(t) : s.button;
   if (s.transition) { t.transition = s.transition; t.chapter = s.transition; }
   if (s.play) {
@@ -764,11 +1062,12 @@ function begin(t, s) {
   if (s.judge) { t.judge = {answerTeam: s.judge.team, answerReason: s.judge.reason, team: null, reason: null, checked: null, tries: 0}; }
   if (s.live) { const L = t.live; L.needsRelease = true; L.started = false; }
   if (s.kick) {
-    const slow = t.f.assist.kick || t.settings.reduced;
-    t.kick = {type: t.f.pick, time: 0, phase: 'aim', pos: 0, needsRelease: true, slow, period: F.kickPeriod(slow), zone: F.kickZone(slow), autoAt: t.settings.judge ? 1.1 : null};
+    const plan = kickPlan(t), slow = plan.slow || t.settings.reduced;
+    t.kick = {type: plan.type, time: 0, phase: 'aim', pos: 0, needsRelease: true, slow, period: F.kickPeriod(slow), zone: F.kickZone(slow), autoAt: t.settings.judge ? 1.1 : null};
     t.buttons = ['kick'];
   }
   if (s.lineup) { t.lineup = {from: Object.fromEntries(ACTORS.map(id => [id, {...t.actors[id]}])), to: formation(s.lineup.spot, s.lineup.side === 'us' ? -1 : 1, s.lineup.side)}; t.ball = {holder: ROLES[s.lineup.side].C}; }
+  if (s.lineupTo) { t.lineup = {from: Object.fromEntries(ACTORS.map(id => [id, {...t.actors[id]}])), to: s.lineupTo(t)}; }
   if (s.lineupLive) { t.lineup = {from: Object.fromEntries(ACTORS.map(id => [id, {...t.actors[id]}])), to: liveTargets(t.live)}; t.ball = readyBall(t); }
   if (s.gather) {
     // Bori and Mond run to Hodu, and all three turn to the camera.
@@ -787,7 +1086,7 @@ function liveTargets(L) {
 // Lines advance on their own; Enter or a click moves on early.
 export function lineHold(chars) { return Math.max(2.1, Math.min(4.6, 1.2 + chars * .05)); }
 function holdFor(key) { const [en, ko] = COPY[key] ?? ['', '']; return lineHold(Math.max(en.length, ko.length * 1.6)); }
-function finish(t) { const s = t.step; t.step = null; if (!t.holdLine) t.line = null; t.buttons = []; t.transition = null; if (s?.lineup || s?.lineupLive || s?.gather) t.lineup = null; run(t); }
+function finish(t) { const s = t.step; t.step = null; if (!t.holdLine) t.line = null; t.buttons = []; t.transition = null; if (s?.lineup || s?.lineupLive || s?.lineupTo || s?.gather) t.lineup = null; run(t); }
 
 // Enter / click on the dialogue. Only lines and chapter cards can be skipped;
 // questions and buttons wait for their own input.
@@ -880,7 +1179,7 @@ export function stepTraining(t, input = {x: 0, z: 0}, dt = 0) {
   if (s.say && t.time >= t.line.hold) { finish(t); return; }
   if (s.wait !== undefined && t.time >= s.wait) { finish(t); return; }
   if (s.transition && t.time >= 2.6) { finish(t); return; }
-  if (s.lineup || s.lineupLive || s.gather) {
+  if (s.lineup || s.lineupLive || s.lineupTo || s.gather) {
     if (walkTo(t, s.seconds, dt)) { if (s.lineupLive) placeLive(t); finish(t); }
     return;
   }
@@ -932,14 +1231,17 @@ function applyFrame(t, f) {
   t.ball = f.ball;
 }
 function stepLive(t, input, dt) {
-  const L = t.live, moving = Math.hypot(input.x || 0, input.z || 0) > .05;
+  const L = t.live;
+  // Shown, not steered ("Judge from the sideline"): the play runs by itself.
+  if (L.auto) { L.needsRelease = false; input = G.autoRun(L); if (!L.started && t.time < .5) { syncLive(t); return; } if (!L.started) input = {x: 0, z: -1}; }
+  const moving = Math.hypot(input.x || 0, input.z || 0) > .05;
   if (L.needsRelease) { if (!moving) L.needsRelease = false; syncLive(t); return; }
   if (!L.started) {
     if (!moving) { syncLive(t); return; }
-    L.started = true; release(t); emit(t, 'sound', 'snap'); emit(t, 'track', 'drill_start', {drill: L.kind === 'control' ? 'stand' : 'drive'});
+    L.started = true; release(t); emit(t, 'sound', 'snap'); emit(t, 'track', 'drill_start', {drill: L.kind === 'control' ? 'stand' : L.kind === 'm1' ? 'drive' : L.kind});
     if (!t.firstControl) { t.firstControl = true; }
   }
-  let remaining = dt;
+  let remaining = dt; const stage = L.pass?.stage;
   while (remaining > 1e-9 && !L.outcome) {
     const step = Math.min(remaining, 1 / 120);
     tickLive(L, t.series, input, step);
@@ -948,7 +1250,9 @@ function stepLive(t, input, dt) {
   L.frames.push(liveFrame(L));
   if (L.frames.length > 2400) L.frames.shift();
   syncLive(t);
+  if (L.pass && L.pass.stage !== stage) { const cue = {flight: 'pass_throw', caught: 'pass_catch', dropped: 'pass_drop'}[L.pass.stage]; if (cue) emit(t, 'sound', cue); if (L.pass.stage === 'caught' && !L.outcome) t.line = {key: 'l2_catch', who: 'bori', vars: null, hold: Infinity}; }
   if (L.outcome) {
+    if (L.incomplete) { emit(t, 'sound', 'down_end'); L.deadAt = t.clock; }
     if (L.contactId) { emit(t, 'sound', 'tackle'); emit(t, 'sound', 'down_end'); }
     if (L.contactId) { const carrier = L.kind === 'control' ? 'r54' : 'hodu', tackler = L.kind === 'control' ? 'hodu' : L.contactId; t.actors[carrier].pose = 'tackled'; t.actors[tackler].pose = 'tackling'; t.actors[tackler].facing = Math.atan2(t.actors[carrier].x - t.actors[tackler].x, t.actors[carrier].z - t.actors[tackler].z); t.tackleAt = t.clock; }
     t.lastLive = {kind: L.kind, frames: L.frames.slice()};
@@ -960,7 +1264,13 @@ function syncLive(t) {
   t.actors.hodu = {...t.actors.hodu, ...L.hero, hidden: false, pose: speed(L.hero) > .1 ? 'run' : 'stance'};
   if (L.runner) t.actors.r54 = {...t.actors.r54, ...L.runner, hidden: false, pose: speed(L.runner) > .1 ? 'run' : 'stance'};
   for (const d of L.defenders) t.actors[d.id] = {...t.actors[d.id], ...d, hidden: false, pose: d.phase === 'windup' ? 'windup' : d.phase === 'lunge' || d.phase === 'recover' ? 'lunge' : d.phase === 'block' ? 'block' : speed(d) > .1 ? 'run' : 'stance'};
-  for (const id of Object.keys(L.extras)) { const a = L.extras[id]; t.actors[id] = {...t.actors[id], x: a.x, z: a.z}; }
+  for (const id of Object.keys(L.extras)) { const a = L.extras[id]; t.actors[id] = {...t.actors[id], x: a.x, z: a.z, ...(L.pass && {pose: a.pose, facing: a.facing})}; }
+  if (L.pass) {
+    const p = L.pass;
+    if (p.stage === 'flight' && p.time < .35) t.actors.bori.pose = 'throw';
+    if (p.stage === 'flight' && p.time > G.PASS.flight - .4) t.actors.hodu.pose = 'reach';
+  }
+  if (L.ball && L.started) { t.ball = {...L.ball}; return; }
   t.ball = L.kind !== 'control' && !L.started ? readyBall(t) : {holder: L.kind === 'control' ? 'r54' : L.time > .35 ? 'hodu' : 'bori'};
 }
 function stepReplay(t, dt) {
@@ -985,7 +1295,7 @@ function stepReplay(t, dt) {
 export function trainingView(t) {
   const s = t.step, q = t.question, L = t.live;
   const waitingAnswer = !!q || !!t.judge;
-  const kicking = !!s?.kick && t.kick?.phase === 'aim', controllable = (!!s?.live || kicking) && !t.replay;
+  const kicking = !!s?.kick && t.kick?.phase === 'aim', controllable = (!!s?.live && !L?.auto || kicking) && !t.replay;
   const buttons = t.replay ? [] : [...t.buttons];
   if ((q || t.judge) && t.lastPlay) buttons.unshift('replay');
   return {
@@ -995,21 +1305,33 @@ export function trainingView(t) {
     question: q && {id: q.id, prompt: q.prompt, options: q.options}, judge: t.judge && {team: t.judge.team, reason: t.judge.reason, checked: t.judge.checked, mission: t.mission},
     buttons, controllable, waitingReady: !!s?.live && controllable && !L?.started, needsRelease: !!s?.live && controllable && L?.needsRelease,
     kick: t.kick && s?.kick ? {phase: t.kick.phase, pos: t.kick.pos, zone: t.kick.zone, type: t.kick.type} : null, posbar: t.posbar, scoreThem: t.scoreThem, cardKind: t.levelCard === 'fourth' ? 'fourth' : null,
-    hud: t.hud, toGoLive: liveToGo(t), scoreboard: t.scene === 'field' && !t.levelCard && (t.chapter === 4 || !t.settings.judge && (t.chapter === 2 || t.chapter === 3)), levelCard: !!t.levelCard, won: !!(t.cleared.m1 && t.cleared.m2) && !t.settings.judge, stopped: !!t.cleared.m2 && !t.cleared.m1 && !t.settings.judge,
+    hud: t.hud, toGoLive: liveToGo(t), scoreboard: t.scene === 'field' && !t.levelCard && (t.chapter === 4 || t.chapter === 6 || !t.settings.judge && (t.chapter === 2 || t.chapter === 3)), levelCard: !!t.levelCard, won: !!(t.cleared.m1 && t.cleared.m2) && !t.settings.judge, stopped: !!t.cleared.m2 && !t.cleared.m1 && !t.settings.judge,
     renewed: t.renewedAt !== null && t.clock - t.renewedAt < 1.6, link: t.linkAt === null ? null : t.clock - t.linkAt < 1.6 ? 'down' : t.clock - t.linkAt < 3.4 ? 'distance' : null,
-    marks: t.marks, camera: t.camera, actors: t.actors, ball: t.ball, celebrate: t.celebrate && {...t.celebrate, time: t.clock - t.celebrate.at}, pose: t.pose, replaying: !!t.replay,
+    marks: t.marks, camera: t.camera, actors: t.actors, ball: L?.deadAt !== undefined && !t.ball.holder ? G.deadBall(t.ball, t.clock - L.deadAt) : t.ball, celebrate: t.celebrate && {...t.celebrate, time: t.clock - t.celebrate.at}, pose: t.pose, replaying: !!t.replay,
     jerseyOpen: !!t.jerseyOpen, jersey: t.jersey, jerseyConfirmed: !!t.jerseyConfirmed, jerseyView: t.jerseyView, level: t.level, score: t.score,
     musicLow: waitingAnswer || t.musicLow, waitingAnswer, live: L && {kind: L.kind, started: L.started, spot: L.spot, outcome: L.outcome},
+    tv: t.chapter === 6, cues: playCues(t), playing: !!s?.live && !!L?.started,
     exit: t.exit,
   };
+}
+// Level 2: what the field points out during a play. The lane beside Mond's block, and where a pass comes down.
+function playCues(t) {
+  const L = t.live;
+  if (!t.step?.live || !L || L.outcome) return null;
+  if (L.kind === 'l2_run') { const R = G.RUN.lane, z = t.series.spotZ; return {block: true, lane: {x: t.spotX + R.x * L.sx, width: R.width, from: z + .4, to: Math.max(GOAL, z - R.depth)}}; }
+  if (L.kind === 'l2_pass') return {target: L.pass.stage === 'flight' && !L.pass.over ? {...L.pass.target, radius: L.pass.radius} : null};
+  return null;
 }
 // Yards still to go while a play is running, so the HUD counts down as Hodu runs.
 function liveToGo(t) {
   const L = t.live, s = t.series;
-  if (!t.step?.live || !L?.started || L.outcome || !s) return null;
+  if (!t.step?.live || !L?.started || L.outcome || !s || L.pass && L.pass.stage !== 'caught') return null;
   const ball = carriedBallZ(L.kind === 'control' ? L.runner : L.hero);
   const left = (s.targetZ - ball) * s.direction / YARD;
-  return left <= 1e-6 ? 0 : Math.max(1, Math.round(left)); // the same rounding as the spot after the play
+  if (left <= 1e-6) return 0;
+  const yards = Math.max(1, Math.round(left)); // the same rounding as the spot after the play
+  // A handoff happens a few yards behind the line: the number does not grow while Hodu is still coming up to it.
+  return L.kind === 'l2_run' ? Math.min(yards, situation(s).toGo) : yards;
 }
 // The jersey number and lessons that travel into later chapters.
 export function trainingResult(t) {
@@ -1029,10 +1351,15 @@ export function previousStep(t) {
   if (b === 'fourth' || b === 'f_intro') return {start: t.jerseyConfirmed ? 'invite' : 'locker'};
   if (['f_scene', 'f_go_play', 'f_kick'].includes(b)) return n > 1 ? {start: 'f_scene', scene: n - 1} : {start: 'f_intro'};
   if (b === 'f_end' || b === 'f_locker') return {start: 'f_scene', scene: 3};
+  // Level 2: locker talk ← locker, scene 1 ← locker talk, the break after it ← scene 1.
+  if (b === 'l2_intro') return {start: 'f_locker'};
+  if (['l2_offense', 'l2_play', 'l2_kick'].includes(b)) return {start: 'l2_intro'};
+  if (b === 'l2_break') return {start: 'l2_offense'};
   return null;
 }
 // Where a resumed player starts: a stable chapter boundary, never mid-play.
 export function startBeatFor(checkpoint, {jerseyConfirmed = false, fourth = false} = {}) {
+  if (checkpoint === 'L2-2') return 'l2_offense';
   if (fourth) return 'f_locker';
   if (checkpoint === 'jersey' && jerseyConfirmed) return 'invite';
   return {'L1-2': 'offense', 'L1-3': 'defense', 'L1-4': 'defense', jersey: 'locker', 'L2-1': 'fourth'}[checkpoint] ?? 'offense';

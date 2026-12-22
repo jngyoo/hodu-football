@@ -12,8 +12,8 @@ export function readHandoff(raw){
  if(data.stage==='team'&&['finish','tackle','timeout'].includes(data.juke?.outcome))clean.juke={outcome:data.juke.outcome,jukes:Math.floor(finite(data.juke.jukes,3)),bestCombo:Math.floor(finite(data.juke.bestCombo,3)),attempts:Math.max(1,Math.floor(finite(data.juke.attempts,1000))),seconds:finite(data.juke.seconds,45)};
  return clean;}catch{return null;}
 }
-// MI01: Rookie Training hands off to the team chapter with its lessons and jersey.
-// The dodging practice left the story; it stays only as a lab at juke.html?lab=1.
+// The team and dodging pages left the story; they stay as labs (team.html?lab=1, juke.html?lab=1).
+// Rookie Training still leaves its lessons and jersey for them in this tab.
 export function trainingHandoff(result,introSeconds=0,stage='team'){
  return readHandoff({schemaVersion:STORY_SCHEMA,stage,learning:{seen:result?.learning??{}},introSeconds,jersey:result?.jerseyConfirmed?result.jersey:undefined});
 }
@@ -32,8 +32,8 @@ export function readStory(raw){const learning=createLearning(),data=readHandoff(
 // The small, whitelisted transfer also travels in a URL fragment. It never
 // reaches the server and preserves progress if session storage is blocked.
 export function handoffURL(raw,search=''){
- const data=readHandoff(raw);if(!data)return './';const params=new URLSearchParams(search),query=params.get('record')==='1'?'?record=1':'';
- return `./team.html${query}#story=${encodeURIComponent(JSON.stringify(data))}`;
+ const data=readHandoff(raw);if(!data)return './';const params=new URLSearchParams(search),query=params.get('record')==='1'?'&record=1':'';
+ return `./team.html?lab=1${query}#story=${encodeURIComponent(JSON.stringify(data))}`;
 }
 // Start a new visit to the opening, carrying only display and playtest settings.
 export function storyStartURL(language, search = '', entry = './') {

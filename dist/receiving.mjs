@@ -4,13 +4,14 @@ export const PASS={openGap:2.3,laneGap:.85,settle:.18,flight:.65,catchRadius:1.6
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function createReceiving(attempt=1){return {stage:'route',attempt,openFor:0,flightTime:0,caught:false,catchZ:null,reason:null,trace:[],lastBlocked:null,review:null,from:null,target:null,catchTime:0};}
-export function receiverRead(q,h,defenders,lineZ){
- if(h.z>lineZ-1||h.z<lineZ-9||Math.abs(h.x)>9)return {open:false,reason:'depth'};
+// The team game sets its own `openGap` (wider after two passes that did not work) and how deep a throw may go.
+export function receiverRead(q,h,defenders,lineZ,{openGap=PASS.openGap,deepest=9}={}){
+ if(h.z>lineZ-1||h.z<lineZ-deepest||Math.abs(h.x)>9)return {open:false,reason:'depth'};
  const dx=h.x-q.x,dz=h.z-q.z,length=dx*dx+dz*dz;
  if(length<1)return {open:false,reason:'depth'};
  for(const a of defenders){
   const gap=distance(a,h);
-  if(gap<PASS.openGap)return {open:false,reason:'close',defenderId:a.id,distance:gap};
+  if(gap<openGap)return {open:false,reason:'close',defenderId:a.id,distance:gap};
   const t=((a.x-q.x)*dx+(a.z-q.z)*dz)/length;
   if(t>.1&&t<.95&&distance(a,{x:q.x+dx*t,z:q.z+dz*t})<=PASS.laneGap)return {open:false,reason:'lane',defenderId:a.id};
  }

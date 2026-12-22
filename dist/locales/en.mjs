@@ -37,6 +37,7 @@ const text = {
 
   // Chapters and the shared goal panel
   '첫 터치다운': 'First touchdown', '상대와 첫 대결': 'First rival', '피하는 순간': 'The dodge', '연습 · 피하는 순간': 'Practice · The dodge', '동료와 함께': 'With teammates',
+  '연습 · 동료와 함께': 'Practice · With teammates', '연습 · 공격과 수비': 'Practice · Offense & defense', '연습 · 첫 성장': 'Practice · First growth', '연습 · 첫 패스': 'Practice · First pass',
   '공격과 수비': 'Offense & defense', '첫 성장': 'First growth', '첫 패스': 'First pass',
   '공 · 호두': 'Ball · Hodu', '호두 · 방향키로 이동': 'Hodu · arrow keys to move', '54번을 피해 엔드존으로': 'Get past #54 to the end zone',
   '동료를 만나러 가기': 'Off to meet your teammates', '잡힌 자리와 다음 공격을 확인해봐': 'See where you were stopped and what comes next',
@@ -99,8 +100,8 @@ const text = {
   '다시 시도': 'Try again', '잠깐, 숨 고르기.': 'Take a breath.', '같은 장면에서 이어서 할 수 있어.': 'You’ll pick up right where you left off.', '계속하기 →': 'Continue →',
   '호두와 첫 팀 경기': 'Hodu’s first team game', '○ 청록색 원 · 내가 움직이는 호두': '○ Teal circle · Hodu, the player you control', '◆ 금색 표시 · 공이 있는 곳': '◆ Gold marker · where the ball is',
   '방향키 / 화면 버튼 · 이동': 'Arrows / on-screen buttons · move', 'Enter · 화면에 표시된 다음 행동': 'Enter · the next action shown on screen', 'Ⅱ · 잠시 멈춤': 'Ⅱ · pause',
-  '첫 터치다운부터 연습 경기, 동료, 공격·수비,': 'A story from the first touchdown to a practice game, teammates, offense and defense,',
-  '성장과 첫 패스까지 이어지는 이야기야.': 'growth, and your first pass.', '닫고 돌아가기 →': 'Close and go back →',
+  '첫 터치다운부터 연습 경기, 네 번째 기회,': 'A story from the first touchdown to a practice game, the fourth-try choice,',
+  '첫 팀 경기까지 이어지는 이야기야.': 'and the first team game.', '닫고 돌아가기 →': 'Close and go back →',
   '호두의 3D 미식축구 경기장': 'Hodu’s 3D football field', 'Hodu 홈': 'Hodu home', '호두의 플레이 소개': 'About Hodu’s play', '공격 방향': 'Attacking direction',
   '남은 기회': 'Attempts left', '다음 대사로 넘기기': 'Next line', '키보드 방향키로 이동': 'Move with the arrow keys', '방향키 이동': 'Arrow movement',
   '앞으로 이동': 'Move forward', '왼쪽으로 이동': 'Move left', '뒤로 이동': 'Move back', '오른쪽으로 이동': 'Move right', '현재 목표': 'Current goal', '게임 메뉴': 'Game menu', '게임 정보': 'Game info',
@@ -331,7 +332,7 @@ const text = {
   '개발 프리뷰': 'Development preview', '개발 버전': 'Development build',
 
   // Phase 0: resume and language
-  '이어하기': 'Continue', '이어하기 →': 'Continue →', '피하기 연습부터': 'from dodge practice', '팀 연습부터': 'from team practice', '언어': 'Language',
+  '이어하기': 'Continue', '이어하기 →': 'Continue →', '피하기 연습부터': 'from dodge practice', '언어': 'Language',
   // Optional spectator practice
   "태클 · {yards}야드 전진": "Tackled · +{yards} yd",
   "태클로 공이 {yards}야드 전진한 자리에서 멈췄어.": "The ball carrier was tackled for a gain of {yards} yd.",

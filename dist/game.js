@@ -8,6 +8,7 @@ import {createGameOverview} from './game-overview.mjs';
 import * as THREE from './vendor/three.module.js';
 import { createMatch, stepMatch, demoInput } from './physics.mjs';
 import {storyHandoff,trainingHandoff,handoffURL,STORY_KEY} from './story-flow.mjs';
+import {resumeTarget} from './progress.mjs';
 import {createTraining,advanceTraining,pressTraining,chooseTraining,judgeTraining,chooseJersey,turnJersey,keepJersey,stepTraining,trainingView,trainingResult,drainTraining,startBeatFor,previousStep} from './rookie-training.mjs';
 import {createStage,LOCKER} from './rookie-stage.mjs';
 import {ko,fill as copyFill} from './rookie-copy.mjs';
@@ -331,7 +332,7 @@ function handleTrainingEvents(){
   for(const e of drainTraining(training)){
     if(e.type==='sound')sound.play(e.name);
     else if(e.type==='track')foundation.tracker.track(e.name,Object.fromEntries(Object.entries(e).filter(([k])=>!['type','name'].includes(k))));
-    else if(e.type==='beat')foundation.tracker.phase?.(e.name);
+    else if(e.type==='beat'){foundation.tracker.phase?.(e.name);if(e.name==='l2_intro')foundation.milestone('opening_done',{seconds:Math.round(trainingIntro),via:'rookie_training',exit:'level_2'});}
     else if(e.type==='checkpoint')saveTraining({checkpoint:e.name});
     else if(e.type==='photo'&&e.name==='fourth')fourthShotAt=absolute+1.7;
     else if(e.type==='photo'&&e.name==='match')matchShotAt=absolute+1.7; // once the team has run in and the celebration is in full swing
@@ -362,15 +363,14 @@ function afterTrainingInput(){
 let trainingLeaving=false;
 function exitTraining(exit){
   if(trainingLeaving)return;trainingLeaving=true;
-  const result=trainingResult(training),handoff=trainingHandoff(result,trainingIntro);
-  try{sessionStorage.setItem(STORY_KEY,JSON.stringify(handoff));}catch{}
-  // Leaving before the fourth-try chapter keeps the training save; a chapter handoff would skip it.
-  if(exit!=='home'||result.fourth)foundation.progress.saveChapter(handoff);
+  // The whole story lives in this page now: leaving always goes home, and the training save brings the player back.
+  // The jersey still travels to the labs (team.html?lab=1, juke.html?lab=1) in this tab.
+  try{sessionStorage.setItem(STORY_KEY,JSON.stringify(trainingHandoff(trainingResult(training),trainingIntro)));}catch{}
   foundation.milestone('opening_done',{seconds:Math.round(trainingIntro),via:'rookie_training',exit});
-  location.assign(exit==='home'?'./'+(location.search||''):handoffURL(handoff,location.search));
+  location.assign('./'+(location.search||''));
 }
 // ---------- Previous step (pause card) ----------
-// The chain: opening part 1 → first run → part 2 → offense → defense → locker → fourth-try talk → its three scenes → locker.
+// The chain: opening part 1 → first run → part 2 → offense → defense → locker → fourth-try talk → its three scenes → locker → Level 2's locker talk → its first scene.
 // Each step restarts from its own beginning; saved progress never moves back.
 const backButton=$('#experience-back');
 function previousTarget(){
@@ -381,7 +381,7 @@ function previousTarget(){
 }
 function backLabel(target){
   if(target.start==='f_scene')return copyFill('back_f_scene',{n:target.scene});
-  return ko({opening:'back_opening',first_run:'back_first_run',part2:'back_part2',offense:'back_offense',defense:'back_defense',locker:'back_locker',invite:'back_locker',f_intro:'back_f_intro'}[target.start]??'back_training');
+  return ko({opening:'back_opening',first_run:'back_first_run',part2:'back_part2',offense:'back_offense',defense:'back_defense',locker:'back_locker',invite:'back_locker',f_intro:'back_f_intro',f_locker:'back_locker',l2_intro:'back_l2_intro',l2_offense:'back_l2_offense'}[target.start]??'back_training');
 }
 function syncBackStep(){
   if(!backButton)return;
@@ -412,7 +412,7 @@ function updateTraining(dt){
   stepTraining(training,playerInput(),dt);
   handleTrainingEvents();
   const v=trainingView(training);
-  showFarGoal(!v.marks?.far);
+  showFarGoal(!v.marks?.far);if(v.marks?.posts)post.visible=false; // one pair of goal posts at a time: the kick scenes bring their own
   trainingStage().update(v,dt);updateLockerKeepsake(v);updateLockerMatch(v);updateLockerFourth(v);
   if(v.exit)exitTraining(v.exit);
 }
@@ -456,6 +456,8 @@ addEventListener('keydown',e=>{
     if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();
     if(e.repeat&&!keys.has(e.code))return;
     const v=trainingView(training);
+    // Level 2 play calls: 1, 2 and 3 pick the button with that number.
+    if(v.buttons.includes('l2_run')&&/^(Digit|Numpad)[123]$/.test(e.code)){const id=v.buttons[Number(e.code.at(-1))-1];if(id){e.preventDefault();trainingAction({type:'press',value:id});}return;}
     if(!v.controllable)return;
     // A kick is timed by the press itself: a tap shorter than one frame still counts.
     if(v.kick&&!e.repeat&&/^(Space|Arrow|Key[WASD]$)/.test(e.code)&&pressTraining(training,'kick')){handleTrainingEvents();return;}
@@ -1049,12 +1051,12 @@ function frame(now){
  contactDebug.update(actors);
  }renderer.render(scene,camera);if(keepsakeShot===1&&state==='onboarding')takeKeepsake();if(matchShotAt&&state==='training'&&absolute>=matchShotAt)takeMatchPhoto();if(fourthShotAt&&state==='training'&&absolute>=fourthShotAt)takeFourthPhoto();recordIntro();if(!ready){ready=true;$('#loading').classList.add('hidden');}}
 intro();resize();requestAnimationFrame(frame);
-// "Previous step" from a later chapter (team.html) lands back in Rookie Training, at its last saved step.
+// Old links to the team chapter, and "Previous step" in that lab, land here: the training goes on at its last saved step.
 if(/[?&]step=training(&|$)/.test(location.search??'')){
  const rest=location.search.replace(/([?&])step=training(&|$)/,(m,lead,tail)=>tail?lead:'');
  try{history.replaceState(null,'',location.pathname+rest+location.hash);}catch{}
- const saved=foundation.progress.load().training;
- if(saved&&overview){resumeTraining({checkpoint:saved.checkpoint==='L2-1'?'L2-1':saved.jerseyConfirmed?'jersey':saved.checkpoint});if(resumeStory)resumeStory.hidden=true;}
+ const target=resumeTarget(foundation.progress.load());
+ if(target&&overview){resumeTraining(target);if(resumeStory)resumeStory.hidden=true;}
 }
 window.addEventListener('error',()=>{if(!ready){$('#loading').classList.add('hidden');$('#error').classList.remove('hidden');}});
 

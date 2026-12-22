@@ -5,8 +5,8 @@ import {readHandoff} from './story-flow.mjs';
 export const PROGRESS_KEY = 'hodu-progress';
 export const PROGRESS_SCHEMA = 1;
 export const MILESTONES = ['first_touchdown', 'level_earned', 'jersey_confirmed', 'opening_done', 'evasion_done', 'growth_choice', 'first_catch', 'day_recap'];
-// MI01 Rookie Training: furthest stable checkpoint, Level 1 and the confirmed jersey.
-export const TRAINING_CHECKPOINTS = ['L1-2', 'L1-3', 'L1-4', 'jersey', 'L2-1'];
+// MI01 Rookie Training and Level 2 (L2-2): furthest stable checkpoint, Level 1 and the confirmed jersey.
+export const TRAINING_CHECKPOINTS = ['L1-2', 'L1-3', 'L1-4', 'jersey', 'L2-1', 'L2-2'];
 const PATHS = ['play', 'assisted', 'judge'];
 export function readTraining(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -70,12 +70,13 @@ export function createProgress(storage = globalThis.localStorage, now = () => Da
 
 // The resume target for the opening page, or null for a first visit.
 export function resumeTarget(progress) {
-  const h = progress?.handoff;
-  // The dodging page left the main path, so a save that stopped there continues at the team chapter.
-  if (h) return {stage: 'team', label: '팀 연습부터'};
-  // MI01: resume Rookie Training at an unclaimed jersey or the next unfinished practice.
   const t = progress?.training;
-  if (!t) return null;
+  // The dodging and team pages left the story. A save that only knows those pages starts Rookie Training.
+  if (!t) return progress?.handoff ? {stage: 'training', checkpoint: 'L1-2', label: '루키 훈련부터'} : null;
+  // Level 2 resumes at its first scene; a finished fourth-try chapter resumes in the locker, one button before it.
+  if (t.checkpoint === 'L2-2') return {stage: 'training', checkpoint: 'L2-2', label: '첫 팀 경기부터'};
+  if (t.fourth) return {stage: 'training', checkpoint: 'L2-1', label: '첫 팀 경기부터'};
+  // MI01: resume Rookie Training at an unclaimed jersey or the next unfinished practice.
   const jersey = t.checkpoint === 'jersey' && !t.jerseyConfirmed;
   return {stage: 'training', checkpoint: t.checkpoint === 'L2-1' ? 'L2-1' : t.jerseyConfirmed ? 'jersey' : t.checkpoint, label: jersey ? '등번호 고르기부터' : '루키 훈련부터'};
 }

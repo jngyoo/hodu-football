@@ -76,7 +76,7 @@ for(const blockedStorage of [false,true])test(`tackled player can continue into 
  const previous={version:18,stage:'juke',learning:{seen:{stopped_play:true}},introSeconds:24},hash=S.handoffURL(previous).split('#')[1];
  const g=harness({blockedStorage,hash:'#'+hash});g.click('#continue-story');assert.equal(g.navigation.length,0);
  g.click('#start');g.key('ArrowUp');g.frame(2);assert.equal(g.read('m.outcome'),'tackle');assert.equal(g.elements.get('#continue-story').hidden,false);g.click('#continue-story');g.click('#continue-story');
- assert.equal(g.navigation.length,1);assert.match(g.navigation[0],/^\.\/team\.html#story=/);
+ assert.equal(g.navigation.length,1);assert.match(g.navigation[0],/^\.\/team\.html\?lab=1#story=/);
  const data=S.loadHandoff(()=>null,g.navigation[0].slice(g.navigation[0].indexOf('#')));assert.equal(data.learning.seen.stopped_play,true);assert.equal(data.juke.outcome,'tackle');assert.equal(data.juke.attempts,1);assert.equal(data.introSeconds,24);
 });
 test('successful evasion offers team progression; lab variant preserves isolated replay',()=>{
