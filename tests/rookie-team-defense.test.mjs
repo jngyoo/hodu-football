@@ -215,3 +215,54 @@ test('from the sideline the kicks, the stop and the returns run by themselves', 
   assert.equal(t.exit, 'home'); assert.equal(t.score, 7); assert.ok(goals.includes('goal_watch') && !goals.includes('goal_l2_cover'));
   for (const key of [...XP, ...KO, ...DEF, ...PUNT, 'l2_ret']) assert.ok(keys.includes(key), key);
 });
+
+// ---------- Owner feedback after playing scenes 1 to 3 ----------
+test('the line before can be read again, and the game does not move while it is', () => {
+  const t = T.createTraining({start: 'l2_offense'});
+  const wait = () => { for (let i = 0; i < 20; i++) T.stepTraining(t, {x: 0, z: 0}, 1 / 60); };
+  playTraining({training: t, until: t => t.line?.key === 'l2_run_1'}); wait();
+  assert.equal(T.trainingView(t).line.key, 'l2_run_1'); assert.equal(T.trainingView(t).canBack, false, 'nothing came before the first line');
+  T.advanceTraining(t); wait(); T.advanceTraining(t); wait();
+  const now = T.trainingView(t); assert.equal(now.line.key, 'l2_run_3'); assert.equal(now.canBack, true);
+  const step = t.step;
+  assert.ok(T.reviewTraining(t, -1)); assert.equal(T.trainingView(t).line.key, 'l2_run_2'); assert.equal(T.trainingView(t).line.who, 'hodu'); assert.equal(T.trainingView(t).reviewing, true);
+  assert.ok(T.reviewTraining(t, -1)); assert.equal(T.trainingView(t).line.key, 'l2_run_1'); assert.equal(T.reviewTraining(t, -1), false, 'no further back than the first line');
+  assert.equal(t.step, step, 'reading back does not move the game');
+  T.advanceTraining(t); assert.equal(T.trainingView(t).line.key, 'l2_run_2', 'Next walks forward through what was read');
+  T.advanceTraining(t); assert.equal(T.trainingView(t).line.key, 'l2_run_3'); assert.equal(T.trainingView(t).reviewing, false); assert.equal(t.step, step);
+  T.advanceTraining(t); assert.equal(T.trainingView(t).line.key, 'l2_run_4', 'and then the talk goes on');
+  // Not while a play is running.
+  playTraining({training: t, run: 'straight', until: t => !!t.live?.started});
+  assert.equal(T.trainingView(t).canBack, false); assert.equal(T.reviewTraining(t, -1), false);
+});
+
+test('what a play gained is written in words, and their gain says it is theirs', () => {
+  assert.equal(fill('gain_yards', {n: 4}), '4야드 전진'); assert.equal(fill('loss_yards', {n: 2}), '2야드 후퇴'); assert.equal(fill('gain_them', {n: 3}), '상대 3야드 전진');
+  for (const key of ['gain_yards', 'gain_one', 'loss_one', 'loss_yards', 'gain_them', 'loss_them']) assert.ok(!/[+−-]\d/.test(COPY[key][1] + COPY[key][0]), `${key} has no bare +N`);
+  const r = play({start: 'l2_defense', until: t => !!t.marks.gain});
+  assert.equal(r.t.marks.gain.them, true);
+});
+
+test('on defense the yards on the scoreboard never read more than the down and distance', () => {
+  let most = 0;
+  play({start: 'l2_defense', until: t => { const v = T.trainingView(t); if (v.toGoLive !== null && v.toGoLive !== undefined) most = Math.max(most, v.toGoLive); return t.beat === 'l2_punt'; }});
+  assert.ok(most > 0 && most <= G.THEIRS.toGo, `3rd & ${G.THEIRS.toGo} counted down from ${most}`);
+});
+
+test('Level 2 is five against five: a line of three a side, Bori behind Mond, Hodu beside Bori', () => {
+  const t = T.createTraining({start: 'l2_offense'}), a = t.actors, spot = t.series.spotZ;
+  assert.deepEqual(T.ACTORS.filter(id => !a[id].hidden).sort(), [...T.ACTORS].sort(), 'all ten are on the field');
+  assert.deepEqual([a.g64.x, a.mond.x, a.g66.x].map(x => +(x - a.mond.x).toFixed(2)), [-G.LINE.split, 0, G.LINE.split]); assert.ok(a.g64.z === a.mond.z && a.g66.z === a.mond.z, 'our line stands in a row');
+  assert.deepEqual([a.r93.x, a.r91.x, a.r97.x].map(x => +(x - a.r91.x).toFixed(2)), [-G.LINE.split, 0, G.LINE.split]); assert.ok(a.r93.z === a.r91.z && a.r97.z === a.r91.z);
+  assert.ok(a.mond.z > spot && a.r91.z < spot, 'the two lines face each other across the ball');
+  assert.equal(a.bori.x, a.mond.x); assert.ok(a.bori.z - a.mond.z >= 1.9, 'Bori is far enough behind Mond to be seen');
+  assert.ok(Math.abs(a.hodu.x - a.bori.x) >= 1.6, 'Hodu stands beside Bori, not in front of or behind anybody');
+  // The snap is long enough to see, and the line opens the hole Hodu runs through.
+  assert.ok(G.RUN.snap >= .3 && G.PASS.snap >= .3 && G.LINE.snap >= .3);
+  playTraining({training: t, run: 'straight', until: t => t.live?.time > G.LINE.open + .1});
+  const L = t.live;
+  const blockers = [L.extras.mond, L.extras.g64, L.extras.g66, ...L.defenders.filter(d => d.role === 'blocked')];
+  assert.ok(blockers.every(b => Math.abs(b.x - t.spotX) >= 1.6), 'nobody is left standing in the hole');
+  // Rookie Training and the fourth-down drill stay three against three.
+  const one = T.createTraining({start: 'offense'}); playTraining({training: one, seconds: 40, until: t => { for (const id of T.LINEMEN) assert.equal(t.actors[id].hidden, true, `${id} in ${t.beat}`); return false; }});
+});

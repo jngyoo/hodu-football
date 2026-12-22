@@ -189,6 +189,20 @@ The pause card had “Continue” and “Start over”. It now also has “← P
 - **One number, one count, one vocabulary.** A saved jersey is worn from the opening on and shown on Hodu's locker. Chapters count to 6, because the dodging page is only a lab. Korean text uses 엔드존, 기회 and 노란 선 everywhere.
 - **Phones.** Korean lines break between words, the chapter label clears the HUD, and the kick hint says to tap the button.
 
+### Fixes from the owner's Level 2 playthrough (2026-12-22)
+
+The owner played scenes 1 to 3 and found them hard to follow. Fixed here:
+
+- **Read the line before.** A ◀ button in the dialogue box (or the left arrow key) shows up to twelve earlier lines again. It only changes what is shown; the game does not move. Next (▶, Enter, right arrow) walks forward to the current line.
+- **Yards in words.** The label on the grass says "9-yard gain" / "2-yard loss" / "They gained 1" instead of "+9 yards" next to the "Start" label.
+- **Defense count.** On their 3rd & 5 the live count started at 10 because their runner starts behind the line. It is now capped at the distance to go.
+- **Five against five.** Each side has two more linemen (#64, #66; #93, #97) in Level 2 only. Before the snap: a line of three a side, Bori behind Mond, Hodu beside Bori. At the snap the line opens the hole in half a second (`LINE.open`), which puts every blocker where the play was tuned. Their offense snaps the ball from the center to the runner.
+- **A snap you can see.** The snap takes 0.3 s (was 0.22).
+- **Fewer players on top of each other.** The follow camera looks from about 60° (was about 42°), and Level 2 figures are drawn at 86%. Facing linemen still hide each other's legs.
+- The extra point now starts with a cut instead of ten players walking the field.
+
+Not done yet (agreed with the owner, next PR): start with a coin toss and the opening kickoff, and split Level 2 into five short parts in game order (toss and kickoff return; run; pass and play call to the score; our kickoff, defense, their punt; last drive), each with one or two new ideas and a save between.
+
 ## What would count as progress?
 
 Compare the reference build with the proposed opening using beginners of similar experience and the same time budget. Give both groups unfamiliar sideline plays without Hodu's hints. Include a short gain, a new first down and a failed fourth-down run. Change the attacking team and direction across examples.

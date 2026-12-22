@@ -9,7 +9,7 @@ import * as THREE from './vendor/three.module.js';
 import { createMatch, stepMatch, demoInput } from './physics.mjs';
 import {storyHandoff,trainingHandoff,handoffURL,STORY_KEY} from './story-flow.mjs';
 import {resumeTarget} from './progress.mjs';
-import {createTraining,advanceTraining,pressTraining,chooseTraining,judgeTraining,chooseJersey,turnJersey,keepJersey,stepTraining,trainingView,trainingResult,drainTraining,startBeatFor,previousStep} from './rookie-training.mjs';
+import {createTraining,advanceTraining,pressTraining,reviewTraining,chooseTraining,judgeTraining,chooseJersey,turnJersey,keepJersey,stepTraining,trainingView,trainingResult,drainTraining,startBeatFor,previousStep} from './rookie-training.mjs';
 import {createStage,LOCKER} from './rookie-stage.mjs';
 import {ko,fill as copyFill} from './rookie-copy.mjs';
 import { createOnboarding, beginOnboarding, advanceOnboarding, stepOnboarding, onboardingView, canSkipResult, attemptNumber, PRACTICE_BALL, YARD, KICKOFF, kickoffBall, chooseCelebration } from './onboarding.mjs';
@@ -205,6 +205,9 @@ const defenders=[character({jersey:'#537f82',pants:'#e9dfc4',helmet:'#a5beb1',nu
 defenders.forEach(d=>{d.football.visible=false;d.velocity=new THREE.Vector2();d.stumble=0;});
 // Rookie Training adds a third opponent, #91, on the line.
 const lineman=character({jersey:'#4f7774',pants:'#e9dfc4',helmet:'#a5beb1',number:'91',skin:'#c58f6a',size:.95});lineman.root.visible=false;lineman.football.visible=false;
+// Level 2 is five against five: two more linemen a side.
+const extraLine={g64:character({jersey:'#bc5948',number:'64',skin:'#efbc93',size:.9}),g66:character({jersey:'#bc5948',number:'66',skin:'#9c694d',size:.9}),r93:character({jersey:'#4f7774',pants:'#e9dfc4',helmet:'#a5beb1',number:'93',skin:'#efbc93',size:.93}),r97:character({jersey:'#4f7774',pants:'#e9dfc4',helmet:'#a5beb1',number:'97',skin:'#bd855e',size:.93})};
+for(const c of Object.values(extraLine)){c.root.visible=false;c.football.visible=false;}
 const ring=mesh(new THREE.RingGeometry(.9,1.02,48),new THREE.MeshBasicMaterial({color:SIGNALS.player,side:THREE.DoubleSide,transparent:true,opacity:.9}),scene,[0,.3,6]);ring.rotation.x=-Math.PI/2;ring.castShadow=false;ring.renderOrder=3;
 const particles=[];let seed=13;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
 for(let i=0;i<80;i++){const o=box(scene,['#db7961','#f0cf70','#8ca984','#fff0cd'][i%4],[0,-10,0],[.09,.19,.045]);o.visible=false;o.castShadow=false;particles.push({o,v:new THREE.Vector3(),spin:rand()*8});}
@@ -291,7 +294,7 @@ function setTrainingView(pos,target,size,snap,dt){
   viewSize=lerp(viewSize,size,s);projection();
 }
 function trainingStage(){
-  stage??=createStage({doc:document,THREE,scene,setView:setTrainingView,chars:{hodu,bori:teammate,mond:blocker,r54:defenders[0],r21:defenders[1],r91:lineman},
+  stage??=createStage({doc:document,THREE,scene,setView:setTrainingView,chars:{hodu,bori:teammate,mond:blocker,r54:defenders[0],r21:defenders[1],r91:lineman,...extraLine},
     animate:animateCharacter,ring,diamond:carrierDiamond,practiceBall,labelTexture,setNumber,project:projectPoint,reduced,onAction:trainingAction,celebrate:celebrationPose,celebration:()=>keepsake?.kind??'jump'});
   return stage;
 }
@@ -346,6 +349,7 @@ function trainingAction(a){
   if(state!=='training'||paused||!training)return;
   if(a.type==='advance')advanceTraining(training);
   else if(a.type==='press')pressTraining(training,a.value);
+  else if(a.type==='review')reviewTraining(training,a.value);
   else if(a.type==='choose')chooseTraining(training,a.value);
   else if(a.type==='judge')judgeTraining(training,a.part,a.value);
   else if(a.type==='jersey')chooseJersey(training,a.value);
@@ -458,6 +462,9 @@ addEventListener('keydown',e=>{
     const v=trainingView(training);
     // Level 2 play calls: 1, 2 and 3 pick the button with that number.
     if(v.buttons.includes('l2_run')&&/^(Digit|Numpad)[123]$/.test(e.code)){const id=v.buttons[Number(e.code.at(-1))-1];if(id){e.preventDefault();trainingAction({type:'press',value:id});}return;}
+    // While the game waits on a line: ← reads the one before again, → goes on.
+    if(!v.controllable&&!e.repeat&&e.code==='ArrowLeft'&&v.canBack){trainingAction({type:'review',value:-1});return;}
+    if(!v.controllable&&!e.repeat&&e.code==='ArrowRight'&&v.canAdvance&&!v.transition){trainingAction({type:'advance'});return;}
     if(!v.controllable)return;
     // A kick is timed by the press itself: a tap shorter than one frame still counts.
     if(v.kick&&!e.repeat&&/^(Space|Arrow|Key[WASD]$)/.test(e.code)&&pressTraining(training,'kick')){handleTrainingEvents();return;}

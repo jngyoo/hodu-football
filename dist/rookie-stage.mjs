@@ -2,7 +2,7 @@
 // characters and camera, and owns the training HUD. All rules live in
 // rookie-training.mjs; this module only reads its view.
 import {ko, fill} from './rookie-copy.mjs';
-import {ACTORS, JERSEYS, GOAL, HOME_GOAL} from './rookie-training.mjs';
+import {ACTORS, LINEMEN, JERSEYS, GOAL, HOME_GOAL} from './rookie-training.mjs';
 import {YARD} from './rules.mjs';
 import {barFraction, POST_HALF, REAL} from './rookie-fourth.mjs';
 import {downLabel, ordinal} from './rookie-team.mjs';
@@ -35,7 +35,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     hud: $('#tr-hud'), poss: $('#tr-poss'), arrow: $('#tr-arrow'), downs: $('#tr-downs'), pips: [1, 2, 3, 4].map(i => $('#tr-pip-' + i)), togo: $('#tr-togo'), tries: $('#tr-tries-label'), score: $('#tr-score'),
     level: $('#tr-level'), levelWon: $('#tr-level-won'), levelTitle: $('#tr-level-title'), knowTitle: $('#tr-know-title'), know: [1, 2, 3].map(i => $('#tr-know-' + i)),
     chapter: $('#tr-chapter'), goal: $('#tr-goal'), status: $('#tr-status'),
-    line: $('#tr-line'), speaker: $('#tr-speaker'), text: $('#tr-text'), next: $('#tr-next'),
+    line: $('#tr-line'), speaker: $('#tr-speaker'), text: $('#tr-text'), next: $('#tr-next'), prev: $('#tr-prev'), review: $('#tr-review'),
     question: $('#tr-question'), prompt: $('#tr-prompt'), choices: [1, 2, 3].map(i => $('#tr-choice-' + i)),
     judge: $('#tr-judge'), teams: {our: $('#tr-team-our'), their: $('#tr-team-their')},
     reasons: {downs: $('#tr-reason-downs'), reached: $('#tr-reason-reached'), fourth: $('#tr-reason-fourth')}, check: $('#tr-check'), judgeNote: $('#tr-judge-note'),
@@ -50,6 +50,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
   };
   // Wire controls once; each just reports an intent to the game.
   el.next.onclick = () => onAction({type: 'advance'});
+  if (el.prev) { el.prev.onclick = () => onAction({type: 'review', value: -1}); el.prev.setAttribute?.('aria-label', ko('line_prev')); }
   el.choices.forEach(b => { b.onclick = () => b.getAttribute('data-choice') && onAction({type: 'choose', value: b.getAttribute('data-choice')}); });
   for (const [v, b] of Object.entries(el.teams)) b.onclick = () => onAction({type: 'judge', part: 'team', value: v});
   for (const [v, b] of Object.entries(el.reasons)) b.onclick = () => onAction({type: 'judge', part: 'reason', value: v});
@@ -177,7 +178,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     placeLabel(el.labels.start, ko('label_start'), x, .4, m.blue ?? 0, field && m.blue !== null && m.blue !== undefined && !moving);
     placeLabel(el.labels.yellow, ko('label_first_down'), x, .4, m.yellow ?? 0, field && m.yellow !== null && m.yellow !== undefined && !moving);
     placeLabel(el.labels.old, ko('label_old_line'), x, .4, m.oldYellow ?? 0, field && m.oldYellow !== null && m.oldYellow !== undefined);
-    const gain = m.gain, gainText = gain ? (gain.yards === 1 ? ko('gain_one') : gain.yards === -1 ? ko('loss_one') : gain.yards > 0 ? fill('gain_yards', {n: gain.yards}) : gain.yards < 0 ? fill('loss_yards', {n: Math.abs(gain.yards)}) : ko('no_gain')) : '';
+    const gain = m.gain, gainText = gain ? (gain.them && gain.yards ? fill(gain.yards > 0 ? 'gain_them' : 'loss_them', {n: Math.abs(gain.yards)}) : gain.yards === 1 ? ko('gain_one') : gain.yards === -1 ? ko('loss_one') : gain.yards > 0 ? fill('gain_yards', {n: gain.yards}) : gain.yards < 0 ? fill('loss_yards', {n: Math.abs(gain.yards)}) : ko('no_gain')) : '';
     placeLabel(el.labels.gain, gainText, -2.5, .4, gain ? (gain.from + gain.to) / 2 : 0, field && gain);
     const togoYards = v.hud && m.blue !== null && m.yellow !== null && m.blue !== undefined && m.yellow !== undefined ? Math.round(Math.abs(m.yellow - m.blue) / YARD) : 0;
     placeLabel(el.labels.togo, togoYards === 1 ? ko('to_go_one') : fill('to_go', {n: togoYards}), -2.5, .4, ((m.blue ?? 0) + (m.yellow ?? 0)) / 2, field && m.togo && togoYards && !m.gain);
@@ -249,6 +250,8 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       el.line.setAttribute('data-who', v.line.who);
       setText(el.text, fill(v.line.key, v.line.vars ?? {}));
       show(el.next, v.canAdvance);
+      if (el.prev) show(el.prev, !!v.canBack);
+      if (el.review) { show(el.review, !!v.reviewing); if (v.reviewing) setText(el.review, ko('line_review')); }
     }
     const q = v.question;
     show(el.question, !!q);
@@ -331,6 +334,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
   }
 
   // ---------- Actors ----------
+  const TEAM_SCALE = .86;
   function drawActors(v, dt) {
     const field = v.scene === 'field';
     for (const id of ACTORS) {
@@ -343,6 +347,8 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       const moved = Math.hypot(a.x - prev.x, a.z - prev.z), raw = dt > 0 ? Math.min(9, moved / dt) : 0;
       prevPos[id] = {x: a.x, z: a.z};
       c.root.position.set(a.x, .25, a.z);
+      // Ten players share the field in Level 2, so each is drawn a little smaller and fewer stand in front of each other.
+      c.size ??= c.root.scale.x; c.root.scale.setScalar(c.size * (v.chapter === 6 ? TEAM_SCALE : 1));
       // Ease the stride and the turn, so a player who is nudged, stopped or
       // re-aimed for a frame does not twitch. A jump to a new spot snaps.
       const e = eased[id] ??= {speed: raw, face: a.facing ?? 0};
@@ -354,7 +360,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       }
       const speed = e.speed < .05 ? 0 : e.speed;
       c.face = c.root.rotation.y = e.face;
-      const celebrating = v.celebrate && ((v.celebrate.side === 'us') === (['hodu', 'bori', 'mond'].includes(id))) && !a.fall && speed < .3;
+      const celebrating = v.celebrate && ((v.celebrate.side === 'us') === (['hodu', 'bori', 'mond', 'g64', 'g66'].includes(id))) && !a.fall && speed < .3;
       c.body.rotation.z = 0;
       animate(c, dt, reduced ? Math.min(speed, 2) : speed, !!celebrating);
       // A touchdown in the practice game gets the celebration the player picked on the first run.
@@ -454,7 +460,11 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     let z = control ? (h.z + r.z) / 2 + 1 : Math.min(h.z - 2.2, ((v.marks?.yellow ?? h.z) + h.z) / 2 + 1);
     // A kick nobody has yet: when Hodu runs the wrong way, the place it comes down stays in the picture.
     const kick = v.live?.kick; if (kick !== undefined && kick !== null) z = Math.max(z, Math.min(kick - 4.7, h.z + 7));
-    setView([h.x * .3, 17, z + 19], [h.x * .3, .6, z], portrait ? 22 : 16, snap, dt);
+    // Looked at from higher up (about 60 degrees), so players standing in a line or one behind the other are seen
+    // apart, not on top of each other. On a tall screen the picture looks a little farther ahead: the top of it
+    // is under the scoreboard and the field map.
+    const ahead = portrait ? 2.6 : .8;
+    setView([h.x * .3, 23.6, z - ahead + 13.4], [h.x * .3, .6, z - ahead], portrait ? 21 : 15.5, snap, dt);
   }
 
   return {
@@ -462,6 +472,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     show(v) { open = true; root.hidden = false; last = {}; for (const id of ACTORS) { delete prevPos[id]; delete eased[id]; } this.update(v, 0, true); },
     hide() {
       open = false; root.hidden = true; group.visible = false; locker.visible = false;
+      for (const id of ACTORS) { const c = chars[id]; if (c?.size) c.root.scale.setScalar(c.size); if (c && LINEMEN.includes(id)) c.root.visible = false; }
       for (const node of Object.values(el.labels)) if (node) node.hidden = true;
     },
     wear,
