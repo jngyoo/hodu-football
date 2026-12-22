@@ -38,7 +38,8 @@ The [reference build](https://github.com/jngyoo/hodu-football/tree/4036c04d09ff8
 | L1-3 · Practice game, defense | “Stop them · Stop them before yellow and the ball is ours.” The visitors have two tries left (3rd & 5). The player tackles the runner before yellow twice; the ball changes hands and the game is won 6 : 0. A runner who gets past yellow offers “Try once more” or “Move on”; after two failures the runner slows down without asking. A player who moved on without a touchdown wins the ball back at 0 : 0 and still earns Level 1. “Judge from the sideline” in the pause card replaces both halves with watch-and-call scenes. |
 | Level 1 · Card | “First practice game won 6 : 0 · Level 1 · Rookie” with the three things the player now knows: four tries to reach yellow; reach it and you get four new tries; miss it and the ball changes hands. |
 | Level 1 · Locker | Level 1 is saved before the locker. The practice game photo hangs beside the first-touchdown card. Hodu picks #13, #23 or #28 next to Bori #7 and Mond #72, previews front and back, keeps the number, then high-fives and poses for a team photo. Bori then invites Hodu to the fourth-try drill: “Start the next drill” or “Save & exit”. |
-| Level 2 · First team game | In progress: everything but the last drive is built. See [Level 2 is one team game](#level-2-is-one-team-game). |
+| Level 2 · First team game | A whole small game in five parts, from the coin toss to the last drive. See [Level 2 is one team game](#level-2-is-one-team-game). |
+| Level 3 · Eleven | In progress: the TV scene, running back and quarterback are built. See [Level 3 names the places](#level-3-names-the-places-first-slice-2026-12-22). |
 | Carry-over | The chosen number appears in the team game, the practice labs, replays and labels. A saved player resumes at an unclaimed jersey or the next unfinished chapter. |
 
 Visual language: teal ring `#73ded0` marks Hodu, a gold diamond `#ffcf68` marks the ball. Line styles and text labels keep them distinct without color or sound. With `?events=1` the funnel adds first control, Level 1 and jersey confirmed; each live play records `drill_start` and `drill_result` with `drill: "drive"` or `"stand"`.
@@ -230,6 +231,24 @@ The owner found Level 2 too much at once and wanted a small game from the coin t
 Changed from the brief, on purpose: the last drive starts 30 yards out after a time skip, not where the return ended (from our own half it would be a 70-yard drive, far over two minutes); "{b}야" and "{b}로" became "{b}이야" and "{b}으로", which is right for 0 and 3.
 
 Not done yet: a first-team-game photo on the locker wall (only the caption shows the score), and a look at the control-time share with the five parts.
+
+### Level 3 names the places: first slice (2026-12-22)
+
+After Level 2 a player knows the rules but still sees twenty-two strangers on TV. Level 3 puts Hodu in a real formation, eleven against eleven, and teaches each place by standing in it. This slice has parts 0 to 2 of 5; the locker then says Mond's place is still being built.
+
+- **Part 0 · In front of the TV.** The three watch a real-looking play, and Hodu loses the ball in it. Under 30 seconds, with a skip button.
+- **Part 1 · My place (running back).** One run from 40 yards out, 1st & 10. Any result moves on.
+- **Part 2 · Bori's place (quarterback).** Hodu hands the ball to Bori (1.5-second window), then throws to the teammate marked "Open" before the pocket closes (3 seconds). No press is a sack, on the scoreboard too: 2nd & 15.
+- **Failing.** Every failure offers "Do it again" and "Move on", and moving on still earns the card. Two failures make that drill slower and wider, without a word. Nothing is random: the open side is right, then left.
+- **Team diagram.** The formation from above, drawn from the same numbers that place the players. Names fill in as they are learned. It is large only while somebody talks and gone during play.
+- **Position cards.** Running back and quarterback: a portrait in front, and on the back the place, the job, how to find it on TV and the player's record. A completed throw stamps the quarterback card gold. Cards are saved and never lost.
+- **Formation.** Seven on the line, four behind it, as the rules require (`dist/rookie-eleven.mjs`). Only #91, #54 and #21 can make a tackle; everybody else is tied up in pairs.
+- **Drawing twenty-two players.** Each joint of a player is now one merged mesh, in every level. At 1024×768 Level 3 went from 2,177 to 1,078 draw calls a frame, and Level 2 from 1,834 to 716. A frame takes about 7 ms on an M4 laptop. Not measured on a phone yet.
+- **Touch buttons.** Training showed no direction pad on phones, so Levels 1 and 2 could not be played by touch. The pad now appears whenever a direction counts, with the dialogue beside it.
+
+**Measured on 2026-12-22** with `node scripts/control-time.mjs` (lines stay up as long as they take to read): Level 3 so far takes 72 seconds, 5 of them playing (7%); with one failure in each drill, 82 seconds and 13%. Level 2 measures 13% the same way. The target for all of Level 3 is 40%, and part 4 (a drive with every place) has to carry most of it. The part 1 run is the weak spot: about one second of steering against a budget of 25.
+
+Not done yet: parts 3 to 5, cards for the line and the receivers, body shapes by position, the level card and the `level_three` funnel step.
 
 ## What would count as progress?
 

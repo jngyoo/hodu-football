@@ -1,6 +1,6 @@
 # Hodu — Curriculum Map
 
-Updated: 2026-11-25 (America/Los_Angeles) · Status: draft for owner review
+Updated: 2026-12-22 (America/Los_Angeles) · Status: draft for owner review
 
 The [roadmap](learning-plan.md) defines success as explaining unfamiliar NFL footage. This map works backward from that goal: which concepts a viewer needs, how often they appear in a broadcast, and where Hodu teaches them. Use it to choose what Stage 6 and later must include and to find gaps that interviews alone will not reveal.
 
@@ -54,7 +54,8 @@ Frequency: **every play** · **every drive** (each possession) · **every score*
 |---|---|---|---|---|---|
 | Handoff vs. pass | Every play | Q1 | P1 | ✅ Taught | — |
 | Blocking opens space | Every play | Why | P2 | ✅ Taught | — |
-| Incomplete pass stops the play at the previous spot | Every drive | Q2, Q3 | P1 | 🔸 Receiving practice only | Stage 6 |
+| Incomplete pass stops the play at the previous spot | Every drive | Q2, Q3 | P1 | ✅ Level 2, and Level 3 as the quarterback | — |
+| Sack: tackled before the throw, and the ground is lost | Several per game | Q2 | P2 | 🔸 Level 3, only when it happens to the player | — |
 | Interception (turnover) | Several per game | Q2, Q3 | P2 | ❌ | Stage 6–7 |
 | Fumble (turnover) | Several per game | Q2, Q3 | P2 | ❌ | Stage 7 |
 
@@ -90,12 +91,12 @@ Frequency: **every play** · **every drive** (each possession) · **every score*
 
 | Concept | Frequency | Supports | Priority | Hodu today | Recommended stage |
 |---|---|---|---|---|---|
-| Position groups: OL, QB, RB, receivers / DL, LB, secondary | Every play | Q1, Why | P2 | 🔸 One representative per group except receivers and cornerbacks; not presented as groups | Near-term: describe each player as their group's representative |
-| 11 players per side | Every play | Q1 | P2 | 🔸 Stated in text; never seen | Before the pilot or in Stage 6 (11v11 visual with the 3:3 core) |
+| Position groups: OL, QB, RB, receivers / DL, LB, secondary | Every play | Q1, Why | P2 | 🔸 Level 3 names running back and quarterback, with a team diagram and position cards; the line and receivers come next | Level 3, parts 3 and 4; the defense in a later level |
+| 11 players per side | Every play | Q1 | P2 | ✅ Level 3 is played eleven against eleven; three defenders decide each play | — |
 | Wide receiver, tight end, cornerback | Every play | Q1, Why | P2 | ❌ | Stage 6 (passing game) |
 | Personnel changes each play (e.g., 3 vs. 4 receivers) and the defense responds | Every play | Why | P3 | ❌ | Stage 6–7 as a player decision |
 | Reading run vs. pass from the formation | Every play | Why | P3 | ❌ | Stage 7 |
-| Offense needs 7 players on the line; only some players may catch a forward pass | Every play | — | P4 | ❌ | Only if a penalty explanation needs it |
+| Offense needs 7 players on the line; only some players may catch a forward pass | Every play | — | P4 | ❌ (the Level 3 formation follows it, unexplained) | Only if a penalty explanation needs it |
 | Replay review and challenges | Several per game | — | P4 | ❌ | NFL bridge |
 | Overtime | Rare | — | P4 | ❌ | NFL bridge |
 
