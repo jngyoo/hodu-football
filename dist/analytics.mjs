@@ -17,6 +17,8 @@ export const FUNNEL = [
   {step: 'level_earned', match: e => e.name === 'milestone' && e.milestone === 'level_earned'},
   {step: 'jersey_confirmed', match: e => e.name === 'milestone' && e.milestone === 'jersey_confirmed'},
   {step: 'opening_done', match: e => e.name === 'milestone' && e.milestone === 'opening_done'},
+  // Level 3 carries the same story on. The pages below left that path. `level_three` joins when the level card is built.
+  {step: 'l3_start', match: e => e.name === 'l3_start'},
   {step: 'evasion_run', match: e => e.name === 'phase' && e.page === 'evasion' && e.phase === 'running'},
   {step: 'evasion_done', match: e => e.name === 'milestone' && e.milestone === 'evasion_done'},
   {step: 'team_live_play', match: e => e.name === 'phase' && e.page === 'team' && e.phase === 'live'},

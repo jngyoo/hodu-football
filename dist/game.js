@@ -49,7 +49,9 @@ function mat(color,roughness=.8){const k=color+':'+roughness;if(!mats.has(k))mat
 function mesh(geo,color,parent,pos=[0,0,0],scale=[1,1,1]){const o=new THREE.Mesh(geo,typeof color==='object'?color:mat(color));o.position.set(...pos);o.scale.set(...scale);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
 const sphere=new THREE.SphereGeometry(1,24,16);
 const cube=new THREE.BoxGeometry(1,1,1);
-function ball(parent,color,pos,scale){return mesh(sphere,color,parent,pos,scale);}
+// Players without a name use rounder-enough spheres with a quarter of the triangles.
+const roughSphere=new THREE.SphereGeometry(1,12,8);let rough=false;
+function ball(parent,color,pos,scale){return mesh(rough?roughSphere:sphere,color,parent,pos,scale);}
 function box(parent,color,pos,scale){return mesh(cube,color,parent,pos,scale);}
 function capsule(parent,color,pos,r,len){return mesh(new THREE.CapsuleGeometry(r,len,5,12),color,parent,pos);}
 function tube(parent,points,r,color){return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),24,r,8,false),color,parent);}
@@ -97,21 +99,23 @@ function showFarGoal(on){post.visible=on;farGoalLine.visible=on;for(const p of f
 // Shared articulated proportions keep the feet and hands attached during poses.
 const RIG={hip:1.30,thigh:.62,shin:.56,shoulder:2.25,upperArm:.43,forearm:.42};
 // `hodu` marks the hero (hair, no helmet) independently of the jersey number the player picks.
-function character({jersey='#a84335',pants='#e6d5b6',helmet='#d4a65d',skin='#efbc93',number='13',hair='#65402c',size=1,hodu=false}={}){
-  const root=new THREE.Group();scene.add(root);root.scale.setScalar(size);
+// `lite`: a player with no name. Same build, without the small details nobody sees under a helmet, in a few baked meshes.
+function character({jersey='#a84335',pants='#e6d5b6',helmet='#d4a65d',skin='#efbc93',number='13',hair='#65402c',size=1,hodu=false,lite=false}={}){
+  rough=lite;const detail=lite?2:1;
+  const root=new THREE.Group();scene.add(root);
   const body=new THREE.Group();root.add(body);
   const skinMat=new THREE.MeshStandardMaterial({color:skin,roughness:.86});
   const cloth=new THREE.MeshStandardMaterial({color:jersey,roughness:1});
   // A continuous tapered jersey, not a row of spherical shoulder pads.
   const profile=[[0,1.32],[.43,1.32],[.52,1.40],[.57,1.67],[.61,2.04],[.61,2.19],[.48,2.34],[.26,2.40],[0,2.40]];
-  mesh(new THREE.LatheGeometry(new THREE.SplineCurve(profile.map(([r,y])=>new THREE.Vector2(r,y))).getPoints(64),48),cloth,body,[0,0,0],[1,1,.67]);
+  mesh(new THREE.LatheGeometry(new THREE.SplineCurve(profile.map(([r,y])=>new THREE.Vector2(r,y))).getPoints(64/detail/detail),48/detail),cloth,body,[0,0,0],[1,1,.67]);
   ball(body,pants,[0,1.29,0],[.50,.24,.33]);
   capsule(body,skinMat,[0,2.48,0],.19,.18);
   tube(body,[[-.24,2.38,.15],[-.20,2.28,.31],[0,2.18,.40],[.20,2.28,.31],[.24,2.38,.15]],.035,'#f4e5c7');
   const front=textPlane(body,number,'#fff1d6',[0,1.89,.414],.71,.72,175);
   const rear=textPlane(body,number,'#fff1d6',[0,1.89,-.414],.71,.72,175);rear.rotation.y=Math.PI;
   const head=new THREE.Group();head.position.y=3.10;body.add(head);
-  const faceGeo=new THREE.SphereGeometry(1,48,36),pos=faceGeo.attributes.position;
+  const faceGeo=new THREE.SphereGeometry(1,48/detail,36/detail),pos=faceGeo.attributes.position;
   for(let i=0;i<pos.count;i++){
     const y=pos.getY(i),x=pos.getX(i),z=pos.getZ(i);
     const jaw=y<-.15?1-.19*Math.min(1,(-y-.15)/.7):1;
@@ -133,7 +137,7 @@ function character({jersey='#a84335',pants='#e6d5b6',helmet='#d4a65d',skin='#efb
     tube(eye,[[-.13,.065,.025],[-.07,.16,.03],[.05,.165,.025],[.13,.07,.02]],.013,hair);
     const brow=tube(head,[[side*.12,.25,.54],[side*.23,.30+(side<0?.035:0),.53],[side*.37,.28,.47]],.035,hair);brows.push(brow);
     // Small freckles follow the cheek surface; avoid large painted circles.
-    for(const [dx,dy] of [[0,0],[.07,.025],[.12,-.015]])ball(head,'#c78465',[side*(.29+dx),-.16+dy,.535-dx*.35],[.012,.011,.006]);
+    if(!lite)for(const [dx,dy] of [[0,0],[.07,.025],[.12,-.015]])ball(head,'#c78465',[side*(.29+dx),-.16+dy,.535-dx*.35],[.012,.011,.006]);
   }
   ball(head,skinMat,[0,-.12,.56],[.085,.105,.09]);
   ball(head,'#d38d6c',[0,-.168,.604],[.055,.018,.025]);
@@ -142,8 +146,9 @@ function character({jersey='#a84335',pants='#e6d5b6',helmet='#d4a65d',skin='#efb
   // Swept, tapered locks give B a recognisable asymmetrical silhouette.
   const hairGroup=new THREE.Group();head.add(hairGroup);
   const hairMat=new THREE.MeshStandardMaterial({color:hair,roughness:.72});
-  const cap=mesh(new THREE.SphereGeometry(1,40,28,0,Math.PI*2,0,Math.PI*.60),hairMat,hairGroup,[0,.10,-.075],[.70,.73,.59]);
+  if(!lite)mesh(new THREE.SphereGeometry(1,40,28,0,Math.PI*2,0,Math.PI*.60),hairMat,hairGroup,[0,.10,-.075],[.70,.73,.59]);
   function lock(points,width,depth,color=hairMat){
+    if(lite)return;
     const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),frames=curve.computeFrenetFrames(32,false),vertices=[],indices=[];
     for(let i=0;i<=32;i++){
       const t=i/32,p=curve.getPointAt(t),r=Math.max(.008,Math.sin(Math.PI*(.16+t*.84))**.7);
@@ -161,7 +166,7 @@ function character({jersey='#a84335',pants='#e6d5b6',helmet='#d4a65d',skin='#efb
   // Helmet remains a separate object: warm-up shows Hodu's face and hair.
   const helmetGroup=new THREE.Group();head.add(helmetGroup);
   const helmetMat=new THREE.MeshPhysicalMaterial({color:helmet,roughness:.54,clearcoat:.15});
-  mesh(new THREE.SphereGeometry(1,32,20,0,Math.PI*2,0,Math.PI*.46),helmetMat,helmetGroup,[0,.13,-.05],[.82,.87,.74]);
+  mesh(new THREE.SphereGeometry(1,32/detail,20/detail,0,Math.PI*2,0,Math.PI*.46),helmetMat,helmetGroup,[0,.13,-.05],[.82,.87,.74]);
   for(const side of [-1,1])ball(helmetGroup,helmetMat,[side*.72,-.01,-.05],[.13,.32,.40]);
   tube(helmetGroup,[[0,1,-.09],[0,.85,.38],[0,.60,.65]],.045,'#fff1cf');
   tube(helmetGroup,[[-.73,.05,.29],[-.66,-.40,.66],[0,-.43,.83],[.66,-.40,.66],[.73,.05,.29]],.028,'#b7ad90');
@@ -185,14 +190,35 @@ function character({jersey='#a84335',pants='#e6d5b6',helmet='#d4a65d',skin='#efb
     capsule(knee,jersey,[0,-.37,0],.14,.21);
     const foot=new THREE.Group();foot.position.y=-RIG.shin;knee.add(foot);
     ball(foot,'#f3e5cc',[0,.075,.12],[.24,.15,.34]);box(foot,'#ab6952',[0,-.035,.13],[.42,.065,.53]);
-    for(const xx of [-.13,.13])for(const zz of [-.04,.30])box(foot,'#685746',[xx,-.085,zz],[.06,.05,.07]);
-    for(const zz of [.08,.17,.26])box(foot,'#fff5de',[0,.21,zz],[.24,.024,.025]);
+    if(!lite)for(const xx of [-.13,.13])for(const zz of [-.04,.30])box(foot,'#685746',[xx,-.085,zz],[.06,.05,.07]);
+    if(!lite)for(const zz of [.08,.17,.26])box(foot,'#fff5de',[0,.21,zz],[.24,.024,.025]);
     leg.userData={knee,foot};legs.push(leg);
   }
   const football=new THREE.Group();body.add(football);football.position.set(.59,1.75,.42);football.rotation.z=-.25;
   ball(football,'#825038',[0,0,0],[.22,.4,.22]);for(const yy of [-.25,.25]){const ring=mesh(new THREE.TorusGeometry(.15,.025,6,20),'#f5e5c6',football,[0,yy,0]);ring.rotation.x=Math.PI/2;}
   for(let i=0;i<4;i++)box(football,'#fff0ce',[0,-.13+i*.08,.216],[.12,.025,.018]);
+  // Only the joints move, so everything that hangs on one joint becomes one mesh: about 20 draws a player instead of 100.
+  // Faces without a name do not blink, so their eyes stay part of the head.
+  const joints=[body,head,football,helmetGroup,...arms.flatMap(a=>[a,a.userData.elbow]),...legs.flatMap(l=>[l,l.userData.knee,l.userData.foot]),...(lite?[]:[smile,...eyes,...pupils,...brows])];
+  rough=false;root.updateMatrixWorld(true);for(const j of joints)bake(j,joints,j===helmetGroup?helmetMat:null);
+  root.scale.setScalar(size);
+  if(lite)return {root,body,head,arms,legs,football,smile,eyes:[],pupils:[],brows:[new THREE.Object3D()],helmet:helmetGroup,numbers:[front,rear],phase:0,face:0,lean:0};
   return {root,body,head,arms,legs,football,smile,eyes,pupils,brows,helmet:helmetGroup,numbers:[front,rear],phase:0,face:0,lean:0};
+}
+const bakedMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.88});
+function bake(joint,joints,surface){
+  const parts=[],walk=o=>{for(const c of o.children){if(joints.includes(c)||!c.visible)continue;if(c.isMesh&&!c.material.map)parts.push(c);walk(c);}};walk(joint);
+  if(parts.length<2)return;
+  const inverse=joint.matrixWorld.clone().invert(),position=[],normal=[],color=[],index=[],v=new THREE.Vector3(),nm=new THREE.Matrix3();
+  for(const m of parts){
+    const g=m.geometry,to=inverse.clone().multiply(m.matrixWorld),first=position.length/3,p=g.attributes.position,n=g.attributes.normal,c=m.material.color;nm.getNormalMatrix(to);
+    for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(to);position.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();normal.push(v.x,v.y,v.z);color.push(c.r,c.g,c.b);}
+    if(g.index)for(let i=0;i<g.index.count;i++)index.push(first+g.index.getX(i));else for(let i=0;i<p.count;i++)index.push(first+i);
+  }
+  for(const m of parts)m.removeFromParent();
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(position,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(normal,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(color,3));geo.setIndex(index);
+  if(surface){surface.vertexColors=true;surface.color.set('#ffffff');}
+  mesh(geo,surface??bakedMat,joint);
 }
 // Repaint both jersey numbers in place (Level 1 jersey choice).
 function setNumber(c,number){for(const plane of c.numbers){plane.material.map?.dispose?.();plane.material.map=labelTexture(String(number),'#fff1d6',null,512,256,175);plane.material.needsUpdate=true;}}
@@ -208,6 +234,16 @@ const lineman=character({jersey:'#4f7774',pants:'#e9dfc4',helmet:'#a5beb1',numbe
 // Level 2 is five against five: two more linemen a side.
 const extraLine={g64:character({jersey:'#bc5948',number:'64',skin:'#efbc93',size:.9}),g66:character({jersey:'#bc5948',number:'66',skin:'#9c694d',size:.9}),r93:character({jersey:'#4f7774',pants:'#e9dfc4',helmet:'#a5beb1',number:'93',skin:'#efbc93',size:.93}),r97:character({jersey:'#4f7774',pants:'#e9dfc4',helmet:'#a5beb1',number:'97',skin:'#bd855e',size:.93})};
 for(const c of Object.values(extraLine)){c.root.visible=false;c.football.visible=false;}
+// Level 3 is eleven against eleven. The other twelve are built only when Level 3 opens.
+let twelve=null;
+function buildTwelve(){
+  if(twelve)return twelve;
+  const us={jersey:'#bc5948'},them={jersey:'#4f7774',pants:'#e9dfc4',helmet:'#a5beb1'},skins=['#efbc93','#9c694d','#c58f6a','#bd855e'];
+  twelve=Object.fromEntries([['g68',.92],['g76',.92],['w88',.9],['w84',.86],['w19',.86],['w11',.86],['r95',.94],['r52',.9],['r58',.9],['r24',.87],['r29',.87],['r31',.87]]
+    .map(([id,size],i)=>[id,character({...(id[0]==='r'?them:us),number:id.slice(1),skin:skins[i%skins.length],size,lite:true})]));
+  for(const c of Object.values(twelve)){c.root.visible=false;c.football.visible=false;}
+  return twelve;
+}
 const ring=mesh(new THREE.RingGeometry(.9,1.02,48),new THREE.MeshBasicMaterial({color:SIGNALS.player,side:THREE.DoubleSide,transparent:true,opacity:.9}),scene,[0,.3,6]);ring.rotation.x=-Math.PI/2;ring.castShadow=false;ring.renderOrder=3;
 const particles=[];let seed=13;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
 for(let i=0;i<80;i++){const o=box(scene,['#db7961','#f0cf70','#8ca984','#fff0cd'][i%4],[0,-10,0],[.09,.19,.045]);o.visible=false;o.castShadow=false;particles.push({o,v:new THREE.Vector3(),spin:rand()*8});}
@@ -293,8 +329,9 @@ function setTrainingView(pos,target,size,snap,dt){
   camera.position.lerp(camPos,s);camera.userData.target??=camTarget.clone();camera.userData.target.lerp(camTarget,s);camera.lookAt(camera.userData.target);
   viewSize=lerp(viewSize,size,s);projection();
 }
+const trainingChars={hodu,bori:teammate,mond:blocker,r54:defenders[0],r21:defenders[1],r91:lineman,...extraLine};
 function trainingStage(){
-  stage??=createStage({doc:document,THREE,scene,setView:setTrainingView,chars:{hodu,bori:teammate,mond:blocker,r54:defenders[0],r21:defenders[1],r91:lineman,...extraLine},
+  stage??=createStage({doc:document,THREE,scene,setView:setTrainingView,chars:trainingChars,portrait,television:overview?(p,seconds)=>overview.televise(renderer,p,seconds):()=>null,
     animate:animateCharacter,ring,diamond:carrierDiamond,practiceBall,labelTexture,setNumber,project:projectPoint,reduced,onAction:trainingAction,celebrate:celebrationPose,celebration:()=>keepsake?.kind??'jump'});
   return stage;
 }
@@ -311,7 +348,7 @@ function startTraining(start='offense',opts={}){
   const saved=foundation.progress.load().training;
   yardMarks.visible=false;
   state='training';paused=false;keys.clear();releaseDirections();touchBoost=false;
-  training=createTraining({start,judge:judgeSetting.on,reduced,fourth:!!saved?.fourth,level:saved?.level??0,jerseyConfirmed:!!saved?.jerseyConfirmed,jersey:saved?.jersey??'13',checkpoint:saved?.checkpoint??null,scene:opts.scene??1,skippedDrive:!!opts.skippedDrive,game:opts.game??null});
+  training=createTraining({start,judge:judgeSetting.on,reduced,fourth:!!saved?.fourth,level:saved?.level??0,jerseyConfirmed:!!saved?.jerseyConfirmed,jersey:saved?.jersey??'13',checkpoint:saved?.checkpoint??null,scene:opts.scene??1,skippedDrive:!!opts.skippedDrive,game:opts.game??null,cards:foundation.progress.load().cards});
   trainingIntro=onboarding.metrics?.totalSeconds??0;
   $('#app').classList.add('onboarding','training-active');
   for(const id of ['#onboard-dialogue','#begin','#move-hint','#touchdown-banner','#chances-hud','#gain-note','#line-feedback','#start-label','#target-label','#end-label','#measure-label','#lesson-status','#training-transition','#rookie-card','#contribution-note','#field-orientation','#carrier-label','#home-label','#opponent-label','#intro','#nameplate','#hud','#cue','#result','#back'])show(id,false);
@@ -335,7 +372,8 @@ function handleTrainingEvents(){
   for(const e of drainTraining(training)){
     if(e.type==='sound')sound.play(e.name);
     else if(e.type==='track')foundation.tracker.track(e.name,Object.fromEntries(Object.entries(e).filter(([k])=>!['type','name'].includes(k))));
-    else if(e.type==='beat'){foundation.tracker.phase?.(e.name);if(e.name==='l2_intro')foundation.milestone('opening_done',{seconds:Math.round(trainingIntro),via:'rookie_training',exit:'level_2'});}
+    else if(e.type==='beat'){if(e.name.startsWith('l3_'))Object.assign(trainingChars,buildTwelve());foundation.tracker.phase?.(e.name);if(e.name==='l2_intro')foundation.milestone('opening_done',{seconds:Math.round(trainingIntro),via:'rookie_training',exit:'level_2'});}
+    else if(e.type==='card'){trainingStage().saveNotice(foundation.progress.saveCard(e.name,e.card).ok);}
     else if(e.type==='checkpoint')saveTraining({checkpoint:e.name,...(e.game&&{game:e.game})});
     else if(e.type==='photo'&&e.name==='fourth')fourthShotAt=absolute+1.7;
     else if(e.type==='photo'&&e.name==='match')matchShotAt=absolute+1.7; // once the team has run in and the celebration is in full swing
@@ -386,7 +424,7 @@ function previousTarget(){
 }
 function backLabel(target){
   if(target.start==='f_scene')return copyFill('back_f_scene',{n:target.scene});
-  return ko({opening:'back_opening',first_run:'back_first_run',part2:'back_part2',offense:'back_offense',defense:'back_defense',locker:'back_locker',invite:'back_locker',f_intro:'back_f_intro',f_locker:'back_locker',l2_intro:'back_l2_intro',l2_toss:'back_l2_toss',l2_pass:'back_l2_pass',l2_last:'back_l2_last',l2_offense:'back_l2_offense',l2_xp:'back_l2_xp',l2_kickoff:'back_l2_kickoff',l2_defense:'back_l2_defense'}[target.start]??'back_training');
+  return ko({opening:'back_opening',first_run:'back_first_run',part2:'back_part2',offense:'back_offense',defense:'back_defense',locker:'back_locker',invite:'back_locker',f_intro:'back_f_intro',f_locker:'back_locker',l2_intro:'back_l2_intro',l2_toss:'back_l2_toss',l2_pass:'back_l2_pass',l2_last:'back_l2_last',l2_offense:'back_l2_offense',l2_xp:'back_l2_xp',l2_kickoff:'back_l2_kickoff',l2_defense:'back_l2_defense',l2_locker:'back_l2_locker',l3_tv:'back_l3_tv',l3_rb:'back_l3_rb',l3_qb:'back_l3_qb'}[target.start]??'back_training');
 }
 function syncBackStep(){
   if(!backButton)return;
@@ -395,7 +433,7 @@ function syncBackStep(){
   if(target){backButton.querySelector('b').textContent=ko('back_step');$('#experience-back-to').textContent=backLabel(target);}
 }
 function leaveTraining(){
-  showFarGoal(true);stage?.hide();stage?.clearNotice();$('#training').hidden=true;$('#app').classList.remove('training-active');training=null;
+  show('#controls',false);showFarGoal(true);stage?.hide();stage?.clearNotice();$('#training').hidden=true;$('#app').classList.remove('training-active');training=null;
   for(const id of ['#tr-keepsake','#tr-match','#tr-fourth'])$(id).hidden=true;
   for(const c of [hodu,teammate,blocker,lineman,...defenders]){c.root.visible=false;c.body.rotation.set(0,0,0);c.body.position.set(0,0,0);}
   hodu.root.visible=true; // The first run never hides Hodu, so it does not show them again either.
@@ -418,6 +456,8 @@ function updateTraining(dt){
   handleTrainingEvents();
   const v=trainingView(training);
   showFarGoal(!v.marks?.far);if(v.marks?.posts)post.visible=false; // one pair of goal posts at a time: the kick scenes bring their own
+  // The direction pad for touch. A kick is one tap anywhere, so its timing bar takes that place.
+  show('#controls',v.controllable&&!v.kick&&!training.settings.judge);
   trainingStage().update(v,dt);updateLockerKeepsake(v);updateLockerMatch(v);updateLockerFourth(v);
   if(v.exit)exitTraining(v.exit);
 }
@@ -425,7 +465,8 @@ function trainingEnter(){
   const v=trainingView(training);
   if(v.canAdvance){advanceTraining(training);afterTrainingInput();return true;}
   const first=v.buttons[0];
-  if(first&&!v.question&&!v.judge&&!v.jerseyOpen){pressTraining(training,first);afterTrainingInput();return true;}
+  // Enter turns pages in front of the TV; it must not skip the scene by accident.
+  if(first&&first!=='tv_skip'&&!v.question&&!v.judge&&!v.jerseyOpen){pressTraining(training,first);afterTrainingInput();return true;}
   return false;
 }
 
@@ -807,6 +848,24 @@ function poseBuddy(o,phase,t,dt){
     else if(phase==='memory'){bori.face=Math.atan2(o.hero.x-b.x,(o.celebrationZ??o.hero.z)-b.z)*.6;}
     else{bori.arms[0].rotation.set(-.2,0,-2.5);bori.arms[1].rotation.set(-.2,0,2.5);bori.body.position.y=reduced?0:.25*Math.abs(Math.sin(absolute*6));}
   }
+}
+// A head-and-shoulders picture of one player, for the position cards and the team diagram.
+const portraits=new Map();let booth=null;
+function portrait(who,number){
+  const key=who+number;if(portraits.has(key))return portraits.get(key);
+  const c={hodu,bori:teammate,mond:blocker}[who];if(!c)return null;
+  const root=c.root,keep={parent:root.parent,p:root.position.clone(),r:root.rotation.clone(),s:root.scale.clone(),v:root.visible,f:c.football.visible,b:c.body.position.y};let photo=null;
+  try{
+    if(!booth){booth={scene:new THREE.Scene(),camera:new THREE.OrthographicCamera(-1.5,1.5,1.5,-1.5,.1,40)};booth.scene.background=new THREE.Color('#9cc4b0');booth.scene.add(new THREE.HemisphereLight(0xfff7ed,0xa69787,1.9));const key=new THREE.DirectionalLight(0xfff3e5,2.4);key.position.set(-5,7,9);booth.scene.add(key);}
+    booth.scene.add(root);root.position.set(0,0,0);root.rotation.set(0,.22,0);root.scale.setScalar(1);root.visible=true;c.football.visible=false;
+    animateCharacter(c,0,0);c.body.rotation.set(0,0,0);root.rotation.y=.22;
+    const source=renderer.domElement,aspect=source.width/source.height;const wide=1.5*Math.max(1,aspect),tall=1.5*Math.max(1,1/aspect);booth.camera.left=-wide;booth.camera.right=wide;booth.camera.top=tall;booth.camera.bottom=-tall;booth.camera.updateProjectionMatrix();booth.camera.position.set(0,3.15,12);booth.camera.lookAt(0,2.95,0);
+    renderer.render(booth.scene,booth.camera);
+    const shot=document.createElement('canvas'),ctx=shot.getContext?.('2d'),side=Math.min(source.width,source.height);
+    if(ctx&&source.width&&shot.toDataURL){shot.width=shot.height=360;ctx.drawImage(source,(source.width-side)/2,(source.height-side)/2,side,side,0,0,360,360);photo=shot.toDataURL('image/jpeg',.88);}
+  }catch{}
+  keep.parent?.add(root);root.position.copy(keep.p);root.rotation.copy(keep.r);root.scale.copy(keep.s);root.visible=keep.v;c.football.visible=keep.f;c.body.position.y=keep.b;
+  portraits.set(key,photo);return photo;
 }
 // The keepsake is a real photo of the celebration, cropped around Hodu and Bori.
 function snapshotPair(){
