@@ -4,7 +4,19 @@ import {readHandoff} from './story-flow.mjs';
 
 export const PROGRESS_KEY = 'hodu-progress';
 export const PROGRESS_SCHEMA = 1;
-export const MILESTONES = ['first_touchdown', 'opening_done', 'evasion_done', 'growth_choice', 'first_catch', 'day_recap'];
+export const MILESTONES = ['first_touchdown', 'level_earned', 'jersey_confirmed', 'opening_done', 'evasion_done', 'growth_choice', 'first_catch', 'day_recap'];
+// MI01 Rookie Training: furthest stable checkpoint, Level 1 and the confirmed jersey.
+export const TRAINING_CHECKPOINTS = ['L1-2', 'L1-3', 'L1-4', 'jersey'];
+const PATHS = ['play', 'assisted', 'judge'];
+export function readTraining(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const checkpoint = TRAINING_CHECKPOINTS.includes(raw.checkpoint) ? raw.checkpoint : null;
+  const level = raw.level === 1 ? 1 : 0;
+  const jerseyConfirmed = level === 1 && raw.jerseyConfirmed === true && ['13', '23', '28'].includes(raw.jersey);
+  if (!checkpoint && !level) return null;
+  const paths = Object.fromEntries(['m1', 'm2'].filter(k => PATHS.includes(raw.paths?.[k])).map(k => [k, raw.paths[k]]));
+  return {checkpoint: level && !checkpoint ? 'jersey' : checkpoint, level, jersey: jerseyConfirmed ? raw.jersey : '13', jerseyConfirmed, paths};
+}
 
 export function readProgress(raw) {
   try {
@@ -12,11 +24,11 @@ export function readProgress(raw) {
     if (!data || data.schemaVersion !== PROGRESS_SCHEMA) return null;
     const milestones = {};
     for (const k of MILESTONES) if (Number.isFinite(data.milestones?.[k])) milestones[k] = data.milestones[k];
-    return {schemaVersion: PROGRESS_SCHEMA, handoff: readHandoff(data.handoff), milestones, updatedAt: Number.isFinite(data.updatedAt) ? data.updatedAt : 0};
+    return {schemaVersion: PROGRESS_SCHEMA, handoff: readHandoff(data.handoff), training: readTraining(data.training), milestones, updatedAt: Number.isFinite(data.updatedAt) ? data.updatedAt : 0};
   } catch { return null; }
 }
 
-const empty = () => ({schemaVersion: PROGRESS_SCHEMA, handoff: null, milestones: {}, updatedAt: 0});
+const empty = () => ({schemaVersion: PROGRESS_SCHEMA, handoff: null, training: null, milestones: {}, updatedAt: 0});
 
 export function createProgress(storage = globalThis.localStorage, now = () => Date.now()) {
   const load = () => { try { return readProgress(storage?.getItem(PROGRESS_KEY)) ?? empty(); } catch { return empty(); } };
@@ -30,6 +42,22 @@ export function createProgress(storage = globalThis.localStorage, now = () => Da
       if (!data.handoff || rank[clean.stage] >= rank[data.handoff.stage]) data.handoff = clean;
       return save(data);
     },
+    // Merge training progress; never move back a checkpoint, level or confirmed jersey.
+    // Returns whether the browser actually stored it, so the game never claims a save it lost.
+    saveTraining(update) {
+      const data = load(), prev = data.training ?? {checkpoint: null, level: 0, jersey: '13', jerseyConfirmed: false, paths: {}};
+      const rank = id => TRAINING_CHECKPOINTS.indexOf(id);
+      const next = readTraining({
+        checkpoint: rank(update.checkpoint) > rank(prev.checkpoint) ? update.checkpoint : prev.checkpoint,
+        level: Math.max(prev.level, update.level === 1 ? 1 : 0),
+        jerseyConfirmed: prev.jerseyConfirmed || update.jerseyConfirmed === true,
+        jersey: prev.jerseyConfirmed ? prev.jersey : update.jersey ?? prev.jersey,
+        paths: {...prev.paths, ...update.paths},
+      });
+      if (!next) return {ok: false, data};
+      data.training = next; data.updatedAt = now();
+      try { storage.setItem(PROGRESS_KEY, JSON.stringify(data)); return {ok: true, data}; } catch { return {ok: false, data}; }
+    },
     mark(name) {
       if (!MILESTONES.includes(name)) return load();
       const data = load(); if (!data.milestones[name]) data.milestones[name] = now();
@@ -42,5 +70,10 @@ export function createProgress(storage = globalThis.localStorage, now = () => Da
 // The resume target for the opening page, or null for a first visit.
 export function resumeTarget(progress) {
   const h = progress?.handoff;
-  return h ? {stage: h.stage, label: h.stage === 'team' ? '팀 연습부터' : '피하기 연습부터'} : null;
+  if (h) return {stage: h.stage, label: h.stage === 'team' ? '팀 연습부터' : '피하기 연습부터'};
+  // MI01: resume Rookie Training at an unclaimed jersey or the next unfinished practice.
+  const t = progress?.training;
+  if (!t) return null;
+  const jersey = t.checkpoint === 'jersey' && !t.jerseyConfirmed;
+  return {stage: 'training', checkpoint: t.jerseyConfirmed ? 'jersey' : t.checkpoint, label: jersey ? '등번호 고르기부터' : '루키 훈련부터'};
 }

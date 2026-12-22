@@ -64,7 +64,7 @@ Frequency: **every play** · **every drive** (each possession) · **every score*
 |---|---|---|---|---|---|
 | Touchdown = 6 points | Every score | Q2 | P1 | ✅ Taught | — |
 | **Extra point (1) or two-point try after a touchdown** | Every touchdown | Q2, Q3 | P1 | ❌ | **Stage 6** |
-| **Kickoff after a score and at the start of each half** | Every score | Q3 | P1 | ❌ | **Stage 6** (can be a short non-playable transition) |
+| **Kickoff after a score and at the start of each half** | Every score | Q3 | P1 | 🔸 Shown once in the opening ([MI01](../iterations/01-football-literacy/README.md)); not after a score | **Stage 6** (kick and return after a touchdown) |
 | **Field goal = 3 points** | Several per game | Q2 | P1 | ❌ | **Stage 6** |
 | **Punt on 4th down** | Most drives | Q2, Q3, Why | P1 | ❌ | **Stage 6** |
 | **4th-down choice: go for it, punt, or kick a field goal** | Most drives | Q3, Why | P1 | ❌ — the INT-003 “why kick it 80 yards?” question | **Stage 6**: the first strategic decision the player makes |

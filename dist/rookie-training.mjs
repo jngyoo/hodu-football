@@ -1,0 +1,731 @@
+// Rookie Training (Major Iteration 01): a first practice game, from our drive
+// to a touchdown through one defensive stand and the jersey choice. Pure state, no DOM or Three.js, so every route can be tested.
+// Every scripted or live result goes through rules.mjs exactly once; replays
+// read saved movement and never touch the series.
+import {createPossession, resolvePlay, resumePossession, possessionAfterTurnover, YARD} from './rules.mjs';
+import {moveRunner, sweepHit} from './physics.mjs';
+import {carriedBallZ} from './onboarding.mjs';
+import {COPY} from './rookie-copy.mjs';
+
+export const GOAL = -10.2, HOME_GOAL = 10.8;
+// "Our N" counts yards from our own goal line; we attack toward GOAL (-z).
+export const yardZ = yards => HOME_GOAL - yards * YARD;
+export const zYard = z => (HOME_GOAL - z) / YARD;
+export const ACTORS = ['hodu', 'bori', 'mond', 'r54', 'r91', 'r21'];
+export const JERSEYS = ['13', '23', '28'];
+export const CHECKPOINTS = ['L1-2', 'L1-3', 'L1-4', 'jersey'];
+export const CONTACT = 1.5; // same swept contact radius as the opening drills
+export const SNAP = .6;
+const HERO_SPEED = 6.2, SLOW = .72;
+// The tackle Hodu can dodge. windup: the crouch the player reads. lunge: the dive.
+export const RUSH = Object.freeze({windup: .75, lungeSpeed: 7.4, lungeMax: .62, recover: 1.1, start: .3, ramp: .6, retreat: 2.2,
+  lb: {depth: 4.2, pace: 1.6, trigger: 7.4}, safety: {depth: 8.4, pace: 1.2, trigger: 6.6}});
+const ROLES = {
+  us: {C: 'mond', QB: 'bori', RB: 'hodu', DL: 'r91', LB: 'r54', S: 'r21'},
+  them: {C: 'r91', QB: 'r21', RB: 'r54', DL: 'mond', LB: 'hodu', S: 'bori'},
+};
+const TEAM = {hodu: 'us', bori: 'us', mond: 'us', r54: 'them', r91: 'them', r21: 'them'};
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const ease = v => { v = clamp01(v); return v * v * (3 - 2 * v); };
+const mix = (a, b, k) => a + (b - a) * k;
+const pose = (x, z, facing, kind = 'stance') => ({x, z, facing, pose: kind, fall: 0, vx: 0, vz: 0});
+const facingFor = dir => dir < 0 ? Math.PI : 0;
+const round1 = n => Math.round(n * 10) / 10;
+
+// ---------- Possessions ----------
+// A staged situation: the down and distance are set, then rules.mjs owns it.
+export function stagedPossession({side, spotYard, toGo, down}) {
+  const dir = side === 'us' ? -1 : 1;
+  const s = createPossession({team: side === 'us' ? 'hodu' : 'opponent', direction: dir, spotZ: yardZ(spotYard),
+    goalZ: dir < 0 ? GOAL : HOME_GOAL, ownGoalZ: dir < 0 ? HOME_GOAL : GOAL});
+  s.targetZ = s.spotZ + dir * toGo * YARD;
+  s.chances = 5 - down;
+  return s;
+}
+export function situation(s) {
+  const side = s.team === 'hodu' ? 'us' : 'them';
+  const goalToGo = Math.abs(s.targetZ - s.goalZ) < 1e-6;
+  return {side, dir: s.direction, down: 5 - s.chances, toGo: Math.max(0, Math.round(Math.abs(s.targetZ - s.spotZ) / YARD)),
+    spotZ: s.spotZ, targetZ: s.targetZ, spotYard: Math.round(zYard(s.spotZ)), goalToGo};
+}
+const snapshot = s => ({...situation(s), chances: s.chances});
+
+// ---------- Formations and scripted plays ----------
+export function formation(spot, dir, side) {
+  const r = ROLES[side], f = facingFor(dir), b = facingFor(-dir);
+  return {
+    [r.C]: pose(0, spot - dir * .55, f), [r.QB]: pose(.15, spot - dir * 1.9, f), [r.RB]: pose(.45, spot - dir * 3.6, f),
+    [r.DL]: pose(-.1, spot + dir * 1.05, b), [r.LB]: pose(-.95, spot + dir * 3.4, b), [r.S]: pose(1.35, spot + dir * 6.4, b),
+  };
+}
+// The path is scripted; the spot it stops at is resolved by the rules.
+export function scriptedPlay({side, spot, stop, tackler}) {
+  const dir = side === 'us' ? -1 : 1, roles = ROLES[side], start = formation(spot, dir, side);
+  const qb = start[roles.QB], hand = {x: .3, z: qb.z + dir * .15};
+  const end = {x: .55, z: stop - dir * .5};
+  const T = {snap: SNAP, toQB: SNAP + .25, handoff: SNAP + .55};
+  T.contact = T.handoff + Math.max(.7, Math.abs(end.z - hand.z) / 4.6);
+  T.whistle = T.contact + .45; T.end = T.contact + 1.15;
+  const tk = tackler ?? roles.LB;
+  return {side, dir, spot, stop, start, roles, hand, end, tackler: tk, meet: {x: end.x - .45, z: end.z + dir * 1.0}, T, duration: T.end};
+}
+export function scriptFrame(p, time) {
+  const {T, dir, roles: r, start} = p, actors = {};
+  for (const id of Object.keys(start)) actors[id] = {...start[id]};
+  const rb = actors[r.RB], qb = actors[r.QB], c = actors[r.C], dl = actors[r.DL], tk = actors[p.tackler];
+  const moving = time >= T.snap && time < T.contact;
+  if (time >= T.snap - .25) {
+    const k = ease((time - (T.snap - .25)) / (T.handoff - T.snap + .25));
+    rb.x = mix(start[r.RB].x, p.hand.x, k); rb.z = mix(start[r.RB].z, p.hand.z, k);
+  }
+  if (time >= T.handoff) {
+    const k = clamp01((time - T.handoff) / (T.contact - T.handoff)), run = k * (2 - k) * .35 + k * .65;
+    rb.x = mix(p.hand.x, p.end.x, run); rb.z = mix(p.hand.z, p.end.z, run);
+  }
+  if (moving) rb.pose = 'run';
+  if (time >= T.snap) {
+    const k = ease((time - T.snap) / .5);
+    c.z = start[r.C].z + dir * .25 * k; c.pose = 'block';
+    dl.z = start[r.DL].z - dir * .2 * k; dl.pose = 'block';
+    if (time >= T.handoff) { qb.x = mix(start[r.QB].x, -.6, ease((time - T.handoff) / .8)); qb.pose = moving ? 'run' : 'stance'; }
+    const chase = ease((time - T.snap) / (T.contact - T.snap));
+    tk.x = mix(start[p.tackler].x, p.meet.x, chase); tk.z = mix(start[p.tackler].z, p.meet.z, chase);
+    if (moving) tk.pose = 'run';
+    for (const id of [r.LB, r.S]) if (id !== p.tackler) {
+      const a = actors[id], k2 = chase * .65;
+      a.x = mix(start[id].x, p.meet.x + 1, k2); a.z = mix(start[id].z, p.meet.z + dir * 1.4, k2);
+      if (moving) a.pose = 'run';
+    }
+  }
+  const contact = time >= T.contact;
+  if (contact) {
+    const fall = ease((time - T.contact) / .35);
+    rb.pose = 'tackled'; rb.fall = fall; tk.pose = 'tackling'; tk.fall = fall;
+    tk.x = p.end.x - .45 * (1 - fall * .3); tk.z = p.end.z + dir * (1 - fall * .35);
+  }
+  for (const id of Object.keys(actors)) {
+    const a = actors[id];
+    if (TEAM[id] === p.side) a.facing = facingFor(dir);
+    else a.facing = id === p.tackler || id === r.LB || id === r.S ? Math.atan2(rb.x - a.x, rb.z - a.z) : facingFor(-dir);
+  }
+  let ball;
+  if (time < T.snap) ball = {holder: r.C, x: c.x, z: c.z + dir * .45};
+  else if (time < T.toQB) { const k = (time - T.snap) / (T.toQB - T.snap); ball = {holder: null, x: mix(c.x, qb.x, k), z: mix(c.z + dir * .45, qb.z, k)}; }
+  else if (time < T.handoff) ball = {holder: r.QB, x: qb.x, z: qb.z};
+  else ball = {holder: r.RB, x: rb.x, z: contact ? p.stop : rb.z + dir * .5};
+  return {actors, ball, contact, whistle: time >= T.whistle, done: time >= T.end};
+}
+
+// ---------- Live drills ----------
+// control: Hodu tackles their runner. m1: Hodu carries the ball on our drive.
+function defender(id, x, z, extra = {}) { return {id, x, z, vx: 0, vz: 0, facing: 0, phase: 'set', clock: 0, ...extra}; }
+function liveSetup(kind, s, slow, opts = {}) {
+  return {...liveLayout(kind, s, slow, opts), dir: s.direction};
+}
+function liveLayout(kind, s, slow, {lean = 1, flip = false} = {}) {
+  const spot = s.spotZ, dir = s.direction, speed = slow ? SLOW : 1;
+  if (kind === 'control') {
+    // lean: which sideline the runner drifts toward, so two plays do not look alike.
+    const runner = {x: .4 * lean, z: spot - .47 - 2.0, vx: 0, vz: 0, facing: 0};
+    return {kind, speed, lean, hero: {x: -2.6 * lean, z: spot + 2.9, vx: 0, vz: 0, facing: Math.PI}, runner, defenders: [],
+      extras: {bori: pose(3.2 * lean, spot + 6.8, Math.PI), mond: pose(-1.4 * lean, spot + .9, Math.PI, 'block'), r91: pose(-1.4 * lean, spot - .15, 0, 'block'), r21: pose(.2 * lean, spot - 1.6, 0)}};
+  }
+  const facing = facingFor(dir), hero = {x: 0, z: spot - dir * 1.0 + .91, vx: 0, vz: 0, facing};
+  if (kind === 'm1') {
+    // Our blocker ties up their lineman off to one side, so the lane in front
+    // of Hodu is open. Two defenders wait downfield. Each one crouches, then
+    // dives in a straight line at where Hodu is heading: change direction
+    // during the crouch and the dive misses. flip mirrors the play.
+    const back = (z, limit) => Math.max(z, GOAL - limit), sx = flip ? -1 : 1;
+    return {kind, speed, hero, extras: {bori: pose(-.7 * sx, spot + .95, facing), mond: pose(-1.7 * sx, spot + .45, facing, 'block')},
+      defenders: [defender('r91', -1.7 * sx, spot - .55, {role: 'blocked'}),
+        defender('r54', .9 * sx, back(spot - RUSH.lb.depth, 1.2), {role: 'rush', ...RUSH.lb}),
+        defender('r21', -1.5 * sx, back(spot - RUSH.safety.depth, 2.4), {role: 'rush', ...RUSH.safety})]};
+  }
+  return null;
+}
+function chase(d, target, speed, dt) {
+  const dx = target.x - d.x, dz = target.z - d.z, n = Math.hypot(dx, dz);
+  if (n < 1e-6) { d.vx = d.vz = 0; return; }
+  const v = Math.min(speed, n / dt);
+  d.vx = dx / n * v; d.vz = dz / n * v; d.x += d.vx * dt; d.z += d.vz * dt;
+  if (v > .1) d.facing = Math.atan2(d.vx, d.vz);
+}
+function lead(d, h, speed) {
+  const dist = Math.hypot(h.x - d.x, h.z - d.z), k = Math.min(.7, dist / (speed + HERO_SPEED));
+  return {x: h.x + h.vx * k, z: h.z + h.vz * k};
+}
+const burst = time => Math.min(1, RUSH.start + (1 - RUSH.start) * time / RUSH.ramp);
+// How far Hodu runs in the next `ahead` seconds without changing course.
+function runAhead(time, ahead) { let run = 0; for (let k = 0; k < ahead; k += .02) run += HERO_SPEED * burst(time + k) * Math.min(.02, ahead - k); return run; }
+function stepDefender(L, d, dt) {
+  const h = L.hero, sp = L.speed, t = L.time;
+  d.clock -= dt;
+  if (d.role === 'blocked') {
+    // The lineman only breaks free late, to hurry a runner who waits behind the line.
+    if (t > 2.6) chase(d, lead(d, h, 2.6 * sp), 2.6 * sp, dt);
+    d.phase = t > 2.6 ? 'chase' : 'block';
+    return;
+  }
+  if (d.phase === 'windup') { d.vx = d.vz = 0; if (d.clock <= 0) { d.phase = 'lunge'; d.clock = d.reach; d.vx = d.aimX * RUSH.lungeSpeed * sp; d.vz = d.aimZ * RUSH.lungeSpeed * sp; } return; }
+  if (d.phase === 'lunge') { d.x += d.vx * dt; d.z += d.vz * dt; if (d.clock <= 0) { d.phase = 'recover'; d.clock = RUSH.recover; d.vx = d.vz = 0; d.spent = true; } return; }
+  if (d.phase === 'recover') { if (d.clock <= 0) d.phase = 'chase'; return; }
+  const dist = Math.hypot(h.x - d.x, h.z - d.z);
+  // One crouch at a time, so the player always has a single signal to read.
+  const busy = L.defenders.some(o => o !== d && o.phase === 'windup');
+  if (!d.spent && !busy && dist < d.trigger) {
+    // Aim at where Hodu will be if Hodu keeps going: holding course is a tackle.
+    const w = RUSH.windup / sp, v = RUSH.lungeSpeed * sp;
+    let reach = 0, px = h.x, pz = h.z;
+    const hv = Math.hypot(h.vx, h.vz), ux = hv > .1 ? h.vx / hv : 0, uz = hv > .1 ? h.vz / hv : 0;
+    for (; reach <= RUSH.lungeMax; reach += .02) { const run = runAhead(t, w + reach); px = h.x + ux * run; pz = h.z + uz * run; if (Math.hypot(px - d.x, pz - d.z) <= v * reach) break; }
+    const n = Math.hypot(px - d.x, pz - d.z) || 1;
+    d.phase = 'windup'; d.clock = w; d.reach = reach + .1; d.aimX = (px - d.x) / n; d.aimZ = (pz - d.z) / n; d.vx = d.vz = 0;
+    d.facing = Math.atan2(d.aimX, d.aimZ); L.rushes = (L.rushes ?? 0) + 1;
+    return;
+  }
+  // A defender who already dived only trails the play.
+  const pace = (d.spent ? 3.0 : d.pace) * sp;
+  d.phase = 'chase'; chase(d, lead(d, h, pace), pace, dt);
+}
+const liveFrame = L => ({time: L.time, hero: {...L.hero}, runner: L.runner && {...L.runner}, defenders: L.defenders.map(d => ({...d})), ballHolder: L.ballHolder, contact: L.contactId ?? null});
+function tickLive(L, s, input, dt) {
+  const old = {hero: {...L.hero}, runner: L.runner && {...L.runner}, defenders: L.defenders.map(d => ({...d}))};
+  L.time += dt;
+  // Taking the handoff, Hodu builds up to full speed: time to read the first crouch.
+  moveRunner(L.hero, {x: input.x || 0, z: input.z || 0, speed: HERO_SPEED * (L.kind === 'm1' ? burst(L.time) : 1)}, dt);
+  if (Math.hypot(L.hero.vx, L.hero.vz) > .1) L.hero.facing = Math.atan2(L.hero.vx, L.hero.vz);
+  if (L.kind === 'control') {
+    const r = L.runner, v = 3.5 * L.speed, n = Math.hypot(.25, 1);
+    r.vx = L.lean * .25 / n * v; r.vz = 1 / n * v; r.x = Math.max(-5.6, Math.min(5.6, r.x + r.vx * dt)); r.z += r.vz * dt; r.facing = 0;
+    const hit = sweepHit(old.hero, L.hero, old.runner, r, CONTACT);
+    const before = carriedBallZ(old.runner), after = carriedBallZ(r);
+    const score = after >= HOME_GOAL ? (before >= HOME_GOAL ? 0 : (HOME_GOAL - before) / (after - before)) : null;
+    if (score !== null && (hit === null || score <= hit)) { lerpTo(r, old.runner, score); return end(L, s, HOME_GOAL, null); }
+    if (hit !== null) { lerpTo(L.hero, old.hero, hit); lerpTo(r, old.runner, hit); return end(L, s, carriedBallZ(r), 'r54'); }
+    return null;
+  }
+  if (L.time > .35) L.ballHolder = 'hodu';
+  // Hodu cannot retreat far behind the line: there is nothing to learn back there.
+  L.hero.z = L.dir < 0 ? Math.min(L.hero.z, s.spotZ + RUSH.retreat) : Math.max(L.hero.z, s.spotZ - RUSH.retreat);
+  for (const d of L.defenders) stepDefender(L, d, dt);
+  // An engaged lineman and our blocker form a pile: Hodu slides around it
+  // instead of being tackled by a player who is still blocked.
+  const engaged = d => d.role === 'blocked' && d.phase === 'block';
+  for (const d of L.defenders.filter(engaged)) {
+    const dx = L.hero.x - d.x, dz = L.hero.z - (d.z + L.dir * .5), n = Math.hypot(dx, dz), r = 1.35;
+    if (n < r) { const k = (r - n) / (n || 1); L.hero.x += (n ? dx : .01) * k; L.hero.z += (n ? dz : 0) * k; }
+  }
+  for (const d of L.defenders) stepNote(L, d);
+  let first = null, who = null;
+  L.defenders.forEach((d, i) => { if (engaged(d) || d.phase === 'recover') return; const k = sweepHit(old.hero, L.hero, old.defenders[i], d, CONTACT); if (k !== null && (first === null || k < first)) { first = k; who = i; } });
+  const before = carriedBallZ(old.hero), after = carriedBallZ(L.hero);
+  const goal = after <= GOAL ? (before <= GOAL ? 0 : (GOAL - before) / (after - before)) : null;
+  if (goal !== null && (first === null || goal <= first)) { lerpTo(L.hero, old.hero, goal); return end(L, s, GOAL, null); }
+  if (first !== null) {
+    lerpTo(L.hero, old.hero, first); lerpTo(L.defenders[who], old.defenders[who], first);
+    return end(L, s, carriedBallZ(L.hero), L.defenders[who].id);
+  }
+  return null;
+}
+// Remember each dive that missed: the result line praises the dodge.
+function stepNote(L, d) { if (d.phase === 'recover' && !d.noted) { d.noted = true; L.dodges = (L.dodges ?? 0) + 1; } }
+function lerpTo(a, old, k) { a.x = old.x + (a.x - old.x) * k; a.z = old.z + (a.z - old.z) * k; a.vx = a.vz = 0; }
+function end(L, s, spot, contactId) {
+  L.contactId = contactId; L.spot = spot;
+  L.pre = snapshot(s);
+  L.outcome = resolvePlay(s, spot);
+  L.gain = round1(s.gain);
+  for (const d of L.defenders) d.vx = d.vz = 0;
+  L.hero.vx = L.hero.vz = 0;
+  return L.outcome;
+}
+
+// ---------- Copy helpers (keys into rookie-copy.mjs) ----------
+const say = (key, who = 'bori', extra = {}) => ({say: key, who, ...extra});
+const status = key => ({status: key});
+const goal = key => ({goal: key});
+const cam = (mode, extra = {}) => ({cam: {mode, ...extra}});
+const fn = f => ({fn: f});
+
+// ---------- The beat scripts ----------
+// Rookie Training is one practice game. The opening tells the rule; here the
+// player uses it: our drive to a touchdown, then one defensive stand.
+export const FIELD_YARDS = (HOME_GOAL - GOAL) / YARD;
+export const DRIVE = Object.freeze({from: 20, toGo: 10});            // our ball, yards from their goal line
+export const STAND = Object.freeze({from: 20, toGo: 5, down: 3});    // their ball, yards from our goal line
+// A line that stays up until the player starts the next play.
+function hold(t, key, vars = null, who = 'bori') { t.line = {key, who, vars, hold: Infinity}; t.holdLine = true; }
+function release(t) { if (t.holdLine) { t.holdLine = false; t.line = null; } }
+const copyOf = v => JSON.parse(JSON.stringify(v));
+function startDrive(t) {
+  // A failed series is replayed from where that series began.
+  t.series = t.seriesStart ? copyOf(t.seriesStart) : stagedPossession({side: 'us', spotYard: FIELD_YARDS - DRIVE.from, toGo: DRIVE.toGo, down: 1}); syncHud(t);
+  t.seriesStart = copyOf(t.series);
+  t.marks = marks({blue: t.series.spotZ, yellow: Math.abs(t.series.targetZ - t.series.goalZ) < 1e-6 ? null : t.series.targetZ, arrow: -1});
+}
+function startStand(t) {
+  t.series = stagedPossession({side: 'them', spotYard: STAND.from, toGo: STAND.toGo, down: STAND.down}); syncHud(t);
+  t.marks = marks({blue: t.series.spotZ, yellow: t.series.targetZ, arrow: 1, path: true});
+}
+const BEATS = {
+  // Our ball, 20 yards out: reach yellow inside four tries, then the end zone.
+  offense: () => [
+    fn(t => { t.chapter = 2; t.scene = 'field'; t.goal = null; t.score = 0; t.seriesStart = null; startDrive(t); place(t, formation(t.series.spotZ, -1, 'us')); t.ball = {holder: 'mond'}; }),
+    cam('follow'), {transition: 2}, fn(t => checkpoint(t, 'L1-2')),
+    {beat: 'drive'},
+  ],
+  drive: () => [
+    fn(t => { t.mission = 1; t.missionPlays = 0; t.live = null; t.celebrate = null; startDrive(t); }),
+    {branch: t => t.settings.judge ? [{beat: 'judge1'}] : [
+      fn(t => { t.live = liveSetup('m1', t.series, t.assist.m1); placeLive(t); }), cam('follow'), goal('goal_drive'),
+      fn(t => hold(t, t.failures.m1 ? 'drive_again' : 'drive_start')),
+      {beat: 'drive_play'},
+    ]},
+  ],
+  drive_play: () => [
+    fn(t => { if (!t.live) { t.live = liveSetup('m1', t.series, t.assist.m1, {flip: t.missionPlays % 2 === 1}); placeLive(t); } }),
+    {live: 'm1'},
+    {branch: t => driveResult(t)},
+  ],
+  // Their ball: two tries left. Stop them before yellow and the ball is ours.
+  defense: () => [
+    fn(t => { t.chapter = 3; t.scene = 'field'; t.goal = null; t.musicLow = false; if (!t.settings.judge && !t.cleared.m1 && !t.skippedDrive) t.score = Math.max(t.score, 6); /* resumed after the drive */ startStand(t); place(t, formation(t.series.spotZ, 1, 'them')); t.ball = {holder: 'r91'}; }),
+    cam('follow'), {transition: 3}, fn(t => checkpoint(t, 'L1-3')),
+    {beat: 'stand'},
+  ],
+  stand: () => [
+    fn(t => { t.mission = 2; t.standPlays = 0; t.live = null; t.celebrate = null; startStand(t); }),
+    {branch: t => t.settings.judge ? [{beat: 'judge2'}] : [
+      fn(t => { t.live = liveSetup('control', t.series, t.assist.m2, {lean: 1}); placeLive(t); }), cam('follow'), goal('goal_stop'),
+      fn(t => hold(t, t.failures.m2 ? 'stand_again' : 'stand_start')),
+      {beat: 'stand_play'},
+    ]},
+  ],
+  stand_play: () => [
+    {live: 'control'},
+    {branch: t => standResult(t)},
+  ],
+  judge1: () => judgeScenes(1),
+  judge2: () => judgeScenes(2),
+  level: () => [
+    fn(t => { t.musicLow = false; t.chapter = 5; const already = t.level >= 1; t.level = 1; if (!already) emit(t, 'save', 'level'); t.levelShownAt = t.clock;
+      t.hud = null; t.goal = null; t.marks = marks(); t.live = null; t.levelCard = true; emit(t, 'sound', 'result'); }),
+    status('level_one'), {button: ['continue']}, fn(t => { t.levelCard = false; }), status(''),
+    {branch: t => t.jerseyConfirmed ? [status('already_rookie'), {wait: 1.8}, status(''), {beat: 'invite'}] : [{beat: 'locker'}]},
+  ],
+  locker: () => [
+    fn(t => { t.chapter = 5; t.level = Math.max(1, t.level); checkpoint(t, 'jersey'); t.scene = 'locker'; t.marks = marks(); t.hud = null; t.ball = {holder: null, hidden: true}; t.celebrate = null; emit(t, 'theme', 'menu'); }),
+    cam('locker'), say('hook_line'), goal('goal_jersey'),
+    {jersey: true},
+    fn(t => { t.jerseyConfirmed = true; t.goal = null; emit(t, 'save', 'jersey'); t.pose = 'highfive'; emit(t, 'sound', 'ui'); }), {wait: 1.1},
+    fn(t => { t.pose = 'photo'; emit(t, 'photo'); emit(t, 'sound', 'result'); }), {wait: 2.4},
+    {beat: 'invite'},
+  ],
+  invite: () => [
+    fn(t => { t.scene = 'locker'; t.pose = 'photo'; }), cam('locker'),
+    say('invite'), {button: ['dodge', 'save_exit']},
+    fn(t => { t.exit = t.pressed === 'dodge' ? 'juke' : 'home'; }),
+  ],
+};
+// One play of our drive. Tackled short: a try is spent and we go again from
+// the spot. Past yellow: four new tries. Out of tries: the ball changes hands.
+function driveResult(t) {
+  const L = t.live, out = L.outcome;
+  t.missionPlays++;
+  emit(t, 'track', 'drill_result', {drill: 'drive', outcome: out, gain: L.gain, play: t.missionPlays, dodges: L.dodges ?? 0, assisted: !!t.assist.m1});
+  const gained = fn(t => { t.marks.gain = {from: L.pre.spotZ, to: L.spot, yards: L.gain}; });
+  if (out === 'touchdown') {
+    return [gained, fn(t => { t.score += 6; t.marks.yellow = null; emit(t, 'sound', 'touchdown'); emit(t, 'photo', 'match'); t.celebrate = {side: 'us', at: t.clock, runIn: true, touchdown: true}; hold(t, t.missionPlays === 1 ? 'td_one_play' : 'td_line'); t.hud = null; t.goal = null; t.musicLow = false; }),
+      status('touchdown_six'), {gather: true, seconds: .8}, {wait: 2.2}, fn(t => clearMission(t, 1, 'touchdown')), {button: ['continue']},
+      fn(t => { release(t); t.celebrate = null; t.live = null; }), status(''), {beat: 'defense'}];
+  }
+  if (out === 'first_down') {
+    // The moment to design around: tackled, but past yellow.
+    return [gained, fn(t => { emit(t, 'sound', 'first_down'); t.celebrate = {side: 'us', at: t.clock}; t.marks.oldYellow = L.pre.targetZ; resume(t); t.seriesStart = copyOf(t.series); t.renewedAt = t.clock; t.learning.first_down = true;
+      hold(t, L.pre.down === 1 ? 'fd_first_try' : 'fd_line'); }),
+      status('first_down'), {wait: 2.4},
+      fn(t => { t.celebrate = null; t.marks.gain = null; t.marks.oldYellow = null; t.live = liveSetup('m1', t.series, t.assist.m1, {flip: t.missionPlays % 2 === 1}); }), status(''), {lineupLive: true, seconds: 1.1},
+      {beat: 'drive_play'}];
+  }
+  if (out === 'turnover' || out === 'safety') {
+    t.failures.m1++; t.learning.turnover_on_downs = true;
+    const short = round1(Math.abs(t.series.targetZ - L.spot) / YARD);
+    return [gained, fn(t => { emit(t, 'sound', 'possession_lost'); t.marks.missing = {from: L.spot, to: t.series.targetZ, yards: short}; t.failedShort = short; turnover(t, false); t.goal = null; t.musicLow = false; hold(t, 'drive_lost'); }),
+      status('drive_failed'), {wait: 1.2},
+      {button: ['retry_series', 'to_defense']},
+      {branch: t => { release(t);
+        if (t.pressed === 'to_defense') { t.skippedDrive = true; t.paths.m1 = 'skipped'; emit(t, 'track', 'drive_skipped', {failures: t.failures.m1}); t.live = null; t.marks = marks(); return [status(''), {beat: 'defense'}]; }
+        // After two lost series the defense eases off without asking.
+        if (t.failures.m1 >= 2 && !t.assist.m1) { t.assist.m1 = true; emit(t, 'track', 'hint', {kind: 'slow_defenders', mission: 1, action: 'auto'}); }
+        emit(t, 'track', 'retry', {drill: 'drive', failures: t.failures.m1}); return [status(''), {beat: 'drive'}]; }}];
+  }
+  // Stopped short: keep the gain on the field, then line up at the new spot.
+  const left = t.series.chances, first = !t.learning.stopped_play, toGoal = Math.abs(t.series.targetZ - t.series.goalZ) < 1e-6;
+  t.learning.stopped_play = true;
+  const key = left === 1 ? (toGoal ? 'last_try_goal' : 'last_try') : first ? 'tackled_first' : L.gain <= -1 ? 'pushed_back' : (L.dodges ?? 0) > 0 ? 'dodged_one' : 'tries_left';
+  return [gained, fn(t => { resume(t); hold(t, key, {m: left}); t.musicLow = left === 1; }), {wait: 1.5},
+    fn(t => { t.marks.gain = null; t.live = liveSetup('m1', t.series, t.assist.m1, {flip: t.missionPlays % 2 === 1}); }), {lineupLive: true, seconds: 1.1},
+    {beat: 'drive_play'}];
+}
+// One play of their drive. A stop on third down leaves them one try; a stop
+// on fourth down hands us the ball. Past yellow, they keep it and we go again.
+function standResult(t) {
+  const L = t.live, out = L.outcome;
+  t.standPlays++; t.drills.control = (t.drills.control ?? 0) + 1;
+  emit(t, 'track', 'drill_result', {drill: 'stand', outcome: out, stopped: out === 'turnover' || out === 'continue', play: t.standPlays, assisted: !!t.assist.m2});
+  if (out === 'continue') {
+    return [fn(t => { emit(t, 'sound', 'home_cheer'); t.marks.gain = {from: L.pre.spotZ, to: L.spot, yards: L.gain}; resume(t); hold(t, 'stand_one_more'); t.musicLow = true; }), {wait: 1.5},
+      fn(t => { t.marks.gain = null; t.marks.path = true; t.live = liveSetup('control', t.series, t.assist.m2, {lean: -1}); }), {lineupLive: true, seconds: 1.1},
+      {beat: 'stand_play'}];
+  }
+  if (out === 'turnover') {
+    t.stops = (t.stops ?? 0) + 1; t.learning.turnover_on_downs = true;
+    return [fn(t => { t.musicLow = false; t.marks.missing = {from: L.spot, to: t.series.targetZ, yards: round1(Math.abs(t.series.targetZ - L.spot) / YARD)}; emit(t, 'sound', 'home_cheer'); turnover(t, false); t.goal = null;
+      t.celebrate = {side: 'us', at: t.clock, runIn: true}; hold(t, t.score > 0 ? 'stand_won' : 'stand_won_even'); }),
+      status('stopped_short'), {gather: true, seconds: .8}, {wait: 1.8}, fn(t => clearMission(t, 2, 'stop')), {button: ['continue']},
+      fn(t => { release(t); t.celebrate = null; t.live = null; t.marks = marks(); }), status(''), {beat: 'level'}];
+  }
+  t.failures.m2++;
+  const scored = out === 'touchdown';
+  return [fn(t => { t.musicLow = false; t.celebrate = {side: 'them', at: t.clock}; emit(t, 'sound', scored ? 'away_touchdown' : 'away_first_down'); hold(t, 'stand_lost'); }),
+    status(scored ? 'they_broke' : 'they_reached'), {wait: 1.4},
+    {button: ['retry']},
+    {branch: t => { release(t); if (t.failures.m2 >= 2 && !t.assist.m2) { t.assist.m2 = true; emit(t, 'track', 'hint', {kind: 'slow_runner', mission: 2, action: 'auto'}); }
+      emit(t, 'track', 'retry', {drill: 'stand', failures: t.failures.m2}); return [status(''), {beat: 'stand'}]; }}];
+}
+// Judge from the sideline: two unfamiliar stops, team and reason both right.
+const JUDGE = {
+  1: [{spotYard: 25, toGo: 10, down: 1, stopYard: 29, team: 'our', reason: 'downs'}, {spotYard: 25, toGo: 10, down: 1, stopYard: 37, team: 'our', reason: 'reached'}],
+  2: [{spotYard: 34, toGo: 1, down: 4, stopYard: 34.5, team: 'their', reason: 'fourth'}, {spotYard: 34, toGo: 1, down: 4, stopYard: 36, team: 'our', reason: 'reached'}],
+};
+function judgeScenes(mission) {
+  const steps = [fn(t => { t.paths[`m${mission}`] = 'judge'; })];
+  JUDGE[mission].forEach((scene, i) => steps.push(
+    fn(t => { t.judgeIndex = i; t.series = stagedPossession({side: 'us', spotYard: scene.spotYard, toGo: scene.toGo, down: scene.down}); syncHud(t);
+      t.marks = marks({blue: t.series.spotZ, yellow: t.series.targetZ, arrow: -1}); }),
+    {lineup: {side: 'us', spot: yardZ(scene.spotYard)}, seconds: 1}, cam('sideline', {z: yardZ((scene.spotYard + scene.stopYard) / 2), size: 12}),
+    {statusVars: 'judge_title', n: i + 1},
+    goal('goal_watch'), {button: ['watch']},
+    {play: t => scriptedPlay({side: 'us', spot: t.series.spotZ, stop: yardZ(scene.stopYard)}), id: `J${mission}${i}`},
+    {judge: scene},
+    fn(t => { t.series = stagedPossession({side: 'us', spotYard: scene.spotYard, toGo: scene.toGo, down: scene.down}); t.marks.missing = t.marks.gain = null; }),
+  ));
+  steps.push(fn(t => clearMission(t, mission, 'judge')), status(''),
+    mission === 1 ? {beat: 'defense'} : {beat: 'level'});
+  return steps;
+}
+function clearMission(t, n, how) {
+  const path = t.paths[`m${n}`] === 'judge' ? 'judge' : t.assist[`m${n}`] ? 'assisted' : 'play';
+  t.paths[`m${n}`] = path; t.cleared[`m${n}`] = true;
+  // What later chapters may assume: a cleared half means its rule was played or judged.
+  Object.assign(t.learning, n === 1 ? {stopped_play: true, first_down: true} : {turnover_on_downs: true});
+  emit(t, 'track', 'mission_clear', {mission: n, path, how, failures: t.failures[`m${n}`]});
+}
+
+// ---------- State helpers ----------
+function marks(extra = {}) {
+  return {blue: null, yellow: null, oldYellow: null, arrow: null, gain: null, missing: null, highlight: null, lastYard: null, bracket: false, togo: false, path: false, ...extra};
+}
+function place(t, positions) { for (const id of ACTORS) t.actors[id] = positions[id] ? {...positions[id]} : {...t.actors[id], hidden: true}; }
+function placeLive(t) {
+  const L = t.live;
+  for (const id of ACTORS) t.actors[id] = {...(L.extras[id] ?? t.actors[id]), hidden: false};
+  t.actors.hodu = {...L.hero, pose: 'stance', fall: 0};
+  if (L.runner) t.actors.r54 = {...L.runner, pose: 'stance', fall: 0};
+  for (const d of L.defenders) t.actors[d.id] = {...d, pose: 'stance', fall: 0};
+  L.ballHolder = L.kind === 'control' ? 'r54' : 'mond';
+  t.ball = {holder: L.ballHolder};
+  L.time = 0; L.started = false; L.needsRelease = true; L.frames = [liveFrame(L)];
+}
+function syncHud(t) { t.hud = snapshot(t.series); }
+function resume(t, hud = true) { if (!resumePossession(t.series)) return; if (hud) syncHud(t); t.marks.blue = t.series.spotZ; t.marks.yellow = Math.abs(t.series.targetZ - t.series.goalZ) < 1e-6 ? null : t.series.targetZ; }
+function turnover(t, apply = true) {
+  const next = possessionAfterTurnover(t.series);
+  if (!next) return;
+  if (apply) { t.series = next; syncHud(t); t.marks.blue = next.spotZ; t.marks.yellow = next.targetZ; t.marks.arrow = next.direction; }
+  else { t.hud = {...situation(next), chances: next.chances, changed: true}; t.marks.arrow = next.direction; }
+}
+function checkpoint(t, id) {
+  if (CHECKPOINTS.indexOf(id) > CHECKPOINTS.indexOf(t.checkpoint)) t.checkpoint = id;
+  emit(t, 'checkpoint', id);
+}
+function emit(t, type, name, props = {}) { t.events.push({type, name, ...props}); }
+
+// ---------- Machine ----------
+export function createTraining({start = 'offense', judge = false, level = 0, jerseyConfirmed = false, jersey = '13', checkpoint = null} = {}) {
+  const t = {
+    beat: null, queue: [], step: null, time: 0, clock: 0, chapter: 1, scene: 'field', checkpoint,
+    series: null, hud: null, marks: marks(), actors: {}, ball: {holder: null}, caption: null, linkAt: null, renewedAt: null,
+    line: null, status: '', statusVars: null, goal: null, camera: {mode: 'sideline', z: 0, size: 14}, celebrate: null, pose: null,
+    play: null, replay: null, live: null, question: null, judge: null, pressed: null, buttons: [], transition: null,
+    answers: {}, predictions: 0, settings: {judge}, assist: {m1: false, m2: false}, failures: {m1: 0, m2: 0}, paths: {}, cleared: {},
+    drills: {}, stops: 0, score: 0, level, jersey, jerseyConfirmed, jerseyView: 'front', exit: null, musicLow: false, mission: 0, missionPlays: 0,
+    learning: {}, events: [], holdLine: false, levelCard: false, standPlays: 0, skippedDrive: false,
+  };
+  for (const id of ACTORS) t.actors[id] = {x: 0, z: 0, facing: Math.PI, pose: 'stance', fall: 0, hidden: true};
+  enter(t, start);
+  return t;
+}
+function enter(t, beat) { t.beat = beat; t.queue = BEATS[beat](t); t.step = null; emit(t, 'beat', beat); run(t); }
+function run(t) {
+  for (let guard = 0; guard < 200; guard++) {
+    if (t.exit) { t.step = null; return; }
+    if (!t.queue.length) { t.step = null; return; }
+    const s = t.queue.shift();
+    if (s.fn) { s.fn(t); continue; }
+    if (s.status !== undefined) { t.status = s.status; t.statusVars = null; continue; }
+    if (s.statusVars) { t.status = s.statusVars; t.statusVars = {n: s.n}; continue; }
+    if (s.goal) { t.goal = s.goal; continue; }
+    if (s.cam) { t.camera = {...t.camera, ...s.cam}; continue; }
+    if (s.branch) { t.queue.unshift(...s.branch(t)); continue; }
+    if (s.goto || s.beat) { enter(t, s.goto ?? s.beat); return; }
+    begin(t, s); return;
+  }
+}
+function begin(t, s) {
+  t.step = s; t.time = 0; t.pressed = null;
+  if (s.say) { t.holdLine = false; t.line = {key: s.say, who: s.who, hold: holdFor(s.say)}; }
+  if (s.button) t.buttons = typeof s.button === 'function' ? s.button(t) : s.button;
+  if (s.transition) { t.transition = s.transition; t.chapter = s.transition; }
+  if (s.play) {
+    const spec = typeof s.play === 'function' ? s.play(t) : s.play;
+    t.play = {spec, time: 0, id: s.id, pre: snapshot(t.series), resolved: false, cues: {}};
+  }
+  if (s.ask) { t.question = {...s.ask, choice: null, replays: 0}; }
+  if (s.judge) { t.judge = {answerTeam: s.judge.team, answerReason: s.judge.reason, team: null, reason: null, checked: null, tries: 0}; }
+  if (s.live) { const L = t.live; L.needsRelease = true; L.started = false; }
+  if (s.lineup) { t.lineup = {from: Object.fromEntries(ACTORS.map(id => [id, {...t.actors[id]}])), to: formation(s.lineup.spot, s.lineup.side === 'us' ? -1 : 1, s.lineup.side)}; t.ball = {holder: ROLES[s.lineup.side].C}; }
+  if (s.lineupLive) { t.lineup = {from: Object.fromEntries(ACTORS.map(id => [id, {...t.actors[id]}])), to: liveTargets(t.live)}; t.ball = {holder: t.live.kind === 'control' ? 'r54' : 'mond'}; }
+  if (s.gather) {
+    // Bori and Mond run to Hodu, and all three turn to the camera.
+    // Near a sideline both stand on the inside, so a narrow screen still shows all three.
+    const h = t.actors.hodu, wide = Math.abs(h.x) > 1.6, side = h.x > 0 ? -1 : 1, near = (dx, dz) => ({x: Math.max(-6, Math.min(6, h.x + dx)), z: h.z + dz, facing: 0, pose: 'stance', fall: 0});
+    t.lineup = {from: Object.fromEntries(ACTORS.map(id => [id, {...t.actors[id]}])), to: wide ? {hodu: near(0, 0), bori: near(side * 1.8, .2), mond: near(side * 3.5, .7)} : {hodu: near(0, 0), bori: near(1.8, .2), mond: near(-1.8, .7)}};
+  }
+  if (s.jersey) { t.jerseyOpen = true; }
+}
+function liveTargets(L) {
+  const out = {...L.extras, hodu: {...L.hero, pose: 'stance'}};
+  if (L.runner) out.r54 = {...L.runner, pose: 'stance'};
+  for (const d of L.defenders) out[d.id] = {...d, pose: 'stance'};
+  return out;
+}
+// Lines advance on their own; Enter or a click moves on early.
+export function lineHold(chars) { return Math.max(2.1, Math.min(4.6, 1.2 + chars * .05)); }
+function holdFor(key) { const [en, ko] = COPY[key] ?? ['', '']; return lineHold(Math.max(en.length, ko.length * 1.6)); }
+function finish(t) { const s = t.step; t.step = null; if (!t.holdLine) t.line = null; t.buttons = []; t.transition = null; if (s?.lineup || s?.lineupLive || s?.gather) t.lineup = null; run(t); }
+
+// Enter / click on the dialogue. Only lines and chapter cards can be skipped;
+// questions and buttons wait for their own input.
+export function advanceTraining(t) {
+  const s = t.step;
+  if (!s) return false;
+  if (s.say && t.time >= .25) { finish(t); return true; }
+  if (s.transition && t.time >= .4) { finish(t); return true; }
+  return false;
+}
+export function pressTraining(t, id) {
+  const s = t.step;
+  if (id === 'replay' && (t.question || (s?.button && t.buttons.includes('replay')) || t.judge) && t.lastPlay && !t.replay) {
+    t.replay = {kind: 'script', spec: t.lastPlay, time: 0};
+    if (t.question) t.question.replays++;
+    emit(t, 'track', 'replay', {context: t.question?.id ?? t.judge ? 'judge' : t.lastPlayId, answered: !!t.question?.choice});
+    return true;
+  }
+  if (id === 'replay_live' && t.buttons.includes('replay_live') && t.lastLive && !t.replay) {
+    t.replay = {kind: 'live', frames: t.lastLive.frames, time: 0};
+    emit(t, 'track', 'replay', {context: t.lastLive.kind});
+    return true;
+  }
+  if (!s?.button || !t.buttons.includes(id) || t.replay) return false;
+  t.pressed = id;
+  finish(t);
+  return true;
+}
+// Answer a prediction. The first answer is logged separately from later ones.
+export function chooseTraining(t, choice) {
+  const q = t.question;
+  if (q && !q.choice && !t.replay && q.options.some(o => o.id === choice)) {
+    q.choice = choice;
+    const first = !(q.id in t.answers);
+    if (first) t.answers[q.id] = choice;
+    t.predictions++;
+    emit(t, 'track', 'prediction', {question: q.id, choice, correct: choice === q.answer, first, replays: q.replays, index: t.predictions});
+    t.step = null;
+    const feedback = q.feedback(t, choice);
+    t.question = null;
+    t.queue.unshift(...feedback);
+    run(t);
+    return true;
+  }
+  return false;
+}
+// Judge from the sideline: pick a team and a reason, then check both.
+export function judgeTraining(t, part, value) {
+  const j = t.judge;
+  if (!j || t.replay) return false;
+  if (part === 'team' && ['our', 'their'].includes(value)) { j.team = value; j.checked = null; return true; }
+  if (part === 'reason' && ['downs', 'reached', 'fourth'].includes(value)) { j.reason = value; j.checked = null; return true; }
+  if (part === 'check' && j.team && j.reason) {
+    j.tries++;
+    const correct = j.team === j.answerTeam && j.reason === j.answerReason;
+    emit(t, 'track', 'judge_answer', {mission: t.mission, scene: t.judgeIndex, team: j.team, reason: j.reason, correct, first: j.tries === 1});
+    j.checked = correct;
+    if (correct) emit(t, 'sound', 'result');
+    if (t.lastPlay) {
+      const target = t.series.targetZ, stop = t.lastPlay.stop, short = (target - stop) * t.series.direction > 1e-6;
+      if (short) t.marks.missing = {from: stop, to: target, yards: round1(Math.abs(target - stop) / YARD)};
+    }
+    return true;
+  }
+  if (part === 'next' && j.checked === true) { t.judge = null; t.step = null; run(t); return true; }
+  if (part === 'retry' && j.checked === false) { j.team = j.reason = null; j.checked = null; return true; }
+  return false;
+}
+export function chooseJersey(t, number) {
+  if (!t.jerseyOpen || !JERSEYS.includes(number)) return false;
+  t.jersey = number; emit(t, 'sound', 'ui'); emit(t, 'jersey', number);
+  return true;
+}
+export function turnJersey(t) { if (!t.jerseyOpen) return false; t.jerseyView = t.jerseyView === 'front' ? 'back' : 'front'; emit(t, 'sound', 'ui'); return true; }
+export function keepJersey(t) {
+  if (!t.jerseyOpen) return false;
+  t.jerseyOpen = false; t.jerseyView = 'front';
+  emit(t, 'track', 'jersey_confirmed', {number: t.jersey});
+  t.step = null; run(t);
+  return true;
+}
+
+export function stepTraining(t, input = {x: 0, z: 0}, dt = 0) {
+  dt = Math.min(Math.max(dt, 0), .1);
+  t.clock += dt; t.time += dt;
+  if (t.replay) { stepReplay(t, dt); return; }
+  const s = t.step;
+  if (!s) return;
+  if (s.say && t.time >= t.line.hold) { finish(t); return; }
+  if (s.wait !== undefined && t.time >= s.wait) { finish(t); return; }
+  if (s.transition && t.time >= 2.6) { finish(t); return; }
+  if (s.lineup || s.lineupLive || s.gather) {
+    const k = ease(t.time / s.seconds);
+    for (const id of ACTORS) {
+      const a = t.lineup.from[id], b = t.lineup.to[id];
+      if (!b) continue;
+      const moving = k < 1 && Math.hypot(b.x - a.x, b.z - a.z) > .05;
+      t.actors[id] = {...b, x: mix(a.x, b.x, k), z: mix(a.z, b.z, k), hidden: false, pose: moving ? 'walk' : b.pose ?? 'stance', fall: 0,
+        facing: moving ? Math.atan2(b.x - a.x, b.z - a.z) : b.facing};
+    }
+    if (k >= 1) { if (s.lineupLive) placeLive(t); finish(t); }
+    return;
+  }
+  if (s.play) { stepPlay(t, dt); return; }
+  if (s.live) { stepLive(t, input, dt); return; }
+}
+function stepPlay(t, dt) {
+  const P = t.play;
+  P.time += dt;
+  const f = scriptFrame(P.spec, P.time);
+  applyFrame(t, f);
+  cue(t, P, 'snap', P.time >= P.spec.T.snap, 'snap');
+  cue(t, P, 'contact', f.contact, 'tackle');
+  cue(t, P, 'whistle', f.whistle, 'down_end');
+  // Resolve once, at the whistle, from the pre-snap state captured in begin().
+  if (f.whistle && !P.resolved) {
+    P.resolved = true; P.outcome = resolvePlay(t.series, P.spec.stop); P.gain = round1(t.series.gain);
+    t.marks.gain = {from: P.pre.spotZ, to: P.spec.stop, yards: P.gain};
+  }
+  if (f.done) { t.lastPlay = P.spec; t.lastPlayId = P.id; t.play = null; finish(t); }
+}
+function cue(t, P, key, when, sound) { if (when && !P.cues[key]) { P.cues[key] = true; emit(t, 'sound', sound); } }
+function applyFrame(t, f) {
+  for (const id of Object.keys(f.actors)) t.actors[id] = {...f.actors[id], hidden: false};
+  t.ball = f.ball;
+}
+function stepLive(t, input, dt) {
+  const L = t.live, moving = Math.hypot(input.x || 0, input.z || 0) > .05;
+  if (L.needsRelease) { if (!moving) L.needsRelease = false; syncLive(t); return; }
+  if (!L.started) {
+    if (!moving) { syncLive(t); return; }
+    L.started = true; release(t); emit(t, 'sound', 'snap'); emit(t, 'track', 'drill_start', {drill: L.kind === 'control' ? 'stand' : 'drive'});
+    if (!t.firstControl) { t.firstControl = true; }
+  }
+  let remaining = dt;
+  while (remaining > 1e-9 && !L.outcome) {
+    const step = Math.min(remaining, 1 / 120);
+    tickLive(L, t.series, input, step);
+    remaining -= step;
+  }
+  L.frames.push(liveFrame(L));
+  if (L.frames.length > 2400) L.frames.shift();
+  syncLive(t);
+  if (L.outcome) {
+    if (L.contactId) { emit(t, 'sound', 'tackle'); emit(t, 'sound', 'down_end'); }
+    if (L.contactId) { const carrier = L.kind === 'control' ? 'r54' : 'hodu', tackler = L.kind === 'control' ? 'hodu' : L.contactId; t.actors[carrier].pose = 'tackled'; t.actors[tackler].pose = 'tackling'; t.tackleAt = t.clock; }
+    t.lastLive = {kind: L.kind, frames: L.frames.slice()};
+    finish(t);
+  }
+}
+function syncLive(t) {
+  const L = t.live, speed = a => Math.hypot(a.vx ?? 0, a.vz ?? 0);
+  t.actors.hodu = {...t.actors.hodu, ...L.hero, hidden: false, pose: speed(L.hero) > .1 ? 'run' : 'stance'};
+  if (L.runner) t.actors.r54 = {...t.actors.r54, ...L.runner, hidden: false, pose: speed(L.runner) > .1 ? 'run' : 'stance'};
+  for (const d of L.defenders) t.actors[d.id] = {...t.actors[d.id], ...d, hidden: false, pose: d.phase === 'windup' ? 'windup' : d.phase === 'lunge' || d.phase === 'recover' ? 'lunge' : d.phase === 'block' ? 'block' : speed(d) > .1 ? 'run' : 'stance'};
+  t.ball = {holder: L.kind === 'control' ? 'r54' : !L.started ? 'mond' : L.time > .35 ? 'hodu' : 'bori'};
+}
+function stepReplay(t, dt) {
+  const R = t.replay;
+  R.time += dt;
+  if (R.kind === 'script') {
+    const f = scriptFrame(R.spec, R.time);
+    applyFrame(t, f);
+    if (R.time >= R.spec.duration) t.replay = null;
+    return;
+  }
+  const frames = R.frames, last = frames.at(-1);
+  const f = frames.find(fr => fr.time >= R.time) ?? last;
+  t.actors.hodu = {...t.actors.hodu, ...f.hero, pose: R.time >= last.time && f.contact ? (f.runner ? 'tackling' : 'tackled') : 'run', fall: 0};
+  if (f.runner) t.actors.r54 = {...t.actors.r54, ...f.runner, pose: R.time >= last.time && f.contact ? 'tackled' : 'run'};
+  for (const d of f.defenders) t.actors[d.id] = {...t.actors[d.id], ...d, pose: d.phase === 'windup' ? 'windup' : d.phase === 'lunge' ? 'lunge' : d.phase === 'block' ? 'block' : 'run'};
+  t.ball = {holder: f.ballHolder ?? (f.runner ? 'r54' : 'hodu')};
+  if (R.time >= last.time + .8) t.replay = null;
+}
+
+// ---------- What the stage draws ----------
+export function trainingView(t) {
+  const s = t.step, q = t.question, L = t.live;
+  const waitingAnswer = !!q || !!t.judge;
+  const controllable = !!s?.live && !t.replay;
+  const buttons = t.replay ? [] : [...t.buttons];
+  if ((q || t.judge) && t.lastPlay) buttons.unshift('replay');
+  return {
+    beat: t.beat, chapter: t.chapter, scene: t.scene, transition: s?.transition ? t.transition : null,
+    line: t.line && {key: t.line.key, who: t.line.who, vars: t.line.vars ?? null}, canAdvance: !!(s?.say || s?.transition),
+    status: t.status, statusVars: t.statusVars, goal: t.goal, caption: t.caption,
+    question: q && {id: q.id, prompt: q.prompt, options: q.options}, judge: t.judge && {team: t.judge.team, reason: t.judge.reason, checked: t.judge.checked, mission: t.mission},
+    buttons, controllable, waitingReady: controllable && !L?.started, needsRelease: controllable && L?.needsRelease,
+    hud: t.hud, toGoLive: liveToGo(t), scoreboard: t.scene === 'field' && !t.settings.judge && (t.chapter === 2 || t.chapter === 3), levelCard: !!t.levelCard, won: !!(t.cleared.m1 && t.cleared.m2) && !t.settings.judge, stopped: !!t.cleared.m2 && !t.cleared.m1 && !t.settings.judge,
+    renewed: t.renewedAt !== null && t.clock - t.renewedAt < 1.6, link: t.linkAt === null ? null : t.clock - t.linkAt < 1.6 ? 'down' : t.clock - t.linkAt < 3.4 ? 'distance' : null,
+    marks: t.marks, camera: t.camera, actors: t.actors, ball: t.ball, celebrate: t.celebrate && {...t.celebrate, time: t.clock - t.celebrate.at}, pose: t.pose, replaying: !!t.replay,
+    jerseyOpen: !!t.jerseyOpen, jersey: t.jersey, jerseyView: t.jerseyView, level: t.level, score: t.score,
+    musicLow: waitingAnswer || t.musicLow, waitingAnswer, live: L && {kind: L.kind, started: L.started, spot: L.spot, outcome: L.outcome},
+    exit: t.exit,
+  };
+}
+// Yards still to go while a play is running, so the HUD counts down as Hodu runs.
+function liveToGo(t) {
+  const L = t.live, s = t.series;
+  if (!t.step?.live || !L?.started || L.outcome || !s) return null;
+  const ball = carriedBallZ(L.kind === 'control' ? L.runner : L.hero);
+  return Math.max(0, Math.ceil((s.targetZ - ball) * s.direction / YARD - 1e-6));
+}
+// The jersey number and lessons that travel into later chapters.
+export function trainingResult(t) {
+  return {level: t.level, jersey: t.jersey, jerseyConfirmed: t.jerseyConfirmed, paths: {...t.paths}, assist: {...t.assist},
+    learning: Object.fromEntries(Object.entries(t.learning).filter(([, v]) => v === true)), checkpoint: t.checkpoint};
+}
+// Pop events for the stage (sounds, saves, analytics).
+export function drainTraining(t) { const out = t.events; t.events = []; return out; }
+// Where a resumed player starts: a stable chapter boundary, never mid-play.
+export function startBeatFor(checkpoint) {
+  return {'L1-2': 'offense', 'L1-3': 'defense', 'L1-4': 'defense', jersey: 'locker'}[checkpoint] ?? 'offense';
+}

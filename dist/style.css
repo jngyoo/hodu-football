@@ -105,45 +105,150 @@
 .onboarding.overview-active#app{min-height:0}
 .overview-active #experience{display:none}
 #game-overview{
-  position:absolute;inset:64px 12px max(14px,env(safe-area-inset-bottom));z-index:6;
+  position:absolute;inset:64px 12px max(12px,env(safe-area-inset-bottom));z-index:6;
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:5px;pointer-events:none;
 }
 #game-overview[hidden]{display:none}
 #overview-score{
   display:grid;grid-template-columns:1fr 1fr;column-gap:18px;padding:7px 18px;
-  border:1px solid #d7dbca;border-radius:12px;background:#fffaf1;color:#30483e;
+  border:1px solid #d7dbca;border-radius:14px;background:#fffaf1;color:#30483e;
 }
-#game-overview:not([data-beat="teams"]) #overview-score{visibility:hidden}
 #overview-score small{grid-column:span 2;text-align:center;font-size:11px;font-weight:600}
 #overview-score span{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
 #overview-score span::before{content:"";width:10px;height:10px;border-radius:50%;background:#a84335}
 #overview-score .away-score::before{background:#537f82}
-#overview-score b{font:800 23px/1.2 Outfit,Arial,sans-serif}
+#overview-score b{display:inline-block;font:800 23px/1.2 Outfit,Arial,sans-serif}
 #overview-score .home-score b{color:#a84335}
-#overview-field{width:100%;min-height:0}
-#overview-tag,#overview-runner-tag{
-  position:fixed;transform:translate(-50%,-100%);padding:3px 8px;border-radius:7px;
-  color:#763e30;background:#ffe7de;font-size:12px;font-weight:700;white-space:nowrap;
+#overview-field{width:100%;min-height:0;pointer-events:auto;cursor:pointer}
+.overview-header{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:62px}
+#game-overview:is([data-beat="hello"],[data-beat="field"]) #overview-score{display:none}
+#overview-title{display:none;flex-direction:column;align-items:center;gap:2px;padding:8px 22px 10px;border-radius:18px;background:#fffaf1f0;color:#284b43;text-align:center}
+#overview-title b{font:800 clamp(30px,7vw,52px)/1 Outfit,Arial,sans-serif;letter-spacing:-.03em;color:#a84335}
+#overview-title span{font-size:clamp(13px,2vw,16px);font-weight:700}
+#game-overview[data-beat="hello"] #overview-title{display:flex;animation:title-in .6s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes title-in{0%{transform:translateY(-18px) scale(.8);opacity:0}}
+#overview-note{display:flex;align-items:center;gap:9px;padding:5px 14px;border-radius:999px;background:#284b43;color:#fffaf1;font-size:13px;font-weight:600}
+#overview-note[hidden],#overview-pips[hidden],#overview-rule[hidden]{display:none}
+#overview-pips{display:flex;gap:5px}
+#overview-pips i{width:13px;height:13px;border-radius:50%;background:#ffcf68;border:2px solid #ffcf68}
+#overview-pips i.used{background:transparent;border-color:#8fa69b}
+#overview-pips i.now{animation:pip-now 1s ease-in-out infinite}
+#overview-note.fresh #overview-pips i{animation:pip-fresh .5s cubic-bezier(.3,1.6,.5,1) both}
+#overview-note.fresh #overview-pips i:nth-child(2){animation-delay:.08s}
+#overview-note.fresh #overview-pips i:nth-child(3){animation-delay:.16s}
+#overview-note.fresh #overview-pips i:nth-child(4){animation-delay:.24s}
+@keyframes pip-now{50%{transform:scale(1.35)}}
+@keyframes pip-fresh{0%{transform:scale(.2)}}
+#overview-rule{display:grid;gap:2px;padding:5px 12px;border-radius:12px;background:#fffaf1f0;color:#30483e;font-size:12px;font-weight:700}
+#overview-rule .yes::before{content:"✔ ";color:#2f7a5f}
+#overview-rule .no::before{content:"✘ ";color:#a84335}
+.overview-tag{
+  position:fixed;transform:translate(-50%,-100%);padding:3px 8px;border-radius:9px;
+  color:#30483e;background:#fffaf1;border:1px solid #d7dbca;font-size:12px;font-weight:700;white-space:nowrap;
 }
-#overview-runner-tag{transform:translate(-100%,-50%)}
-#game-overview[data-beat="teams"] #overview-tag,#game-overview[data-beat="defense"] #overview-tag{color:#264c4e;background:#e2f1ed}
-.overview-footer{text-align:center;width:min(580px,100%)}
-#overview-caption{
-  margin:0;color:#284b43;background:#fffaf1f5;border-radius:14px;padding:10px 16px;
-  font-size:clamp(15px,2vw,19px);line-height:1.4;font-weight:600;text-wrap:balance;word-break:keep-all;
+.overview-tag[data-kind="home"]{color:#763e30;background:#ffe7de;border-color:#e9b9a8}
+.overview-tag[data-kind="away"]{color:#264c4e;background:#e2f1ed;border-color:#a9cdc6}
+.overview-tag[data-kind="start"]{color:#1f4f93;border:2px solid #3b7fd9}
+.overview-tag[data-kind="goal"]{color:#6c5206;background:#fff6d4;border:2px dashed #c99a10}
+.overview-tag[data-kind="gain"]{color:#175c52;background:#dcf7f2;border-color:#73ded0}
+.overview-tag[data-kind="ball"]{color:#5c4410;background:#fff0c4;border-color:#ffcf68}
+.overview-tag[data-kind="ball"]::before{content:"◆ ";color:#c99522}
+/* Comic-style words that pop out of the action: Boom! Snap! Tackle! */
+#overview-pop{
+  position:fixed;transform:translate(-50%,-100%) rotate(-7deg);padding:2px 12px;border-radius:12px;white-space:nowrap;
+  font:800 clamp(22px,4.4vw,34px)/1.2 Outfit,Arial,sans-serif;color:#a84335;background:#fff6d4;border:3px solid #a84335;box-shadow:3px 4px 0 #a8433555;
 }
+#overview-pop[hidden]{display:none}
+#overview-pop.pop{animation:word-pop 1.5s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes word-pop{0%{transform:translate(-50%,-60%) rotate(-7deg) scale(.2);opacity:0}16%{transform:translate(-50%,-100%) rotate(-7deg) scale(1.1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-125%) rotate(-4deg) scale(1);opacity:0}}
+#game-overview.scored #overview-home{animation:score-pop .6s ease-out}
+@keyframes score-pop{0%{transform:scale(1.6)}100%{transform:scale(1)}}
+.overview-footer{position:relative;width:min(600px,100%);display:grid;justify-items:stretch}
 #overview-skip{
-  pointer-events:auto;min-height:44px;padding:4px 14px;border:0;background:transparent;
-  color:#40594d;font-size:13px;text-decoration:underline;text-underline-offset:3px;
+  justify-self:end;pointer-events:auto;min-height:44px;padding:4px 14px;border:0;border-radius:12px;background:#fffaf1c9;margin-bottom:6px;
+  color:#2f473c;font-size:13px;text-decoration:underline;text-underline-offset:3px;
 }
+/* Hodu and Bori are drawn on the canvas inside #overview-hosts. The opaque card
+   hides their lower halves, so they stand behind its top-left corner. Both
+   lines start at the same left edge, under the hosts. */
+#overview-talk{position:relative;min-height:112px;padding:12px 16px 12px;border-radius:18px;background:#fffaf1;border:2px solid #e6dcc6;box-shadow:0 4px 0 #d9ceb5;text-align:left}
+#overview-hosts{
+  position:absolute;left:2px;bottom:calc(100% - 96px);width:184px;height:184px;pointer-events:none;
+  transition:left .5s cubic-bezier(.4,1.2,.5,1),bottom .5s cubic-bezier(.4,1.2,.5,1),width .5s cubic-bezier(.4,1.2,.5,1),height .5s cubic-bezier(.4,1.2,.5,1);
+}
+#game-overview:is([data-beat="hello"],[data-beat="turn"]) #overview-hosts{
+  --hero:min(42vh,86vw,400px);left:calc(50% - var(--hero)/2);bottom:calc(100% + 52px);width:var(--hero);height:var(--hero);
+}
+.overview-emote{
+  position:absolute;top:-3%;left:1%;min-width:1.5em;padding:0 .35em;border-radius:999px;text-align:center;
+  font:800 20px/1.5 Outfit,Arial,sans-serif;font-size:clamp(15px,calc(var(--hero,184px)*.1),38px);color:#a84335;background:#fffaf1;border:2px solid #a84335;
+}
+#overview-emote-bori{left:auto;right:0;color:#284b43;border-color:#284b43}
+.overview-emote[hidden]{display:none}
+.overview-emote.pop{animation:emote-pop 2.6s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes emote-pop{0%{transform:scale(0) rotate(-20deg)}10%{transform:scale(1) rotate(6deg)}18%{transform:scale(1) rotate(0)}85%{opacity:1}100%{opacity:0}}
+.overview-lines{display:grid;gap:5px}
+.overview-line{
+  margin:0;display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:baseline;visibility:hidden;
+  color:#284b43;font-size:clamp(15px,1.9vw,18px);line-height:1.4;font-weight:600;word-break:keep-all;
+}
+.overview-line.shown{visibility:visible;animation:line-in .28s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes line-in{0%{transform:translateY(7px) scale(.97);opacity:0}}
+.overview-line b{min-width:3.6em;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:800;color:#fffaf1;background:#a84335;white-space:nowrap;text-align:center}
+.overview-line[data-who="bori"] b{background:#284b43}
+.overview-lines{min-height:calc(2.8em + 5px)}
+#overview-more{
+  display:block;margin:8px 0 0 auto;pointer-events:auto;min-height:36px;padding:4px 14px;border-radius:999px;border:2px dashed #c9a36a;background:#fff3d6;
+  color:#6c4a12;font:700 13px/1.3 inherit;cursor:pointer;
+}
+#overview-more[hidden]{display:none}
+#overview-more:focus-visible{outline:3px solid #73ded0;outline-offset:2px}
+#game-overview[data-part="2"] #overview-score{display:none}
+.overview-dots i[hidden]{display:none}
+.overview-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.overview-nav button{
+  pointer-events:auto;min-width:104px;min-height:48px;padding:6px 16px;border-radius:14px;border:1px solid #cfd6c3;
+  background:#fffaf1;color:#284b43;font:700 16px/1.2 inherit;font-family:inherit;cursor:pointer;touch-action:manipulation;
+}
+#overview-next{background:#284b43;color:#fffaf1;border-color:#284b43;box-shadow:0 3px 0 #1a332d}
+#overview-back:disabled{visibility:hidden}
+.overview-nav button:focus-visible,#overview-skip:focus-visible{outline:3px solid #73ded0;outline-offset:2px}
+#game-overview.waiting #overview-next{animation:next-ready 1.5s ease-in-out infinite}
+@keyframes next-ready{50%{transform:translateY(-3px);box-shadow:0 6px 0 #1a332d,0 0 0 5px #73ded08c}}
+.overview-progress{padding:6px 10px;border-radius:12px;background:#fffaf1e0;display:grid;justify-items:center;gap:5px;color:#40594d;font-size:12px;font-weight:700}
+.overview-dots{display:flex;gap:4px}
+.overview-dots i{width:7px;height:7px;border-radius:50%;border:1.5px solid #6d8175;background:transparent}
+.overview-dots i.done{background:#a9b8a6;border-color:#a9b8a6}
+.overview-dots i.on{background:#284b43;border-color:#284b43;transform:scale(1.3)}
 .overview-active .resume-story{top:58px;bottom:auto;left:12px;transform:none}
 .overview-active:has(.resume-story:not([hidden])) #game-overview{top:100px}
-@media(max-width:480px){#game-overview{top:96px}}
+@media(max-width:480px){
+  #game-overview{top:96px}
+  .overview-nav button{min-width:86px;padding:6px 10px}
+  .overview-dots i{width:5px;height:5px}
+  #overview-hosts{width:150px;height:150px;bottom:calc(100% - 78px)}
+  #overview-talk{padding:10px 12px}
+}
 @media(max-height:480px) and (min-width:481px){
   #game-overview{top:54px;bottom:4px;gap:0}
   #overview-score{padding:3px 12px}
-  .overview-footer{display:flex;align-items:center;gap:8px;width:min(720px,100%)}
-  #overview-caption{flex:1;padding:6px 12px;font-size:14px}
+  #overview-score small,#overview-rule{display:none}
+  .overview-footer{grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:end;width:min(780px,100%)}
+  #overview-skip{grid-column:2;margin:0;min-height:32px}
+  #overview-talk{grid-row:1 / span 2;min-height:78px;padding:7px 12px}
+  .overview-nav{grid-column:2;margin-top:4px;gap:6px}
+  .overview-nav button{min-width:76px;min-height:44px;padding:4px 10px}
+  .overview-progress{display:none}
+  .overview-line{font-size:14px}
+  #overview-hosts{width:130px;height:130px;bottom:calc(100% - 66px)}
+  #game-overview:is([data-beat="hello"],[data-beat="turn"]) #overview-hosts{--hero:min(45vh,190px);bottom:100%}
+  #overview-title{padding:3px 14px 5px}
+  #overview-title b{font-size:24px}
+  #overview-title span{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  #game-overview.scored #overview-home,#game-overview.waiting #overview-next,#overview-pips i,.overview-line.shown,.overview-emote.pop,#game-overview[data-beat="hello"] #overview-title{animation:none!important}
+  #overview-hosts{transition:none}
 }
 body .onboarding #touchdown-banner.team-score{
   white-space:pre-line;text-align:center;line-height:1.1;letter-spacing:-.04em;
@@ -156,3 +261,27 @@ body .onboarding #touchdown-banner.team-score{
   [data-story="connected"] .scored:has(#touchdown-banner.team-score) #experience[data-state="review"],
   [data-story="connected"] #app:has(#opponent-label:not(.hidden)) #experience[data-state="review"]{top:98px}
 }
+/* MI01 first run: celebration choice and the first-touchdown keepsake. */
+#celebration-pick{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;display:flex;gap:10px;width:min(92vw,470px)}
+#celebration-pick button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px 10px;border:2px solid #f0c98a;border-radius:18px;background:#fffaf0f5;color:#5a3d2b;font:800 14px Outfit,'Apple SD Gothic Neo',sans-serif;cursor:pointer;box-shadow:0 5px 0 #e6b877,0 10px 22px #7a4a2026;transition:transform .12s}
+#celebration-pick button span{font-size:26px;line-height:1}
+#celebration-pick button kbd{font:700 10px Outfit,sans-serif;color:#a98a6c;border:1px solid #e3cfae;border-radius:5px;padding:0 5px}
+#celebration-pick button:hover,#celebration-pick button:focus-visible{transform:translateY(-3px);outline:none;border-color:#e8894f}
+#celebration-pick button:active{transform:translateY(3px);box-shadow:0 2px 0 #e6b877}
+#keepsake{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding-bottom:150px;background:radial-gradient(circle at 50% 42%,#fff6dcd9,#fff6dc66 55%,#0000 80%);pointer-events:none}
+.keepsake-card{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(64vw,250px);padding:12px 12px 14px;background:#fffdf7;border-radius:10px;box-shadow:0 14px 36px #5a3d2b47,0 0 0 1px #ecd9b8;transform:rotate(-3deg);animation:keepsake-in .5s cubic-bezier(.2,1.3,.4,1) both}
+.keepsake-card img,.keepsake-card #keepsake-blank{width:100%;aspect-ratio:1;border-radius:5px;background:#bfe3c5;object-fit:cover}
+.keepsake-card #keepsake-blank{display:flex;align-items:center;justify-content:center;font-size:64px}
+.keepsake-card [hidden]{display:none !important}
+.keepsake-card b{margin-top:4px;color:#b84f36;font:800 18px Outfit,'Apple SD Gothic Neo',sans-serif;letter-spacing:-.4px}
+.keepsake-card small{color:#8a6f58;font-size:11.5px;font-weight:700;text-align:center}
+@keyframes keepsake-in{from{opacity:0;transform:translateY(40px) rotate(6deg) scale(.8)}to{opacity:1;transform:rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){.keepsake-card{animation:none}#celebration-pick button{transition:none}}
+@media(max-width:580px){#celebration-pick{bottom:calc(128px + env(safe-area-inset-bottom));gap:7px}#celebration-pick button{font-size:12.5px;padding:10px 4px 8px}#celebration-pick button kbd{display:none}#keepsake{padding-bottom:170px}}
+@media(max-height:560px){#keepsake{padding-bottom:96px}.keepsake-card{width:min(34vh,200px)}#celebration-pick{bottom:104px}}
+.training-active #celebration-pick,.training-active #keepsake{display:none !important}
+/* First-run lines use the opening's name chips: Hodu coral, Bori green. */
+#onboard-dialogue[data-who]{text-align:left}
+#onboard-dialogue[data-who]:not(.action-only) .speaker{display:inline-block;min-width:3.6em;margin-bottom:5px;padding:1px 9px;border-radius:999px;font:800 12px 'DM Sans',Arial,'Apple SD Gothic Neo',sans-serif;letter-spacing:0;color:#fffaf1;background:#a84335;text-align:center}
+#onboard-dialogue[data-who="bori"]:not(.action-only) .speaker{background:#284b43}
+#onboard-dialogue[data-who] #onboard-line{margin:0}

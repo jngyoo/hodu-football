@@ -8,22 +8,77 @@
   <title>Hodu · First Day</title>
   <meta name="description" content="Meet Hodu. A short, playable 3D football adventure.">
   <link rel="stylesheet" href="./style.css">
-<link rel="stylesheet" href="./experience.css"><link rel="stylesheet" href="./spectator.css"></head>
+<link rel="stylesheet" href="./experience.css"><link rel="stylesheet" href="./spectator.css"><link rel="stylesheet" href="./rookie.css"></head>
 <body data-story="connected">
   <main id="app" class="onboarding">
     <div id="world" tabindex="-1" aria-label="호두의 3D 미식축구 경기장"></div>
-    <section id="game-overview" aria-label="경기의 목표" hidden>
-      <div id="overview-score">
-        <small>경기 종료 · 예시</small>
-        <span class="home-score">우리 팀 <b>14</b></span><span class="away-score">상대 팀 <b>7</b></span>
+    <section id="game-overview" aria-label="미식축구에 온 걸 환영해" hidden>
+      <div id="overview-header" class="overview-header">
+        <div id="overview-title"><b>HODU FOOTBALL</b><span>뛰면서 배우는 미식축구</span></div>
+        <div id="overview-score" aria-label="예시 경기 점수">
+          <small>예시 경기</small>
+          <span class="home-score">우리 팀 <b id="overview-home">0</b></span><span class="away-score">상대 팀 <b id="overview-away">0</b></span>
+        </div>
+        <div id="overview-note" hidden><span id="overview-pips" aria-hidden="true" hidden><i id="overview-pip-1"></i><i id="overview-pip-2"></i><i id="overview-pip-3"></i><i id="overview-pip-4"></i></span><span id="overview-tries"></span></div>
+        <div id="overview-rule" hidden><span class="yes">10야드를 가면 → 기회 네 번 새로</span><span class="no">네 번 안에 못 가면 → 상대 팀 공</span></div>
       </div>
       <div id="overview-field" aria-hidden="true">
-        <span id="overview-tag" hidden></span><span id="overview-runner-tag" hidden></span>
+        <span id="overview-tag-1" class="overview-tag" hidden></span><span id="overview-tag-2" class="overview-tag" hidden></span><span id="overview-tag-3" class="overview-tag" hidden></span>
+        <span id="overview-pop" hidden></span>
       </div>
       <div class="overview-footer">
-        <p id="overview-caption" role="status" aria-atomic="true"></p>
-        <button type="button" id="overview-skip">도입 건너뛰기</button>
+        <button type="button" id="overview-skip">인트로 건너뛰기</button>
+        <div id="overview-talk">
+          <div id="overview-hosts" aria-hidden="true"><span id="overview-emote-hodu" class="overview-emote" hidden></span><span id="overview-emote-bori" class="overview-emote" hidden></span></div>
+          <div class="overview-lines" role="status" aria-atomic="true">
+            <p id="overview-line-1" class="overview-line"><b id="overview-who-1"></b><span id="overview-text-1"></span></p>
+            <p id="overview-line-2" class="overview-line"><b id="overview-who-2"></b><span id="overview-text-2"></span></p>
+          </div>
+          <button type="button" id="overview-more" hidden><span aria-hidden="true">💬 </span><span id="overview-more-label">하나 더 물어보기</span></button>
+        </div>
+        <div class="overview-nav">
+          <button type="button" id="overview-back"><span aria-hidden="true">◂ </span><span>이전</span></button>
+          <span class="overview-progress"><span id="overview-count"></span><span class="overview-dots" aria-hidden="true"><i id="overview-dot-1"></i><i id="overview-dot-2"></i><i id="overview-dot-3"></i><i id="overview-dot-4"></i><i id="overview-dot-5"></i><i id="overview-dot-6"></i><i id="overview-dot-7"></i></span></span>
+          <button type="button" id="overview-next"><span id="overview-next-label">다음</span><span aria-hidden="true"> ▸</span></button>
+        </div>
       </div>
+    </section>
+    <section id="training" aria-label="루키 훈련" hidden>
+      <div id="tr-strip"><span id="tr-chapter"></span><strong id="tr-goal"></strong></div>
+      <div id="tr-hud" role="group">
+        <span class="tr-poss-row"><span id="tr-poss"></span><b id="tr-arrow" aria-hidden="true"></b></span>
+        <span class="tr-tries"><span id="tr-tries-label"></span><span id="tr-pips" aria-hidden="true"><i id="tr-pip-1"></i><i id="tr-pip-2"></i><i id="tr-pip-3"></i><i id="tr-pip-4"></i></span></span>
+        <b id="tr-togo"></b>
+        <small id="tr-downs"></small>
+      </div>
+      <p id="tr-score" hidden></p>
+      <p id="tr-status" role="status" aria-live="polite" hidden></p>
+      <p id="tr-hint" hidden></p>
+      <div id="tr-labels" aria-hidden="true">
+        <span id="tr-lab-start" class="tr-lab start" hidden></span><span id="tr-lab-yellow" class="tr-lab yellow" hidden></span><span id="tr-lab-old" class="tr-lab old" hidden></span>
+        <span id="tr-lab-gain" class="tr-lab gain" hidden></span><span id="tr-lab-togo" class="tr-lab togo" hidden></span><span id="tr-lab-end" class="tr-lab end" hidden></span>
+        <span id="tr-lab-last" class="tr-lab last" hidden></span><span id="tr-lab-missing" class="tr-lab missing" hidden></span><span id="tr-lab-highlight" class="tr-lab highlight" hidden></span><span id="tr-lab-you" class="tr-lab you" hidden></span><span id="tr-lab-rush" class="tr-lab rush" hidden></span>
+      </div>
+      <div id="tr-panel">
+        <div id="tr-line" hidden><span id="tr-speaker"></span><p id="tr-text" aria-live="polite"></p><button type="button" id="tr-next" aria-label="다음으로">▶</button></div>
+        <div id="tr-question" hidden><p id="tr-prompt"></p><div class="tr-choices"><button type="button" id="tr-choice-1"></button><button type="button" id="tr-choice-2"></button><button type="button" id="tr-choice-3"></button></div></div>
+        <div id="tr-judge" hidden>
+          <p>다음엔 누가 공격할까?</p><div class="tr-choices"><button type="button" id="tr-team-our" aria-pressed="false">우리 팀이</button><button type="button" id="tr-team-their" aria-pressed="false">상대 팀이</button></div>
+          <p>왜 그렇게 생각해?</p><div class="tr-choices"><button type="button" id="tr-reason-downs" aria-pressed="false">기회가 남아서</button><button type="button" id="tr-reason-reached" aria-pressed="false">노란 선에 닿아서</button><button type="button" id="tr-reason-fourth" aria-pressed="false">네 번째 기회에서 모자라서</button></div>
+          <p id="tr-judge-note" role="status" hidden></p><button type="button" id="tr-check" class="primary">판단 확인하기</button>
+        </div>
+        <div id="tr-actions"><button type="button" id="tr-btn-1" hidden></button><button type="button" id="tr-btn-2" hidden></button><button type="button" id="tr-btn-3" hidden></button></div>
+        <div id="tr-jersey" hidden>
+          <div class="tr-choices"><button type="button" id="tr-num-13" aria-pressed="false"></button><button type="button" id="tr-num-23" aria-pressed="false"></button><button type="button" id="tr-num-28" aria-pressed="false"></button></div>
+          <button type="button" id="tr-turn"></button><button type="button" id="tr-keep" class="primary"></button>
+        </div>
+      </div>
+      <div id="tr-transition" hidden><span id="tr-count"></span><strong id="tr-title"></strong><small id="tr-sub"></small></div>
+      <div id="tr-level" hidden><span id="tr-level-won"></span><strong id="tr-level-title"></strong><small id="tr-know-title"></small><ul><li id="tr-know-1"></li><li id="tr-know-2"></li><li id="tr-know-3"></li></ul></div>
+      <p id="tr-photo" hidden></p>
+      <figure id="tr-match" hidden><img id="tr-match-photo" alt=""><figcaption id="tr-match-cap"></figcaption></figure>
+      <figure id="tr-keepsake" hidden><img id="tr-keepsake-photo" alt=""><figcaption>호두의 첫 터치다운</figcaption></figure>
+      <p id="tr-save" role="status" hidden></p>
     </section>
     <header><div class="edition"><span class="live-dot"></span> HODU'S FIRST PLAY <span class="tag">FIRST TOUCHDOWN</span></div><button id="sound" class="icon-button" aria-label="소리 켜기" title="소리 켜기">♪ <span>OFF</span></button></header>
   <a id="experience-home" href="./" data-story-home><strong aria-hidden="true">HODU</strong><span>게임 처음으로</span></a>
@@ -55,6 +110,14 @@
     <div id="gain-note" class="hidden" role="status"></div>
     <div id="line-feedback" class="hidden" role="status"></div>
     <div id="touchdown-banner" class="hidden" role="status">터치다운!</div>
+    <div id="celebration-pick" class="hidden" role="group" aria-label="세리머니 고르기">
+      <button type="button" id="celebrate-spike"><span aria-hidden="true">💥</span><b>공 내리꽂기</b><kbd aria-hidden="true">1</kbd></button>
+      <button type="button" id="celebrate-dance"><span aria-hidden="true">🕺</span><b>춤추기</b><kbd aria-hidden="true">2</kbd></button>
+      <button type="button" id="celebrate-jump"><span aria-hidden="true">🙌</span><b>만세 점프</b><kbd aria-hidden="true">3</kbd></button>
+    </div>
+    <section id="keepsake" class="hidden" aria-label="첫 터치다운 기념 카드">
+      <div class="keepsake-card"><img id="keepsake-photo" alt="" hidden><span id="keepsake-blank" aria-hidden="true">🏈</span><b>호두의 첫 터치다운</b><small id="keepsake-note"></small></div>
+    </section>
     <section id="onboard-dialogue" aria-live="polite" aria-atomic="true">
       <span class="speaker">HODU <span>13</span></span>
       <p id="onboard-line"></p>
@@ -89,8 +152,8 @@
   
 <section id="experience" aria-label="현재 목표"><span id="experience-stage"></span><strong id="experience-goal"></strong><div class="experience-meta"><span id="experience-ball"></span><span id="experience-control"></span></div></section>
 <nav id="experience-actions" aria-label="게임 메뉴"><button id="experience-pause" aria-label="일시정지">Ⅱ</button><button id="experience-info" aria-label="게임 정보">?</button></nav>
-<section id="experience-paused" hidden aria-label="일시정지"><h2>잠깐, 숨 고르기.</h2><p>같은 장면에서 이어서 할 수 있어.</p><button id="experience-resume">계속하기 →</button><button type="button" class="spectator-entry" data-spectator-entry="pause">관전 연습</button><a class="story-home-link" href="./" data-story-home>게임 처음으로</a></section>
-<section id="experience-details" hidden role="dialog" aria-modal="true" aria-label="게임 정보"><h2>호두와 첫 팀 경기</h2><p><span class="legend-player">○ 청록색 원 · 내가 움직이는 호두</span><br><span class="legend-ball">◆ 금색 표시 · 공이 있는 곳</span></p><p>방향키 / 화면 버튼 · 이동<br>Enter · 화면에 표시된 다음 행동<br>Ⅱ · 잠시 멈춤</p><p>혼자 뛰기부터 피하기, 동료, 공격·수비,<br>성장과 첫 패스까지 이어지는 이야기야.</p><small id="experience-build"></small><button type="button" class="spectator-entry" data-spectator-entry="menu">관전 연습</button><a class="story-home-link" href="./" data-story-home>게임 처음으로</a><button id="experience-close" class="primary">닫고 돌아가기 →</button></section>
+<section id="experience-paused" hidden aria-label="일시정지"><h2>잠깐, 숨 고르기.</h2><p>같은 장면에서 이어서 할 수 있어.</p><button id="experience-resume">계속하기 →</button><button type="button" id="judge-toggle" class="judge-toggle" role="switch" aria-checked="false" hidden><span class="judge-knob" aria-hidden="true"></span><span><b>사이드라인에서 판단하기</b><small>마지막 미션을 직접 뛰는 대신 보고 판단해.</small></span></button><a class="story-home-link" href="./" data-story-home>게임 처음으로</a></section>
+<section id="experience-details" hidden role="dialog" aria-modal="true" aria-label="게임 정보"><h2>호두와 첫 팀 경기</h2><p><span class="legend-player">○ 청록색 원 · 내가 움직이는 호두</span><br><span class="legend-ball">◆ 금색 표시 · 공이 있는 곳</span></p><p>방향키 / 화면 버튼 · 이동<br>Enter · 화면에 표시된 다음 행동<br>Ⅱ · 잠시 멈춤</p><p>혼자 뛰기부터 피하기, 동료, 공격·수비,<br>성장과 첫 패스까지 이어지는 이야기야.</p><small id="experience-build"></small><a class="story-home-link" href="./" data-story-home>게임 처음으로</a><button id="experience-close" class="primary">닫고 돌아가기 →</button></section>
 </main>
   <script type="module" src="./game.js"></script>
 </body>

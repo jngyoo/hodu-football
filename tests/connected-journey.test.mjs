@@ -5,17 +5,21 @@ import * as S from '../dist/story-flow.mjs';
 import * as J from '../dist/juke-model.mjs';
 import * as T from '../dist/team-match.mjs';
 import {advancePositionIntro} from '../dist/position-intro.mjs';
+import {playTraining} from './helpers/training-driver.mjs';
 const idle={x:0,z:0};
 const toward=(a,b)=>{const x=b.x-a.x,z=b.z-a.z,n=Math.hypot(x,z);return n>.15?{x:x/n,z:z/n}:idle;};
 const transfer=data=>{const url=S.handoffURL(data);return S.loadHandoff(()=>{throw Error('storage blocked');},url.slice(url.indexOf('#')));};
-for(const fps of [15,60])for(const jukeOutcome of ['tackle','finish'])test(`complete opening → evasion (${jukeOutcome}) → team → growth → receiving at ${fps} FPS`,()=>{
+for(const fps of [15,60])for(const jukeOutcome of ['tackle','finish'])test(`complete opening → Rookie Training → evasion (${jukeOutcome}) → team → growth → receiving at ${fps} FPS`,()=>{
  const o=O.createOnboarding({connected:true});
- for(let i=0;i<fps*100&&o.phase!=='team_departure';i++){
-  const v=O.onboardingView(o);if(v.button||v.canAdvance)O.advanceOnboarding(o);
+ for(let i=0;i<fps*100&&o.phase!=='training';i++){
+  const v=O.onboardingView(o);if(v.choices)O.chooseCelebration(o,v.choices[i%3]);if(v.button||v.canAdvance)O.advanceOnboarding(o);
   const input=!o.needsRelease&&v.controllable?['greeting','move'].includes(o.phase)?toward(o.hero,O.PRACTICE_BALL):{x:0,z:-1}:idle;
   O.stepOnboarding(o,input,1/fps);
  }
- assert.equal(o.phase,'team_departure');const before=transfer(S.storyHandoff(o));assert.equal(before.stage,'juke');
+ assert.equal(o.phase,'training');
+ const {t,result}=playTraining({fps,judge:jukeOutcome==='tackle',jersey:fps===15?'28':'23'});assert.equal(t.exit,'juke');
+ const before=transfer(S.trainingHandoff(result,o.metrics.totalSeconds));assert.equal(before.stage,'juke');assert.equal(before.jersey,result.jersey);
+ assert.deepEqual(before.learning.seen,{stopped_play:true,first_down:true,turnover_on_downs:true});
  const j=J.createJuke();J.startJuke(j);
  for(let i=0;i<fps*30&&j.phase==='running';i++){
   const d=j.defenders[j.active],commit=d?.encounter?.commit;

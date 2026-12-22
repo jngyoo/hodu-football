@@ -1,6 +1,8 @@
 // English display text. Keys are the Korean source strings in dist/.
 // `patterns` cover text composed with numbers or names; `sub` translates a
 // captured fragment. `html` replaces elements whose text spans inline markup.
+import {englishEntries, englishPatterns} from '../rookie-copy.mjs';
+
 const owner = w => (w === '우리' ? 'our' : 'their');
 const Owner = w => (w === '우리' ? 'Our' : 'Their');
 const team = w => (w === '우리' ? 'us' : 'them');
@@ -8,6 +10,8 @@ const plural = (n, one, many = one + 's') => `${n} ${Number(n) === 1 ? one : man
 const NAMES = '호두|보리|몬드|54번\\(공 든 상대\\)|54번|상대 라인|마지막 수비';
 
 const text = {
+  // Major Iteration 01 copy lives in rookie-copy.mjs, English first.
+  ...englishEntries(),
   // [I3-A1,I3-A2,I3-A4,I3-A5] Owner-approved copy; retain historical/lab entries.
   "손을 뗐다가 방향키를 다시 눌러 출발!": "Release, then press an arrow key again to go!",
   "방향키를 누르면 빈 곳으로 출발": "Press an arrow key to run to open space",
@@ -126,7 +130,7 @@ const text = {
   '몬드 · 수비를 막아줄 동료': 'Mond · the teammate who blocks', '달릴 길은 내가 열어줄게.': 'I’ll open a path for you.',
   '난 몬드야. 오늘 센터를 맡았어. 네가 달릴 수 있도록 수비를 막아줄게.': 'I’m Mond, playing center today. I’ll block defenders so you can run.',
   '보리 · 공을 건네줄 동료': 'Bori · the teammate who hands you the ball', '내가 공을 건네줄게.': 'I’ll hand you the ball.',
-  '아까 너를 불렀던 보리야! 나는 쿼터백. 몬드가 보낸 공을 너한테 건네줄게.': 'It’s Bori, who called you earlier! I’m the quarterback. I’ll hand you the ball Mond snaps to me.',
+  '루키 훈련에서 같이 뛴 보리야! 나는 쿼터백. 몬드가 보낸 공을 너한테 건네줄게.': 'It’s Bori from Rookie Training! I’m the quarterback. I’ll hand you the ball Mond snaps to me.',
   '호두 · 함께 달릴 러닝백': 'Hodu · our running back', '이번엔 우리 셋이 함께!': 'This time, the three of us together!',
   '호두: “몬드가 길을 열고, 보리가 공을 주면… 내가 달리는 거구나!”': 'Hodu: “Mond opens the way, Bori gives me the ball… and I run!”',
   '공을 가진 선수를 막는 상대': 'The rival who stops the ball carrier', '이번엔 내가 길을 막을 거야.': 'This time I’m blocking your path.',
@@ -372,7 +376,6 @@ const text = {
   '공을 든 선수': 'Ball carrier',
   '도입 건너뛰기': 'Skip intro',
   '우리 팀 +6점': 'Our team +6',
-  '방금 한 게 터치다운이야. 우리 팀이 6점을 얻었어!': 'That was a touchdown. We scored six points!',
   '54 · 득점을 막는 수비': '#54 · Defends the end zone',
   '수비를 피해 득점해 보기': 'Get past the defense and score',
 };
@@ -444,6 +447,8 @@ const patterns = [
   [new RegExp(`^(${NAMES}) (.+) 보기$`), (m, sub) => `View ${sub(m[1])} · ${sub(m[2])}`],
   [/^(\d+)번$/, m => `#${m[1]}`],
   [/^(.+) 이어하기 →$/, (m, sub) => `Continue ${sub(m[1])} →`],
+  // Major Iteration 01 templates, after the established patterns.
+  ...englishPatterns(),
 ];
 
 const html = {

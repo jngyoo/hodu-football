@@ -23,7 +23,7 @@ export function startFoundation(page) {
 }
 
 // Opening page only: offer to continue from the furthest saved chapter.
-export function resumeButton(foundation, doc = document) {
+export function resumeButton(foundation, doc = document, {onTraining} = {}) {
   const target = resumeTarget(foundation.progress.load());
   if (!target) return null;
   const button = doc.createElement('button');
@@ -31,6 +31,7 @@ export function resumeButton(foundation, doc = document) {
   button.textContent = `${target.label} 이어하기 →`;
   button.onclick = () => {
     foundation.tracker.track('resume', {stage: target.stage});
+    if (target.stage === 'training') { onTraining?.(target); button.hidden = true; return; }
     location.assign(handoffURL(foundation.progress.load().handoff, location.search));
   };
   doc.querySelector('#app')?.appendChild(button) ?? doc.body.appendChild(button);

@@ -1,5 +1,8 @@
 import * as THREE from './vendor/three.module.js';
 import {createCharacter, animateCharacter} from './characters.mjs';
+import {createProgress} from './progress.mjs';
+// Replays show Hodu in the jersey saved at Level 1.
+const savedNumber = () => { try { const t = createProgress().load().training; return t?.jerseyConfirmed ? t.jersey : '13'; } catch { return '13'; } };
 import {groundPose} from './grounded-poses.mjs';
 import {fieldYards, spectatorFrame} from './spectator.mjs';
 
@@ -25,7 +28,7 @@ export function createSpectatorField(field, words) {
     const sun = new THREE.DirectionalLight(0xffe6c5, 2.4);
     sun.position.set(-3, 6, 5); scene.add(sun);
     players = [
-      createCharacter(scene, {number: '13', jersey: '#b34f3d', helmet: '#e4c795'}),
+      createCharacter(scene, {number: savedNumber(), hodu: true, jersey: '#b34f3d', helmet: '#e4c795'}),
       createCharacter(scene, {number: '54', jersey: '#537f82', helmet: '#a5beb1'}),
     ];
     players[0].football.visible = true; players[1].football.visible = false;

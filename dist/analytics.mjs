@@ -11,7 +11,11 @@ export const FUNNEL = [
   {step: 'open', match: e => e.name === 'page_open' && e.page === 'opening'},
   {step: 'start_play', match: e => e.name === 'phase' && e.page === 'opening' && ['greeting', 'move'].includes(e.phase)},
   {step: 'first_touchdown', match: e => e.name === 'milestone' && e.milestone === 'first_touchdown'},
-  {step: 'meet_rival', match: e => e.name === 'phase' && e.page === 'opening' && e.phase === 'opponent_arrival'},
+  // MI01 Rookie Training replaces the old one-on-one rival scene.
+  {step: 'first_control', match: e => e.name === 'first_control' && e.page === 'opening'},
+  {step: 'first_prediction', match: e => e.name === 'prediction' && e.first === true && e.page === 'opening'},
+  {step: 'level_earned', match: e => e.name === 'milestone' && e.milestone === 'level_earned'},
+  {step: 'jersey_confirmed', match: e => e.name === 'milestone' && e.milestone === 'jersey_confirmed'},
   {step: 'opening_done', match: e => e.name === 'milestone' && e.milestone === 'opening_done'},
   {step: 'evasion_run', match: e => e.name === 'phase' && e.page === 'evasion' && e.phase === 'running'},
   {step: 'evasion_done', match: e => e.name === 'milestone' && e.milestone === 'evasion_done'},
