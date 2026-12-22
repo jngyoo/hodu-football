@@ -101,6 +101,8 @@
 .training-active #touchdown-banner,.training-active #rookie-card,.training-active #begin,.training-active #move-hint{display:none !important}
 
 @media(max-width:580px){
+  /* Above the scoreboard: at the bottom it would cover the Next button. */
+  #tr-save{top:62px;bottom:auto;left:14px;right:auto}
   #tr-hud{top:auto;bottom:auto;top:96px;left:8px;padding:6px 10px;min-width:0}
   #tr-togo{font-size:17px}
   #tr-strip{top:196px}

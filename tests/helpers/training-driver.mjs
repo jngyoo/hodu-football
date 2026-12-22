@@ -9,10 +9,12 @@ const rushing = L => L.defenders.find(d => d.phase === 'windup' || d.phase === '
 // exit: what to press in the locker after the fourth-try chapter ('home' saves and leaves, 'l2' starts Level 2). early: leave at the invitation, before the fourth-try chapter.
 // Level 2: calls: what to call each play ('run' | 'pass' | 'mix'), fourth: on fourth down ('go' | 'kick').
 // catching: 'route' (gets open and runs to the ring) | 'covered' (stands still, never open) | 'away' (gets open, then runs from the ring).
+// Scenes 2 and 3: xpMiss: after a missed extra point ('again' | 'skip'). stand: after a lost stand ('again' | 'skip'); `tackle` says how Hodu defends.
+// cover: Hodu on our kickoff ('chase' | 'idle'). receive: under their kick ('catch' | 'drop': late, then picks it up | 'never').
 // failed: after a fourth-try result that did not go well, 'again' (choose again) or 'skip' (move on). standLost: 'retry' | 'skip_stand'.
 // tackle: 'chase' | 'late'. lost: what to press after four tries without yellow. answers apply to the sideline-judging route.
-export function playTraining({fps = 60, judge = false, start = 'offense', answers = 'right', run = 'dodge', tackle = 'chase', lost = 'retry_series', jersey = '23', exit = 'home', picks = ['kick', 'kick', 'go'], kicks = 'good', early = false, failed = 'again', standLost = 'retry', calls = 'mix', fourth = 'go', catching = 'route', covered = 'retry', seconds = 600, training, until} = {}) {
-  const t = training ?? T.createTraining({start, judge});
+export function playTraining({fps = 60, judge = false, start = 'offense', answers = 'right', run = 'dodge', tackle = 'chase', lost = 'retry_series', jersey = '23', exit = 'home', picks = ['kick', 'kick', 'go'], kicks = 'good', early = false, failed = 'again', standLost = 'retry', calls = 'mix', fourth = 'go', catching = 'route', covered = 'retry', xpMiss = 'again', stand = 'again', cover = 'chase', receive = 'catch', seconds = 600, game = null, training, until} = {}) {
+  const t = training ?? T.createTraining({start, judge, game});
   const events = [], beats = new Set();
   for (let i = 0; i < fps * seconds && !t.exit && !until?.(t); i++) {
     const v = T.trainingView(t);
@@ -27,6 +29,8 @@ export function playTraining({fps = 60, judge = false, start = 'offense', answer
         : v.buttons.includes('l2_again') ? ['save_exit']
         : v.buttons.includes('l2_run') ? [v.buttons.length > 2 && fourth === 'kick' ? v.buttons[2] : call]
         : t.live?.outcome === 'covered' ? [covered]
+        : v.buttons.includes('l2_kick_again') ? [xpMiss === 'skip' ? 'skip' : 'l2_kick_again']
+        : v.buttons.includes('l2_stop_again') ? [stand === 'skip' ? 'skip' : 'l2_stop_again']
         : v.buttons.includes('fourth') ? [early ? 'save_exit' : 'fourth']
         : v.buttons.includes('go') ? [pick]
         : v.buttons.includes('again') ? [failed]
@@ -39,6 +43,8 @@ export function playTraining({fps = 60, judge = false, start = 'offense', answer
       const L = t.live, h = L?.hero;
       if (v.kick) { const K = t.kick; input = kicks !== 'wait' && !K.needsRelease && (kicks === 'miss' ? K.pos < .04 + .001 && K.time > .05 : Math.abs(K.pos - .5) < K.zone * .6) ? {x: 1, z: 0} : {x: 0, z: 0}; }
       else if (L.needsRelease) input = {x: 0, z: 0};
+      else if (L.kind === 'l2_cover') input = !L.started ? {x: 0, z: -1} : cover === 'idle' ? {x: 0, z: 0} : autoRun(L);
+      else if (L.kick && L.kick.stage !== 'run') input = !L.started ? {x: 0, z: -1} : receive === 'catch' || receive === 'drop' && L.kick.stage === 'loose' ? autoRun(L) : {x: 0, z: 0};
       else if (L.kind === 'control') input = tackle === 'late' ? (L.started ? {x: 0, z: 0} : {x: 1, z: 0}) : toward(h, {x: L.runner.x + .3 * L.lean, z: L.runner.z + 1.2});
       else if (L.pass && L.pass.stage !== 'caught') input = !L.started ? {x: 0, z: -1} : catching === 'covered' ? {x: 0, z: 1} : catching === 'away' && L.pass.stage === 'flight' ? {x: h.x > 0 ? -1 : 1, z: .6} : autoRun(L);
       else if (run === 'back') input = {x: 0, z: 1};

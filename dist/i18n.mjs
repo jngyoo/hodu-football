@@ -5,7 +5,7 @@ export const SOURCE_LANG = 'ko';
 export const LANGUAGES = [{code: 'ko', label: '한국어'}, {code: 'en', label: 'English'}];
 export const LANG_KEY = 'hodu-lang';
 const HANGUL = /[가-힣]/;
-const ATTRS = ['aria-label', 'title', 'alt', 'placeholder'];
+const ATTRS = ['aria-label', 'title', 'alt', 'placeholder', 'data-label'];
 const supported = code => LANGUAGES.some(l => l.code === code);
 
 // [LANG] First visits start in English; explicit URL and saved choices still win.
@@ -74,7 +74,7 @@ export function localize(node) {
     if (node.tagName === 'SCRIPT' || node.tagName === 'STYLE') return;
     localizeAttrs(node);
     const content = node.textContent;
-    if (!HANGUL.test(content)) { node.querySelectorAll?.('[aria-label],[title],[alt],[placeholder]').forEach(localizeAttrs); return; }
+    if (!HANGUL.test(content)) { node.querySelectorAll?.('[aria-label],[title],[alt],[placeholder],[data-label]').forEach(localizeAttrs); return; }
     // Mixed markup such as "안녕, 난 <strong>호두</strong>야." is translated as a whole.
     const html = locale.html?.[normalize(content)];
     if (html !== undefined && node.children.length) { node.innerHTML = html; return; }

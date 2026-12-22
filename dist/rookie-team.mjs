@@ -1,6 +1,6 @@
 // Level 2 · First team game (Major Iteration 01): pure data and math for the
-// handoff run, the pass and the play call. No DOM, no Three.js. The beats and
-// the movement live in rookie-training.mjs; possession rules live in rules.mjs.
+// handoff run, the pass, the play call, the kickoff, their ball and the kick returns. No DOM, no Three.js.
+// The beats and the movement live in rookie-training.mjs; possession rules live in rules.mjs.
 //
 // Yards are real yards on a 100-yard field, counted from our own goal line.
 // The 3D field shows a 52.5-yard window of it (see rookie-fourth.mjs).
@@ -12,8 +12,10 @@ import {receiverRead} from './receiving.mjs';
 export const OFFENSE = Object.freeze({from: 25, toGo: 10});
 export const FG_RANGE = 30; // a field goal is offered from here in, a punt from farther out
 export const TOUCHBACK = 80; // a punt into the end zone: they start on their own 20, 80 yards from ours
-// The part of the real field the 3D window shows while we attack their end zone.
-export const windowScene = windowYard => ({spot: windowYard, line: windowYard + REAL - FIELD});
+// The part of the real field the 3D window shows, named by the real yard at its near edge. Most of the game is
+// played in their half; a kickoff starts in ours.
+export const THEIR_HALF = REAL - FIELD, OUR_HALF = 0;
+export const windowScene = (windowYard, base = THEIR_HALF) => ({spot: windowYard, line: windowYard + base});
 export const yardsToEndZone = windowYard => Math.round(FIELD - windowYard);
 export const kickFor = toEndZone => toEndZone <= FG_RANGE ? 'fg' : 'punt';
 // What the player may call. On fourth down the kick they learned joins the two plays.
@@ -90,10 +92,40 @@ export function flightBall(p, h) {
 // A ball nobody caught bounces once and lies there.
 export const deadBall = (at, since) => ({holder: null, x: at.x, z: at.z, y: .35 + Math.abs(Math.sin(Math.min(since, .5) * Math.PI * 2)) * .7 * Math.max(0, 1 - since * 1.6)});
 
+// ---------- Scene 2: extra point and kickoff ----------
+export const XP = Object.freeze({from: 85, zone: .3, slowZone: .36}); // real yards: the ball is snapped 15 yards from their end zone, so the kick is short
+// We kick from our 35. The first moments are shown in our half; then the picture jumps ahead to their end, where #54
+// catches the ball and Hodu runs in to make the tackle. Nobody can fail here: if Hodu does not get there, Mond does.
+export const COVER = Object.freeze({
+  line: 35, windup: .3, cut: 1.3, catch: 1.9, // seconds after the first move: Bori's foot, the jump ahead, the catch
+  hero: {x: 2.3, z: 5.2}, mond: {x: -2.3, z: 5}, runner: {x: 0, z: -9.6}, r91: {x: -1.9, z: -3.6}, r21: {x: 2, z: -5},
+  pace: 3, drift: .16, mondPace: 3.4, stop: 86, // if Hodu does not get there, Mond stops the runner at their 14
+});
+// ---------- Scene 3: their ball, their punt, the return ----------
+export const THEIRS = Object.freeze({gained: 5, toGo: 5, down: 3, from: 90, past: 3}); // two plays that got 5 yards; past: field units beyond yellow where a lost stand ends
+export const RETURN = Object.freeze({
+  radius: 1.6, pick: 1.35, downed: 7, // how near is a catch or a pick-up, and the seconds before a ball nobody picks up is dead
+  // hero: where Hodu waits. target: where the kick comes down. snap, windup: seconds until the foot meets the ball.
+  punt: {snap: .3, windup: .35, flight: 1.7, high: 7, back: 4, hero: {x: 1.6, z: 7.6}, target: {x: -2.2, z: 10.1}},
+  kickoff: {snap: 0, windup: 0, flight: 2.1, high: 6, from: 65, hero: {x: -1.6, z: 6.2}, target: {x: 2.2, z: 9.2}}, // from: real yards, their own 35
+  cushion: 6.4, deep: 9.8, cover: 5.6, // how far in front of the catch #54 and #21 wait, and how fast they run there
+  lb: {pace: 3.7, trigger: 6.2, windup: .66}, last: {pace: 2.8, close: 4.4, near: 3, cushion: 2.8}, // #54 dives, #21 is the last one back
+  hold: 6.5, escort: 5.2, catchUp: 8.2, // seconds Mond's block lasts, Bori's pace beside Hodu, and #21's pace once passed when no end zone is in the picture
+});
+// A kick on its way to Hodu: from the kicker's foot to the ring, bending to raised hands at the end.
+export function kickBall(k, h) {
+  const u = clamp(k.time / k.flight, 0, 1), ball = {holder: null, x: k.from.x + (k.target.x - k.from.x) * u, z: k.from.z + (k.target.z - k.from.z) * u, y: .5 + 1.3 * u + 4 * k.high * u * (1 - u)};
+  if (u > .85 && catches(h, k.target, k.radius)) { const w = (u - .85) / .15; ball.x += (h.x - ball.x) * w; ball.z += (h.z - .4 - ball.z) * w; ball.y += (2 - ball.y) * w; }
+  return ball;
+}
+
 // ---------- Showing a play instead of running it ----------
 // For "Judge from the sideline": the player makes the calls and this runs Hodu.
 export function autoRun(L) {
-  const h = L.hero, p = L.pass;
+  const h = L.hero, p = L.pass, k = L.kick;
+  const go = (to, near = .25) => { const dx = to.x - h.x, dz = to.z - h.z, n = Math.hypot(dx, dz); return n > near ? {x: dx / n, z: dz / n} : {x: 0, z: 0}; };
+  if (L.runner) return L.kind === 'l2_cover' && L.stage !== 'run' ? {x: 0, z: -1} : go({x: L.runner.x, z: L.runner.z + 1}, .1);
+  if (k && k.stage !== 'run') return go(k.target);
   if (p && p.stage === 'route') {
     // Up a few steps, then cut inside, where there is more grass. Back out if nobody threw by then.
     return L.time < .7 ? {x: 0, z: -1} : L.time < 2.1 ? {x: -p.side, z: -.2} : {x: p.side, z: -.2};

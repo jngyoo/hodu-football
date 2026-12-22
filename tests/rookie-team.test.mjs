@@ -43,7 +43,7 @@ test('scene 0: the locker opens the first team game, the talk comes first, then 
 });
 
 for (const fps of [30, 60]) test(`scene 1 teaches one thing at a time, in order, at ${fps} FPS`, () => {
-  const {t, keys, plays, goals} = play({fps, run: 'straight'});
+  const {t, keys, plays, goals} = play({fps, run: 'straight', until: t => t.beat === 'l2_xp'});
   const order = [RUN_TALK, DOWN_TALK, PASS_TALK, INC_TALK, CALL_TALK].map(talk => inOrder(keys, talk));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   assert.equal(plays[0].kind, 'l2_run'); assert.deepEqual([plays[1].kind, plays[1].outcome, plays[1].over], ['l2_pass', 'incomplete', true]);
@@ -51,7 +51,7 @@ for (const fps of [30, 60]) test(`scene 1 teaches one thing at a time, in order,
   assert.deepEqual(goals, ['goal_l2_run', 'goal_l2_pass']);
   // Each explanation is given once, however many plays follow.
   for (const key of [...RUN_TALK, ...DOWN_TALK, ...PASS_TALK, ...INC_TALK, ...CALL_TALK, 'l2_goal']) assert.ok(keys.filter(k => k === key).length <= 1, key);
-  assert.equal(t.score, 6); assert.deepEqual(keys.slice(-3), ['l2_td', 'l2_td_mond', 'l2_break']);
+  assert.equal(t.score, 6); assert.deepEqual(keys.slice(-2), ['l2_td', 'l2_td_mond']);
 });
 
 test('TV notation: "2nd & 4" on top with the plain words under it, and "& Goal" explained once when it first shows', () => {
@@ -176,7 +176,7 @@ test('previous step works from every part of scene 1, and playing on from there 
     const target = T.previousStep(t);
     assert.deepEqual(target, {start: 'l2_intro'});
     const on = play({...target, run: 'straight'});
-    assert.equal(on.t.exit, 'home'); assert.equal(on.t.score, 6);
+    assert.equal(on.t.exit, 'home'); assert.equal(on.t.score, 7);
   }
   for (const key of ['back_l2_intro', 'back_l2_offense', 'back_locker']) assert.ok(COPY[key], key);
 });
@@ -222,9 +222,9 @@ test('nobody is drawn through anybody in the team game, in play or walking to th
 test('the ball is snapped, handed over and thrown: it never jumps between players', () => {
   const where = t => t.ball.holder ? t.actors[t.ball.holder] : t.ball;
   for (const opts of [{run: 'straight'}, {}]) {
-    let last = null;
+    let last = null, cuts = 0;
     play({...opts, until: t => {
-      if (!t.step?.live || !t.live.started) { last = null; return false; }
+      if (!t.step?.live || !t.live.started || t.cuts !== cuts) { last = null; cuts = t.cuts; return false; } // the picture may cut to another part of the field
       const at = where(t);
       if (last) assert.ok(Math.hypot(at.x - last.x, at.z - last.z) < 1.4, `${t.live.kind} ${t.live.time.toFixed(2)} s: ${Math.hypot(at.x - last.x, at.z - last.z).toFixed(2)}`);
       last = {x: at.x, z: at.z}; return false;
@@ -247,7 +247,7 @@ test('Mond holds the lineman for three seconds and the lane beside the block is 
 
 test('judging from the sideline: the player still calls the plays, and the plays run by themselves', () => {
   const {t, events, keys} = play({judge: true});
-  assert.equal(t.exit, 'home'); assert.equal(t.score, 6);
+  assert.equal(t.exit, 'home'); assert.equal(t.score, 7);
   assert.ok(tracked(events, 'l2_call').length >= 1); assert.ok(keys.includes('l2_inc_3'));
   const shown = T.createTraining({start: 'l2_offense', judge: true});
   playTraining({training: shown, until: t => !!t.step?.live});
@@ -257,10 +257,10 @@ test('judging from the sideline: the player still calls the plays, and the plays
 test('Level 2 copy: at most two sentences a line, English for every line, no English titles in Korean', () => {
   const patterns = englishPatterns(), fixed = englishEntries();
   for (const [key, [english, korean]] of Object.entries(COPY)) {
-    if (!/^(l2_|goal_l2|btn_l2|chapter_6|back_l2|tv_down|label_(block|lane|catch))/.test(key)) continue;
+    if (!/^(l2_|goal_l2|btn_l2|chapter_6|back_l2|tv_down|xp_good|map_ko|resume_team|label_(block|lane|catch))/.test(key)) continue;
     assert.ok(english && korean, key);
     assert.ok((korean.match(/[.!?](?=\s|$)/g) ?? []).length <= 2, `${key}: ${korean}`);
-    const vars = {s: '2nd & 4', d: 'ord_3', n: 1, m: 2}, shown = fill(key, vars), out = translate(shown, en);
+    const vars = {s: '2nd & 4', d: 'ord_3', n: 1, m: 2, a: 7, b: 0}, shown = fill(key, vars), out = translate(shown, en);
     assert.doesNotMatch(out, /[가-힣]/, `${key}: ${out}`); assert.doesNotMatch(out, /\b1 yards\b/, out);
     assert.doesNotMatch(korean.replace(/TV|& Goal|1st & 10|\{\w+\}/g, ''), /[A-Za-z]{2,}/, `${key}: ${korean}`);
     if (!/\{/.test(korean)) assert.equal(fixed[korean] !== undefined, true, key); else assert.ok(patterns.some(([re]) => re.test(shown)), key);

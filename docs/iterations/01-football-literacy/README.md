@@ -38,7 +38,7 @@ The [reference build](https://github.com/jngyoo/hodu-football/tree/4036c04d09ff8
 | L1-3 · Practice game, defense | “Stop them · Stop them before yellow and the ball is ours.” The visitors have two tries left (3rd & 5). The player tackles the runner before yellow twice; the ball changes hands and the game is won 6 : 0. A runner who gets past yellow offers “Try once more” or “Move on”; after two failures the runner slows down without asking. A player who moved on without a touchdown wins the ball back at 0 : 0 and still earns Level 1. “Judge from the sideline” in the pause card replaces both halves with watch-and-call scenes. |
 | Level 1 · Card | “First practice game won 6 : 0 · Level 1 · Rookie” with the three things the player now knows: four tries to reach yellow; reach it and you get four new tries; miss it and the ball changes hands. |
 | Level 1 · Locker | Level 1 is saved before the locker. The practice game photo hangs beside the first-touchdown card. Hodu picks #13, #23 or #28 next to Bori #7 and Mond #72, previews front and back, keeps the number, then high-fives and poses for a team photo. Bori then invites Hodu to the fourth-try drill: “Start the next drill” or “Save & exit”. |
-| Level 2 · First team game | In progress: our offense is built, the rest of the game is not. See [Level 2 is one team game](#level-2-is-one-team-game). |
+| Level 2 · First team game | In progress: everything but the last drive is built. See [Level 2 is one team game](#level-2-is-one-team-game). |
 | Carry-over | The chosen number appears in the team game, the practice labs, replays and labels. A saved player resumes at an unclaimed jersey or the next unfinished chapter. |
 
 Visual language: teal ring `#73ded0` marks Hodu, a gold diamond `#ffcf68` marks the ball. Line styles and text labels keep them distinct without color or sound. With `?events=1` the funnel adds first control, Level 1 and jersey confirmed; each live play records `drill_start` and `drill_result` with `drill: "drive"` or `"stand"`.
@@ -135,9 +135,9 @@ The team page taught downs and tackles again, let a player score by holding ↑,
 | --- | --- | --- |
 | 0 · Locker | Three each instead of eleven, same rules | Built |
 | 1 · Our offense, 25 yards out | Handoff and blocking, TV notation and “down”, pass and incomplete pass, calling the play | Built |
-| 2 · Extra point and kickoff | 1 point more; the team that scored kicks off | Next |
-| 3 · Their offense | They punt on fourth down too; return the punt | Next |
-| 4 · Last drive | Read the score and decide | Later |
+| 2 · Extra point and kickoff | 1 point more; the team that scored kicks off | Built |
+| 3 · Their offense | They punt on fourth down too; return the punt | Built |
+| 4 · Last drive | Read the score and decide | Next |
 
 - **TV notation is now the main text.** “2nd & 4” is large, “second try · 4 yards” is small under it. Hodu asks what it means before the second play. “& Goal” is explained the first time it shows.
 - **Handoff.** Mond holds #91 for three seconds and the lane beside the block glows. The first run is set up to end short of yellow, so there is a second down to ask about.
@@ -146,15 +146,29 @@ The team page taught downs and tackles again, let a player score by holding ↑,
 - **Calling plays.** After the first catch the player picks run or pass before every snap (keys 1–3 work). Fourth down adds a field goal from 30 yards or closer, a punt from farther out.
 - **Nobody is stuck.** Losing the ball offers “Attack again” or “Move on”. A covered pass offers “Try once more” or “Move on”.
 - **Midfield is not an end zone.** The near edge of the picture is midfield. Running backward is a loss of yards, never a safety, and the ball is not placed deeper than about 3.6 field units from that edge.
-- **Labs.** `team.html`, like `juke.html`, opens only with `?lab=1`. Old links and saves go to the home page's training route. Level 2 saves as `L2-2` and resumes at the start of our offense.
+- **Labs.** `team.html`, like `juke.html`, opens only with `?lab=1`. Old links and saves go to the home page's training route. Level 2 saves as `L2-2` (start of our offense) and `L2-3` (start of their offense, with the score and the yard line).
 
 **Measured on 2026-12-22** with a scripted player at a normal reading speed: scene 1 took 123 seconds, 88 of them reading and 14 with a goal on screen (11%; the target for the whole of Level 2 is 40%). Scene 1 carries most of the new words. Scenes 2–4 need more play per line to reach the target.
 
-Until scene 2 exists, scene 1 ends in the locker with “We'll play the rest of the game next time.” If the first pass is a touchdown, the play-calling talk is not shown; scene 4 should pick it up.
+If the first pass is a touchdown, the play-calling talk is not shown; scene 4 should pick it up.
+
+**Scenes 2 and 3**
+
+- **Ways in.** A touchdown leads to the extra point, then our kickoff. A field goal leads straight to our kickoff. Without a score there is no kickoff of ours: “A few plays later · their offense”.
+- **Extra point.** The timing bar from the field goal, with a wider green. A miss keeps the 6 points and offers “Kick again” or “Move on”.
+- **Our kickoff is played, not watched.** The brief had a 4-second scene. Bori kicks from our 35, the picture cuts to their end, and Hodu runs down and tackles the returner. If Hodu does not get there, Mond makes the tackle, so it cannot be failed. Their drive starts at the real spot, their 11 to 14.
+- **Their offense.** “Two plays later”, 3rd & 5 near their own end zone. Hodu stops the runner before yellow with the same controls as in Rookie Training. A lost stand offers “Try once more” or “Move on”; moving on gives them a field goal (3 points) and they kick off to us.
+- **Returns.** A ring shows where the kick comes down. Nobody touches Hodu before the catch. A ball on the grass can be picked up for 7 seconds. #54 dives; #21 is the last one back, so running straight is always a tackle and only a fake can score. A return touchdown is 6 points and an extra point. A kickoff return cannot score, because the edge of the picture is midfield.
+- **One camera rule.** Until somebody has the kick, the place it comes down stays in the picture. After a tackle the field map waits a moment, so it does not cover the players.
+- **Simplified.** The kicking team never picks up its own kickoff. In a real game it may, after 10 yards.
+
+**Measured on 2026-12-22**, the same way: scenes 2 and 3 took 82 seconds, 60 of them reading and 14 with a goal on screen (17%). The kicks and runs are short; the stop takes under a second when the player runs straight at the ball. Scene 4 has to be mostly play, or the talk has to get shorter, to come near 40%.
+
+Until scene 4 exists, scene 3 ends in the locker with the score and “We'll play the last drive next time.” Scene 4 has to start from any spot, also from deep in our own half after a kickoff return.
 
 ### Previous step
 
-The pause card had “Continue” and “Start over”. It now also has “← Previous step” with the name of the step it returns to: game intro ← first touchdown ← how the offense moves ← practice game offense ← defense ← locker ← the fourth-try talk ← situations 1, 2, 3 ← Level 2 locker talk ← first team game, offense. `step_back` records each use.
+The pause card had “Continue” and “Start over”. It now also has “← Previous step” with the name of the step it returns to: game intro ← first touchdown ← how the offense moves ← practice game offense ← defense ← locker ← the fourth-try talk ← situations 1, 2, 3 ← Level 2 locker talk ← first team game, offense ← extra point ← kickoff ← defense. `step_back` records each use.
 
 ### Fixes from the owner's playthrough (2026-12-21)
 
