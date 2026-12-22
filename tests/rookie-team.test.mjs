@@ -12,9 +12,11 @@ import {playTraining} from './helpers/training-driver.mjs';
 
 const tracked = (events, name) => events.filter(e => e.type === 'track' && e.name === name);
 // Plays Level 2 and writes down every line said, in order, and every play.
+// These tests end where part 5 begins: `reached` is true there, or at home.
+const reached = t => t.exit === 'home' || ['l2_last', 'l2_end'].includes(t.beat);
 function play(opts = {}) {
   const said = [], plays = [], goals = new Set(); let live = null;
-  const run = playTraining({start: 'l2_offense', seconds: 300, ...opts, until: t => {
+  const run = playTraining({start: 'l2_offense', seconds: 300, parts: 4, ...opts, until: t => {
     const v = T.trainingView(t);
     if (v.line && said.at(-1)?.key !== v.line.key) said.push({...v.line, tv: G.downLabel(v.hud)});
     if (v.goal) goals.add(v.goal);
@@ -23,30 +25,32 @@ function play(opts = {}) {
   }});
   return {...run, said, keys: said.map(l => l.key), plays, goals: [...goals]};
 }
-const RUN_TALK = ['l2_run_1', 'l2_run_2', 'l2_run_3', 'l2_run_4', 'l2_run_5'];
-const DOWN_TALK = ['l2_down_1', 'l2_down_2', 'l2_down_3', 'l2_down_4'];
-const PASS_TALK = ['l2_pass_1', 'l2_pass_2', 'l2_pass_3', 'l2_pass_4', 'l2_pass_5'];
-const INC_TALK = ['l2_inc_1', 'l2_inc_2', 'l2_inc_3', 'l2_inc_4', 'l2_inc_5', 'l2_pass_retry'];
-const CALL_TALK = ['l2_call_1', 'l2_call_2', 'l2_call_3'];
+// Shortened after the owner's playthrough: one or two new ideas a part, three or four lines each.
+const RUN_TALK = ['l2_run_1', 'l2_run_2', 'l2_run_3', 'l2_run_5'];
+const DOWN_TALK = ['l2_down_1', 'l2_down_2', 'l2_down_4_first'];
+const PASS_TALK = ['l2_pass_1', 'l2_pass_4', 'l2_pass_5'];
+const INC_TALK = ['l2_inc_1', 'l2_inc_2', 'l2_inc_3', 'l2_inc_5', 'l2_pass_retry'];
+const CALL_TALK = ['l2_call_1', 'l2_call_3'];
+const TOSS_TALK = ['l2_toss_1', 'l2_toss_2', 'l2_toss_3'];
 const inOrder = (keys, want) => { const from = keys.indexOf(want[0]); assert.ok(from >= 0, want[0] + ' in ' + keys); assert.deepEqual(keys.slice(from, from + want.length), want); return from; };
 
 test('scene 0: the locker opens the first team game, the talk comes first, then the Level 2 card', () => {
   const said = [], who = [], cards = [];
-  const {t} = playTraining({start: 'f_locker', exit: 'l2', until: t => { const v = T.trainingView(t); if (v.line && said.at(-1) !== v.line.key) { said.push(v.line.key); who.push(v.line.who); } if (v.transition && !cards.includes(v.transition)) cards.push(v.transition); return t.beat === 'l2_play'; }});
-  assert.deepEqual(said, ['f_done', 'l2_intro_1', 'l2_intro_2', 'l2_intro_3', 'l2_intro_4', 'l2_run_1'].slice(0, said.length));
-  assert.ok(said.length >= 5);
+  const {t} = playTraining({start: 'f_locker', exit: 'l2', until: t => { const v = T.trainingView(t); if (v.line && said.at(-1) !== v.line.key) { said.push(v.line.key); who.push(v.line.who); } if (v.transition && !cards.some(c => c[1] === v.cardPart)) cards.push([v.transition, v.cardPart]); return t.line?.key === 'l2_toss_1'; }});
+  assert.deepEqual(said, ['f_done', 'l2_intro_1', 'l2_intro_2', 'l2_intro_3', 'l2_intro_4', 'l2_toss_1']);
   assert.deepEqual(who.slice(1, 5), ['bori', 'hodu', 'bori', 'mond']);
-  assert.deepEqual(cards, [6]);
-  assert.deepEqual([ko('chapter_6_kicker'), ko('chapter_6'), ko('chapter_6_sub')], ['레벨 2 · 첫 팀 경기', '첫 팀 경기', '동료와 함께, 한 경기를 끝까지']);
-  assert.equal(t.checkpoint, 'L2-2');
-  assert.deepEqual(T.gameState(t), {us: 0, them: 0, side: 'us', down: 1, toGo: 10, goalToGo: false, ball: 75}, '25 yards from their end zone, 1st & 10, 0 : 0');
+  assert.deepEqual(cards, [[6, 1]], 'the card of part 1');
+  assert.deepEqual([fill('l2_part_count', {n: 1}), ko('l2_part_1'), ko('l2_part_1_sub')], ['첫 팀 경기 · 1/5', '코인 토스와 킥오프', '경기는 이렇게 시작해']);
+  assert.match(ko('l2_intro_1'), /다섯 대 상대 다섯/, 'the talk matches the ten players on the field');
+  assert.equal(t.checkpoint, 'L2-T');
+  assert.deepEqual(T.gameState(T.createTraining({start: 'l2_offense'})), {us: 0, them: 0, side: 'us', down: 1, toGo: 10, goalToGo: false, ball: 60}, 'part 2: 40 yards from their end zone, 1st & 10, 0 : 0');
 });
 
 for (const fps of [30, 60]) test(`scene 1 teaches one thing at a time, in order, at ${fps} FPS`, () => {
   const {t, keys, plays, goals} = play({fps, run: 'straight', until: t => t.beat === 'l2_xp'});
   const order = [RUN_TALK, DOWN_TALK, PASS_TALK, INC_TALK, CALL_TALK].map(talk => inOrder(keys, talk));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
-  assert.equal(plays[0].kind, 'l2_run'); assert.deepEqual([plays[1].kind, plays[1].outcome, plays[1].over], ['l2_pass', 'incomplete', true]);
+  assert.deepEqual([plays[0].kind, plays[1].kind], ['l2_run', 'l2_run'], 'part 2 is two runs'); assert.deepEqual([plays[2].kind, plays[2].outcome, plays[2].over], ['l2_pass', 'incomplete', true]);
   assert.ok(plays[0].gain > 0 && plays[0].gain < 10, 'the first run ends short of yellow, so "2nd & 4" is there to ask about');
   assert.deepEqual(goals, ['goal_l2_run', 'goal_l2_pass']);
   // Each explanation is given once, however many plays follow.
@@ -63,7 +67,7 @@ test('TV notation: "2nd & 4" on top with the plain words under it, and "& Goal" 
   const ask = said.find(l => l.key === 'l2_down_1'), answer = said.find(l => l.key === 'l2_down_2'), used = said.find(l => l.key === 'l2_inc_5');
   assert.equal(ask.vars.s, ask.tv, 'Hodu asks about exactly what the HUD shows');
   assert.equal(answer.vars.d, 'ord_2'); assert.equal(`2nd & ${answer.vars.n}`, ask.tv);
-  assert.equal(used.vars.s, used.tv); assert.match(used.tv, /^3rd/, 'the incomplete pass used up a try');
+  assert.equal(used.vars.s, used.tv); assert.match(used.tv, /^(2nd|3rd|4th)/, 'the incomplete pass used up a try');
   assert.equal(keys.filter(k => k === 'l2_goal').length, 1);
   assert.match(said.find(l => l.key === 'l2_goal').tv, /& Goal$/);
   // After a first down the very first question is about "1st & 10" itself, so the guess about it is skipped.
@@ -97,7 +101,7 @@ test('the pass: open, caught, too far away and never open are four different res
   }
   // Too far from the ring: a real incomplete pass. The ball stays, one try is gone.
   const away = play({catching: 'away', run: 'straight', until: t => t.g?.misses === 1 && !!t.step?.live});
-  assert.ok(away.keys.includes('l2_inc_again')); assert.match(away.said.at(-1).tv, /^4th|^3rd/);
+  assert.ok(away.keys.includes('l2_inc_again')); assert.match(away.said.at(-1).tv, /^(2nd|3rd|4th)/);
   assert.equal(away.plays[2].outcome, 'incomplete'); assert.equal(away.plays[2].gain, 0);
   // Never open: not a play in the rules. The same try is played again.
   const t = T.createTraining({start: 'l2_offense'});
@@ -133,7 +137,7 @@ test('after the first catch the player calls the plays; on fourth down the kick 
 
 test('a field goal in the game uses the kick bar: 3 points when good, their ball when not', () => {
   const good = play({catching: 'away', run: 'straight', fourth: 'kick'});
-  assert.equal(good.t.score, 3); assert.ok(good.keys.includes('f2_fg_ok')); assert.equal(good.keys.at(-1), 'l2_break');
+  assert.equal(good.t.score, 3); assert.ok(good.keys.includes('f2_fg_ok'));
   const miss = play({catching: 'away', run: 'straight', fourth: 'kick', kicks: 'miss', until: t => t.buttons.includes('retry_series')});
   assert.deepEqual([miss.t.line.key, miss.t.buttons.join(), T.trainingView(miss.t).hud.side], ['f_fg_miss', 'retry_series,skip', 'them']);
   // From midfield the same choice is a punt. Whoever has the ball, the near edge of the picture is midfield, not an end zone.
@@ -147,14 +151,14 @@ test('every way to fail offers "again" and "move on", and moving on always reach
   for (const opts of [{catching: 'away', run: 'back', calls: 'pass'}, {catching: 'away', run: 'back', calls: 'run'}, {catching: 'covered', run: 'back', covered: 'skip', calls: 'run'}, {catching: 'away', run: 'straight', fourth: 'kick', kicks: 'miss'}]) {
     const stops = [];
     const run = play({...opts, lost: 'skip', until: t => { const b = t.buttons.join(); if (b && stops.at(-1) !== b) stops.push(b); return false; }});
-    assert.equal(run.t.exit, 'home', JSON.stringify(opts)); assert.equal(run.keys.at(-1), 'l2_break');
+    assert.equal(reached(run.t), true, JSON.stringify(opts));
     assert.ok(stops.includes('retry_series,skip'), JSON.stringify([opts, stops]));
     if (opts.catching === 'covered') assert.ok(stops.includes('retry,skip'));
   }
   assert.deepEqual([ko('retry_series'), ko('btn_f_skip')], ['다시 공격하기', '다음으로 넘어가기']);
   // Attack again: the same spot and four new tries. After two lost series the defense eases off without a word.
   const again = play({catching: 'away', run: 'back', calls: 'run', until: t => t.g?.lost === 2 && t.g.assist.run && !!t.step?.live});
-  assert.equal(T.gameState(again.t).down, 1); assert.equal(T.gameState(again.t).ball, 75); assert.equal(T.gameState(again.t).toGo, 10);
+  assert.equal(T.gameState(again.t).down, 1); assert.equal(T.gameState(again.t).ball, 100 - G.OFFENSE.from); assert.equal(T.gameState(again.t).toGo, 10);
   assert.ok(again.t.live.speed < 1); assert.equal(tracked(again.events, 'hint').some(e => e.kind === 'slow_defenders'), true);
 });
 
@@ -170,15 +174,19 @@ test('running backward on every play is an ordinary loss: four tries, whole yard
 
 test('previous step works from every part of scene 1, and playing on from there works', () => {
   const at = start => T.previousStep(T.createTraining({start}));
-  assert.deepEqual(at('l2_intro'), {start: 'f_locker'}); assert.deepEqual(at('l2_offense'), {start: 'l2_intro'}); assert.deepEqual(at('l2_break'), {start: 'l2_offense'});
-  for (const when of [t => t.beat === 'l2_play' && !!t.live?.started, t => t.buttons.includes('l2_run'), t => t.beat === 'l2_kick', t => t.buttons.includes('retry_series')]) {
+  assert.deepEqual(at('l2_intro'), {start: 'f_locker'}); assert.deepEqual(at('l2_toss'), {start: 'l2_intro'}); assert.deepEqual(at('l2_open'), {start: 'l2_toss'});
+  assert.deepEqual(at('l2_offense'), {start: 'l2_toss'}); assert.deepEqual(at('l2_pass'), {start: 'l2_offense'});
+  // Part 2 (the two runs) goes back to the coin toss; part 3 (pass, play call, kick) goes back to the runs.
+  const {t: running} = play({run: 'straight', until: t => t.beat === 'l2_play' && !!t.live?.started});
+  assert.deepEqual(T.previousStep(running), {start: 'l2_toss'});
+  for (const when of [t => t.live?.kind === 'l2_pass' && !!t.live?.started, t => t.buttons.includes('l2_run'), t => t.beat === 'l2_kick', t => t.buttons.includes('retry_series')]) {
     const {t} = play({catching: 'away', run: 'straight', fourth: 'kick', kicks: 'miss', until: when});
     const target = T.previousStep(t);
-    assert.deepEqual(target, {start: 'l2_intro'});
+    assert.deepEqual(target, {start: 'l2_offense'});
     const on = play({...target, run: 'straight'});
-    assert.equal(on.t.exit, 'home'); assert.equal(on.t.score, 7);
+    assert.equal(reached(on.t), true); assert.equal(on.t.score, 7);
   }
-  for (const key of ['back_l2_intro', 'back_l2_offense', 'back_locker']) assert.ok(COPY[key], key);
+  for (const key of ['back_l2_intro', 'back_l2_toss', 'back_l2_offense', 'back_l2_pass', 'back_locker']) assert.ok(COPY[key], key);
 });
 
 test('saves: Level 2 resumes at its first scene, and older saves still read', () => {
@@ -186,7 +194,8 @@ test('saves: Level 2 resumes at its first scene, and older saves still read', ()
   p.saveTraining({checkpoint: 'L2-1', level: 1, jersey: '28', jerseyConfirmed: true}); p.saveTraining({fourth: true});
   assert.deepEqual(resumeTarget(p.load()), {stage: 'training', checkpoint: 'L2-1', label: '첫 팀 경기부터'});
   p.saveTraining({checkpoint: 'L2-2'}); p.saveTraining({checkpoint: 'L2-1'});
-  assert.deepEqual(resumeTarget(p.load()), {stage: 'training', checkpoint: 'L2-2', label: '첫 팀 경기부터'});
+  assert.deepEqual(resumeTarget(p.load()), {stage: 'training', checkpoint: 'L2-2', label: '첫 팀 경기 달리기 공격부터'});
+  assert.equal(ko('resume_team_run'), '첫 팀 경기 달리기 공격부터');
   assert.equal(T.startBeatFor('L2-2', {fourth: true, jerseyConfirmed: true}), 'l2_offense');
   // The owner's kind of save: the old team chapter had been reached. The training save wins.
   p.saveChapter({schemaVersion: 1, stage: 'team', learning: {seen: {}}, introSeconds: 1});
@@ -199,7 +208,7 @@ test('a play without talk is ready for the next snap within three seconds of its
     play({...opts, seconds: 120, lost: 'skip', until: t => {
       if (t.live?.outcome && !t.live.pass?.over && from === null && t.g?.told.call) from = {at: t.clock, live: t.live};
       if (from && (t.buttons.length || t.step?.live) && t.live !== from.live) { gaps.push(t.clock - from.at); from = null; }
-      if (from && (T.trainingView(t).canAdvance || t.beat === 'l2_break')) from = null;
+      if (from && (T.trainingView(t).canAdvance || ['l2_last', 'l2_end'].includes(t.beat))) from = null;
       return false;
     }});
     for (const gap of gaps) assert.ok(gap <= 3, `${JSON.stringify(opts)}: ${gap.toFixed(2)} s`);
@@ -247,7 +256,7 @@ test('Mond holds the lineman for three seconds and the lane beside the block is 
 
 test('judging from the sideline: the player still calls the plays, and the plays run by themselves', () => {
   const {t, events, keys} = play({judge: true});
-  assert.equal(t.exit, 'home'); assert.equal(t.score, 7);
+  assert.equal(reached(t), true); assert.equal(t.score, 7);
   assert.ok(tracked(events, 'l2_call').length >= 1); assert.ok(keys.includes('l2_inc_3'));
   const shown = T.createTraining({start: 'l2_offense', judge: true});
   playTraining({training: shown, until: t => !!t.step?.live});
@@ -262,7 +271,7 @@ test('Level 2 copy: at most two sentences a line, English for every line, no Eng
     assert.ok((korean.match(/[.!?](?=\s|$)/g) ?? []).length <= 2, `${key}: ${korean}`);
     const vars = {s: '2nd & 4', d: 'ord_3', n: 1, m: 2, a: 7, b: 0}, shown = fill(key, vars), out = translate(shown, en);
     assert.doesNotMatch(out, /[가-힣]/, `${key}: ${out}`); assert.doesNotMatch(out, /\b1 yards\b/, out);
-    assert.doesNotMatch(korean.replace(/TV|& Goal|1st & 10|\{\w+\}/g, ''), /[A-Za-z]{2,}/, `${key}: ${korean}`);
+    assert.doesNotMatch(korean.replace(/TV|& Goal|1st & 10|2nd & 6|\{\w+\}/g, ''), /[A-Za-z]{2,}/, `${key}: ${korean}`);
     if (!/\{/.test(korean)) assert.equal(fixed[korean] !== undefined, true, key); else assert.ok(patterns.some(([re]) => re.test(shown)), key);
   }
 });

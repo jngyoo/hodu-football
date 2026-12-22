@@ -8,8 +8,12 @@ import {FIELD, REAL} from './rookie-fourth.mjs';
 import {receiverRead} from './receiving.mjs';
 
 // ---------- Situation ----------
-// Scene 1: our ball, 25 yards from their end zone, 1st & 10.
-export const OFFENSE = Object.freeze({from: 25, toGo: 10});
+// Part 2: a few plays into our first drive, 40 yards from their end zone, 1st & 10.
+export const OFFENSE = Object.freeze({from: 40, toGo: 10});
+// The coin toss is at midfield, in the part of the field our half shows.
+export const TOSS = Object.freeze({line: 50});
+// Part 5: the last drive starts 30 yards out, where a field goal is already a real choice.
+export const LAST = Object.freeze({from: 30, toGo: 10});
 export const FG_RANGE = 30; // a field goal is offered from here in, a punt from farther out
 export const TOUCHBACK = 80; // a punt into the end zone: they start on their own 20, 80 yards from ours
 // The part of the real field the 3D window shows, named by the real yard at its near edge. Most of the game is
@@ -38,9 +42,12 @@ export function downLabel(hud) {
 // ---------- The handoff run ----------
 // Mond holds #91 for about three seconds; the lane beside the block is open.
 // #54 comes across from the outside. #21 keeps between Hodu and the end zone, so a run gains a little at a time.
+// The line of scrimmage, five against five: how far apart the linemen stand, how far each side stands from the ball,
+// the seconds the line takes to open the hole, and the seconds a snap is in the air (long enough to see).
+export const LINE = Object.freeze({split: 1.7, ours: .75, theirs: .9, open: .5, snap: .3});
 export const RUN = Object.freeze({
-  back: 2.2, retreat: 3.4,            // field units behind the line where the ball is handed over, and how far back Hodu may go
-  snap: .22, give: .42, handoff: .56, // seconds: ball reaches Bori, leaves Bori, is Hodu's
+  back: 2.0, beside: 1.7, qb: 2.7, retreat: 3.4, // field units: how far behind the line Hodu waits (plus .91) and how far beside Bori, where Bori takes the snap, and how far back Hodu may go
+  snap: .3, give: .46, handoff: .6,   // seconds: ball reaches Bori, leaves Bori, is Hodu's
   hold: 3,                            // seconds the block lasts
   lane: {x: -.25, width: 1.5, depth: 5},
   lb: {depth: 3, wide: 2.3, pace: 2.6, trigger: 5.6, windup: .62},
@@ -50,13 +57,13 @@ export const RUN = Object.freeze({
 
 // ---------- The pass ----------
 export const PASS = Object.freeze({
-  split: 3.1,                         // how far to the side Hodu lines up
-  drop: 1.4, snap: .22,               // Bori's steps back, and when the snap reaches Bori
+  split: 3.6,                         // how far to the side Hodu lines up
+  set: 2.7, drop: .65, snap: .3,               // Bori's steps back, and when the snap reaches Bori
   early: .7, settle: .14, flight: .85, lead: .55, // seconds before Bori looks up, seconds open before the throw, seconds in the air, how much of the run Bori leads (less than all of it: Hodu has to go to the ring, not just keep running)
   gap: 2.1, wideGap: 1.5, radius: 1.6, wideRadius: 2.5, // openness and catching; the wide ones after two passes that did not work
   patience: 4.6,                      // seconds before Bori gives up looking
   short: 1.7,                         // until the first catch, passes come down this far in front of the end zone: the play call comes next
-  over: 6.4, overFlight: .6, clear: 3.6, // the first throw is too hard: it lands this far past Hodu, sooner, and this far from where Hodu's run ends
+  over: 6.7, overFlight: .52, clear: 3.6, // the first throw is too hard: it lands this far past Hodu, sooner, and this far from where Hodu's run ends
   ramp: .7,                           // seconds to get back to full speed after the catch
   man: {depth: 2.3, pace: 4.3, lag: .42}, deep: {depth: 5, pace: 3.5, shade: .8, stay: 1.9, cushion: 3.2}, air: .62,
   after: {man: {pace: 4.4, trigger: 0}, deep: {pace: 2.6, trigger: 4.8, windup: .55}},

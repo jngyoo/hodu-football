@@ -241,7 +241,7 @@ test('copy: English first, Korean through the locale, templates fill both ways',
   assert.equal(en[ko('to_defense')], 'Move on to defense');
   assert.equal(translate(fill('dodged_one', {m: 2})), 'Nice dodge! 2 tries left.');
   for (const gone of ['hook_empty', 'slow_defenders', 'slow_runner']) assert.equal(COPY[gone], undefined, gone);
-  assert.equal(translate(fill('gain_yards', {n: 4})), '+4 yards');
+  assert.equal(translate(fill('gain_yards', {n: 4})), '4-yard gain');
   for (const n of [1, 2, 3]) assert.ok(COPY['chapter_' + n] && COPY['chapter_' + n + '_sub'] && COPY['chapter_' + n + '_kicker'], `chapter ${n} card`);
   // The opening says "기회" for a try; training says the same word.
   for (const [key, [, korean]] of Object.entries(COPY)) assert.equal(korean.includes('시도'), false, key);

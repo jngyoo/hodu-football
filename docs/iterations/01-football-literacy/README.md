@@ -189,6 +189,48 @@ The pause card had “Continue” and “Start over”. It now also has “← P
 - **One number, one count, one vocabulary.** A saved jersey is worn from the opening on and shown on Hodu's locker. Chapters count to 6, because the dodging page is only a lab. Korean text uses 엔드존, 기회 and 노란 선 everywhere.
 - **Phones.** Korean lines break between words, the chapter label clears the HUD, and the kick hint says to tap the button.
 
+### Fixes from the owner's Level 2 playthrough (2026-12-22)
+
+The owner played scenes 1 to 3 and found them hard to follow. Fixed here:
+
+- **Read the line before.** A ◀ button in the dialogue box (or the left arrow key) shows up to twelve earlier lines again. It only changes what is shown; the game does not move. Next (▶, Enter, right arrow) walks forward to the current line.
+- **Yards in words.** The label on the grass says "9-yard gain" / "2-yard loss" / "They gained 1" instead of "+9 yards" next to the "Start" label.
+- **Defense count.** On their 3rd & 5 the live count started at 10 because their runner starts behind the line. It is now capped at the distance to go.
+- **Five against five.** Each side has two more linemen (#64, #66; #93, #97) in Level 2 only. Before the snap: a line of three a side, Bori behind Mond, Hodu beside Bori. At the snap the line opens the hole in half a second (`LINE.open`), which puts every blocker where the play was tuned. Their offense snaps the ball from the center to the runner.
+- **A snap you can see.** The snap takes 0.3 s (was 0.22).
+- **Fewer players on top of each other.** The follow camera looks from about 60° (was about 42°), and Level 2 figures are drawn at 86%. Facing linemen still hide each other's legs.
+- The extra point now starts with a cut instead of ten players walking the field.
+
+### Level 2 in five parts, starting with a coin toss (2026-12-22)
+
+The owner found Level 2 too much at once and wanted a small game from the coin toss on. It now runs in game order, with a card ("First Team Game · 2/5"), a save and one or two new ideas per part.
+
+| Part | Beats | New | Save |
+| --- | --- | --- | --- |
+| 1 Coin toss and kickoff | `l2_toss`, `l2_open` | coin toss, kickoff | `L2-T` |
+| 2 The run | `l2_offense`, `l2_play` | handoff and blocking, TV notation | `L2-2` |
+| 3 The pass | `l2_pass`, `l2_play`, `l2_xp` | pass, play call, scoring | `L2-P` |
+| 4 Their turn | `l2_kickoff`, `l2_defense`, `l2_punt` | our kickoff, defense, punt | `L2-K`, `L2-3` |
+| 5 Last drive | `l2_last`, `l2_play`, `l2_end`, `l2_card`, `l2_locker` | reading the score to decide | `L2-L`, `L2-E` |
+
+- **Coin toss.** Hodu calls heads or tails. A right call: the winner chooses, we attack first. A wrong call: they won and chose to defend first. Both are real rules, and both give us the opening kickoff. The side comes from the clock; tests set it with `createTraining({coin})`.
+- **Part 2 is two runs.** It starts 40 yards out (`OFFENSE.from`, was 25) so the drive has room for part 3. After the second run the same drive goes on in part 3; `L2-P` saves score, spot, down and distance.
+- **Shorter talk.** Run 5 lines to 4, TV notation 4 to 3, pass 5 to 3, incomplete pass 6 to 5, play call 3 to 2. Meaning kept; "three of us" lines now match the five players.
+- **Previous step** goes back one part: part 2 to the toss, part 3 to part 2. "Play again" in the locker starts from the toss.
+- The scripted overthrow may now land beyond the end zone, so it stays out of reach near the goal line.
+
+### Part 5: the last drive, the end of the game, Level 2 (2026-12-22)
+
+- **Last drive.** A few plays after the punt return, 30 yards out (`LAST.from`), 1st & 10. One line reads the score (ahead, tied, behind 0 : 3), then the player calls every play; on the fourth try the line gives both distances and the kick that fits joins the choices.
+- **It ends like a real game:** touchdown and extra point, a field goal, or the ball lost (four tries, a missed kick, a punt). There is no second series. A return for a touchdown in part 4 ends the game after its extra point, without a last drive.
+- **Game over** says the result. After a tie or a loss the player may play the last drive again (the score it began with comes back; two lost drives slow the defense) or go on. Level 2 is earned whatever the score.
+- **Level 2 card:** the final score, "Level 2 · Team Player" and four things the player can now read on TV. `level: 2` is saved with checkpoint `L2-E`; home then resumes in the Level 2 locker, where "play again" starts from the coin toss.
+- `l2_break` is gone. Tests of parts 1 to 4 stop where part 5 begins (`parts: 4` in the test driver).
+
+Changed from the brief, on purpose: the last drive starts 30 yards out after a time skip, not where the return ended (from our own half it would be a 70-yard drive, far over two minutes); "{b}야" and "{b}로" became "{b}이야" and "{b}으로", which is right for 0 and 3.
+
+Not done yet: a first-team-game photo on the locker wall (only the caption shows the score), and a look at the control-time share with the five parts.
+
 ## What would count as progress?
 
 Compare the reference build with the proposed opening using beginners of similar experience and the same time budget. Give both groups unfamiliar sideline plays without Hodu's hints. Include a short gain, a new first down and a failed fourth-down run. Change the attacking team and direction across examples.
