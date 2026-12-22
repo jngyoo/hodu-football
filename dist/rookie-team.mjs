@@ -12,6 +12,8 @@ import {receiverRead} from './receiving.mjs';
 export const OFFENSE = Object.freeze({from: 40, toGo: 10});
 // The coin toss is at midfield, in the part of the field our half shows.
 export const TOSS = Object.freeze({line: 50});
+// Part 5: the last drive starts 30 yards out, where a field goal is already a real choice.
+export const LAST = Object.freeze({from: 30, toGo: 10});
 export const FG_RANGE = 30; // a field goal is offered from here in, a punt from farther out
 export const TOUCHBACK = 80; // a punt into the end zone: they start on their own 20, 80 yards from ours
 // The part of the real field the 3D window shows, named by the real yard at its near edge. Most of the game is

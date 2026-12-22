@@ -341,6 +341,7 @@ function handleTrainingEvents(){
     else if(e.type==='photo'&&e.name==='match')matchShotAt=absolute+1.7; // once the team has run in and the celebration is in full swing
     else if(e.type==='save'&&e.name==='fourth')saveTraining({fourth:true});
     else if(e.type==='save'&&e.name==='level'){if(saveTraining({checkpoint:'jersey',level:1,paths:training.paths}))foundation.milestone('level_earned',{paths:training.paths});else foundation.tracker.milestone('level_earned',{paths:training.paths,saved:false});}
+    else if(e.type==='save'&&e.name==='level2')saveTraining({checkpoint:'L2-E',level:2});
     else if(e.type==='save'&&e.name==='jersey'){trainingStage().wear(training.jersey);if(hosts)setNumber(hosts.hodu,training.jersey);if(saveTraining({checkpoint:'jersey',level:1,jersey:training.jersey,jerseyConfirmed:true}))foundation.milestone('jersey_confirmed',{number:training.jersey});else foundation.tracker.milestone('jersey_confirmed',{number:training.jersey,saved:false});}
   }
   if(training.firstControl&&!training.firstControlLogged){training.firstControlLogged=true;foundation.tracker.track('first_control',{seconds:Math.round(absolute)});}
@@ -385,7 +386,7 @@ function previousTarget(){
 }
 function backLabel(target){
   if(target.start==='f_scene')return copyFill('back_f_scene',{n:target.scene});
-  return ko({opening:'back_opening',first_run:'back_first_run',part2:'back_part2',offense:'back_offense',defense:'back_defense',locker:'back_locker',invite:'back_locker',f_intro:'back_f_intro',f_locker:'back_locker',l2_intro:'back_l2_intro',l2_toss:'back_l2_toss',l2_pass:'back_l2_pass',l2_offense:'back_l2_offense',l2_xp:'back_l2_xp',l2_kickoff:'back_l2_kickoff',l2_defense:'back_l2_defense'}[target.start]??'back_training');
+  return ko({opening:'back_opening',first_run:'back_first_run',part2:'back_part2',offense:'back_offense',defense:'back_defense',locker:'back_locker',invite:'back_locker',f_intro:'back_f_intro',f_locker:'back_locker',l2_intro:'back_l2_intro',l2_toss:'back_l2_toss',l2_pass:'back_l2_pass',l2_last:'back_l2_last',l2_offense:'back_l2_offense',l2_xp:'back_l2_xp',l2_kickoff:'back_l2_kickoff',l2_defense:'back_l2_defense'}[target.start]??'back_training');
 }
 function syncBackStep(){
   if(!backButton)return;

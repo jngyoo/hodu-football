@@ -211,7 +211,7 @@ The owner found Level 2 too much at once and wanted a small game from the coin t
 | 2 The run | `l2_offense`, `l2_play` | handoff and blocking, TV notation | `L2-2` |
 | 3 The pass | `l2_pass`, `l2_play`, `l2_xp` | pass, play call, scoring | `L2-P` |
 | 4 Their turn | `l2_kickoff`, `l2_defense`, `l2_punt` | our kickoff, defense, punt | `L2-K`, `L2-3` |
-| 5 Last drive | not built | | |
+| 5 Last drive | `l2_last`, `l2_play`, `l2_end`, `l2_card`, `l2_locker` | reading the score to decide | `L2-L`, `L2-E` |
 
 - **Coin toss.** Hodu calls heads or tails. A right call: the winner chooses, we attack first. A wrong call: they won and chose to defend first. Both are real rules, and both give us the opening kickoff. The side comes from the clock; tests set it with `createTraining({coin})`.
 - **Part 2 is two runs.** It starts 40 yards out (`OFFENSE.from`, was 25) so the drive has room for part 3. After the second run the same drive goes on in part 3; `L2-P` saves score, spot, down and distance.
@@ -219,7 +219,17 @@ The owner found Level 2 too much at once and wanted a small game from the coin t
 - **Previous step** goes back one part: part 2 to the toss, part 3 to part 2. "Play again" in the locker starts from the toss.
 - The scripted overthrow may now land beyond the end zone, so it stays out of reach near the goal line.
 
-Not done yet: part 5 (the last drive), the Level 2 card, and a look at the control-time share with the new parts.
+### Part 5: the last drive, the end of the game, Level 2 (2026-12-22)
+
+- **Last drive.** A few plays after the punt return, 30 yards out (`LAST.from`), 1st & 10. One line reads the score (ahead, tied, behind 0 : 3), then the player calls every play; on the fourth try the line gives both distances and the kick that fits joins the choices.
+- **It ends like a real game:** touchdown and extra point, a field goal, or the ball lost (four tries, a missed kick, a punt). There is no second series. A return for a touchdown in part 4 ends the game after its extra point, without a last drive.
+- **Game over** says the result. After a tie or a loss the player may play the last drive again (the score it began with comes back; two lost drives slow the defense) or go on. Level 2 is earned whatever the score.
+- **Level 2 card:** the final score, "Level 2 · Team Player" and four things the player can now read on TV. `level: 2` is saved with checkpoint `L2-E`; home then resumes in the Level 2 locker, where "play again" starts from the coin toss.
+- `l2_break` is gone. Tests of parts 1 to 4 stop where part 5 begins (`parts: 4` in the test driver).
+
+Changed from the brief, on purpose: the last drive starts 30 yards out after a time skip, not where the return ended (from our own half it would be a 70-yard drive, far over two minutes); "{b}야" and "{b}로" became "{b}이야" and "{b}으로", which is right for 0 and 3.
+
+Not done yet: a first-team-game photo on the locker wall (only the caption shows the score), and a look at the control-time share with the five parts.
 
 ## What would count as progress?
 

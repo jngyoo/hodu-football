@@ -12,7 +12,7 @@ export const COLORS = Object.freeze({hodu: '#73ded0', ball: '#ffcf68', start: '#
 const BUTTONS = {watch: 'btn_watch', replay: 'btn_replay', continue: 'btn_continue', retry: 'btn_try_again', retry_series: 'retry_series',
   to_defense: 'to_defense', replay_live: 'btn_watch_replay', save_exit: 'btn_save_exit', skip_stand: 'btn_skip_stand',
   fourth: 'btn_f_start', go: 'btn_f_go', punt: 'btn_f_punt', fg: 'btn_f_fg', kick: 'btn_f_kick', again: 'btn_f_again', skip: 'btn_f_skip', other: 'btn_f_other',
-  l2_start: 'btn_l2_start', l2_again: 'btn_l2_again', l2_run: 'btn_l2_run', l2_pass: 'btn_l2_pass', coin_heads: 'btn_coin_heads', coin_tails: 'btn_coin_tails',
+  l2_start: 'btn_l2_start', l2_again: 'btn_l2_again', l2_run: 'btn_l2_run', l2_pass: 'btn_l2_pass', coin_heads: 'btn_coin_heads', coin_tails: 'btn_coin_tails', l2_last_again: 'btn_l2_last_again', l2_to_locker: 'btn_l2_to_locker',
   l2_kick_again: 'btn_l2_kick_again', l2_stop_again: 'btn_l2_stop_again'};
 export const LOCKER = {x: 40, z: 0};
 const FIELD_HALF = 6.6;
@@ -33,7 +33,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
   const root = $('#training');
   const el = {
     hud: $('#tr-hud'), poss: $('#tr-poss'), arrow: $('#tr-arrow'), downs: $('#tr-downs'), pips: [1, 2, 3, 4].map(i => $('#tr-pip-' + i)), togo: $('#tr-togo'), tries: $('#tr-tries-label'), score: $('#tr-score'),
-    level: $('#tr-level'), levelWon: $('#tr-level-won'), levelTitle: $('#tr-level-title'), knowTitle: $('#tr-know-title'), know: [1, 2, 3].map(i => $('#tr-know-' + i)),
+    level: $('#tr-level'), levelWon: $('#tr-level-won'), levelTitle: $('#tr-level-title'), knowTitle: $('#tr-know-title'), know: [1, 2, 3, 4].map(i => $('#tr-know-' + i)),
     chapter: $('#tr-chapter'), goal: $('#tr-goal'), status: $('#tr-status'),
     line: $('#tr-line'), speaker: $('#tr-speaker'), text: $('#tr-text'), next: $('#tr-next'), prev: $('#tr-prev'), review: $('#tr-review'), coin: $('#tr-coin'),
     question: $('#tr-question'), prompt: $('#tr-prompt'), choices: [1, 2, 3].map(i => $('#tr-choice-' + i)),
@@ -227,7 +227,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     }
     show(el.score, !!v.scoreboard && !v.transition);
     if (v.scoreboard) setText(el.score, fill('score_line', {a: v.score ?? 0, b: v.scoreThem ?? 0}));
-    setText(el.chapter, v.chapter === 6 && v.part ? fill('l2_part_pill', {n: v.part}) : v.chapter <= 4 || v.chapter === 6 ? ko('chapter_' + v.chapter + '_kicker') : ko('level_one'));
+    setText(el.chapter, v.chapter === 6 && v.part ? fill('l2_part_pill', {n: v.part}) : v.chapter <= 4 || v.chapter === 6 ? ko('chapter_' + v.chapter + '_kicker') : ko(v.level >= 2 && v.photo === 'team' ? 'level_two' : 'level_one'));
     // The coin toss: it spins, then shows the side that came up.
     if (el.coin) { show(el.coin, !!v.coin && !v.transition); if (v.coin) { el.coin.setAttribute('data-state', v.coin.state); setText(el.coin, v.coin.state === 'spin' ? '' : ko('coin_' + v.coin.state)); } }
     const goal = v.goal === 'goal_drive' && hud?.goalToGo ? 'goal_endzone' : v.goal;
@@ -239,10 +239,11 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     // Level 1: what the player can now say about a drive.
     show(el.level, !!v.levelCard);
     if (v.levelCard) {
-      const fourth = v.cardKind === 'fourth';
-      setText(el.levelTitle, ko(fourth ? 'fourth_title' : 'level_one')); setText(el.knowTitle, ko('know_title'));
-      el.know.forEach((li, i) => setText(li, ko((fourth ? 'f_know_' : 'know_') + (i + 1))));
-      setText(el.levelWon, fourth ? '' : v.won ? fill('level_won', {a: v.score ?? 0, b: 0}) : v.stopped ? ko('level_stopped') : ''); show(el.levelWon, !fourth && (!!v.won || !!v.stopped));
+      const fourth = v.cardKind === 'fourth', two = v.cardKind === 'two';
+      setText(el.levelTitle, ko(two ? 'level_two' : fourth ? 'fourth_title' : 'level_one')); setText(el.knowTitle, ko(two ? 'l2_know_title' : 'know_title'));
+      // Level 2 has four things to read on TV; the other cards have three.
+      el.know.forEach((li, i) => { if (!li) return; const on = i < 3 || two; show(li, on); if (on) setText(li, ko((two ? 'l2_know_' : fourth ? 'f_know_' : 'know_') + (i + 1))); });
+      setText(el.levelWon, two ? fill('l2_card_score', {a: v.score ?? 0, b: v.scoreThem ?? 0}) : fourth ? '' : v.won ? fill('level_won', {a: v.score ?? 0, b: 0}) : v.stopped ? ko('level_stopped') : ''); show(el.levelWon, two || !fourth && (!!v.won || !!v.stopped));
     }
   }
   function drawDialog(v) {
@@ -334,7 +335,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
     }
     const photo = v.scene === 'locker' && v.pose === 'photo';
     show(el.photo, photo);
-    if (photo) setText(el.photo, fill('team_photo', {n: v.jersey}));
+    if (photo) setText(el.photo, v.photo === 'team' ? fill('team_photo_two', {a: v.score ?? 0, b: v.scoreThem ?? 0}) : fill('team_photo', {n: v.jersey}));
   }
 
   // ---------- Actors ----------

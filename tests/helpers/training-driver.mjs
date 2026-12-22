@@ -12,12 +12,15 @@ const rushing = L => L.defenders.find(d => d.phase === 'windup' || d.phase === '
 // Scenes 2 and 3: xpMiss: after a missed extra point ('again' | 'skip'). stand: after a lost stand ('again' | 'skip'); `tackle` says how Hodu defends.
 // cover: Hodu on our kickoff ('chase' | 'idle'). receive: under their kick ('catch' | 'drop': late, then picks it up | 'never').
 // failed: after a fourth-try result that did not go well, 'again' (choose again) or 'skip' (move on). standLost: 'retry' | 'skip_stand'.
+// lastEnd: after a tied or lost game, 'again' plays the last drive again, 'locker' goes on.
 // The coin toss: `toss` is what Hodu calls, `coin` the side that comes up ('heads' | 'tails').
 // tackle: 'chase' | 'late'. lost: what to press after four tries without yellow. answers apply to the sideline-judging route.
-export function playTraining({fps = 60, judge = false, start = 'offense', answers = 'right', run = 'dodge', tackle = 'chase', lost = 'retry_series', jersey = '23', exit = 'home', picks = ['kick', 'kick', 'go'], kicks = 'good', early = false, failed = 'again', standLost = 'retry', calls = 'mix', fourth = 'go', catching = 'route', covered = 'retry', xpMiss = 'again', stand = 'again', cover = 'chase', receive = 'catch', toss = 'heads', coin = 'heads', seconds = 600, game = null, training, until} = {}) {
+export function playTraining({fps = 60, judge = false, start = 'offense', answers = 'right', run = 'dodge', tackle = 'chase', lost = 'retry_series', jersey = '23', exit = 'home', picks = ['kick', 'kick', 'go'], kicks = 'good', early = false, failed = 'again', standLost = 'retry', calls = 'mix', fourth = 'go', catching = 'route', covered = 'retry', xpMiss = 'again', stand = 'again', cover = 'chase', receive = 'catch', toss = 'heads', coin = 'heads', lastEnd = 'locker', parts = 5, seconds = 600, game = null, training, until} = {}) {
   const t = training ?? T.createTraining({start, judge, game, coin});
   const events = [], beats = new Set();
-  for (let i = 0; i < fps * seconds && !t.exit && !until?.(t); i++) {
+  // parts: 4 stops where part 5 (the last drive, or the end after a return for six) begins.
+  const before5 = t => parts === 4 && ['l2_last', 'l2_end'].includes(t.beat);
+  for (let i = 0; i < fps * seconds && !t.exit && !until?.(t) && !before5(t); i++) {
     const v = T.trainingView(t);
     beats.add(t.beat);
     if (v.canAdvance) { if (t.time > .5) T.advanceTraining(t); }
@@ -29,6 +32,7 @@ export function playTraining({fps = 60, judge = false, start = 'offense', answer
       const pref = v.buttons.includes('l2_start') ? [exit === 'l2' ? 'l2_start' : 'save_exit']
         : v.buttons.includes('l2_again') ? ['save_exit']
         : v.buttons.includes('coin_heads') ? ['coin_' + toss]
+        : v.buttons.includes('l2_last_again') ? [lastEnd === 'again' ? 'l2_last_again' : 'l2_to_locker']
         : v.buttons.includes('l2_run') ? [v.buttons.length > 2 && fourth === 'kick' ? v.buttons[2] : call]
         : t.live?.outcome === 'covered' ? [covered]
         : v.buttons.includes('l2_kick_again') ? [xpMiss === 'skip' ? 'skip' : 'l2_kick_again']

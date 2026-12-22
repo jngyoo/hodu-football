@@ -18,8 +18,9 @@ export const ACTORS = ['hodu', 'bori', 'mond', 'r54', 'r91', 'r21', 'g64', 'g66'
 export const LINEMEN = ['g64', 'g66', 'r93', 'r97'];
 export const JERSEYS = ['13', '23', '28'];
 // L2-1 is the fourth-try drill (its name is older than Level 2). L2-2 is Level 2, scene 1; L2-3 is its scene 3, their ball.
-// Level 2 saves at the start of each part: L2-T the coin toss, L2-2 the run, L2-P the pass, L2-K our kickoff, L2-3 the defense.
-export const CHECKPOINTS = ['L1-2', 'L1-3', 'L1-4', 'jersey', 'L2-1', 'L2-T', 'L2-2', 'L2-P', 'L2-K', 'L2-3'];
+// Level 2 saves at the start of each part: L2-T the coin toss, L2-2 the run, L2-P the pass, L2-K our kickoff, L2-3 the defense,
+// L2-L the last drive, L2-E the locker after the game.
+export const CHECKPOINTS = ['L1-2', 'L1-3', 'L1-4', 'jersey', 'L2-1', 'L2-T', 'L2-2', 'L2-P', 'L2-K', 'L2-3', 'L2-L', 'L2-E'];
 export const CONTACT = 1.5; // same swept contact radius as the opening drills
 export const SNAP = .6;
 export const BODY = 1.3; // two figures closer than this are drawn through each other
@@ -955,7 +956,7 @@ function kickDone(t) {
 // base: the real yard at the near edge of the picture. from: the real yard where their drive began after our kickoff, or
 // null when we never kicked off. def: the score and that yard when scene 3 began, for "again" and "previous step".
 const teamState = () => ({stage: 'run', told: {}, plays: 0, misses: 0, lost: 0, kicks: 0, stands: 0, assist: {run: false, pass: false, kick: false, stand: false}, over: false, caught: false, call: null,
-  base: G.THEIR_HALF, from: null, def: null, next: null, how: null, done: false, part: 2, p3: null, toPart3: false});
+  base: G.THEIR_HALF, from: null, def: null, next: null, how: null, done: false, part: 2, p3: null, toPart3: false, last: false, p5: null, result: null});
 const tvNow = t => G.downLabel(situation(t.series));
 const ordKey = down => `ord_${down}`;
 // The whole game in one object, in real yards from our goal line. Scenes 2 to 4 carry it on.
@@ -1093,12 +1094,42 @@ function teamBeats() {
       fn(t => { const g = t.g; g.how = 'kickoff'; cut(t); g.base = G.OUR_HALF; t.hud = null; t.goal = null; t.status = ''; t.posbar = null; t.celebrate = null; t.kick = null; t.marks = marks({arrow: -1, far: true}); t.live = returnSetup(t); placeLive(t); }), cam('follow'),
       {branch: t => { const known = t.g.told.ko; t.g.told.ko = true; return returnSnap(t, known ? 'l2_def_skip_2' : 'l2_def_skip_2_new'); }},
     ],
-    // The end of what exists today. Scene 4 (the last drive) replaces this stop.
-    l2_break: () => [
-      fn(t => { t.chapter = 5; t.scene = 'locker'; t.marks = marks(); t.hud = null; t.goal = null; t.status = ''; t.posbar = null; t.live = null; t.kick = null; t.celebrate = null; t.musicLow = false;
-        t.ball = {holder: null, hidden: true}; t.pose = 'highfive'; emit(t, 'theme', 'menu'); emit(t, 'sound', 'ui'); }),
-      cam('locker'), {wait: 1.1}, fn(t => { t.pose = 'photo'; }),
-      fn(t => hold(t, t.g?.done ? 'l2_break_td' : 'l2_break', {a: t.score, b: t.scoreThem})), {button: ['l2_again', 'save_exit']},
+    // Part 5. The last drive, a few plays on, 30 yards out: the score says what is worth trying, and the player calls every play.
+    // "Again" comes back here with the score the drive began with.
+    l2_last: () => [
+      fn(t => { if (!t.g) teamOpen(t, OPENING_SCORE.l2_last); const g = t.g; g.part = 5; g.last = true; g.stage = 'call'; g.told.call = true; g.told.tv = true; g.told.pass = true; g.over = true; g.caught = true; g.done = false; g.next = 'l2_end'; g.base = G.THEIR_HALF; g.result = null;
+        g.p5 = g.p5 ?? {us: t.score, them: t.scoreThem}; t.score = g.p5.us; t.scoreThem = g.p5.them;
+        t.chapter = 6; t.scene = 'field'; t.live = null; t.kick = null; t.celebrate = null; t.status = ''; t.goal = null; t.hud = null; t.posbar = null; t.line = null; t.holdLine = false; t.pose = null; t.levelCard = false; t.musicLow = false; }),
+      {transition: 6, part: 5}, fn(t => checkpoint(t, 'L2-L', {game: {...t.g.p5}})),
+      fn(t => { cut(t); t.seriesStart = null; startDrive(t, G.LAST); t.marks.mid = true; t.posbar = teamMap(t); t.live = teamSetup(t, 'l2_run'); placeLive(t); }), cam('follow'), status('l2_later_us'),
+      tell('l2_last_1'),
+      {branch: t => [tell('l2_last_2', 'hodu', {a: t.score, b: t.scoreThem}), tell(t.score > t.scoreThem ? 'l2_last_lead' : t.score === t.scoreThem ? 'l2_last_tie' : 'l2_last_behind')]},
+      status(''), {beat: 'l2_play'},
+    ],
+    // The game is over. A win goes on; a tie or a loss may play the last drive again. Level 2 is earned either way.
+    l2_end: () => [
+      fn(t => { const g = t.g, key = t.score > t.scoreThem ? 'l2_end_win' : t.score === t.scoreThem ? 'l2_end_tie' : 'l2_end_loss'; g.result = key;
+        t.live = null; t.kick = null; t.goal = null; t.hud = null; t.posbar = null; t.musicLow = false; t.marks.gain = null; t.marks.missing = null;
+        emit(t, 'sound', key === 'l2_end_win' ? 'home_cheer' : 'result'); if (key === 'l2_end_win') t.celebrate = {side: 'us', at: t.clock};
+        emit(t, 'track', 'l2_end', {us: t.score, them: t.scoreThem, result: key.slice(7), last_drives: g.lost + 1}); }),
+      status('l2_final'),
+      {branch: t => [tell(t.g.result, 'bori', {a: t.score, b: t.scoreThem}), tell('l2_end_hodu', 'hodu')]},
+      {branch: t => t.g.result === 'l2_end_win' || !t.g.last ? [{beat: 'l2_card'}] : [
+        fn(t => hold(t, t.g.result, {a: t.score, b: t.scoreThem})), {button: ['l2_last_again', 'l2_to_locker']},
+        {branch: t => { release(t); t.status = ''; const again = t.pressed === 'l2_last_again'; emit(t, 'track', again ? 'retry' : 'drive_skipped', {drill: 'last', failures: t.g.lost}); return [{beat: again ? 'l2_last' : 'l2_card'}]; }}]},
+    ],
+    l2_card: () => [
+      fn(t => { const already = t.level >= 2; t.level = 2; t.celebrate = null; t.status = ''; t.hud = null; t.goal = null; t.posbar = null; t.live = null; t.kick = null; t.marks = marks(); t.line = null; t.holdLine = false;
+        checkpoint(t, 'L2-E', {game: {us: t.score, them: t.scoreThem}}); if (!already) emit(t, 'save', 'level2');
+        t.levelCard = 'two'; emit(t, 'sound', 'result'); emit(t, 'track', 'level_two', {us: t.score, them: t.scoreThem}); }),
+      {button: ['continue']}, fn(t => { t.levelCard = false; }),
+      {beat: 'l2_locker'},
+    ],
+    l2_locker: () => [
+      fn(t => { t.chapter = 5; t.scene = 'locker'; t.marks = marks(); t.hud = null; t.goal = null; t.status = ''; t.posbar = null; t.live = null; t.kick = null; t.celebrate = null; t.musicLow = false; t.levelCard = false;
+        t.level = Math.max(t.level, 2); t.ball = {holder: null, hidden: true}; t.pose = 'highfive'; emit(t, 'theme', 'menu'); emit(t, 'sound', 'ui'); }),
+      cam('locker'), {wait: 1.1}, fn(t => { t.pose = 'photo'; emit(t, 'sound', 'result'); }),
+      tell('l2_lock_1', 'hodu'), fn(t => hold(t, 'l2_lock_2')), {button: ['l2_again', 'save_exit']},
       {branch: t => { release(t); return t.pressed === 'l2_again' ? [{beat: 'l2_toss'}] : [fn(t => { t.exit = 'home'; })]; }},
     ],
   };
@@ -1142,7 +1173,8 @@ function teamSnap(t, kind, cue = null) {
 // The play call. On fourth down the kick they learned in Rookie Training joins the two plays.
 function teamAsk(t) {
   const now = situation(t.series), toEndZone = G.yardsToEndZone(yardOf(t.series.spotZ));
-  return [fn(t => hold(t, now.down === 4 ? 'l2_fourth' : 'l2_call_ask', {s: tvNow(t)})), {button: G.callsFor({down: now.down, toEndZone})}, {branch: t => {
+  const lastFourth = t.g.last && now.down === 4 && !now.goalToGo;
+  return [fn(t => lastFourth ? hold(t, 'l2_last_fourth', {n: now.toGo, m: Math.round(toEndZone)}) : hold(t, now.down === 4 ? 'l2_fourth' : 'l2_call_ask', {s: tvNow(t)})), {button: G.callsFor({down: now.down, toEndZone})}, {branch: t => {
     const call = t.g.call = t.pressed; release(t);
     emit(t, 'track', 'l2_call', {choice: call, down: now.down, to_go: now.toGo, to_end_zone: toEndZone, judged: !!t.settings.judge});
     if (call === 'fg' || call === 'punt') return [fn(t => { t.live = null; const spot = t.series.spotZ; t.camera = {...t.camera, ...(call === 'fg' ? {mode: 'kick', z: spot} : {mode: 'sideline', z: spot - 4.4, size: 17})}; }), {lineupTo: kickFormation, seconds: .9}, {beat: 'l2_kick'}];
@@ -1164,7 +1196,7 @@ function teamAfter(t) {
   const gained = fn(t => { t.marks.gain = {from: L.pre.spotZ, to: L.spot, yards: L.gain}; });
   if (out === 'touchdown') {
     return [fn(t => { t.score += 6; t.marks.yellow = null; t.hud = null; t.posbar = null; t.musicLow = false; emit(t, 'sound', 'touchdown'); t.celebrate = {side: 'us', at: t.clock, runIn: true, touchdown: true}; hold(t, 'l2_td'); }),
-      status('touchdown_six'), {gather: true, seconds: .8}, {wait: 1.6}, tell('l2_td'), tell('l2_td_mond', 'mond'), fn(t => { g.next = 'l2_kickoff'; }), {beat: 'l2_xp'}];
+      status('touchdown_six'), {gather: true, seconds: .8}, {wait: 1.6}, tell('l2_td'), tell('l2_td_mond', 'mond'), fn(t => { g.next = g.last ? 'l2_end' : 'l2_kickoff'; }), {beat: 'l2_xp'}];
   }
   if (out === 'turnover') {
     return [...(L.incomplete ? [] : [gained]), fn(t => { emit(t, 'sound', 'possession_lost'); t.marks.missing = {from: L.spot, to: t.series.targetZ, yards: round1(Math.abs(t.series.targetZ - L.spot) / YARD)}; }), ...teamLost(t, 'l2_lost')];
@@ -1216,9 +1248,13 @@ function teamIncomplete(t) {
 }
 // The ball is theirs: attack again from where these four tries began, or move on.
 function teamLost(t, key, vars = null, {hud = true} = {}) {
+  if (t.g.last && key === 'l2_lost') key = 'l2_last_lost'; // no "attack again?" in the last drive
   return [fn(t => { const g = t.g; g.lost++; t.musicLow = false; t.goal = null; if (hud) { t.posbar = teamMap(t, {yellow: null, who: 'them'}); turnover(t, false); } hold(t, key, vars);
       if (g.lost >= 2 && !g.assist.run) { g.assist.run = true; emit(t, 'track', 'hint', {kind: 'slow_defenders', mission: 'team', action: 'auto'}); } }),
-    ...(key === 'l2_lost' ? [status('drive_failed')] : []), {wait: 1}, {button: ['retry_series', 'skip']},
+    ...(key === 'l2_lost' || key === 'l2_last_lost' ? [status('drive_failed')] : []), {wait: 1},
+    // The last drive has no second series: the game ends here, and the end offers the drive again.
+    ...(t.g.last ? [tell(key, 'bori', vars), tell('l2_last_over'), {beat: 'l2_end'}] : []),
+    {button: ['retry_series', 'skip']},
     {branch: t => {
       const g = t.g; release(t); t.live = null; t.kick = null; t.status = '';
       if (t.pressed === 'skip') { emit(t, 'track', 'drive_skipped', {failures: g.lost}); g.from = null; return [{beat: 'l2_defense'}]; }
@@ -1238,7 +1274,7 @@ function teamKickDone(t) {
   }
   if (K.good) {
     return [fn(t => { t.score += 3; t.hud = null; t.goal = null; t.posbar = null; t.musicLow = false; emit(t, 'sound', 'home_cheer'); t.celebrate = {side: 'us', at: t.clock}; hold(t, 'f2_fg_ok'); }),
-      status('fg_good'), {wait: 1.6}, tell('f2_fg_ok'), {beat: 'l2_kickoff'}];
+      status('fg_good'), {wait: 1.6}, tell('f2_fg_ok'), {beat: g.last ? 'l2_end' : 'l2_kickoff'}];
   }
   g.kicks++;
   if (g.kicks >= 2 && !g.assist.kick) { g.assist.kick = true; emit(t, 'track', 'hint', {kind: 'wide_zone', mission: 'team', action: 'auto'}); }
@@ -1310,14 +1346,14 @@ function teamReturnDone(t) {
   emit(t, 'track', 'drill_result', {drill: 'l2_return', kick: g.how, outcome: out, gain: L.gain, spot: L.real, dodges: L.dodges ?? 0, caught: !L.kick.landedAt, assisted: !!g.assist.run});
   t.goal = null; t.line = null;
   if (out === 'touchdown') {
-    return [fn(t => { t.score += 6; t.hud = null; t.posbar = null; t.marks = marks({arrow: -1, mid: true}); g.done = true; g.next = 'l2_break'; emit(t, 'sound', 'touchdown'); t.celebrate = {side: 'us', at: t.clock, runIn: true, touchdown: true}; hold(t, 'l2_ret_td'); }),
+    return [fn(t => { t.score += 6; t.hud = null; t.posbar = null; t.marks = marks({arrow: -1, mid: true}); g.done = true; g.next = 'l2_end'; emit(t, 'sound', 'touchdown'); t.celebrate = {side: 'us', at: t.clock, runIn: true, touchdown: true}; hold(t, 'l2_ret_td'); }),
       status('touchdown_six'), {gather: true, seconds: .8}, {wait: 1.6}, tell('l2_ret_td'), {beat: 'l2_xp'}];
   }
   return [fn(t => {
     t.series = stagedPossession({side: 'us', spotYard: L.real - g.base, toGo: Math.min(10, left), down: 1}); t.hud = {...snapshot(t.series), changed: true};
     if (L.kick.at !== undefined) t.marks.gain = {from: L.kick.at, to: L.spot, yards: L.gain};
     emit(t, 'sound', 'home_cheer'); hold(t, 'l2_ret', {n: left}); }),
-    {wait: 1.2}, fn(t => { t.posbar = teamMap(t, {yellow: null}); }), tell('l2_ret', 'bori', {n: left}), {beat: g.part === 1 ? 'l2_offense' : 'l2_break'}];
+    {wait: 1.2}, fn(t => { t.posbar = teamMap(t, {yellow: null}); }), tell('l2_ret', 'bori', {n: left}), fn(t => { g.p5 = null; }), {beat: g.part === 1 ? 'l2_offense' : 'l2_last'}];
 }
 
 // ---------- State helpers ----------
@@ -1366,11 +1402,13 @@ export function createTraining({start = 'offense', judge = false, reduced = fals
   for (const id of ACTORS) t.actors[id] = {x: 0, z: 0, facing: Math.PI, pose: 'stance', fall: 0, hidden: true};
   if (start === 'f_intro' || start === 'f_scene') fInit(t, start === 'f_scene' ? scene : 1);
   if (OPENING_SCORE[start]) teamOpen(t, game ?? OPENING_SCORE[start]);
+  // The Level 2 locker comes back with the final score for its photo.
+  if (start === 'l2_locker' && game) { t.score = game.us; t.scoreThem = game.them; }
   enter(t, start);
   return t;
 }
 // What the scoreboard shows when a scene opens without a saved score: scene 1 went well.
-const OPENING_SCORE = {l2_pass: {at: 70}, l2_xp: {us: 6}, l2_kickoff: {us: 7}, l2_defense: {us: 7, from: G.THEIRS.from}};
+const OPENING_SCORE = {l2_last: {us: 7}, l2_pass: {at: 70}, l2_xp: {us: 6}, l2_kickoff: {us: 7}, l2_defense: {us: 7, from: G.THEIRS.from}};
 function enter(t, beat) { t.beat = beat; t.queue = BEATS[beat](t); t.step = null; emit(t, 'beat', beat); run(t); }
 function run(t) {
   for (let guard = 0; guard < 200; guard++) {
@@ -1656,7 +1694,7 @@ export function trainingView(t) {
     status: t.status, statusVars: t.statusVars, goal: t.goal, caption: t.caption,
     question: q && {id: q.id, prompt: q.prompt, options: q.options}, judge: t.judge && {team: t.judge.team, reason: t.judge.reason, checked: t.judge.checked, mission: t.mission},
     buttons, controllable, waitingReady: !!s?.live && controllable && !L?.started, needsRelease: !!s?.live && controllable && L?.needsRelease,
-    kick: t.kick && s?.kick ? {phase: t.kick.phase, pos: t.kick.pos, zone: t.kick.zone, type: t.kick.type} : null, posbar: t.posbar, scoreThem: t.scoreThem, cardKind: t.levelCard === 'fourth' ? 'fourth' : null,
+    kick: t.kick && s?.kick ? {phase: t.kick.phase, pos: t.kick.pos, zone: t.kick.zone, type: t.kick.type} : null, posbar: t.posbar, scoreThem: t.scoreThem, cardKind: t.levelCard === 'fourth' ? 'fourth' : t.levelCard === 'two' ? 'two' : null, photo: t.beat === 'l2_locker' ? 'team' : null,
     hud: t.hud, toGoLive: liveToGo(t), scoreboard: t.scene === 'field' && !t.levelCard && (t.chapter === 4 || t.chapter === 6 || !t.settings.judge && (t.chapter === 2 || t.chapter === 3)), levelCard: !!t.levelCard, won: !!(t.cleared.m1 && t.cleared.m2) && !t.settings.judge, stopped: !!t.cleared.m2 && !t.cleared.m1 && !t.settings.judge,
     renewed: t.renewedAt !== null && t.clock - t.renewedAt < 1.6, link: t.linkAt === null ? null : t.clock - t.linkAt < 1.6 ? 'down' : t.clock - t.linkAt < 3.4 ? 'distance' : null,
     marks: t.marks, camera: t.camera, actors: t.actors, ball: L?.deadAt !== undefined && !t.ball.holder ? G.deadBall(t.ball, t.clock - L.deadAt) : t.ball, cuts: t.cuts, celebrate: t.celebrate && {...t.celebrate, time: t.clock - t.celebrate.at}, pose: t.pose, replaying: !!t.replay,
@@ -1710,23 +1748,28 @@ export function previousStep(t) {
   if (b === 'l2_toss') return {start: 'l2_intro'};
   if (b === 'l2_open') return {start: 'l2_toss'};
   // Part 2 ← the toss, part 3 ← part 2, and what follows the drive ← part 3 as it began.
+  // Part 5 ← the defense as it began; the end, the card and the Level 2 locker ← the last drive as it began.
+  const five = t.g?.part === 5, score = {us: t.score, them: t.scoreThem};
+  if (['l2_end', 'l2_card', 'l2_locker'].includes(b)) return {start: 'l2_last', ...(t.g?.p5 && {game: {...t.g.p5}})};
+  if (b === 'l2_last' || five && ['l2_play', 'l2_kick', 'l2_xp'].includes(b)) return {start: 'l2_defense', game: t.g?.def ?? {...(t.g?.p5 ?? score), from: null}};
   const playing = ['l2_play', 'l2_kick'].includes(b), pass = t.g?.p3 ? {start: 'l2_pass', game: t.g.p3} : {start: 'l2_offense'};
   if (b === 'l2_offense' || playing && (t.g?.part ?? 2) <= 2) return {start: 'l2_toss'};
   if (b === 'l2_pass' || playing) return {start: 'l2_offense'};
   // Scene 2 ← scene 1, scene 3 ← the kickoff (or scene 1, when we never scored), with the score each one began with.
   const g = t.g;
   if (g) {
-    const score = {us: t.score, them: t.scoreThem}, def = {start: 'l2_defense', game: g.def};
+    const def = {start: 'l2_defense', game: g.def};
     if (b === 'l2_xp') return g.done ? def : pass;
     if (b === 'l2_kickoff') return t.score === 3 ? pass : {start: 'l2_xp', game: {us: 6, them: 0}};
     if (b === 'l2_defense' || b === 'l2_stand') return g.from === null ? pass : {start: 'l2_kickoff', game: score};
-    if (g.def && ['l2_punt', 'l2_receive', 'l2_break'].includes(b)) return def;
+    if (g.def && ['l2_punt', 'l2_receive'].includes(b)) return def;
   }
-  if (b === 'l2_break') return {start: 'l2_offense'};
   return null;
 }
 // Where a resumed player starts: a stable chapter boundary, never mid-play.
 export function startBeatFor(checkpoint, {jerseyConfirmed = false, fourth = false} = {}) {
+  if (checkpoint === 'L2-E') return 'l2_locker';
+  if (checkpoint === 'L2-L') return 'l2_last';
   if (checkpoint === 'L2-3') return 'l2_defense';
   if (checkpoint === 'L2-2') return 'l2_offense';
   if (checkpoint === 'L2-T') return 'l2_toss';
