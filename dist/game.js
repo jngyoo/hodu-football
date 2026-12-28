@@ -11,6 +11,7 @@ import {storyHandoff,trainingHandoff,handoffURL,STORY_KEY} from './story-flow.mj
 import {resumeTarget} from './progress.mjs';
 import {createTraining,advanceTraining,pressTraining,reviewTraining,chooseTraining,judgeTraining,chooseJersey,turnJersey,keepJersey,stepTraining,trainingView,trainingResult,drainTraining,startBeatFor,previousStep} from './rookie-training.mjs';
 import {createStage,LOCKER} from './rookie-stage.mjs';
+import {cheerJump,cheerArms} from './play-motion.mjs';
 import {ko,fill as copyFill} from './rookie-copy.mjs';
 import { createOnboarding, beginOnboarding, advanceOnboarding, stepOnboarding, onboardingView, canSkipResult, attemptNumber, PRACTICE_BALL, YARD, KICKOFF, kickoffBall, chooseCelebration } from './onboarding.mjs';
 
@@ -563,8 +564,11 @@ function animateCharacter(c,dt,speed,celebrating=false){
   const stanceShare=stanceSpan/cycleDistance;
   c.phase+=dt*speed/(cycleDistance*c.root.scale.x)*Math.PI*2;
   const swing=Math.sin(c.phase);
+  // A cheer is two real jumps: the knees bend for the take-off and the landing, and both feet leave the grass.
+  c.cheer=celebrating?(c.cheer??0)+dt:0;
+  const jump=celebrating&&!reduced?cheerJump(c.cheer):null;
   // Keep the hips low and steady instead of bobbing twice on every stride.
-  c.body.position.y=-.12*a;
+  c.body.position.y=jump?jump.y:-.12*a;
   c.body.rotation.x=lerp(c.body.rotation.x,speed>0?-.13:0,1-Math.exp(-dt*10));
   for(let i=0;i<2;i++){
     const phase=((c.phase/(Math.PI*2)+i*.5)%1+1)%1;
@@ -572,7 +576,7 @@ function animateCharacter(c,dt,speed,celebrating=false){
     // A low recovery arc, with a smooth change of direction at toe-off/contact.
     const recovery=part*part*(3-2*part);
     const fz=(stance?lerp(stanceSpan/2,-stanceSpan/2,part):lerp(-stanceSpan/2,stanceSpan/2,recovery))*a;
-    const fy=.12+(stance?0:Math.sin(part*Math.PI)**2*.09*a);
+    const fy=.12+(stance?0:Math.sin(part*Math.PI)**2*.09*a)+(jump?jump.lift:0);
     const vertical=RIG.hip+c.body.position.y-fy,distance=clamp(Math.hypot(fz,vertical),.2,RIG.thigh+RIG.shin-.001),base=-Math.atan2(fz,vertical);
     const thigh=base-Math.acos(clamp((RIG.thigh**2+distance*distance-RIG.shin**2)/(2*RIG.thigh*distance),-1,1));
     const knee=Math.PI-Math.acos(clamp((RIG.thigh**2+RIG.shin**2-distance*distance)/(2*RIG.thigh*RIG.shin),-1,1));
@@ -589,8 +593,12 @@ function animateCharacter(c,dt,speed,celebrating=false){
   c.head.rotation.z=speed>.1?0:Math.sin(absolute*.65)*.022;c.head.rotation.x=-c.body.rotation.x*.4;
   c.root.rotation.y+=Math.atan2(Math.sin(c.face-c.root.rotation.y),Math.cos(c.face-c.root.rotation.y))*(1-Math.exp(-dt*14));
   if(celebrating){
-    c.body.rotation.set(0,0,0);c.arms[0].rotation.z=-2.4;c.arms[1].rotation.z=2.2;c.arms[0].rotation.x=-.25;c.arms[1].rotation.x=-.25;
-    c.body.position.y=reduced?0:Math.max(0,Math.sin(absolute*5))*.28;c.head.rotation.z=Math.sin(absolute*5)*.08;c.football.position.set(1.07,2.15,.4);
+    // Arms up for the jumps and a moment after, then back to rest: a cheer ends, it does not loop.
+    const up=cheerArms(c.cheer),wave=reduced?0:Math.sin(c.cheer*7)*.1*up;
+    c.body.rotation.set(0,0,0);
+    c.arms[0].rotation.z=lerp(c.arms[0].rotation.z,-2.4+wave,up);c.arms[1].rotation.z=lerp(c.arms[1].rotation.z,2.2-wave,up);
+    c.arms[0].rotation.x=lerp(c.arms[0].rotation.x,-.25,up);c.arms[1].rotation.x=lerp(c.arms[1].rotation.x,-.25,up);
+    c.head.rotation.z=reduced?0:Math.sin(c.cheer*5)*.08*up;c.football.position.set(lerp(.53,1.07,up),lerp(1.75,2.15,up),lerp(.49,.4,up));
   }else c.football.position.set(.53,1.75,.49);
 }
 function playerInput(){return {x:(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+padInput.x,z:(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-(keys.has('KeyW')||keys.has('ArrowUp')?1:0)+padInput.y,boost:keys.has('Space')||touchBoost};}
