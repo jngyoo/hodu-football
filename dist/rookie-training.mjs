@@ -115,8 +115,9 @@ export function scriptFrame(p, time) {
   if (moving) rb.pose = 'run';
   if (time >= T.snap) {
     const k = ease((time - T.snap) / .5);
-    c.z = start[r.C].z + dir * .15 * k; c.pose = 'block';
-    dl.z = start[r.DL].z - dir * .1 * k; dl.pose = 'block';
+    // The block ends with the whistle: after it the two linemen stand up straight.
+    c.z = start[r.C].z + dir * .15 * k; c.pose = time < T.whistle ? 'block' : 'stance';
+    dl.z = start[r.DL].z - dir * .1 * k; dl.pose = time < T.whistle ? 'block' : 'stance';
     if (time >= T.handoff) { qb.x = mix(start[r.QB].x, -.6, ease((time - T.handoff) / .8)); qb.pose = moving ? 'run' : 'stance'; }
     const chase = ease((time - T.snap) / (T.contact - T.snap));
     tk.x = mix(start[p.tackler].x, p.meet.x, chase); tk.z = mix(start[p.tackler].z, p.meet.z, chase);
@@ -161,6 +162,8 @@ function liveLayout(kind, s, slow, {lean = 1, flip = false, depths = null, x = 0
     const c = x - 1.4 * lean, W = G.LINE.split, more = line ? {g64: pose(c - W, spot + .85, Math.PI, 'block'), r93: pose(c - W, spot - .55, 0, 'block'), g66: pose(c + W, spot + .85, Math.PI, 'block'), r97: pose(c + W, spot - .55, 0, 'block')} : {};
     const hole = lean > 0 ? ['g66', 'r97'] : ['g64', 'r93'];
     return {kind, speed, lean, hero: {x: x - 2.6 * lean, z: spot + 2.9, vx: 0, vz: 0, facing: Math.PI}, runner, defenders: [],
+      // Their quarterback carries out a fake: away from the run, where nobody is in anybody's way.
+      roll: {x: Math.max(-5.8, Math.min(5.8, x - 3.7 * lean)), z: spot - 3.5},
       ...(line && {ready: {holder: 'r91'}, snapFrom: 'r91', slide: {[hole[0]]: {x: x + 2.7 * lean, z: spot + .85}, [hole[1]]: {x: x + 2.7 * lean, z: spot - .55}}}),
       extras: {bori: pose(x + 3.2 * lean, spot + 6.8, Math.PI), mond: pose(c, spot + .85, Math.PI, 'block'), r91: pose(c, spot - .55, 0, 'block'), r21: pose(x - 1.2 * lean, spot - 2.3, 0), ...more}};
   }
@@ -310,6 +313,7 @@ function tickLive(L, s, input, dt) {
   if (L.kind === 'control') {
     const r = L.runner, v = 3.5 * L.speed, n = Math.hypot(.25, 1);
     r.vx = L.lean * .25 / n * v; r.vz = 1 / n * v; r.x = Math.max(-5.6, Math.min(5.6, r.x + r.vx * dt)); r.z += r.vz * dt; r.facing = 0;
+    watchers(L, dt);
     // The runner holds a line; a teammate in the way steps aside, and Hodu goes around the block.
     const extras = Object.values(L.extras);
     separate([r, ...extras], {pin: a => a === r}); separate([L.hero, ...extras], {pin: a => a !== L.hero});
@@ -352,6 +356,23 @@ function tickLive(L, s, input, dt) {
   }
   return null;
 }
+// Our defense: the two who are not in the play still play it. Their quarterback rolls away from the run after
+// the fake. Our last defender keeps the runner in front: across the field with the runner, and back as the runner
+// comes. Neither can end the play, and both keep clear of Hodu: the tackle is still Hodu's to make.
+const WATCH = Object.freeze({roll: 2.6, mirror: 2.9, wide: 2.2, cushion: 4.4, clear: 2.6});
+function watchers(L, dt) {
+  const {bori, r21} = L.extras, r = L.runner, h = L.hero;
+  const look = (a, moving) => { a.pose = moving ? 'run' : 'stance'; if (!moving) a.facing = Math.atan2(r.x - a.x, r.z - a.z); };
+  if (r21 && L.roll) { chase(r21, L.roll, WATCH.roll * L.speed, dt); look(r21, Math.hypot(r21.vx, r21.vz) > .1); }
+  if (!bori) return;
+  const to = {x: Math.max(-5.6, Math.min(5.6, r.x + WATCH.wide * L.lean)), z: Math.min(HOME_GOAL + 1.2, Math.max(bori.z, r.z + WATCH.cushion))};
+  // Hodu has the right of way: with Hodu close to that spot, Bori waits.
+  const yields = Math.hypot(h.x - to.x, h.z - to.z) < WATCH.clear || Math.hypot(h.x - bori.x, h.z - bori.z) < WATCH.clear;
+  if (yields) bori.vx = bori.vz = 0; else chase(bori, to, WATCH.mirror * L.speed, dt);
+  const moving = Math.hypot(bori.vx, bori.vz) > .1; bori.pose = moving ? 'run' : 'stance';
+  // Backing up, Bori still looks at the runner.
+  if (!moving || bori.vz > 0) bori.facing = Math.atan2(r.x - bori.x, r.z - bori.z);
+}
 // ---------- Level 3: eleven against eleven ----------
 // The Level 2 run, tuned lane and all, inside a full formation: only the places before the snap are different, and
 // twelve more players fight in pairs outside the lane. They bump into each other but never make a tackle.
@@ -365,17 +386,20 @@ function elevenRun(s, slow) {
 const others11 = (ids, at, paths, spot) => Object.fromEntries(ids.map(id => [id, {id, ...pose(at[id].x, at[id].z, TEAM[id] === 'us' ? Math.PI : 0), from: at[id], path: (paths[id] ?? []).map(([t, x, z]) => [t, x, spot + z])}]));
 // Tied-up players follow their paths and give way to everyone who matters to the play.
 function stepOthers(L, fixed, dt) {
-  const all = Object.values(L.others), edge = E.ELEVEN.edge;
+  const all = Object.values(L.others), edge = E.ELEVEN.edge, was = all.map(a => ({x: a.x, z: a.z}));
   for (const a of all) chase(a, E.along(a.path, L.time, a.from), E.ELEVEN.pace, dt);
   separate([...all, ...fixed], {pin: a => !all.includes(a), turn: .35, rounds: 5});
   for (const a of all) a.x = Math.max(-edge, Math.min(edge, a.x));
   separate([...all, ...fixed], {pin: a => !all.includes(a), rounds: 2});
-  for (const a of all) {
-    const speed = Math.hypot(a.vx, a.vz), id = E.partner(a.id), mate = L.others[id] ?? L.extras[id] ?? L.defenders.find(d => d.id === id);
-    const near = mate && Math.hypot(mate.x - a.x, mate.z - a.z) < 1.9;
-    if (near && speed < 3) { a.pose = 'block'; a.facing = Math.atan2(mate.x - a.x, mate.z - a.z); }
-    else a.pose = speed > .3 ? 'run' : 'stance';
-  }
+  all.forEach((a, i) => {
+    // The pose follows how fast the player really gets anywhere, not how hard they try: somebody held up by a
+    // body is in a block, not running. Each pose is a little sticky, so nobody flickers between two of them.
+    const real = dt > 0 ? Math.hypot(a.x - was[i].x, a.z - was[i].z) / dt : 0; a.pace = (a.pace ?? real) + (real - (a.pace ?? real)) * (1 - Math.exp(-dt * 10));
+    const id = E.partner(a.id), mate = L.others[id] ?? L.extras[id] ?? L.defenders.find(d => d.id === id), held = a.pose === 'block';
+    const near = mate && Math.hypot(mate.x - a.x, mate.z - a.z) < (held ? 2.3 : 1.9);
+    if (near && a.pace < (held ? 3.6 : 2.6)) { a.pose = 'block'; a.facing = Math.atan2(mate.x - a.x, mate.z - a.z); }
+    else a.pose = a.pace > (a.pose === 'run' ? .25 : .6) ? 'run' : 'stance';
+  });
 }
 // The two quarterback drills. Hodu stands still behind the center: the only control is one direction.
 function quarterback(kind, s, {easy = false, attempt = 0} = {}) {
@@ -458,6 +482,7 @@ function stepQuarterback(t, input, dt) {
   if (!caught && L.caughtAt) emit(t, 'sound', L.result === 'ok' ? 'pass_catch' : 'pass_drop');
   syncLive(t);
   if (!L.outcome) return;
+  settle(t);
   if (L.incomplete) { emit(t, 'sound', 'down_end'); L.deadAt = t.clock; }
   if (L.contactId) {
     emit(t, 'sound', 'tackle'); emit(t, 'sound', 'down_end');
@@ -602,6 +627,10 @@ function endKick(L, spot, contactId) {
   stopAll(L); if (L.runner) L.runner.vx = L.runner.vz = 0;
   return L.outcome;
 }
+// The whistle: everybody lets go and stands up straight. Only the two in the tackle are on the grass, and the
+// stage gets them back on their feet a moment later.
+const BUSY = ['block', 'windup', 'lunge', 'run'];
+function settle(t) { for (const id of ACTORS) if (BUSY.includes(t.actors[id]?.pose)) t.actors[id] = {...t.actors[id], pose: 'stance'}; }
 function stopAll(L) { for (const a of [L.hero, ...L.defenders]) a.vx = a.vz = 0; for (const a of Object.values(L.extras)) if (a.pose === 'run') a.pose = 'stance'; }
 // Remember each dive that missed: the result line praises the dodge.
 function stepNote(L, d) { if (d.phase === 'recover' && !d.noted) { d.noted = true; L.dodges = (L.dodges ?? 0) + 1; } }
@@ -1867,6 +1896,7 @@ function stepLive(t, input, dt) {
   if (cover === 'kick' && L.stage !== 'kick') { t.g.base = L.base; t.posbar = null; t.marks = marks({arrow: -1, mid: true}); cut(t); }
   if (cover === 'air' && L.stage === 'run') emit(t, 'sound', 'pass_catch');
   if (L.outcome) {
+    settle(t);
     if (L.incomplete) { emit(t, 'sound', 'down_end'); L.deadAt = t.clock; }
     if (L.contactId) { emit(t, 'sound', 'tackle'); emit(t, 'sound', 'down_end'); }
     if (L.contactId) { const carrier = L.runner ? 'r54' : 'hodu', tackler = L.kind === 'control' ? 'hodu' : L.contactId; t.actors[carrier].pose = 'tackled'; t.actors[tackler].pose = 'tackling'; t.actors[tackler].facing = Math.atan2(t.actors[carrier].x - t.actors[tackler].x, t.actors[carrier].z - t.actors[tackler].z); t.tackleAt = t.clock; }
@@ -1880,7 +1910,7 @@ function syncLive(t) {
   if (L.runner) t.actors.r54 = {...t.actors.r54, ...L.runner, hidden: !!L.hide?.includes('r54'), pose: L.runner.pose ?? (speed(L.runner) > .1 ? 'run' : 'stance')};
   for (const d of L.defenders) t.actors[d.id] = {...t.actors[d.id], ...d, hidden: false, pose: d.phase === 'kick' ? 'kick' : d.phase === 'windup' ? 'windup' : d.phase === 'lunge' || d.phase === 'recover' ? 'lunge' : d.phase === 'block' ? 'block' : speed(d) > .1 ? 'run' : 'stance'};
   for (const a of others(L)) t.actors[a.id] = {...t.actors[a.id], x: a.x, z: a.z, facing: a.facing, ...(L.started && {pose: a.pose})};
-  for (const id of Object.keys(L.extras)) { const a = L.extras[id]; t.actors[id] = {...t.actors[id], x: a.x, z: a.z, ...((L.pass || L.kick || L.stage || L.still) && {pose: a.pose, facing: a.facing, swing: a.swing})}; }
+  for (const id of Object.keys(L.extras)) { const a = L.extras[id]; t.actors[id] = {...t.actors[id], x: a.x, z: a.z, ...((L.pass || L.kick || L.stage || L.still || L.kind === 'control' && L.started) && {pose: a.pose, facing: a.facing, swing: a.swing})}; }
   if (L.pass) {
     const p = L.pass;
     if (p.stage === 'flight' && p.time < .35) t.actors.bori.pose = 'throw';
@@ -1909,7 +1939,7 @@ function stepReplay(t, dt) {
   if (f.runner) t.actors.r54 = {...t.actors.r54, ...f.runner, pose: R.time >= last.time && f.contact ? 'tackled' : 'run'};
   for (const d of f.defenders) t.actors[d.id] = {...t.actors[d.id], ...d, pose: d.phase === 'windup' ? 'windup' : d.phase === 'lunge' ? 'lunge' : d.phase === 'block' ? 'block' : 'run'};
   t.ball = {holder: f.ballHolder ?? (f.runner ? 'r54' : 'hodu')};
-  if (R.time >= last.time + .8) t.replay = null;
+  if (R.time >= last.time + .8) { t.replay = null; settle(t); }
 }
 
 // ---------- What the stage draws ----------
@@ -1935,6 +1965,8 @@ export function trainingView(t) {
     tv: t.chapter === 6 || t.chapter === 7, eleven: t.chapter === 7 && t.scene === 'field', l3part: t.chapter === 7 ? t.e?.part ?? 0 : null, tvTime: t.tvAt === null ? null : t.clock - t.tvAt,
     plainBori: t.chapter === 7 && !litGroups(t).includes('qb'), team: t.team && !inPlay && !t.card ? {...t.team, lit: litGroups(t)} : null, card: t.card && {...t.card, ...t.cards[t.card.id]},
     cues: playCues(t), playing: !!s?.live && !!L?.started,
+    // Blocks are a fight only while the ball is live: not before the snap, not after the whistle.
+    fighting: !!t.replay || (s?.play && t.play ? t.play.time >= t.play.spec.T.snap && t.play.time < t.play.spec.T.whistle : !!s?.live && !!L?.started && !L.outcome),
     exit: t.exit,
   };
 }

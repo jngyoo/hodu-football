@@ -7,6 +7,7 @@ import {SLOTS, GROUPS, CARDS, ELEVEN, diagram, tvClock, lookAround} from './rook
 import {YARD} from './rules.mjs';
 import {barFraction, POST_HALF, REAL} from './rookie-fourth.mjs';
 import {downLabel, ordinal} from './rookie-team.mjs';
+import {BLOCK, blockDrive, pairSeed, legAngles, stillDown} from './play-motion.mjs';
 export {downLabel};
 
 export const COLORS = Object.freeze({hodu: '#73ded0', ball: '#ffcf68', start: '#3b7fd9', firstDown: '#f2c230', gain: '#73ded0', missing: '#ef946c', last: '#8ed46f'});
@@ -141,7 +142,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
 
   // ---------- State ----------
   let open = false, noticeAt = -1, last = {}, previewNumber = '13', worn = null, flashAt = -1, clock = 0;
-  const prevPos = {}, eased = {}, drop = {};
+  const prevPos = {}, eased = {}, drop = {}, downFor = {};
   const v3 = new THREE.Vector3();
   const show = (node, yes) => { if (node) node.hidden = !yes; };
   const setText = (node, text) => { if (node && node.textContent !== text) node.textContent = text; };
@@ -427,10 +428,14 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       c.size ??= c.root.scale.x; c.root.scale.setScalar(c.size * (v.eleven ? ELEVEN.scale : v.chapter === 6 ? TEAM_SCALE : 1));
       // Ease the stride and the turn, so a player who is nudged, stopped or
       // re-aimed for a frame does not twitch. A jump to a new spot snaps.
-      const e = eased[id] ??= {speed: raw, face: a.facing ?? 0};
-      if (dt <= 0 || moved > 3) { e.speed = raw; e.face = a.facing ?? 0; }
+      // The stride follows the eased velocity, not the eased speed: a player who is pushed back as fast as they
+      // push forward gets nowhere, and must not run on the spot.
+      const e = eased[id] ??= {vx: 0, vz: 0, speed: 0, face: a.facing ?? 0, fight: 0};
+      if (dt <= 0 || moved > 3) { e.vx = e.vz = e.speed = 0; e.face = a.facing ?? 0; }
       else {
-        e.speed += (raw - e.speed) * (1 - Math.exp(-dt * 12));
+        const k = 1 - Math.exp(-dt * 12);
+        e.vx += ((a.x - prev.x) / dt - e.vx) * k; e.vz += ((a.z - prev.z) / dt - e.vz) * k;
+        e.speed = Math.min(9, Math.hypot(e.vx, e.vz));
         const turn = ((((a.facing ?? 0) - e.face + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
         e.face += turn * (1 - Math.exp(-dt * 18));
       }
@@ -444,7 +449,11 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       const pose = a.pose, down = pose === 'tackled' || pose === 'tackling';
       // A live tackle carries no fall amount, so the stage eases one in.
       drop[id] = down ? Math.min(1, (drop[id] ?? 0) + dt / .35) : 0;
-      const fall = down ? Math.max(a.fall ?? 0, drop[id] * drop[id] * (3 - 2 * drop[id])) : 0;
+      // Both lie where they went down for a moment, then get up: nobody stays tilted through the talk that follows.
+      downFor[id] = down ? (downFor[id] ?? 0) + dt : 0;
+      const fall = down ? Math.max(a.fall ?? 0, drop[id] * drop[id] * (3 - 2 * drop[id])) * stillDown(downFor[id]) : 0;
+      // A block is a fight only while the ball is live: set before the snap, still after the whistle.
+      e.fight += ((pose === 'block' && v.fighting ? 1 : 0) - e.fight) * (dt > 0 ? 1 - Math.exp(-dt * 9) : 1);
       // On this rig a positive body tilt leans forward. These were negative once, and the owner saw
       // defenders run in lying on their backs.
       // The carrier goes down away from the tackler: falling toward each other put one body through the other.
@@ -456,10 +465,10 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       else if (pose === 'tackling') {
         // Drawn half a step back: the reach ends at the carrier's legs, not inside them.
         c.root.position.x -= Math.sin(e.face) * .6 * fall; c.root.position.z -= Math.cos(e.face) * .6 * fall;
-        c.body.rotation.x = .8 * fall; c.body.position.y = -.35 * fall; c.arms.forEach(arm => { arm.rotation.x = -1.4; }); }
+        c.body.rotation.x = .8 * fall; c.body.position.y = -.35 * fall; c.arms.forEach(arm => { arm.rotation.x += (-1.4 - arm.rotation.x) * Math.min(1, fall * 3); }); }
       else if (pose === 'windup') { c.body.rotation.x = .48; c.body.position.y = -.45; c.legs.forEach(leg => { leg.rotation.x = -.35; leg.userData.knee.rotation.x = .8; }); c.arms.forEach(arm => { arm.rotation.x = -.65; }); }
       else if (pose === 'lunge') { c.body.rotation.x = 1.05; c.body.position.y = -.2; c.arms.forEach(arm => { arm.rotation.x = -1.7; arm.userData.elbow.rotation.x = 0; }); }
-      else if (pose === 'block') { c.body.rotation.x = .2; c.body.position.y = -.12; c.arms.forEach(arm => { arm.rotation.x = -1.05; arm.userData.elbow.rotation.x = -.15; }); }
+      else if (pose === 'block') block(c, id, a, v, e.fight, speed);
       // Bori's throwing arm comes over the top; Hodu reaches up with both hands.
       else if (pose === 'throw') { c.body.rotation.x = .16; c.arms[1].rotation.x = -2.5; c.arms[1].userData.elbow.rotation.x = -.2; c.arms[0].rotation.x = -.9; }
       // A kick: the leg swings back, then through the ball, then down.
@@ -486,6 +495,31 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
       ring.visible = !!h && !h.hidden && !v.celebrate;
       if (ring.visible) ring.position.set(h.x, .33, h.z);
     }
+  }
+  // A block. Before the snap it is a low, set stance. While the ball is live the pair shoves back and forth as
+  // one, feet chopping and arms punching: `w` is how much of that fight is showing, 0 to 1.
+  function block(c, id, a, v, w, speed) {
+    const ours = TEAM[id] === 'us';
+    let mate = null, mateId = id, near = 2.4;
+    for (const o of ACTORS) {
+      const b = v.actors[o]; if (o === id || !b || b.hidden || (TEAM[o] === 'us') === ours) continue;
+      const d = Math.hypot(b.x - a.x, b.z - a.z); if (d < near && d > .05) { near = d; mate = b; mateId = o; }
+    }
+    const d = blockDrive(clock, pairSeed(id, mateId)), size = (reduced ? .3 : 1) * w, side = ours ? 1 : -1;
+    // The line from our player to theirs. Both of a pair work it out the same way, so both get the same push.
+    const ux = mate ? (mate.x - a.x) / near * side : Math.sin(c.face), uz = mate ? (mate.z - a.z) / near * side : Math.cos(c.face);
+    const along = mate ? BLOCK.push * d.push * size : 0, across = (mate ? BLOCK.sway : BLOCK.alone) * d.sway * size;
+    c.root.position.x += ux * along - uz * across; c.root.position.z += uz * along + ux * across;
+    // Whoever is winning the push leans into it with straight arms; the other gives ground on bent ones.
+    const gain = mate ? d.push * side * w : 0, punch = reduced ? 0 : .09 * d.step * w;
+    c.body.rotation.x = .2 + (BLOCK.lean - .2 + .1 * gain) * w; c.body.position.y = -.12 + (BLOCK.sink + .12) * w;
+    c.arms.forEach((arm, i) => { arm.rotation.x = -1.05 - .22 * gain + (i ? punch : -punch); arm.userData.elbow.rotation.x = -.15 - .5 * Math.max(0, -gain); });
+    // The knees bend under the lowered hips, so the feet stay on the grass. A pair that is really being driven
+    // across the field keeps its stride.
+    if (speed < 1.2) c.legs.forEach((leg, i) => {
+      const up = reduced ? 0 : Math.max(0, i ? -d.step : d.step) * w, {thigh, knee} = legAngles((i ? -.2 : .16) * (.4 + .6 * w) - .1 * gain, .11 * up, c.body.position.y);
+      leg.rotation.x = thigh; leg.userData.knee.rotation.x = knee; leg.userData.foot.rotation.x = -thigh - knee - c.body.rotation.x;
+    });
   }
   // Locker scene: the three teammates in front of their hooks.
   function drawLocker(v, dt) {
@@ -557,7 +591,7 @@ export function createStage({doc, THREE, scene, setView, chars, animate, ring, d
 
   return {
     get open() { return open; },
-    show(v) { open = true; root.hidden = false; last = {}; for (const id of ACTORS) { delete prevPos[id]; delete eased[id]; } this.update(v, 0, true); },
+    show(v) { open = true; root.hidden = false; last = {}; for (const id of ACTORS) { delete prevPos[id]; delete eased[id]; delete downFor[id]; } this.update(v, 0, true); },
     hide() {
       open = false; root.hidden = true; group.visible = false; locker.visible = false;
       for (const id of ACTORS) { const c = chars[id]; if (c?.size) c.root.scale.setScalar(c.size); if (c?.head?.rotation) c.head.rotation.y = 0; if (c && LINEMEN.includes(id)) c.root.visible = false; }
